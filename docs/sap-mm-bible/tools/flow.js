@@ -2,6 +2,9 @@
 // nodes: {id, at:[col,row], t, s?, k?, fields?:["*MATNR Material", ...], span?}  edges: [from,to,label?,{o,i,dash}]
 const { esc } = require('./sapgui'), { words } = require('./thai');
 const vis = s => [...String(s)].filter(c => !/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u200b]/.test(c)).length;
+// width of a line in em, by kind of character; fit() gives the largest size up to fs that stays inside w
+const em = s => [...String(s)].reduce((n, c) => n + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u200b]/.test(c) ? 0 : /[MW]/.test(c) ? 0.9 : /[A-Z_=]/.test(c) ? 0.68 : /[ .,:/|]/.test(c) ? 0.32 : /[\u0E00-\u0E7F]/.test(c) ? 0.6 : 0.58), 0);
+const fit = (s, w, fs) => Math.max(10.5, Math.min(fs, Math.floor(w / em(s) * 10) / 10));
 const K = { proc: ['#fff', '#14110f'], sap: ['#1d2bd8', '#1d2bd8', '#fff'], start: ['#14110f', '#14110f', '#fff'], doc: ['#eceefb', '#1d2bd8'], fi: ['#fff1e0', '#b45f06'], pp: ['#e8f4ea', '#2c7a3f'], sd: ['#f6eafa', '#7d3c98'], warn: ['#fdeaea', '#b3261e'], dec: ['#fffbe6', '#8a6d00'], table: ['#fff', '#14110f'], ext: ['#f2f3f5', '#6b7280'] };
 function wrap(t, max) {
   const out = [];
@@ -67,13 +70,13 @@ module.exports = function flow(s, fig) {
     if (n.fl.length) {
       const hh = 10 + n.tl.length * LH + n.sl.length * SH;
       g += `<path d="M${n.x} ${n.y + hh}V${n.y + 4}a4 4 0 0 1 4-4H${n.x + n.w - 4}a4 4 0 0 1 4 4V${n.y + hh}z" fill="${n.k && n.k !== 'table' ? st : '#14110f'}"/>`;
-      n.tl.forEach((l, i) => g += `<text x="${n.x + 10}" y="${n.y + 19 + i * LH}" font-size="${FS}" font-weight="700" fill="#fff">${esc(l)}</text>`);
-      n.sl.forEach((l, i) => g += `<text x="${n.x + 10}" y="${n.y + 18 + n.tl.length * LH + i * SH - 1}" font-size="${SM}" fill="#d7dae0">${esc(l)}</text>`);
-      n.fl.forEach((f, i) => { const key = f.startsWith('*'); g += `<text x="${n.x + 10}" y="${n.y + hh + 17 + i * 18}" font-size="${SM}"${key ? ' font-weight="700"' : ''} fill="${key ? '#1d2bd8' : '#14110f'}">${esc(key ? f.slice(1) : f)}</text>`; });
+      n.tl.forEach((l, i) => g += `<text x="${n.x + 10}" y="${n.y + 19 + i * LH}" font-size="${fit(l, n.w - 18, FS)}" font-weight="700" fill="#fff">${esc(l)}</text>`);
+      n.sl.forEach((l, i) => g += `<text x="${n.x + 10}" y="${n.y + 18 + n.tl.length * LH + i * SH - 1}" font-size="${fit(l, n.w - 18, SM)}" fill="#d7dae0">${esc(l)}</text>`);
+      n.fl.forEach((f, i) => { const key = f.startsWith('*'); g += `<text x="${n.x + 10}" y="${n.y + hh + 17 + i * 18}" font-size="${fit(f, n.w - 18, SM)}"${key ? ' font-weight="700"' : ''} fill="${key ? '#1d2bd8' : '#14110f'}">${esc(key ? f.slice(1) : f)}</text>`; });
     } else {
       const th = n.tl.length * LH + n.sl.length * SH; let ty = n.y + (n.h - th) / 2 + 13.5;
-      n.tl.forEach(l => { g += `<text x="${cx}" y="${ty.toFixed(1)}" font-size="${FS}" font-weight="600" text-anchor="middle" fill="${fg}">${esc(l)}</text>`; ty += LH; });
-      n.sl.forEach(l => { g += `<text x="${cx}" y="${(ty - 2).toFixed(1)}" font-size="${SM}" text-anchor="middle" fill="${fg}" fill-opacity=".82">${esc(l)}</text>`; ty += SH; });
+      n.tl.forEach(l => { g += `<text x="${cx}" y="${ty.toFixed(1)}" font-size="${fit(l, n.w - 14, FS)}" font-weight="600" text-anchor="middle" fill="${fg}">${esc(l)}</text>`; ty += LH; });
+      n.sl.forEach(l => { g += `<text x="${cx}" y="${(ty - 2).toFixed(1)}" font-size="${fit(l, n.w - 14, SM)}" text-anchor="middle" fill="${fg}" fill-opacity=".82">${esc(l)}</text>`; ty += SH; });
     }
     return g;
   }).join('');

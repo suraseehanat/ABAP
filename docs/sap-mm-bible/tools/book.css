@@ -31,7 +31,7 @@ li{margin:.22em 0}.tb{margin:16px 0 22px}
 pre.code{background:var(--tint);padding:14px 16px;overflow-x:auto;border-radius:4px;font-size:13.5px;line-height:1.5}pre.code code{background:none;padding:0;white-space:pre}
 pre.err{background:#b3261e;color:#fff;padding:12px;white-space:pre-wrap}
 .ci{font-size:.72em;line-height:0}.ci a{text-decoration:none}.src{padding-left:2.2em;font-size:15px}.src a{overflow-wrap:anywhere}
-.hit{outline:3px solid #ffb400;outline-offset:4px;border-radius:2px}tr.hit{outline-offset:-3px;background:light-dark(#fff3cf,#4a3b10)}
+.hit{outline:3px solid #ffb400;outline-offset:4px;border-radius:2px}tr.hit{outline:none;background:light-dark(#ffe9a8,#5a4710)}tr.hit td{border-bottom-color:#ffb400;box-shadow:inset 0 2px #ffb400}
 .fig{margin:26px 0 30px}.fig figcaption{font-size:14.5px;color:var(--mut);margin-top:8px;line-height:1.55}.fig figcaption b{color:var(--ink)}
 .sim{white-space:nowrap;border:1px solid var(--line);border-radius:3px;padding:0 6px;font-size:13px}
 .fl .scroll{background:#fff;border:1px solid var(--line);border-radius:4px;padding:14px}.fl svg{display:block;margin:auto;max-width:100%;height:auto;font-family:"Plex Thai",Sarabun,sans-serif}
@@ -60,9 +60,8 @@ pre.err{background:#b3261e;color:#fff;padding:12px;white-space:pre-wrap}
 .sg-over{margin:12px auto 4px;width:fit-content}.sg-dlg{min-width:380px;box-shadow:0 5px 18px #0003;width:fit-content;max-width:100%}.sg-solo .sg-dlg{box-shadow:none}.sg-dt{display:flex;justify-content:space-between;background:#2f5f93;color:#fff;font-weight:700;padding:4px 9px}.sg-dt i{font-style:normal}.sg-db{padding:9px 11px}.sg-dfoot{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;padding:7px 11px;border-top:1px solid var(--g);background:#e6edf4}.sg-dfoot .sg-btn{display:inline-flex;gap:5px;align-items:center}
 .sg-notes{list-style:none;counter-reset:n;padding:0;margin:10px 0 0;font-size:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:7px 28px}.sg-notes li{counter-increment:n;position:relative;padding-left:27px;margin:0;min-height:22px;break-inside:avoid}.sg-notes li::before{content:counter(n);position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:var(--blue);color:var(--bg);display:grid;place-items:center;font:700 11px/1 Arial}
 @media(max-width:1000px){.cover{grid-template-columns:minmax(0,1fr)}.wrap{grid-template-columns:minmax(0,1fr)}.web #tocbtn{display:block}.web .toc{display:none;position:fixed;z-index:4;inset:62px 0 0;height:auto;background:var(--bg);padding:18px max(4vw,16px) 60px}.web .toc.open{display:block}}
-@media(max-width:600px){.tb table{font-size:14px;width:max-content;min-width:100%}.tb td,.tb th{min-width:72px;max-width:15em}.fl svg{max-width:none}}
+@media(max-width:600px){.tb table{font-size:14px;width:max-content;min-width:100%}.tb td,.tb th{min-width:72px;max-width:15em}.fl svg{max-width:none}.idx table{width:100%}.idx td,.idx th{min-width:0;padding-right:8px;font-size:13.5px}}
 .web .sg-f{flex:none}.web .sg-win{min-width:780px}.web .sg-solo .sg-dlg{max-width:none;width:max-content}.web .cover .sg-win{min-width:660px}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .nb{white-space:nowrap}
 @page{size:A4;margin:20mm 19mm 19mm;@bottom-left{content:"SAP MM Material Master";font:8.5pt Sarabun,sans-serif;color:#555}@bottom-right{content:counter(page);font:8.5pt Sarabun,sans-serif;color:#555}}
 @page cover{margin:0;@bottom-left{content:none}@bottom-right{content:none}}

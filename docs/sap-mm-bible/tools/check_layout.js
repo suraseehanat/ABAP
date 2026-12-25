@@ -22,6 +22,11 @@ function audit() {
   }
   for (const s of document.querySelectorAll('main .fl svg')) {
     const width = +s.getAttribute('width');
+    const boxes = [...s.querySelectorAll('rect:not([fill-opacity])')].map(r => r.getBBox()).filter(b => b.height > 30);
+    for (const t of s.querySelectorAll('text')) {   // text wider than the box it stands in
+      const b = t.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2, box = boxes.find(r => b.x >= r.x - 40 && cx > r.x && cx < r.x + r.width && cy > r.y && cy < r.y + r.height);
+      if (box && (b.x < box.x + 2 || b.x + b.width > box.x + box.width - 2)) found.push(`${s.closest('figure').id}: text "${t.textContent}" sticks out of its box by ${Math.ceil(Math.max(box.x - b.x, b.x + b.width - box.x - box.width)) + 2}px (shorten it or raise colW)`);
+    }
     if (width > 880) found.push(`${s.closest("figure").id}: diagram ${width}px wide, text will be tiny in print (max 880)`);
   }
   return found;
