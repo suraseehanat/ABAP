@@ -1,0 +1,18 @@
+title: คู่มือ SAP QM ตรวจรับสินค้า
+subtitle: บททดลองหนึ่งบท ใช้วัดว่าวิธีเขียนของคู่มือ SAP MM ใช้กับโมดูลอื่นได้หรือไม่
+kicker: ฉบับทดลอง
+short: บททดลอง SAP QM ตรวจรับสินค้า
+search: Trial chapter in Thai on SAP QM incoming inspection with QA32, QE51N and QA11.
+edition: ฉบับทดลอง ธันวาคม 2026 · อ้างอิง SAP ECC 6.0 และ SAP S/4HANA (on-premise)
+file: SAP-QM-Trial-Chapter-TH
+parts: []
+cover:
+  tcode: QA11
+  title: Record Usage Decision
+  body:
+    - rows:
+        - [{l: Inspection Lot, v: "10000000123", w: 13}]
+        - [{l: Material, v: TG-LOCK-001, w: 18, ro: true}]
+        - [{l: UD code, v: AR, w: 5, f4: true, d: Accepted with restriction}]
+  status: {k: S, t: "Usage decision for lot 10000000123 is saved"}
+footer: บททดลอง SAP QM
