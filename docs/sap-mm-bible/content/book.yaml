@@ -26,3 +26,4 @@ cover:
     - group: Copy from...
       rows: [[{l: Material, v: "", w: 20, f4: true}]]
   status: {k: S, t: "Material RM-STEEL-001 created"}
+footer: SAP MM Material Master

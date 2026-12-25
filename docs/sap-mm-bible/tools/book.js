@@ -5,7 +5,7 @@
   toc.onclick = e => { if (e.target.closest('a')) { toc.classList.remove('open'); btn.setAttribute('aria-expanded', false); } };
   const spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { links.forEach(a => a.classList.toggle('on', a.hash === '#' + (e.target.id))); links.find(a => a.classList.contains('on'))?.scrollIntoView({ block: 'nearest' }); } }, { rootMargin: '-12% 0px -80% 0px' });
   document.querySelectorAll('main h2[id], main .ch').forEach(e => spy.observe(e));
-  const blocks = secs.flatMap(s => { let cur = s.id; return [...s.children].map(el => { if (el.matches('h2[id]')) cur = el.id; return { el, id: cur, t: el.textContent.toLowerCase() }; }); });
+  const blocks = secs.flatMap(s => { let cur = s.id; return [...s.children].flatMap(el => { if (el.matches('h2[id]')) cur = el.id; const id = cur, parts = el.matches('.tb,ul,ol') ? [...el.querySelectorAll('tr,li')] : [el]; return parts.map(x => ({ el: x, id, t: x.textContent.toLowerCase() })); }); });
   let found = [], at = -1;
   const run = () => {
     const v = q.value.trim().toLowerCase(); document.querySelectorAll('.hit').forEach(e => e.classList.remove('hit')); found = []; at = -1;

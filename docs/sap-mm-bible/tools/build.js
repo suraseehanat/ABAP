@@ -57,7 +57,7 @@ for (const f of files) {
 }
 if (cited.length) {
   heads.push({ lv: 1, id: 'sources', text: 'แหล่งอ้างอิง', no: '' });
-  html += `<section class="ch" id="sources"><h1><span class="cn">ท้ายเล่ม</span>แหล่งอ้างอิง</h1><ol class="src">${cited.map(k => `<li id="src-${k}">${esc(sources[k].title)}${sources[k].via ? ` <em>(${esc(sources[k].via)})</em>` : ''}${sources[k].url ? `<br><a href="${esc(sources[k].url)}">${esc(sources[k].url)}</a>` : ''}</li>`).join('')}</ol></section>`;
+  html += `<section class="ch" id="sources"><h1><span class="cn">ท้ายเล่ม</span>แหล่งอ้างอิง</h1><ol class="src">${cited.map(k => `<li id="src-${k}">${esc(sources[k].title)}${sources[k].via ? ` <em>(${esc(sources[k].via)})</em>` : ''}${sources[k].url ? `<br><a class="full" href="${esc(sources[k].url)}">${esc(sources[k].url)}</a>` : ''}</li>`).join('')}</ol></section>`;
 }
 if (problems.length) console.error('PROBLEMS\n' + problems.map(p => '  ' + p).join('\n'));
 if (has('--check')) { console.log(JSON.stringify({ files: files.length, headings: heads.length, cited: cited.length, problems: problems.length })); process.exit(problems.length ? 1 : 0); }
@@ -66,14 +66,16 @@ const fonts = [['sarabun', 'thai', 400], ['sarabun', 'latin', 400], ['sarabun', 
 const css = fs.readFileSync(path.join(__dirname, 'book.css'), 'utf8'), js = fs.readFileSync(path.join(__dirname, 'book.js'), 'utf8');
 const toc = pages => `<nav class="toc" id="toc" aria-label="สารบัญ"><h2 class="th">สารบัญ</h2>${heads.map(h => h.lv === 0 ? `<p class="tp"><a href="#${h.id}">${esc(h.text)}</a></p>` : `<a class="t${h.lv}" href="#${h.id}"><span class="tn">${esc(h.no)}</span><span class="tt">${esc(h.text)}</span>${pages ? `<span class="pg">${pages[h.id] ?? ''}</span>` : ''}</a>`).join('')}</nav>`;
 const cover = () => { ch = { file: 'book.yaml', no: '0' }; return `<header class="cover"><div class="ct"><p class="k">${esc(book.kicker)}</p><h1>${esc(book.title)}</h1><p class="s">${esc(book.subtitle)}</p></div><div class="cv">${sapgui({ ...book.cover, caption: '-' }, { no: '0-0', inline }).replace(/<figcaption>.*?<\/figcaption>/s, '')}</div><p class="cf">${esc(book.edition)}</p></header>`; };
-const page = (print, pages) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(book.short)}</title><meta name="claude:search" content="${esc(book.search)}"><style>${fonts}\n${css}</style></head><body class="${print ? 'print' : 'web'}">${cover()}${print ? '' : '<div class="bar"><button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">สารบัญ</button><input id="q" type="search" placeholder="ค้นหาในเล่ม เช่น MRP type, MBEW, ปิดงวด" aria-label="ค้นหาในเล่ม"><output id="hits"></output></div>'}<div class="wrap">${toc(pages)}<main>${html}</main></div>${print ? '' : `<script>${js}</script>`}</body></html>`;
+// paper: keep the link but print only host and last path part
+const shortLinks = h => h.replace(/(<a class="full" href="[^"]*">)https?:\/\/(?:www\.)?([^/<]+)\/[^<]*\/([^/<]+)<\/a>/g, '$1$2/…/$3</a>');
+const page = (print, pages) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(book.short)}</title><meta name="claude:search" content="${esc(book.search)}"><style>${fonts}\n${css}</style></head><body class="${print ? 'print' : 'web'}">${cover()}${print ? '' : '<div class="bar"><button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">สารบัญ</button><input id="q" type="search" placeholder="ค้นหาในเล่ม เช่น MRP type, MBEW, ปิดงวด" aria-label="ค้นหาในเล่ม"><output id="hits"></output></div>'}<div class="wrap">${toc(pages)}<main>${print ? shortLinks(html) : html}</main></div>${print ? '' : `<script>${js}</script>`}</body></html>`;
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), page(false));
 (async () => {
   if (!has('--no-pdf')) {
     const { chromium } = require('playwright'), tmp = path.join(OUT, '.print.html'), pdf = path.join(OUT, (book.file || 'book') + '.pdf');
     const b = await chromium.launch(), p = await b.newPage();
-    const opt = { path: pdf, format: 'A4', printBackground: true, displayHeaderFooter: true, outline: true, tagged: true, margin: { top: '20mm', bottom: '19mm', left: '19mm', right: '19mm' }, headerTemplate: '<span></span>', footerTemplate: `<div style="width:100%;font:8px sans-serif;color:#555;padding:0 19mm;display:flex;justify-content:space-between"><span>${esc(book.short)}</span><span class="pageNumber"></span></div>` };
+    const opt = { path: pdf, format: 'A4', printBackground: true, displayHeaderFooter: true, outline: true, tagged: true, margin: { top: '20mm', bottom: '19mm', left: '19mm', right: '19mm' }, headerTemplate: '<span></span>', footerTemplate: `<div style="width:100%;font:8px sans-serif;color:#555;padding:0 19mm;display:flex;justify-content:space-between"><span>${esc(book.footer || book.short)}</span><span class="pageNumber"></span></div>` };
     const render = async pages => { fs.writeFileSync(tmp, page(true, pages)); await p.goto('file://' + tmp); await p.evaluate(() => document.fonts.ready); await p.pdf(opt); };
     await render({});
     const map = () => JSON.parse(require('child_process').execFileSync('python3', [path.join(__dirname, 'dests.py'), pdf], { maxBuffer: 1 << 26 }));
