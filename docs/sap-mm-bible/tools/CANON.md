@@ -73,7 +73,7 @@ PR 10000123 · PO 4500001234 · Material document 5000005678 · Invoice 51056012
 5 MM01 ทีละขั้น · 6 Basic Data, Classification, Additional Data · 7 Purchasing · 8 MRP, Forecasting, Work Scheduling · 9 Sales · 10 Plant Data/Storage, Warehouse, Quality · 11 Accounting, Costing · 12 สูตรสำเร็จตาม Material Type
 13 MM02 · 14 MM03 และรายงาน · 15 วงจรชีวิตและงานปิดงวด
 16 Procure-to-Pay · 17 Inventory Management · 18 FI/CO · 19 PP และ MRP · 20 SD · 21 QM, PM, EWM, Batch, Serial, PS
-22 ตารางและความสัมพันธ์ · 23 Customizing · 24 ABAP, BAPI, งานจำนวนมาก · 25 สิทธิ์ · 26 แก้ปัญหา · 27 Data governance
+22 ตารางและความสัมพันธ์ · 23 Customizing · 24 ABAP, BAPI, งานจำนวนมาก · 25 สิทธิ์ · 26 แก้ปัญหา · 27 Data governance · 28 งานเดียวกันบน Fiori
 ภาคผนวก A T-code · B พจนานุกรมฟิลด์ · C Movement type · D อภิธานศัพท์ · E แบบฝึกหัด
 
 ## ข้อเท็จจริงที่ต้องพูดตรงกันทุกบท

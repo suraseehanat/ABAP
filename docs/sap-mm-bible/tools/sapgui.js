@@ -68,4 +68,4 @@ ${status(s.status, s.sys)}</div>` : `<div class="sg-solo">${dialog(s.dialog)}</d
   const notes = s.notes ? `<ol class="sg-notes">${s.notes.map(n => `<li>${fig.inline(n)}</li>`).join('')}</ol>` : '';
   return `<figure class="fig sg" id="fig-${fig.no}"><div class="scroll" tabindex="0" role="group" aria-label="${esc('หน้าจอจำลอง: ' + (s.title || s.dialog.title))}">${win}</div><figcaption><b>รูปที่ ${fig.no}</b> ${fig.inline(s.caption || s.title || s.dialog.title)} <span class="sim">หน้าจอจำลอง</span></figcaption>${notes}</figure>`;
 };
-module.exports.esc = esc;
+module.exports.esc = esc; module.exports.mark = mark;

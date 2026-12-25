@@ -31,3 +31,4 @@ ds-tcode-mm13: {title: "ABAP Repository: transaction MM13 Activate Planned Chang
 ds-tcode-mm18: {title: "ABAP Repository: transaction MM18 Activate Planned Changes (SAPMM03M screen 60, M_MATE_STA ACTVT 02)", url: "https://www.sapdatasheet.org/abap/tran/mm18.html", via: sapdatasheet.org}
 help-1a2bbf53: {title: "SAP Help, ERP Inventory Management (MM-IM): Authorizations", url: "https://help.sap.com/docs/SAP_ERP/38b3b859b68e464c90164894f04503e9/1a2bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
 ds-t001l: {title: "ABAP Dictionary: T001L (Storage Locations)", url: "https://www.sapdatasheet.org/abap/tabl/t001l.html", via: sapdatasheet.org}
+help-6a779d9b: {title: "SAP Help, S/4HANA: No Or Too Little Data Is Shown in the App", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/6a779d9b8bb642d3aa55a58b0dcdafe1.html", via: sap-docs MCP}

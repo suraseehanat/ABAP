@@ -56,6 +56,36 @@ notes: ["คำอธิบายเลข 1", "คำอธิบายเล�
 - มีแต่ popup ก็ใส่เฉพาะ `caption` กับ `dialog`
 - ค่าที่มี `:` `#` `{` `[` หรือเลขขึ้นต้นด้วย 0 ต้องครอบด้วย "..."
 
+## หน้าจอ Fiori จำลอง
+```fiori
+id: product-page               # ชื่อรูป ไม่บังคับ ใช้ลิงก์จากบทไหนก็ได้ด้วย [](#fig:product-page) ระบบเติมคำว่า รูปที่ N-N ให้
+caption: คำบรรยายรูป (จำเป็น)
+app: Manage Product Master Data   # ชื่อบนแถบบนสุด เลขกำกับของแถบนี้: homeN, appN, findN, bellN, userN
+spaces: [My Home, Purchasing]     # เฉพาะหน้าแรก, space: แท็บที่เลือก, spaceN
+variant: {t: Standard, n: 1}      # หน้ารายการ
+filters: [{l: Editing Status, v: All, sel: true}]    # มีปุ่ม Go กับ Adapt Filters ให้เอง เปลี่ยนได้ด้วย filterActions
+header: {title: ..., sub: ..., image: true, status: {t: Draft, k: W}, actions: [Check, {t: Edit, n: 2}], facts: [{l: Product Type, v: ROH, k: S}]}
+tabs: [General Information, {t: Plants, n: 3}]
+active: 1
+body:
+  - section: MRP Data             # หัวข้อ แล้วตามด้วยเนื้อหาอย่างน้อยหนึ่งอย่าง: form, table, chart, text, items, tiles, cols2, body
+    group: ชื่อกลุ่มในกรอบ
+    form: [{l: MRP Type, v: PD, vh: true, w: 6, d: MRP}]
+    cols: 3                       # จำนวนช่องต่อแถว
+  - table: {title: "Plants (2)", actions: [Create, {icon: gear}, {icon: sheet}], sel: true, nav: true, cols: [Plant, {h: Stock, r: true}], rows: [[{v: Rayong Plant, s: "1000", link: true}, "250"], {c: [...], on: true, n: 4}]}
+  - chart: {title: ..., points: [["12.2026", 1500]], line: 500, lineLabel: Safety stock, unit: KG}   # curve: true = กราฟเส้น (ค่าตั้งต้นเป็นแท่ง)
+  - strip: {k: W, t: ข้อความในแถบ}
+  - tiles: [{t: ชื่อแอป, s: คำรอง, num: 8, unit: Products}]
+dialog: {title: ..., body: [...], buttons: [{t: OK, e: true}, Cancel]}     # มีแต่ dialog ก็ได้ ไม่ต้องใส่ app
+popover: {title: Messages, body: [{items: [{k: E, t: ข้อความ, s: ช่องที่ผิด}]}], buttons: [Close]}
+footer: {left: [{t: "1", k: E, line: true}], t: Draft updated, buttons: [{t: Save, e: true}, Discard Draft]}
+notes: ["คำอธิบายเลข 1"]
+```
+- field: `l` ป้าย, `v` ค่า, `w` ความกว้าง, `vh` ปุ่มค้นหา, `sel` รายการให้เลือก, `date` ปฏิทิน, `req` ดอกจัน, `ro` อ่านอย่างเดียว, `cb` ช่องติ๊ก, `d` คำอธิบาย, `hot` เน้น, `err` ข้อความใต้ช่องที่ผิด, `n` เลขกำกับ
+- cell ในตาราง: ข้อความ หรือ `{v, s: บรรทัดรอง, k: S/W/E/I สีสถานะ, link: true, n}` หรือ `{in: ค่า, w, vh}` ช่องกรอก หรือ `{bar: [{w: 40, k: S}, {w: 60, k: E}]}` แถบสี (w เป็น %) หรือ `{b: ชื่อปุ่ม, n}` ปุ่มในแถว
+- เลขกำกับทุกเลขต้องมีในรูปครั้งเดียว และจำนวนต้องตรงกับ notes ระบบตรวจให้ · ค่าอย่าง "02.2026" หรือ "1000" ต้องครอบด้วย "..."
+- ชื่อปุ่ม แท็บ คอลัมน์ ใช้คำจริงจากเอกสารเท่านั้น ถ้าเอกสารไม่บอก ให้เว้นไว้ ไม่ต้องเดา
+
 ## แผนภาพ
 ```flow
 caption: คำบรรยาย (จำเป็น)

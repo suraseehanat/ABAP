@@ -518,7 +518,7 @@ edges:
 :::
 
 ::: s4 ช่องเดียวกันแต่ Fiori ใช้คนละชื่อ
-ใน S/4HANA จอ SAP GUI ยังใช้ชื่อเดิม แต่แอป Fiori เรียก Material ว่า Product หัวแอปจึงแสดง Product type, Product group, Base unit of measure, GTIN และ GTIN category [@help-3643f856] ซึ่งตรงกับ Material Type, Material Group, Base Unit of Measure, EAN/UPC และ EAN Category บนจอ GUI ทั้งสองฝั่งใช้ฟิลด์เดียวกันใน `MARA` แก้จากฝั่งไหนก็เห็นเหมือนกัน ถ้าบริษัทมีผู้ใช้ทั้งสองแบบ ให้ใส่ชื่อคู่กันไว้ในคู่มือ
+ใน S/4HANA จอ SAP GUI ยังใช้ชื่อเดิม แต่แอป Fiori เรียก Material ว่า Product หัวแอปจึงแสดง Product type, Product group, Base unit of measure, GTIN และ GTIN category [@help-3643f856] ซึ่งตรงกับ Material Type, Material Group, Base Unit of Measure, EAN/UPC และ EAN Category บนจอ GUI ทั้งสองฝั่งใช้ฟิลด์เดียวกันใน `MARA` แก้จากฝั่งไหนก็เห็นเหมือนกัน ถ้าบริษัทมีผู้ใช้ทั้งสองแบบ ให้ใส่ชื่อคู่กันไว้ในคู่มือ ภาพจอของแอปอยู่ในบทที่ 28
 :::
 
 ## ข้อความยาว

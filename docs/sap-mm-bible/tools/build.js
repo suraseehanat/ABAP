@@ -1,7 +1,7 @@
 // node build.js [--only 03,04] [--no-pdf] [--draft] [--check]   content/*.md -> dist/index.html + dist/*.pdf
 const fs = require('fs'), path = require('path'), yaml = require('js-yaml');
 const MD = require('markdown-it'), attrs = require('markdown-it-attrs'), container = require('markdown-it-container');
-const sapgui = require('./sapgui'), flow = require('./flow'), { esc } = sapgui, { nb } = require('./thai');
+const sapgui = require('./sapgui'), fiori = require('./fiori'), flow = require('./flow'), { esc } = sapgui, { nb } = require('./thai');
 const MarkdownIt = MD.default || MD, attrsP = attrs.default || attrs, containerP = container.default || container;
 const ROOT = path.join(__dirname, '..'), CONTENT = path.join(ROOT, 'content');
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] || ''; }, has = k => process.argv.includes(k);
@@ -25,12 +25,14 @@ md.renderer.rules.cite = (t, i) => '<sup class="ci">[' + t[i].meta.map(k => {
   if (!cited.includes(k)) cited.push(k); return `<a href="#src-${k}">${cited.indexOf(k) + 1}</a>`;
 }).join(',') + ']</sup>';
 md.renderer.rules.text = (t, i) => nb(t[i + 1]?.type === 'cite' ? t[i].content.replace(/ $/, '\u00a0') : t[i].content);   // a source number stays with its sentence
-const inline = s => md.renderInline(String(s));
+const inline = s => md.renderInline(String(s)), FIG = { sapgui, fiori, flow };
+// a figure with "id: name" can be linked from any chapter: [](#fig:name) prints as "รูปที่ 28-3"
+const figName = {}, figLinks = h => h.replace(/<a href="#fig:([\w-]+)">.*?<\/a>/g, (_, k) => { if (!figName[k]) { problems.push(`unknown figure name #fig:${k}`); return '?'; } return `<a class="nb" href="#fig-${figName[k]}">รูปที่ ${figName[k]}</a>`; });
 md.renderer.rules.fence = (t, i) => {
   const lang = t[i].info.trim().split(/\s+/)[0], src = t[i].content;
-  if (lang === 'sapgui' || lang === 'flow') {
+  if (FIG[lang]) {
     const line = (t[i].map?.[0] ?? 0) + 1, fig = { no: `${ch.no}-${++figN}`, inline, warn: m => problems.push(`${ch.file}:${line}: ${lang} ${m}`) };
-    try { return (lang === 'flow' ? flow : sapgui)(yaml.load(src), fig); }
+    try { return FIG[lang](yaml.load(src), fig); }
     catch (e) { problems.push(`${ch.file}:${(t[i].map?.[0] ?? 0) + 1}: ${lang} ${e.message.split('\n')[0]}`); return `<pre class="err">${esc(e.message)}</pre>`; }
   }
   if (lang === 'index') return `<!--index:${src.trim()}-->`;   // filled in when all chapters are rendered
@@ -74,6 +76,10 @@ md.renderer.rules.heading_close = (t, i) => { inHead = false; return `</${t[i].t
 const files = fs.readdirSync(CONTENT).filter(f => /^\d\d.*\.md$/.test(f)).sort();
 let html = '';
 for (const f of files) {
+  const no = +f.slice(0, 2) >= 80 ? String.fromCharCode(65 + +f.slice(0, 2) - 80) : String(+f.slice(0, 2)); let n = 0;
+  for (const m of fs.readFileSync(path.join(CONTENT, f), 'utf8').matchAll(/^```(\w+)[^\n]*\n([\s\S]*?)^```/gm)) if (FIG[m[1]]) { n++; const id = /^id: *([\w-]+)/m.exec(m[2]); if (id) { if (figName[id[1]]) problems.push(`${f}: figure name ${id[1]} is used twice`); figName[id[1]] = `${no}-${n}`; } }
+}
+for (const f of files) {
   const raw = fs.readFileSync(path.join(CONTENT, f), 'utf8'), ap = +f.slice(0, 2) >= 80;
   const no = ap ? String.fromCharCode(65 + +f.slice(0, 2) - 80) : String(+f.slice(0, 2));
   ch = { file: f, no, id: `ch-${no.toLowerCase()}`, label: ap ? `ภาคผนวก ${no}` : no === '0' ? 'ก่อนเริ่ม' : `บทที่ ${no}` };
@@ -83,7 +89,7 @@ for (const f of files) {
   if (part) { heads.push({ lv: 0, id: `p-${part.start}`, text: part.title }); html += `<section class="part" id="p-${part.start}"><p>${esc(part.title)}</p><span>${esc(part.sub || '')}</span></section>`; }
   html += `<section class="ch" id="${ch.id}" style="page:${ch.id}">${md.render(raw)}</section>\n`;
 }
-html = html.replace(/<!--index:(\w+)-->/g, (_, k) => index(k));
+html = figLinks(html.replace(/<!--index:(\w+)-->/g, (_, k) => index(k)));
 if (cited.length) {
   heads.push({ lv: 1, id: 'sources', text: 'แหล่งอ้างอิง', no: '' });
   html += `<section class="ch" id="sources" style="page:sources"><h1><span class="cn">ท้ายเล่ม</span>แหล่งอ้างอิง</h1><ol class="src">${cited.map(k => `<li id="src-${k}">${esc(sources[k].title)}${sources[k].via ? ` <em>(${esc(sources[k].via)})</em>` : ''}${sources[k].url ? `<br><a class="full" href="${esc(sources[k].url)}">${esc(sources[k].url)}</a>` : ''}</li>`).join('')}</ol></section>`;

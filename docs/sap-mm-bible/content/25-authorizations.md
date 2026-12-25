@@ -324,7 +324,7 @@ notes:
 ระบบตรวจ S_TABU_DIS ตามกลุ่มของตารางก่อน แล้วจึงดู S_TABU_NAM ตามชื่อตารางเมื่อข้อแรกไม่ผ่าน [@help-6970fb31] ถ้าให้สิทธิ์ทั้งกลุ่มไปแล้ว การจำกัดชื่อตารางจึงไม่มีผล กลุ่มของแต่ละตารางดูที่ `TDDAT-CCLASS`
 
 ::: s4 แอป Fiori และ CDS view
-แอปอ่านข้อมูลผ่าน CDS view ที่มี access control ของตัวเอง I_Product ตรวจ M_MATE_MAN, M_MATE_MAT, M_MATE_MAR และ M_MATE_WGR ส่วน I_ProductSalesDelivery เพิ่ม M_MATE_STA กับ M_MATE_VKO [@help-55511b38] ถ้าขาดตัวใดตัวหนึ่ง แอปจะแสดงรายการว่างหรือไม่ครบโดยไม่ขึ้นข้อความ role ที่เคยใช้กับ SAP GUI ได้จึงอาจใช้กับแอปแล้วไม่เห็นข้อมูล
+แอปอ่านข้อมูลผ่าน CDS view ที่มี access control ของตัวเอง I_Product ตรวจ M_MATE_MAN, M_MATE_MAT, M_MATE_MAR และ M_MATE_WGR ส่วน I_ProductSalesDelivery เพิ่ม M_MATE_STA กับ M_MATE_VKO [@help-55511b38] ถ้าขาดตัวใดตัวหนึ่ง แอปจะแสดงรายการว่างหรือไม่ครบโดยไม่ขึ้นข้อความ role ที่เคยใช้กับ SAP GUI ได้จึงอาจใช้กับแอปแล้วไม่เห็นข้อมูล อาการอื่นของแอปและวิธีไล่ดูอยู่ในบทที่ 28
 
 แอป mass maintenance ตรวจ MDC_MASSBS เพิ่มจาก M_MATE_MAR, M_MATE_MAT และ M_MATE_WGR [@help-7cb288a7]
 
@@ -398,6 +398,10 @@ notes:
 ### ขั้นที่สอง: trace
 
 ถ้า SU53 ยังไม่บอกสาเหตุ หรือเป็น job กับ interface ที่ไม่มีคนนั่งหน้าจอ ให้ใช้ `STAUTHTRACE` ซึ่งบันทึกการตรวจสิทธิ์ทุกครั้งของผู้ใช้คนหนึ่ง เป็น system trace แบบเดียวกับ `ST01` แต่ดูเฉพาะเรื่องสิทธิ์ [@help-927ac87d]
+
+ถ้าแอป Fiori แสดงข้อมูลไม่ครบ trace อาจขึ้นว่าผ่านทุกบรรทัด ทั้งที่ CDS view ตัดแถวที่ผู้ใช้ไม่มีสิทธิ์ออกไปแล้ว กรณีนี้ให้ตรวจด้วย `SACM` แทน [@help-6a779d9b]
+
+ขั้นตอนของ `STAUTHTRACE` มีดังนี้
 
 1. ใส่ชื่อผู้ใช้ใน Trace Only for User แล้วกด Activate Trace
 2. ให้ผู้ใช้ทำขั้นตอนที่ติดซ้ำ บน application server เดียวกับคุณ

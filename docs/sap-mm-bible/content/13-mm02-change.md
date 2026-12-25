@@ -19,7 +19,7 @@ MM02 ใช้แก้ข้อมูลที่มีอยู่แล้ว
 
 ## เดินจอ MM02
 
-พิมพ์ `MM02` แล้วกด Enter หรือเปิดเมนู Material Master แล้วเลือก Material > Change > Immediately จอแรกไม่ถาม Industry Sector กับ Material Type เพราะกำหนดไว้แล้วตั้งแต่ตอนสร้าง ใส่เลขวัสดุแล้วกด Enter ระบบเปิดจอ Select View(s) ให้ติ๊ก view ที่จะแก้ กด Enter อีกครั้งจึงถึงจอ Organizational Levels ให้ใส่ Plant แล้วกด Enter เข้าจอข้อมูล [@help-2bc1b953]
+พิมพ์ `MM02` แล้วกด Enter หรือเปิดเมนู Material Master แล้วเลือก Material > Change > Immediately จอแรกไม่ถาม Industry Sector กับ Material Type เพราะกำหนดไว้แล้วตั้งแต่ตอนสร้าง ใส่เลขวัสดุแล้วกด Enter ระบบเปิดจอ Select View(s) ให้ติ๊ก view ที่จะแก้ กด Enter อีกครั้งจึงถึงจอ Organizational Levels ให้ใส่ Plant แล้วกด Enter เข้าจอข้อมูล [@help-2bc1b953] บน Fiori ให้ค้นวัสดุจากหน้ารายการแทน ([](#fig:fiori-list))
 
 ```sapgui
 caption: หน้าแรกของ MM02 ใส่เลขวัสดุแล้วเลือก view เหมือน MM01
@@ -501,7 +501,7 @@ edges:
 ใน `SE16N` ให้เริ่มที่ `CDHDR` ใส่ `CDHDR-OBJECTCLAS` = MATERIAL กับช่วงวันที่ แล้วนำเลขใน `CDHDR-CHANGENR` ไปค้นต่อใน `CDPOS` อย่าค้น `CDPOS` ด้วยชื่อฟิลด์ (`CDPOS-FNAME`) อย่างเดียว เพราะตารางนี้ใหญ่มาก และใน ECC เป็น cluster table ถ้าไม่ใส่ key ระบบจะค้นช้าจนหมดเวลา (timeout) ส่วนแผนที่ตั้งไว้ล่วงหน้าเก็บแยกที่ `PCDHDR` กับ `PCDPOS` [@help-3363506297]
 
 ::: s4 ช่อง T-code ใน S/4HANA มีค่าใหม่
-ถ้าแก้จาก Fiori ช่องนี้จะขึ้น MM02 (F1602) ถ้ามาจากระบบอื่นผ่าน OData จะขึ้น MM01/02 (ODATAV2) หรือ (ODATAV4) และถ้ามาจาก migration จะขึ้น MM02 (MIG) [@help-4715c453] รายงานตรวจสอบที่กรองแค่คำว่า MM02 จะไม่เห็นรายการเหล่านี้
+ถ้าแก้จากแอป Fiori (บทที่ 28) ช่องนี้จะขึ้น MM02 (F1602) ถ้ามาจากระบบอื่นผ่าน OData จะขึ้น MM01/02 (ODATAV2) หรือ (ODATAV4) และถ้ามาจาก migration จะขึ้น MM02 (MIG) [@help-4715c453] รายงานตรวจสอบที่กรองแค่คำว่า MM02 จะไม่เห็นรายการเหล่านี้
 :::
 
 ## ใครกำลังเปิดอยู่: lock และ SM12

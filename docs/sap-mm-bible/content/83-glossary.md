@@ -226,7 +226,9 @@
 | 40-character material number | เลขวัสดุยาวได้ถึง 40 ตัว ต้องเปิดใช้ก่อน ระบบรอบข้างที่รับแค่ 18 ตัวต้องแก้ | `MARA-MATNR` | บทที่ 3 |
 | Business Partner | ผู้ขายและลูกค้าเปิดที่จอเดียวกัน แทน vendor master กับ customer master | `BP` | บทที่ 16 |
 | CDS view | มุมมองข้อมูลที่ SAP เตรียมไว้ให้โปรแกรมอ่านแทนการอ่านตารางโดยตรง เช่น I_Product | I_Product | บทที่ 22 |
-| Fiori app | จอบนเบราว์เซอร์ เช่น Manage Product Master Data ใช้ข้อมูลชุดเดียวกับ `MM02` | Launchpad | ภาคผนวก A |
+| Draft | ร่างที่แอป Fiori เก็บให้ระหว่างกรอก ยังไม่เข้าตารางจริงจนกว่าจะกด Save | แอป Manage Product Master Data | บทที่ 28 |
+| Fiori app | จอบนเบราว์เซอร์ เช่น Manage Product Master Data ใช้ข้อมูลชุดเดียวกับ `MM02` | Launchpad | บทที่ 28, ภาคผนวก A |
+| Launchpad | หน้าแรกของ Fiori รวมแผ่นชื่อแอป (tile) ที่ role ของคุณเปิดได้ | `/UI2/FLP` | บทที่ 28 |
 | MATDOC | ตารางเดียวที่เก็บทุกการเคลื่อนไหวของวัสดุ ยอดสต็อกคำนวณจากที่นี่ | MATDOC | บทที่ 22 |
 | Material Ledger | ส่วนที่เก็บมูลค่าของวัสดุได้หลายสกุลเงิน ใน S/4HANA เปิดใช้เสมอ | `CKM3N` | บทที่ 18 |
 | Migration Cockpit | เครื่องมือโหลดวัสดุจำนวนมากตอนขึ้นระบบ ใช้แทน LSMW | แอป Migrate Your Data | บทที่ 24 |
@@ -243,6 +245,7 @@
 |---|---|---|
 | Purchase requisition กับ purchase order | PR เป็นคำขอภายใน ลบได้โดยไม่กระทบใคร ส่วน PO ส่งให้ผู้ขายแล้ว ถ้าจะยกเลิกต้องแจ้งผู้ขาย | บทที่ 16 |
 | Info record กับ source list | Info record บอกว่าซื้อเท่าไร source list บอกว่าซื้อจากใครได้ในช่วงไหน [@help-4b7fb653, @help-757fb653] | บทที่ 7 |
+| Apply กับ Save ในแอป Fiori | Apply เก็บหน้าย่อยลงร่าง Save ที่หน้าหลักจึงบันทึกลงระบบ | บทที่ 28 |
 | Reservation กับ requirement | Requirement คือความต้องการทุกชนิดที่ MRP เห็น reservation คือชนิดที่มีเอกสารให้คลังเบิกตามได้ | บทที่ 17 |
 | Planned order กับ production order | Planned order เป็นข้อเสนอของ MRP ซึ่งอาจเปลี่ยนหรือหายไปในรอบหน้า ส่วน production order เป็นใบสั่งจริงที่คนเปิด เบิกของและเก็บต้นทุนได้ | บทที่ 19 |
 | Valuation class กับ account category reference | Valuation class กรอกที่วัสดุและใช้หาบัญชี ส่วน account category reference ตั้งที่ Material Type เพื่อกำหนดว่าเลือก valuation class ไหนได้ [@help-28eb4596] | บทที่ 11 |
