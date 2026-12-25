@@ -276,7 +276,7 @@ notes:
 | Overdeliv. Tolerance | `T405-UEBTO` | DEC 3,1 | รับเกินได้กี่เปอร์เซ็นต์ | ถ้าเกินกว่านี้ `MIGO` ไม่ให้บันทึก |
 | Unltd Overdelivery | `T405-UEBTK` | CHAR 1 | รับเกินได้ไม่จำกัด | X = ไม่ตรวจยอดเกิน |
 | Min. Del. Qty in % | `T405-WEPRZ` | DEC 3,1 | ต้องส่งอย่างน้อยกี่เปอร์เซ็นต์ ระบบจึงนับคะแนนการส่งตรงเวลา | ใช้ให้คะแนนผู้ขาย (vendor evaluation) |
-| StdValueDelivDateVar | `T405-WELFZ` | NUMC 3 | ส่งคลาดเคลื่อนกี่วันจึงนับเป็น 100% | ใช้ให้คะแนนผู้ขาย (vendor evaluation) |
+| StdValueDelivDateVar | `T405-WELFZ` | NUMC 3 | ส่งคลาดกี่วันจึงนับว่าคลาด 100% | ใช้ให้คะแนนผู้ขาย (vendor evaluation) |
 | Shipping Instr. | `T405-EVERS` | CHAR 2 | คำสั่งเรื่องบรรจุและขนส่ง | พิมพ์ใน PO |
 | Acknowledgment Reqd | `T405-KZABS` | CHAR 1 | ผู้ขายต้องส่งใบตอบรับ PO | X = ต้องส่ง |
 | Post to insp. stock | `MARC-INSMK` | CHAR 1 | รับของเข้าเป็นสต็อกรอตรวจ (quality inspection) | เป็นค่าตั้งต้นในบรรทัด PO |
