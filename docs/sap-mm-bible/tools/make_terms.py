@@ -7,6 +7,7 @@ H = os.path.dirname(os.path.abspath(__file__))
 codes = set()
 for f in glob.glob(H + "/../content/[0-9]*.md"): codes |= set(re.findall(r"`(?:/n)?([A-Z0-9][A-Z0-9_#+ ]{1,29})`", open(f, encoding="utf-8").read()))
 SKIP = {"RM01", "PR00", "PSTAT"}   # sample storage location, condition type and field name that are also T-codes or structures
+for f in glob.glob(H + "/../content/[0-9]*.md"): codes |= set(re.findall(r"`(?:/n)?([A-Z]{1,2}[-.][A-Z0-9]{1,3})`", open(f, encoding="utf-8").read()))   # F-28, F.13, V.23, MC.9
 out = {"tcode": {}, "table": {}, "msg": {}}
 msgs = {c for c in codes if re.fullmatch(r"[A-Z0-9#+]{1,4} \d{3}", c)}; rest = sorted(c for c in codes - msgs if " " not in c)
 title = lambda kind, c: sapds.page(kind, c)[0]
