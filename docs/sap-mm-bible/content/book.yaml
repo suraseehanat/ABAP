@@ -1,0 +1,28 @@
+title: คัมภีร์ SAP MM Material Master
+subtitle: MM01 · MM02 · MM03 บน SAP GUI ตั้งแต่หน้าจอ กระบวนการธุรกิจ ตาราง ไปจนถึงโมดูลที่ทำงานต่อ
+kicker: คู่มือภาคสนามสำหรับ Key User, Consultant และ ABAP Developer
+short: คัมภีร์ SAP MM Material Master
+search: Thai-language handbook for SAP MM material master, covering transactions MM01, MM02 and MM03 on SAP GUI with simulated screens, business process flows, database tables and the modules that follow. It has a table of contents and in-page search. Also known as an SAP MM bible or training manual.
+edition: ฉบับธันวาคม 2026 · อ้างอิง SAP ECC 6.0 และ SAP S/4HANA (on-premise)
+file: SAP-MM-Material-Master-Bible-TH
+parts:
+  - {start: "01", title: "ภาค 1 ปูพื้น", sub: "Material Master คืออะไร อยู่ตรงไหนในธุรกิจ และข้อมูลแต่ละก้อนเป็นของใคร"}
+  - {start: "05", title: "ภาค 2 MM01 ทีละหน้าจอ", sub: "เดินทุก view พร้อมช่องที่ต้องกรอก ผลที่ตามมา และฟิลด์ในตาราง"}
+  - {start: "13", title: "ภาค 3 MM02, MM03 และวงจรชีวิต", sub: "แก้ ดู ตรวจ เลิกใช้ และงานปิดงวด"}
+  - {start: "16", title: "ภาค 4 กระบวนการและโมดูลต่อเนื่อง", sub: "จากวันที่กด Save ใน MM01 ข้อมูลเดินทางไปที่ไหนบ้าง"}
+  - {start: "22", title: "ภาค 5 เบื้องหลังระบบ", sub: "ตาราง customizing ABAP สิทธิ์ การแก้ปัญหา และการดูแลข้อมูล"}
+  - {start: "80", title: "ภาคผนวก", sub: "ของที่ต้องเปิดหาบ่อย"}
+cover:
+  tcode: MM01
+  title: Create Material (Initial Screen)
+  apptb: ["Select View(s)", "Organizational Levels", "Data"]
+  body:
+    - rows:
+        - [{l: Material, v: RM-STEEL-001, w: 20}]
+        - [{l: Industry Sector, v: M  Mechanical Engineering, w: 28, f4: true}]
+        - [{l: Material type, v: ROH  Raw materials, w: 28, f4: true}]
+    - group: Change Number
+      rows: [[{l: Change Number, v: "", w: 14}]]
+    - group: Copy from...
+      rows: [[{l: Material, v: "", w: 20, f4: true}]]
+  status: {k: S, t: "Material RM-STEEL-001 created"}
