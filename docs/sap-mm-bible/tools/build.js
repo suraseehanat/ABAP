@@ -1,4 +1,4 @@
-// node build.js [--only 03,04] [--no-pdf] [--check]   content/*.md -> dist/index.html + dist/*.pdf
+// node build.js [--only 03,04] [--no-pdf] [--draft] [--check]   content/*.md -> dist/index.html + dist/*.pdf
 const fs = require('fs'), path = require('path'), yaml = require('js-yaml');
 const MD = require('markdown-it'), attrs = require('markdown-it-attrs'), container = require('markdown-it-container');
 const sapgui = require('./sapgui'), flow = require('./flow'), { esc } = sapgui, { nb } = require('./thai');
@@ -13,7 +13,7 @@ const cited = [], problems = [];
 let ch = null, figN = 0, secN = 0;
 const BOX = { tip: 'เคล็ดลับ', warn: 'ระวัง', note: 'หมายเหตุ', s4: 'S/4HANA ต่างจาก ECC', case: 'กรณีตัวอย่าง', check: 'เช็กลิสต์', dev: 'มุม ABAP' };
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false }).use(attrsP);
-for (const [k, def] of Object.entries(BOX)) md.use(containerP, k, { render: (t, i) => t[i].nesting === 1 ? `<aside class="box ${k}"><p class="bt">${esc(t[i].info.trim().slice(k.length).trim() || def)}</p>\n` : '</aside>\n' });
+for (const [k, def] of Object.entries(BOX)) md.use(containerP, k, { render: (t, i) => t[i].nesting === 1 ? `<aside class="box ${k}"><p class="bt">${md.renderInline(t[i].info.trim().slice(k.length).trim() || def)}</p>\n` : '</aside>\n' });
 // [@key] citations -> numbered links into the bibliography
 md.inline.ruler.before('link', 'cite', (st, silent) => {
   const m = /^\[((?:@[\w.-]+)(?:\s*[;,]\s*@[\w.-]+)*)\]/.exec(st.src.slice(st.pos)); if (!m) return false;
@@ -24,7 +24,7 @@ md.renderer.rules.cite = (t, i) => '<sup class="ci">[' + t[i].meta.map(k => {
   if (!sources[k]) { problems.push(`${ch?.file}: unknown source @${k}`); return '?'; }
   if (!cited.includes(k)) cited.push(k); return `<a href="#src-${k}">${cited.indexOf(k) + 1}</a>`;
 }).join(',') + ']</sup>';
-md.renderer.rules.text = (t, i) => nb(t[i].content);
+md.renderer.rules.text = (t, i) => nb(t[i + 1]?.type === 'cite' ? t[i].content.replace(/ $/, '\u00a0') : t[i].content);   // a source number stays with its sentence
 const inline = s => md.renderInline(String(s));
 md.renderer.rules.fence = (t, i) => {
   const lang = t[i].info.trim().split(/\s+/)[0], src = t[i].content;
@@ -47,7 +47,7 @@ md.renderer.rules.code_inline = (t, i, o, env, self) => {
   const c = t[i].content.trim().replace(/^\/n/, '');
   if (terms.tcode[c] || terms.msg[c] || terms.table[c] || /^[A-Z][A-Z0-9_]{2,15}-[A-Z][A-Z0-9_]{1,15}$/.test(c)) mention(c, inHead ? 50 : 1);
   if (/^M[0-9A-Z] \d{3}$/.test(c) && !terms.msg[c]) problems.push(`${ch.file}: message ${c} is not in terms.json (wrong number, or run make_terms.py)`);
-  return `<code${self.renderAttrs(t[i])}>${esc(t[i].content)}</code>`;
+  return `<code${c.length <= 30 && !/\s/.test(c) ? ' class="nw"' : ''}${self.renderAttrs(t[i])}>${esc(t[i].content)}</code>`;
 };
 const INDEX = {
   messages: [terms.msg, 'ข้อความ', 'ข้อความจากระบบ'], tcodes: [terms.tcode, 'T-code', 'ชื่อในระบบ'], tables: [terms.table, 'ตาราง', 'ชื่อในระบบ'], fields: [null, 'ฟิลด์', ''],
@@ -97,7 +97,7 @@ const cssStr = s => '"' + s.replace(/["\\]/g, '') + '"';
 const pageCss = () => heads.filter(h => h.lv === 1).map(h => `@page ${h.id}{@bottom-left{content:${cssStr((h.no && h.no !== '0' ? (/\d/.test(h.no) ? 'บทที่ ' : 'ภาคผนวก ') + h.no + '  ' : '') + h.text)}}}`).join('\n');
 const css = fs.readFileSync(path.join(__dirname, 'book.css'), 'utf8'), js = fs.readFileSync(path.join(__dirname, 'book.js'), 'utf8');
 const toc = pages => `<nav class="toc" id="toc" aria-label="สารบัญ"><h2 class="th">สารบัญ</h2>${heads.map(h => h.lv === 0 ? `<p class="tp"><a href="#${h.id}">${esc(h.text)}</a></p>` : `<a class="t${h.lv}" href="#${h.id}"><span class="tn">${esc(h.no)}</span><span class="tt">${nb(h.text)}</span>${pages ? `<span class="pg">${pages[h.id] ?? ''}</span>` : ''}</a>`).join('')}</nav>`;
-const cover = () => { ch = { file: 'book.yaml', no: '0' }; return `<header class="cover"><div class="ct"><p class="k">${esc(book.kicker)}</p><h1>${esc(book.title)}</h1><p class="s">${esc(book.subtitle)}</p></div><div class="cv">${sapgui({ ...book.cover, caption: '-' }, { no: '0-0', inline }).replace(/<figcaption>.*?<\/figcaption>/s, '')}</div><p class="cf">${esc(book.edition)}</p></header>`; };
+const cover = () => { ch = { file: 'book.yaml', no: '0' }; return `<header class="cover"><div class="ct"><p class="k">${esc(book.kicker)}</p><h1>${esc(book.title)}</h1><p class="s">${nb(book.subtitle)}</p></div><div class="cv">${sapgui({ ...book.cover, caption: '-' }, { no: '0-0', inline }).replace(/<figcaption>.*?<\/figcaption>/s, '')}</div><p class="cf">${esc(book.edition)}</p></header>`; };
 // paper: keep the link but print only host and last path part
 const shortLinks = h => h.replace(/(<a class="full" href="[^"]*">)https?:\/\/(?:www\.)?([^/<]+)\/[^<]*\/([^/<]+)<\/a>/g, '$1$2/…/$3</a>');
 const page = (print, pages) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(book.short)}</title><meta name="claude:search" content="${esc(book.search)}"><style>${fonts}\n${css}${print ? pageCss() : ''}</style></head><body class="${print ? 'print' : 'web'}">${cover()}${print ? '' : '<div class="bar"><button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">สารบัญ</button><input id="q" type="search" placeholder="ค้นหาในเล่ม เช่น MRP type, MBEW, ปิดงวด" aria-label="ค้นหาในเล่ม"><output id="hits"></output></div>'}<div class="wrap">${toc(pages)}<main>${print ? shortLinks(html) : html}</main></div>${print ? '' : `<script>${js}</script>`}</body></html>`;
@@ -108,8 +108,21 @@ fs.writeFileSync(path.join(OUT, 'index.html'), page(false));
     const { chromium } = require('playwright'), tmp = path.join(OUT, '.print.html'), pdf = path.join(OUT, (book.file || 'book') + '.pdf');
     const b = await chromium.launch(), p = await b.newPage();
     const opt = { path: pdf, format: 'A4', printBackground: true, preferCSSPageSize: true, outline: true, tagged: true };
-    const render = async pages => { fs.writeFileSync(tmp, page(true, pages)); await p.goto('file://' + tmp); await p.evaluate(() => document.fonts.ready); await p.pdf(opt); };
-    await render({});
+    // paper only: a tall figure that would leave a gap goes behind the next few blocks (floats.json, written by floats.py)
+    const ff = arg('--floats') || path.join(__dirname, 'floats.json'), floats = fs.existsSync(ff) ? JSON.parse(fs.readFileSync(ff, 'utf8')) : {};
+    const float = fl => {
+      const UP = /ข้างบน|ด้านบน|รูปนี้|จอนี้|รูปที่แล้ว/, DOWN = /ใต้รูป|ข้างล่าง|ด้านล่าง|ถัดไป|ต่อไปนี้/, done = {};
+      for (const [no, n] of Object.entries(fl)) {
+        const el = document.getElementById('fig-' + no); if (!el || DOWN.test(el.textContent + (el.previousElementSibling?.textContent || ''))) continue;
+        let t = el, k = 0;
+        while (k < n) { let x = t.nextElementSibling; if (x?.matches('h3,h4')) x = x.nextElementSibling; if (!x || x.matches('h1,h2,figure') || UP.test(x.textContent)) break; t = x; k++; }
+        if (k) { t.after(el); done[no] = k; }
+      }
+      return done;
+    };
+    const render = async pages => { fs.writeFileSync(tmp, page(true, pages)); await p.goto('file://' + tmp); await p.evaluate(() => document.fonts.ready); const done = await p.evaluate(float, floats); await p.pdf(opt); return done; };
+    const done = await render({});
+    if (has('--draft')) { console.log('floats ' + JSON.stringify(done)); await b.close(); fs.unlinkSync(tmp); process.exit(0); }
     const map = () => JSON.parse(require('child_process').execFileSync('python3', [path.join(__dirname, 'dests.py'), pdf], { maxBuffer: 1 << 26 }));
     let pages = map(); await render(pages);
     const again = map(); if (JSON.stringify(again) !== JSON.stringify(pages)) { await render(again); }

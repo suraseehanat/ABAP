@@ -14,7 +14,7 @@ QA, ซ่อมบำรุง, คลังที่ใช้ EWM, ทีม�
 | ซ่อมบำรุง | MRP 1, Plant data / stor. 1, Accounting 1 | MRP Type (`MARC-DISMM`), Reorder Point (`MARC-MINBE`), Storage Bin (`MARD-LGPBE`), Moving price (`MBEW-VERPR`) | อะไหล่ขาด หรือใบสั่งซ่อมไม่มีต้นทุน | วิศวกรรม |
 | EWM | WM Execution, WM Packaging (S/4HANA) และข้อมูลราย warehouse ในฝั่ง EWM | Warehouse product group (`MARA-WHMATGR`), handling unit type (`MARA-HUTYP`) และ Putaway Control Indicator | ของลงจากรถแล้วระบบหา bin ให้ไม่ได้ | คลัง |
 | โครงการ | MRP 4, Accounting 1 | Individual/coll. (`MARC-SBDKZ`), Proj. stk val. class (`MBEW-QKLAS`) | เว้นว่างไว้ใช้ได้ แต่ถ้า Individual/coll. เป็น 2 จะแยกสต็อกให้โครงการไม่ได้ | โครงการ, บัญชี |
-| ของสั่งทำ | Basic data 1, Classification | Material is configurable (`MARA-KZKFG`) | ใบขายไม่ถามสเปก | ขาย, ออกแบบ |
+| ของสั่งทำ | Basic data 2, Classification | Material is configurable (`MARA-KZKFG`) | ใบขายไม่ถามสเปก | ขาย, ออกแบบ |
 
 ## QM: ของเข้าแล้วใครเป็นคนปล่อย
 

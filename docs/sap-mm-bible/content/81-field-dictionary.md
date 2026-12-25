@@ -185,7 +185,7 @@ notes:
 | Main EAN | `MEAN-HPEAN` | CHAR 1 | บาร์โค้ดหลักของหน่วยนั้น | เลือกได้ตัวเดียวต่อหน่วย ตัวที่เลือกจะไปอยู่ใน `MARA` หรือ `MARM` |
 | Total consumption | `MVER-GSV01` | QUAN 13,3 | ยอดใช้รวมของงวดที่ 1 ในแต่ละ plant | ระบบบวกให้จากการเบิก งวดอื่นเรียงไปถึง `MVER-GSV13` |
 | Corr.total consump. | `MVER-MGV01` | QUAN 13,3 | ยอดใช้ของงวดที่ 1 หลังจากคนแก้ตัวเลขแล้ว | forecast คิดจากช่องนี้ |
-| Unplnd consumption | `MVER-UNV01` | QUAN 13,3 | ยอดเบิกที่ไม่ได้จองไว้ก่อน (ไม่มี reservation) งวดที่ 1 | ใช้ดูว่าเบิกนอกแผนมากแค่ไหน |
+| Unplnd consumption | `MVER-UNV01` | QUAN 13,3 | ยอดเบิกที่ไม่ได้จองไว้ก่อน (ไม่มี reservation) และส่วนที่เบิกเกินยอดจอง ของงวดที่ 1 | ใช้ดูว่าเบิกนอกแผนมากแค่ไหน |
 
 ## Sales: Sales Org. Data 1
 
@@ -383,7 +383,7 @@ notes:
 | Spec.proc.type SLoc | `MARD-LSOBS` | CHAR 2 | วิธีเติมของให้ storage location นี้ | ใช้เมื่อ SLoc MRP indicator เป็น 2 |
 | Reorder Point (SLoc) | `MARD-LMINB` | QUAN 13,3 | สต็อกใน storage location นี้เหลือเท่านี้ให้เติม | ใช้เมื่อ SLoc MRP indicator เป็น 2 |
 | Replenishment qty | `MARD-LBSTF` | QUAN 13,3 | จำนวนที่เติมให้ storage location นี้ต่อครั้ง | ใช้เมื่อ SLoc MRP indicator เป็น 2 |
-| Fair share rule | `MARC-DPLFS` | CHAR 2 | ถ้าของไม่พอ จะแบ่งให้คลังปลายทางอย่างไร | A ตามสัดส่วนที่ขอ · B ให้ทุกที่ถึงเป้าเป็นเปอร์เซ็นต์เท่ากัน ใช้กับการวางแผนกระจายสินค้า (DRP) |
+| Fair share rule | `MARC-DPLFS` | CHAR 2 | ถ้าของไม่พอ จะแบ่งให้คลังปลายทางอย่างไร | A ตามสัดส่วนที่ขอ · B ให้ทุกที่ถึงเป้าเป็นเปอร์เซ็นต์ใกล้เคียงกัน ใช้กับการวางแผนกระจายสินค้า (DRP) |
 | Push distribution | `MARC-DPLPU` | CHAR 1 | ถ้าของเหลือ จะส่งออกไปคลังปลายทางก่อนถูกขอหรือไม่ | ว่าง รอให้ขอ (pull) · P ผสม (pull/push) · X ส่งเลย (push) ใช้กับ DRP |
 | Deployment horizon | `MARC-DPLHO` | DEC 3 | เอาของที่จะมีภายในกี่วันมาแบ่งให้คลังปลายทาง | ของที่จะมีหลังจากนั้นไม่เอามาแบ่ง ใช้กับ DRP |
 
@@ -408,7 +408,7 @@ notes:
 | Maximum stock level | `MDMA-MABST` | QUAN 13,3 | เติมสต็อกให้ถึงระดับนี้ | ใช้เมื่อ Lot size เป็น HB |
 | Special procurement | `MDMA-SOBSL` | CHAR 2 | วิธีจัดหาของมาเข้า area นี้ | เช่น โอนมาจาก plant ค่าที่เกี่ยวกับการแตก BOM เช่น phantom ไม่มีผลที่ระดับนี้ [@help-2b98b653] |
 | Storage loc. for EP | `MDMA-LGFSB` | CHAR 4 | ที่เก็บที่รับของเข้า area นี้ | ต้องเป็น storage location ที่อยู่ใน area นี้ [@help-2b98b653] |
-| Plnd Deliv. Time | `MDMA-PLIFZ` | DEC 3 | เวลาที่ใช้ส่งของมาถึง area นี้ | มีผลเมื่อ `MDMA-PLIFZX` (CHAR 1) เป็น X ถ้าว่าง ระบบไม่ใช้ค่าของ area |
+| Plnd Deliv. Time | `MDMA-PLIFZ` | DEC 3 | เวลาที่ใช้ส่งของมาถึง area นี้ | มีผลเมื่อ `MDMA-PLIFZX` (CHAR 1) เป็น X ถ้าว่าง ระบบใช้เวลาของ plant [@ds-mdma] |
 | Safety Stock | `MDMA-EISBE` | QUAN 13,3 | สต็อกที่กันไว้ใน area นี้ | แยกจาก Safety Stock ของ plant |
 | Coverage profile | `MDMA-RWPRO` | CHAR 3 | กติกาเผื่อสต็อกให้พอใช้กี่วัน | ใช้ profile ชุดเดียวกับระดับ plant |
 | Deletion Indicator | `MDMA-LOEKZ` | CHAR 1 | เครื่องหมายขอลบข้อมูลของ area นี้ | ลบได้ตราบที่ยังไม่มีการลงรายการใน area นั้น [@help-6c7ac053] |

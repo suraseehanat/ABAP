@@ -26,5 +26,6 @@ for c in rest:
 for l in open(H + "/allow.txt", encoding="utf-8"):
     k, _, note = l.partition("#"); k = k.strip()
     if k and k in codes: out["tcode"][k] = note.strip()
+if "VOV4" in out["tcode"]: out["tcode"]["VOV4"] = "Assign Item Categories (T184)"   # the repository text is a copy of VOV5; the parameter names view V_T184
 json.dump(out, open(H + "/terms.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
 print({k: len(v) for k, v in out.items()}, "not in the repository:", " ".join(c for c in rest if not T[c] and not B[c] and re.search(r"\d|_", c))[:1500])

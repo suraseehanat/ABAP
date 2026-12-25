@@ -75,3 +75,6 @@ help-cd14c453: {title: "SAP Help, Product Master: Creating a Profile", url: "htt
 help-d314c453: {title: "SAP Help, Product Master: Changing a Profile", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/d314c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-d614c453: {title: "SAP Help, Product Master: Deleting a Profile", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/d614c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-d914c453: {title: "SAP Help, Product Master: Displaying Where an MRP Profile Is Used", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/d914c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-7c14c453: {title: "SAP Help, Product Master: Resetting an Assigned Profile", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/7c14c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-1998b653: {title: "SAP Help, MRP: Implementing MRP Areas", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/1998b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+ds-mdip: {title: "ABAP Dictionary: MDIP (MRP profiles)", url: "https://www.sapdatasheet.org/abap/tabl/mdip.html", via: sapdatasheet.org}

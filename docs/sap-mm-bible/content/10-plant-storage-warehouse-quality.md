@@ -330,7 +330,7 @@ active: 1
 body:
   - rows:
       - [{l: Material, v: FG-CABINET-001, w: 18, ro: true}, {v: Steel cabinet 2 doors, w: 40, ro: true}]
-      - [{l: Plant, v: "1100", w: 6, ro: true, d: Bangna DC}]
+      - [{l: Plant, v: "1100", w: 6, ro: true, d: Bangna Distribution Center}]
       - [{l: Warehouse No., v: "110", w: 5, ro: true, d: Bangna warehouse}]
   - group: General data
     rows:
@@ -442,7 +442,7 @@ View นี้ต้องใส่ plant [@help-1415c453] ความหมา
 | ใช้โมดูล QM | ไม่ใช้ | ใช้ |
 | ของที่รับไปอยู่ที่ | quality inspection | quality inspection ถ้า inspection type นั้นตั้งให้เข้า |
 | เปิด inspection lot | ไม่เปิด | เปิดให้เอง |
-| ปล่อยของออกมาใช้ด้วย | movement type 321 ใน `MIGO` ซึ่งคนคลังทำเองได้ (บทที่ 17) | usage decision (บันทึกผลตัดสิน) ใน `QA11` เท่านั้น |
+| ปล่อยของออกมาใช้ด้วย | movement type 321 ใน `MIGO` ซึ่งคนคลังทำเองได้ (บทที่ 17) | usage decision (บันทึกผลตัดสิน) ใน `QA11` |
 | เหมาะกับ | บริษัทเล็กที่ QA ตรวจแล้วบอกผลกันเอง | งานที่ต้องเก็บผลตรวจไว้เป็นหลักฐานให้ลูกค้า |
 
 สองแบบนี้ใช้พร้อมกันไม่ได้ เมื่อมี inspection type ที่คุมสต็อก active แล้ว ช่อง Post to insp. stock จะหายไปจาก view [@help-af22bd53]
@@ -559,7 +559,7 @@ notes:
 | อาการ | สาเหตุใน view กลุ่มนี้ | แก้ที่ |
 |---|---|---|
 | รับของแล้วขึ้น `M7 503` "No storage location data for ..." | วัสดุยังไม่มีแถว `MARD` ของ storage location นั้น และ `OMJ8` หรือ `OMB3` ไม่ได้เปิดให้ระบบสร้างเอง | เพิ่ม storage location ด้วย `MMSC` |
-| รับของแล้วยอดไม่ขึ้นใน unrestricted | มี inspection type ที่ active หรือติ๊ก Post to insp. stock ของจึงอยู่ใน quality inspection | ดูยอดใน `MMBE` ถ้ามี inspection lot ให้ QA ตัดสินที่ `QA32` ถ้าไม่มีให้ใช้ 321 ใน `MIGO` ตามบทที่ 17 |
+| รับของแล้วยอดไม่ขึ้นใน unrestricted | มี inspection type ที่ active หรือติ๊ก Post to insp. stock ของจึงอยู่ใน quality inspection | ดูยอดใน `MMBE` ถ้ามี inspection lot ให้ QA หา lot ใน `QA32` แล้วตัดสินที่ `QA11` (บทที่ 21) ถ้าไม่มีให้ใช้ 321 ใน `MIGO` ตามบทที่ 17 |
 | รับของใกล้หมดอายุได้โดยไม่มีคำเตือน | Min. Rem. Shelf Life ว่าง หรือไม่ได้เปิดการตรวจที่ plant หรือ movement type | ช่อง Min. Rem. Shelf Life ในแท็บ Plant data / stor. 1 และ `OMJ5` |
 | แก้อายุที่ plant เดียว แต่ plant อื่นเปลี่ยนตาม | `MARA-MHDRZ` กับ `MARA-MHDHB` ใช้ร่วมกันทุก plant | ตกลงค่าเดียวกันทั้งบริษัท หรือใส่ค่าเฉพาะใน PO |
 | สร้าง transfer order แล้วระบบหาที่วางไม่เจอ | Stock placement ว่าง หรือกลุ่มนั้นไม่มีในตารางค้นหา | แท็บ Warehouse Mgmt 1 และ customizing ของ WM |

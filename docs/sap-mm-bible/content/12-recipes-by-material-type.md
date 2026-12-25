@@ -41,7 +41,7 @@
 |---|---|---|
 | Foreign trade: Import / Export | นำเข้าหรือส่งออกวัสดุนี้ และต้องมีพิกัดศุลกากรกับประเทศกำเนิดบนเอกสาร | บทที่ 7 และ 9 |
 | Purchase order text | ต้องพิมพ์สเปกเดิมลง PO ทุกใบ | บทที่ 7 |
-| Sales text | ต้องการให้ข้อความขายไปอยู่บนใบขายเอง | บทที่ 9 |
+| Sales text | ต้องการให้ข้อความเดิมขึ้นในใบขายโดยไม่ต้องพิมพ์ทุกครั้ง | บทที่ 9 |
 | Forecasting | ให้ระบบคำนวณความต้องการหรือ reorder point จากประวัติการใช้ | บทที่ 8 |
 | Warehouse Management 1, 2 | Storage location นี้ผูกกับ Warehouse No. และใช้ WM เดิม | บทที่ 10 |
 | Quality management | ต้องตรวจคุณภาพตอนรับของหรือตอนผลิตเสร็จ | บทที่ 10 |
@@ -529,7 +529,7 @@ notes:
 
 ตัวอย่างคือ KM-CABINET-001 ตู้ที่ลูกค้าเลือกสีและจำนวนชั้นตอนสั่ง สร้างรหัสเดียวแทนการสร้างครบทุกแบบ
 
-- **Basic data 1** ช่อง Material is configurable ถูกติ๊กมาให้จาก Material Type แล้ว [@help-9d7cbd53]
+- **Basic data 2** ช่อง Material is configurable ถูกติ๊กมาให้จาก Material Type แล้ว [@help-9d7cbd53]
 - **Classification** ผูก class ชนิด 300 ที่เก็บหัวข้อให้เลือก เช่น สี และจำนวนชั้น
 - **Sales: sales org. 2** ใส่ Item category group `0002` และ **MRP 3** ใส่ Strategy group `25`
 - **งานต่อ** สร้าง configuration profile ที่ `CU41` และ BOM ที่รวมชิ้นส่วนของทุกแบบ ขั้นตอนเต็มอยู่ในบทที่ 21 ส่วนการเปิดใบขายอยู่ในบทที่ 20
@@ -540,7 +540,7 @@ notes:
 
 1. เปิด `MM01` เลือก Material Type `HERS` สร้างหนึ่งตัวต่อหนึ่งเลขของผู้ผลิต เช่น MP-BEARING-01
 2. ใน Purchasing ใส่ Mfr Part Number, Manufact. (เลขของผู้ผลิต) และเลขวัสดุของเราที่คุมสต็อก คือ SP-BEARING-001 (`MARA-BMATN`) [@help-6f80b653]
-3. เปิด `MM02` ที่ SP-BEARING-001 ใส่ Mfr Part Profile ใน Purchasing ค่านี้กำหนดว่า PO ต้องระบุเลขของผู้ผลิตหรือไม่ และ info record ทำที่วัสดุตัวไหน
+3. เปิด `MM02` ที่ SP-BEARING-001 ใส่ Mfr Part Profile ใน Purchasing ค่านี้กำหนดว่า PO ต้องระบุเลขของผู้ผลิตหรือไม่ และ info record ทำที่วัสดุตัวไหน [@help-6f80b653]
 
 ของที่รับเข้ามาเก็บเป็นสต็อกของ SP-BEARING-001 เสมอ [@help-6f80b653] ถ้าไม่มีช่องเหล่านี้ให้กรอก ให้ถามทีม config ว่าเปิดใช้ manufacturer part number ไว้หรือยัง
 
@@ -548,16 +548,18 @@ notes:
 
 ตัวอย่างคือ UT-WATER-001 น้ำที่ไหลเข้าเครื่องล้างชิ้นงาน ไม่มีสต็อกให้นับและไม่ต้องสั่งซื้อ [@help-862abb53]
 
-1. เปิด `MM01` เลือก Material Type `PIPE` ใส่ Base Unit เป็นหน่วยที่มิเตอร์วัด เช่น `M3` ไม่ต้องกรอก MRP
-2. เปิด `ME11` เลือก Info category เป็น Pipeline แล้วใส่ผู้ขายกับราคา ระบบคิดมูลค่าทุกครั้งที่เบิกจากราคาใน info record นี้ [@help-862abb53]
-3. เบิกด้วย movement type 201 เข้า cost center หรือ 261 เข้าใบสั่งผลิต โดยใส่ special stock indicator `P` [@help-5d62bd53]
-4. ผู้ขายไม่ต้องส่ง invoice มา บัญชีตั้งหนี้เองเป็นงวดจากยอดที่เบิก [@help-1e6fb653] ด้วย `MRKO` เหมือนของฝากขายในบทที่ 16
+1. เปิด `MM01` เลือก Material Type `PIPE` เลือก Basic data, Purchasing และ Accounting 1 ซึ่ง SAP ให้มีเสมอสำหรับวัสดุแบบนี้ [@help-5462bd53] แล้วใส่ Plant 1000 ส่วน Base Unit ใช้หน่วยที่มิเตอร์วัด เช่น `M3` ไม่ต้องเปิด MRP
+2. ใน Accounting 1 ตั้ง Price control เป็น `V` ค่าใช้จ่ายจะลงตามราคาใน pipeline info record เต็มจำนวน ราคาที่ใส่ในช่อง Moving price จึงไม่มีผล ถ้าตั้งเป็น `S` ส่วนต่างระหว่างราคาสองตัวจะไปลงบัญชี price difference [@help-5462bd53]
+3. เปิด `ME11` เลือก Info category เป็น Pipeline แล้วใส่ผู้ขายกับราคา ระบบคิดมูลค่าทุกครั้งที่เบิกจากราคาใน info record นี้ [@help-862abb53]
+4. เบิกที่ `MIGO` ด้วย movement type 201 เข้า cost center หรือ 261 เข้าใบสั่งผลิต โดยใส่ special stock indicator `P` [@help-5d62bd53]
+5. ผู้ขายไม่ต้องส่ง invoice มา บัญชีตั้งหนี้เองเป็นงวดจากยอดที่เบิก [@help-1e6fb653] ด้วย `MRKO` เหมือนของฝากขายในบทที่ 16
 
 ### LEIH และ LEER: ภาชนะที่ต้องได้คืน
 
 LEIH คือภาชนะของเราที่หมุนไปกับลูกค้า เช่น พาเลต PL-PALLET-001 ที่รองตู้ไปส่ง ส่วน LEER คือภาชนะเปล่าที่มีมัดจำ เช่น ลังและขวด ซึ่งผูกกับสินค้าเต็มผ่าน BOM [@help-9d7cbd53]
 
-- **ช่องที่ขาดไม่ได้** คือ Item category group ใน Sales: sales org. 2 ให้ใส่ `LEIH` ระบบใช้ค่านี้รู้ว่าเป็นของที่ต้องคืน [@help-f265b653] ช่องอื่นกรอกตามสูตร VERP และเพิ่ม Sales: sales org. 1 ถ้าระบบไม่มี type LEIH ให้เลือก ใช้ type VERP กับค่า `LEIH` ในช่องนี้แทนได้
+- **ช่องที่ขาดไม่ได้** คือ Item category group ใน Sales: sales org. 2 ให้ใส่ `LEIH` ระบบใช้ค่านี้รู้ว่าเป็นของที่ต้องคืน [@help-f265b653] ช่องอื่นกรอกตามสูตร VERP และเพิ่ม Sales: sales org. 1
+- **ถ้าระบบไม่มี type LEIH** ให้ใช้ type VERP แล้วใส่ `LEIH` ในช่อง Item category group เหมือนกัน จากประสบการณ์ type LEIH มักมีมากับระบบ แต่ไม่อยู่ในรายการ type ของเอกสาร SAP ที่อ้างข้างบน
 - **ตอนส่งของ** ใส่พาเลตเป็นอีกบรรทัดในใบขาย จ่ายออกแล้วยอดย้ายไปเป็น special stock ของลูกค้ารายนั้น มูลค่ายังเป็นของบริษัท [@help-f265b653]
 - **ตอนได้คืน** เปิดใบขายประเภท `LA` ยอดจะกลับเข้าสต็อกของเรา ถ้าลูกค้าเก็บไว้หรือทำพัง เปิดประเภท `LN` แล้วเรียกเก็บเงินได้ [@help-f265b653] movement type ของแต่ละกรณีอยู่ในบทที่ 17
 

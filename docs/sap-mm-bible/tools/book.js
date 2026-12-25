@@ -2,7 +2,7 @@
   const $ = i => document.getElementById(i), toc = $('toc'), btn = $('tocbtn'), q = $('q'), hits = $('hits');
   const links = [...toc.querySelectorAll('a')], secs = [...document.querySelectorAll('main .ch')];
   const bar = document.querySelector('.bar'), place = () => { toc.style.top = ''; if (toc.classList.contains('open')) toc.style.top = Math.max(0, bar.getBoundingClientRect().bottom) + 'px'; };
-  btn.onclick = () => { const o = toc.classList.toggle('open'); btn.setAttribute('aria-expanded', o); if (o && bar.getBoundingClientRect().top > 0) scrollTo({ top: bar.offsetTop, behavior: 'instant' }); place(); };
+  btn.onclick = () => { const o = toc.classList.toggle('open'); btn.setAttribute('aria-expanded', o); if (o && bar.getBoundingClientRect().top > 0) scrollTo({ top: bar.offsetTop, behavior: 'instant' }); place(); const a = o && toc.querySelector('a.on'); if (a) toc.scrollTop += a.getBoundingClientRect().top - toc.getBoundingClientRect().top - 120; };
   new ResizeObserver(place).observe(bar);
   if (innerWidth < 600) q.placeholder = 'ค้นหาในเล่ม';
   toc.onclick = e => { if (e.target.closest('a')) { toc.classList.remove('open'); place(); btn.setAttribute('aria-expanded', false); } };

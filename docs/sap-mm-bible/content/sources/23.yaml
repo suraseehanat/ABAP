@@ -28,3 +28,4 @@ help-b0422a5a: {title: "SAP Help, Plant Maintenance: Maintain Notification Type 
 ds-t141: {title: "ABAP Dictionary: T141", url: "https://www.sapdatasheet.org/abap/tabl/t141.html", via: sapdatasheet.org}
 help-de6b0d90: {title: "SAP Help, S/4HANA: Defining the Transport Process", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/864321b9b3dd487d94c70f6a007b0397/de6b0d90f34d11d3a6510000e835363f.html", via: sap-docs MCP}
 help-de6b0d9f: {title: "SAP Help, S/4HANA: Monitoring Transport Activities", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/864321b9b3dd487d94c70f6a007b0397/de6b0d9ff34d11d3a6510000e835363f.html", via: sap-docs MCP}
+ds-fedia: {title: "ABAP Dictionary: domain FEDIA (Error dialog)", url: "https://www.sapdatasheet.org/abap/doma/fedia.html", via: sapdatasheet.org}

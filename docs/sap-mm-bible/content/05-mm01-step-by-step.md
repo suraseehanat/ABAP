@@ -15,7 +15,8 @@ MM01 ทำงานสองอย่างด้วยหน้าจอเด
 | Plant และ Storage Location ที่จะใช้ | คลัง | ต้องกลับมา extend ใหม่ |
 | Material Group | จัดซื้อ | รายงานวิเคราะห์การซื้อเพี้ยน |
 | Valuation Class, Price Control, ราคา | บัญชีต้นทุน | ลงบัญชีผิดตั้งแต่ใบรับของใบแรก |
-| MRP Type, Procurement Type, Lead Time | วางแผน | MRP ไม่เสนอซื้อ หรือเสนอผิดวัน |
+| MRP Type, Procurement Type | วางแผน | MRP ไม่เสนอซื้อ |
+| Planned Delivery Time | จัดซื้อ | MRP เสนอผิดวัน |
 
 ::: tip ค้นก่อนสร้างทุกครั้ง
 เปิด `MM03` กด F4 ที่ช่อง Material แล้วค้นด้วยคำอธิบาย เช่น `*steel*1.2*` ใช้เวลาไม่ถึงนาที ถูกกว่าการตามรวมรหัสซ้ำหลังมีสต็อกสองกอง
@@ -57,8 +58,8 @@ notes:
 |---|---|---|
 | `M3 317` No external number assignment possible for mat. type & | พิมพ์เลขเอง แต่ Material Type นี้ให้ระบบออกเลข | ลบเลขออกแล้วกด Enter |
 | `M3 319` Internal number assignment is not possible for the material type & | ปล่อยว่าง แต่ Material Type นี้ต้องใส่เลขเอง | ใส่เลขตามมาตรฐานบริษัท |
-| `M3 364` The material already exists and will be extended | มีเลขนี้อยู่แล้ว ระบบกำลังพาไป extend | ถ้าตั้งใจสร้างใหม่ ให้ถอยออกทันที |
-| `M3 310` Material type & copied from master record | Material Type ที่พิมพ์ถูกแทนด้วยของเดิม | ปกติเมื่อ extend |
+| `M3 364` The material already exists and will be extended | มีเลขนี้อยู่แล้ว ระบบกำลังพาไป extend ข้อความนี้ขึ้นตอนจอข้อมูลแรกเปิด | ถ้าตั้งใจสร้างใหม่ ให้ถอยออกทันที |
+| `M3 310` Material type & copied from master record | Material Type ที่พิมพ์ถูกแทนด้วยของเดิม | ปกติเมื่อ extend ให้กด Enter ผ่าน ถ้าตั้งใจสร้างใหม่ แปลว่าเลขนี้มีคนใช้แล้ว |
 
 ## ขั้นที่ 2 Select View(s)
 
@@ -214,7 +215,7 @@ nodes:
   - {id: cd, at: [2, 2], t: CDHDR / CDPOS, s: change document, fields: ["OBJECTCLAS = MATERIAL", "TCODE = MM01"]}
 edges:
   - [save, mara, Basic]
-  - [save, marc, "MRP, Purch."]
+  - [save, marc, "MRP, จัดซื้อ"]
   - [save, mbew, Accounting]
   - [mara, makt]
   - [marc, mard]
@@ -273,7 +274,9 @@ edges:
 
 ปกติ RM-STEEL-001 มีที่ plant 1000 ที่เดียว ตัวอย่างนี้สมมติว่าคลังบางนา (plant 1100) ต้องเก็บเหล็กแผ่นไว้เองด้วย ก่อนเริ่มให้ตรวจว่า plant ปลายทางตั้งค่าไว้ครบ ตามรายการตรวจท้ายบทที่ 2
 
-1. เปิด `MM01` ใส่ RM-STEEL-001 ในช่อง Material และใส่เลขเดียวกันในช่อง Copy from เพื่อดึงค่าจาก plant 1000 มาเป็นค่าตั้งต้น เว้น Industry Sector กับ Material Type แล้วกด Enter ระบบขึ้น `M3 364` "The material already exists and will be extended" ซึ่งถูกต้องสำหรับงานนี้ ถ้าไม่ใส่ Copy from ก็ทำต่อได้ แต่ต้องกรอกช่องระดับ plant เองทั้งหมด
+ตัวอย่างนี้ใส่เลขเดียวกันทั้งช่อง Material และช่อง Copy from เพื่อดึงค่าของ plant 1000 มาเป็นค่าตั้งต้น วิธีนี้ใช้กันทั่วไปในหน้างาน แต่คู่มือ SAP อธิบายช่อง Copy from ไว้เฉพาะตอนสร้างวัสดุใหม่จากวัสดุต้นแบบ [@help-36528c53] จึงควรดูในขั้นที่ 4 ว่าค่ามาจริง ถ้าไม่ใส่ Copy from ก็ extend ได้เหมือนกัน แต่ต้องกรอกช่องระดับ plant เองทั้งหมด
+
+1. เปิด `MM01` ใส่ RM-STEEL-001 ในช่อง Material และช่อง Copy from เว้น Industry Sector กับ Material Type แล้วกด Enter ระบบขึ้นข้อความ "Material type … and industry … copied from master record" เพื่อบอกว่าดึงสองค่านี้จากวัสดุเดิม ให้กด Enter อีกครั้ง [@help-e614c453; @ds-m3]
 2. ที่จอ Select View(s) เลือก Purchasing, MRP 1 ถึง 4, General Plant Data / Storage 1 กับ 2, Accounting 1 และ Costing 1 แล้วกดปุ่ม Organizational levels
 3. ใส่ระดับของ plant ใหม่ทางซ้าย และระดับของต้นแบบทางขวาตามรูป แล้วกด Continue
 
@@ -299,9 +302,9 @@ notes:
   - "Storage location ของต้นแบบ ใช้ดึงค่าระดับนี้มา เช่น Storage Bin"
 ```
 
-4. กด Enter ไล่ดูทีละแท็บ แล้วแก้ค่าที่เป็นของ plant 1000 ตามตารางถัดไป
+4. จอข้อมูลแรกเปิดพร้อมข้อความ `M3 364` "The material already exists and will be extended" ซึ่งถูกต้องสำหรับงานนี้ [@help-e614c453] กด Enter ไล่ดูทีละแท็บ แล้วแก้ค่าที่เป็นของ plant 1000 ตามตารางถัดไป ถ้าช่องระดับ plant ว่างทั้งหมด แปลว่าค่าไม่ถูกคัดลอก ให้ย้อนไปดูว่าใส่ Plant ฝั่ง Copy from แล้วหรือยัง
 5. กด Save แถบล่างขึ้น "Material RM-STEEL-001 created" แม้เป็นการ extend [@help-1f8bc953]
-6. เปิด `SE16N` ตาราง `MARC` ใส่เลขวัสดุกับ plant 1100 แล้วดูช่อง `MARC-PSTAT` ต้องมี E, D, L, B และ G ครบ ตัวที่หายไปคือ view ที่ยังไม่ได้สร้าง
+6. เปิด `SE16N` ตาราง `MARC` ใส่เลขวัสดุกับ plant 1100 แล้วดูช่อง `MARC-PSTAT` ต้องมี E, D, L, B และ G ครบ ตัวที่หายไปคือ view ที่ยังไม่ได้สร้าง ถ้าไม่มีสิทธิ์ใช้ `SE16N` ให้เปิด `MM03` ใส่ plant 1100 แล้วไล่ดูว่าทุกแท็บที่เลือกไว้เปิดได้
 
 ค่าที่คัดลอกมาเป็นค่าของระยอง เจ้าของข้อมูลแต่ละช่องต้องยืนยันหรือเปลี่ยนให้ตรงกับบางนา
 
@@ -313,7 +316,7 @@ notes:
 | Planned Delivery Time | 14 | 14 ถ้าซื้อจากผู้ขาย หรือจำนวนวันขนส่งถ้าโอนมาจากระยอง |
 | Prod. stor. location และ Storage loc. for EP | RM01 | FG01 หรือปล่อยว่าง เพราะ plant 1100 ไม่มี RM01 |
 | Storage Bin | ตำแหน่งในคลังระยอง | ตำแหน่งที่วางจริงในคลังบางนา |
-| Valuation Class กับราคา | `3000` และ 45.00 | บัญชีเป็นคนยืนยันราคาตั้งต้นของ plant นี้ |
+| Valuation Class กับราคา | `3000` และราคาของ plant 1000 ในวันที่คัดลอก เช่น 45.00 | บัญชีเป็นคนยืนยันราคาตั้งต้นของ plant นี้ |
 
 ตัวอย่างค่าที่กรอกเสร็จแล้วของสอง plant เทียบกันทีละช่อง ดูได้จากตารางของ FG-CABINET-001 ในบทที่ 2
 
@@ -393,8 +396,8 @@ edges:
 
 มีสี่เรื่องที่ควรรู้เพิ่มเมื่อใช้ตารางนี้
 
-- รหัส X กับ Z ระบบใส่ให้เอง ไม่มีใครกรอก [@help-b414c453]
-- แท็บ Foreign trade ไม่มีรหัสของตัวเองในรายการของ SAP ถ้าต้องรู้ว่าระบบผูกแท็บนี้ไว้กับรหัสใด ให้ดูช่อง PSTAT ในตาราง `T133A` [@help-3363506165] บน S/4HANA สองแท็บนี้ใช้ชื่อ International Trade
+- รหัส X กับ Z ระบบใส่ให้เอง ไม่มีใครกรอก [@help-b414c453] สองแท็บนี้มีไว้ดูยอดสต็อก และเลือกได้หลังจากสร้างวัสดุแล้ว [@help-979ebe53]
+- แท็บ Foreign trade ไม่มีรหัสของตัวเองในรายการของ SAP จากประสบการณ์ ระบบมาตรฐานมักให้แท็บ Export ใช้รหัส V ของฝ่ายขาย และแท็บ Import ใช้รหัส E ของจัดซื้อ ตรวจค่าในระบบของคุณได้ที่ช่อง PSTAT ในตาราง `T133A` [@help-3363506165] บน S/4HANA สองแท็บนี้ใช้ชื่อ International Trade [@help-02eb32d1]
 - Purchase order text ใช้ข้อความเดียวกันทุก plant [@help-6915c453] ส่วน Sales text แยกตามช่องทางขาย [@help-2015c453]
 - Production resources/tools ขึ้นให้เลือกเฉพาะวัสดุ type FHMI ในระบบมาตรฐาน [@help-8915c453]
 
@@ -407,7 +410,7 @@ edges:
 | Ext. SPP Basic Data, Extended SPP | extended service parts planning คือการวางแผนอะไหล่สำหรับงานบริการหลังการขาย [@help-6708fadd] | บริษัทไม่ได้ใช้ eSPP |
 | WM Execution, WM Packaging | คลังที่ใช้ EWM เช่น กำหนดชนิดของพาเลตหรือกล่องที่ใช้เก็บ [@help-0cdab7fd] | คลังไม่ได้ใช้ EWM (บทที่ 21) |
 
-อย่าติ๊ก Advanced Planning เพื่อทดลอง เพราะตราบใดที่ยังติ๊กอยู่ MRP ปกติจะไม่วางแผนวัสดุนี้ และจะเอาเครื่องหมายออกได้ก็ต่อเมื่อไม่มีเอกสารวางแผนของ PP/DS อ้างถึงวัสดุแล้ว [@help-fac08b40]
+อย่าติ๊ก Advanced Planning เพื่อทดลอง เพราะตราบใดที่ยังติ๊กอยู่ MRP ปกติจะไม่วางแผนวัสดุนี้ ต้องวางแผนด้วย PP/DS แทน และจะเอาเครื่องหมายออกได้ก็ต่อเมื่อไม่มีเอกสารวางแผนของ PP/DS อ้างถึงวัสดุแล้ว [@help-fac08b40]
 :::
 
 ## ตั้งค่าเริ่มต้นให้เร็วขึ้น

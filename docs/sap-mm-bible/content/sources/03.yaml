@@ -20,4 +20,5 @@ help-1cb0c453: {title: "SAP Help, Product Master: Changing a Material Type", url
 ds-t023: {title: "ABAP Dictionary: T023 (Material Groups)", url: "https://www.sapdatasheet.org/abap/tabl/t023.html", via: sapdatasheet.org}
 help-5a7fb653: {title: "SAP Help, Sourcing and Procurement: Creating Info Record f. Material w/o Master Record", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/5a7fb65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
 help-187fb653: {title: "SAP Help, Sourcing and Procurement: Item Category/Account Assgt. Category in Contracts", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/187fb65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+ds-t023t: {title: "ABAP Dictionary: T023T (Material Group Descriptions)", url: "https://www.sapdatasheet.org/abap/tabl/t023t.html", via: sapdatasheet.org}
 ds-t024: {title: "ABAP Dictionary: T024 (Purchasing Groups)", url: "https://www.sapdatasheet.org/abap/tabl/t024.html", via: sapdatasheet.org}

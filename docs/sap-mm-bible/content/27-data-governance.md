@@ -157,7 +157,7 @@ MM01 ตรวจเลขวัสดุ ถ้าเลขซ้ำขึ้�
 | ใช้ที่โรงงานไหน เก็บที่ไหน | 1000 / RM01 | Organizational Levels | `MARC-WERKS`, `MARD-LGORT` | คลัง |
 | เลขเก่า หรือ part number ผู้ผลิต | ไม่มี | Old material number, Mfr Part Number | `MARA-BISMT`, `MARA-MFRPN` | ผู้ขอ |
 | ค้นซ้ำด้วยคำว่าอะไร เจออะไร | `*steel*sheet*` ไม่เจอ (แนบรูปจอ) | ไม่ลงระบบ | | ผู้ขอ |
-| ต้องใช้วันไหน ใครจ่าย | 15.01.2027 ฝ่ายผลิต | ไม่ลงระบบ | | ผู้ขอ |
+| ต้องใช้วันไหน ใครจ่าย | 25.11.2026 ฝ่ายผลิต | ไม่ลงระบบ | | ผู้ขอ |
 
 ### ส่วนที่ 2 จัดซื้อ คลัง และวางแผนกรอก
 
@@ -293,7 +293,7 @@ edges:
 | # | ทำอะไร | ผ่านเมื่อเห็น | ถ้าไม่ผ่าน ดูที่ |
 |---|---|---|---|
 | 1 | `MM03` เปิดทุก view ใส่ plant และ storage location | แท็บครบตามใบขอ และ plant บนจอถูกต้อง | เพิ่ม view ที่ขาดด้วย `MM01` |
-| 2 | `SE16N` ตาราง MARC ใส่ MATNR | `PSTAT` ของ RM-STEEL-001 มี E, D, L, B, G ครบ ลำดับตัวอักษรไม่สำคัญ | ตัวที่หายคือ view ที่ยังไม่ได้บันทึก |
+| 2 | `SE16N` ตาราง MARC ใส่ MATNR | `PSTAT` ของ RM-STEEL-001 ที่ plant 1000 มี E, D, L, B, G ครบ ลำดับตัวอักษรไม่สำคัญ | ตัวที่หายคือ view ที่ยังไม่ได้บันทึก |
 | 3 | `MM02` ถอด status 01 ถ้าเป็นวัสดุที่ขาย ให้ถอด X-distr.chain status ด้วย | `MARA-MSTAE` และ `MARA-MSTAV` ว่าง | Basic data 1 และ Sales: sales org. 1 |
 | 4 | `MD04` | เปิดได้ หัวจอบอก MRP type PD | MRP 1 และ MRP 2 |
 | 5 | `ME21N` ใส่ 1 TO ผู้ขาย 100001 กด Check แล้วออกโดยไม่บันทึก | ระบบแปลงเป็น 1,000 KG ไม่มีข้อความแดง | หน่วยใน Additional Data และ Purchasing view |
@@ -358,7 +358,7 @@ notes:
   - "กดไอคอน Option แล้วเลือกแบบ exclude pattern"
   - "ถ้าจะหาค่าว่าง ต้องเลือก Option เป็น = แล้วเว้นช่องค่าไว้ ถ้าไม่เลือก Option ด้วย SE16N จะไม่กรองเลย"
   - "สองตัวบนถูกต้องแล้ว เพราะ NLAG กับ UNBW ไม่คุมมูลค่า จึงไม่ต้องมี B"
-  - "สองตัวล่างต้องแก้ เพราะ extend ไป plant 1100 แล้วลืมเปิด view บัญชี ถ้าโอนของเข้ามาจะรับไม่ได้"
+  - "สองตัวล่างต้องแก้ เพราะ extend ไป plant 1100 แล้วลืมเปิด view บัญชี ถ้าโอนของเข้ามาจะรับไม่ได้ (สมมติให้เห็นตัวที่ขาด ตัวอย่างที่ extend RM-STEEL-001 ครบอยู่บทที่ 5)"
 ```
 
 MARC ไม่มีคอลัมน์ Material Type จึงต้องตัด NLAG กับ UNBW ออกเอง ถ้าทำทุกเดือนให้สร้าง QuickView ใน `SQVI` แบบ table join ระหว่าง MARA กับ MARC ที่ MATNR ใส่ `MARA-MTART`, `MARC-WERKS`, `MARC-PSTAT` เป็นช่องเงื่อนไข ครั้งต่อไปจะกรอกแค่จอเดียว ถ้าอยากยืนยันอีกทาง ให้เอารายการเดียวกันไปค้นใน MBEW ด้วย `BWKEY` ตัวที่ไม่มีแถวคือตัวที่ขาดข้อมูลบัญชีจริง
@@ -378,12 +378,12 @@ body:
       cols: [{h: St, w: 4}, {h: Material, w: 18}, {h: Description, w: 24}, {h: MTyp, w: 6}, {h: Plnt, w: 6}, {h: ValA, w: 6}, {h: Created On, w: 12}]
       rows:
         - {c: [{v: B, n: 2}, PK-CARTON-001, Carton box cabinet, VERP, "1100", "1100", {v: 27.11.2026, n: 3}], sel: true}
-        - {c: [B, RM-STEEL-001, Steel sheet 1.2 mm, ROH, "1100", "1100", 04.12.2026], sel: true}
+        - {c: [B, RM-STEEL-001, Steel sheet 1.2 mm, ROH, "1100", "1100", 02.11.2026], sel: true}
 status: {k: I, t: Choose the materials you want to extend, n: 4}
 notes:
   - "ติ๊กหลายบรรทัดแล้วกดปุ่มนี้ ระบบเปิดจอของแผนกให้ทีละวัสดุ บันทึกแล้วไปตัวถัดไปเอง"
   - "รหัสของ view ที่ยังขาด B คือ Accounting รายการเต็มอยู่บทที่ 5"
-  - "ใช้คัดงานค้าง ตัวที่เกิน 5 วันทำการให้ส่งชื่อถึงหัวหน้าแผนก"
+  - "วันที่สร้างเลขวัสดุ ใช้คัดงานค้าง ตัวที่เกิน 5 วันทำการให้ส่งชื่อถึงหัวหน้าแผนก ถ้าเป็นการ extend ทีหลัง ให้นับจากวันที่ extend ซึ่งดูได้ใน `MM04`"
   - "ข้อความ `M3 013` ขึ้นเมื่อกดปุ่มโดยยังไม่ได้เลือกบรรทัด"
 ```
 
@@ -407,7 +407,7 @@ body:
       cols: [{h: Fld Name, w: 28}, {h: Fr.Value, w: 10}, {h: Group, w: 7}, {h: Technical Name, w: 14}]
       rows:
         - [Language Key, {v: EN, n: 1}, {cb: false}, SPRAS]
-        - [Material description (upper), "", {v: "✓", n: 2}, MAKTG]
+        - [Material description (upper), "", {cb: true, n: 2}, MAKTG]
   - table:
       cols: [{h: Material description, w: 40}, {h: Number, w: 10, r: true}]
       rows:
@@ -523,7 +523,7 @@ Old material number เก็บได้เลขเดียว ถ้าส�
 - ใช้แอป Migrate Your Data ส่วน `LTMC` เลิกใช้แล้ว [@help-8f97f0b4]
 - โหลด object Product ก่อน เพราะ valuation data เป็นเงื่อนไขของ object Material inventory balance ถ้าไม่ส่งมูลค่ามากับไฟล์สต็อก ระบบคิดมูลค่าจากราคาใน product master [@help-289644d4] ราคาในไฟล์วัสดุจึงต้องถูกก่อนโหลดสต็อก
 - อย่าใส่ product status ในไฟล์วัสดุถ้าไม่จำเป็น ค่า 01 ที่มากับระบบมาตรฐานทำให้การโพสต์สต็อกขึ้น error [@help-289644d4] ให้ใส่ status หลังโหลดสต็อกเสร็จ
-- object Product สร้างได้อย่างเดียว ถ้าจะเพิ่ม plant ทีหลังใช้ object Product - extend existing record by new org levels ซึ่งเพิ่มได้เฉพาะระดับที่ยังไม่มี และแก้ค่าของระดับที่มีอยู่แล้วไม่ได้ [@help-9c62e3f7] เอกสารของสอง object เขียนเรื่อง MRP area ไม่ตรงกัน [@help-289644d4] ถ้าบริษัทใช้ MRP area ให้เปิด template ใน release ของคุณดูก่อนว่ามี sheet ของ MRP area หรือไม่
+- object Product สร้างได้อย่างเดียว ถ้าจะเพิ่ม plant ทีหลังใช้ object Product - extend existing record by new org levels ซึ่งเพิ่มได้เฉพาะระดับที่ยังไม่มี รวมถึง MRP area แต่แก้ค่าของระดับที่มีอยู่แล้วไม่ได้ [@help-9c62e3f7] object รุ่นเก่าที่มีคำว่า deprecated ต่อท้ายชื่อไม่รับ MRP area [@help-289644d4] ถ้าบริษัทใช้ MRP area ให้เปิด template ดูก่อนว่ามี sheet ของ MRP area
 
 ฝั่ง ECC ใช้ LSMW หรือ BAPI รายละเอียดอยู่บทที่ 24
 :::

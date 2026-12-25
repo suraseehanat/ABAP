@@ -29,3 +29,5 @@ ds-begrm: {title: "ABAP Dictionary: data element BEGRM (authorization group of t
 ds-mm-301: {title: "ABAP Repository: message MM 301 with long text (names M_MATE_MAN)", url: "https://www.sapdatasheet.org/abap/msag/mm-301.html", via: sapdatasheet.org}
 ds-tcode-mm13: {title: "ABAP Repository: transaction MM13 Activate Planned Changes (program MMCHACTV, no authorization object in SE93)", url: "https://www.sapdatasheet.org/abap/tran/mm13.html", via: sapdatasheet.org}
 ds-tcode-mm18: {title: "ABAP Repository: transaction MM18 Activate Planned Changes (SAPMM03M screen 60, M_MATE_STA ACTVT 02)", url: "https://www.sapdatasheet.org/abap/tran/mm18.html", via: sapdatasheet.org}
+help-1a2bbf53: {title: "SAP Help, ERP Inventory Management (MM-IM): Authorizations", url: "https://help.sap.com/docs/SAP_ERP/38b3b859b68e464c90164894f04503e9/1a2bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+ds-t001l: {title: "ABAP Dictionary: T001L (Storage Locations)", url: "https://www.sapdatasheet.org/abap/tabl/t001l.html", via: sapdatasheet.org}

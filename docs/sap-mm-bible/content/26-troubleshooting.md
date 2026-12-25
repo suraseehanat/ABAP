@@ -148,6 +148,8 @@ notes:
   - "plant 1100 มีแค่ Purchasing กับ MRP ไม่มี B ถ้าเปิด PO จะติด `ME 047` ถ้ารับหรือโอนของเข้าจะติด `M7 090` ให้บัญชีเปิด Accounting 1 ของ plant นี้"
 ```
 
+แถว plant 1100 ในรูปสมมติขึ้นเพื่อแสดงวัสดุที่เพิ่ม plant แล้วกรอก view ไม่ครบ ตัวอย่างหลักของเล่มใช้เหล็กตัวนี้ที่ plant 1000 ที่เดียว ส่วนบทที่ 5 สอนวิธีเพิ่ม plant 1100 ให้ครบทุก view
+
 ## ข้อความใน MM01, MM02, MM03
 
 class M3, MM, MG และ MK [@ds-m3; @ds-mm; @ds-mg; @ds-mk]
@@ -343,6 +345,7 @@ class 61 กับ CO, 29, CK [@ds-61]
 | `61 008` Material &1 &2 &3 is not planned automatically | MRP Type เป็น ND คือไม่ให้ MRP วางแผน | `MARC-DISMM` | ถ้าต้องการให้วางแผน เปลี่ยน MRP Type ใน MRP 1 (บทที่ 8) |
 | `61 104` MRP controller & does not exist for plant & | MRP Controller ในวัสดุถูกลบไปแล้ว หรือเป็นรหัสของ plant อื่น | `MARC-DISPO`, `T024D-WERKS` | เลือกรหัสใหม่ใน MM02 หรือให้ทีมวางแผนสร้างใน `OMD0` |
 | `61 130` Material &1 &2. Status &3 does not allow the planning run | material status ห้ามวางแผน | `T141-DDISP` | ถามคนที่ใส่ status ก่อน แล้วค่อยถอด (บทที่ 15) |
+| `61 229` Material &1 &2. Status &3 allows no purchase order | material status ห้ามงานจัดซื้อ | `T141-DEINK` | ถามคนที่ใส่ status ก่อน แล้วค่อยถอด (บทที่ 15) |
 | `61 139` Requirements planning is not active in plant & | plant ใหม่ยังไม่ได้เปิดใช้ MRP | `OMDU` | ให้ทีม PP เปิดให้ |
 | `61 140` No planning file entry exists for this selection | วัสดุไม่อยู่ใน planning file | `MD21` | เพิ่มด้วย `MD20` แล้วรัน MRP ใหม่ |
 | `61 128` Material & & cannot be procured externally | Procurement Type เป็น E แต่มีคนขอซื้อ | `MARC-BESKZ` | ถ้าต้องซื้อจริง เปลี่ยนเป็น F หรือ X |
@@ -393,7 +396,7 @@ class 61 กับ CO, 29, CK [@ds-61]
 1. ดูชื่อจอที่แถบบน ถ้าขึ้นว่า Display Material แปลว่าเปิดด้วย MM03 ให้ออกแล้วเปิดใหม่ด้วย MM02
 2. ถ้าเป็นช่องราคาหรือยอดสต็อก ระบบเป็นคนคำนวณ จึงแก้ใน MM02 ไม่ได้ ราคาเปลี่ยนด้วย `MR21` (บทที่ 11) ส่วนยอดเปลี่ยนด้วยเอกสารรับจ่าย
 3. ดูว่าบนจอมีไอคอน Material is locked หรือไม่ ถ้ามี แปลว่ามีคนล็อกช่องสำคัญของวัสดุตัวนี้ไว้ ต้องให้คนที่มีสิทธิ์พิเศษปลดให้ [@help-97e3b653]
-4. ถ้าเป็นช่องใน MRP ให้ดู MRP Profile ใน MRP 1 ถ้ามีค่าอยู่ ช่องที่ profile กำหนดตายตัวจะแก้ที่วัสดุไม่ได้ บางช่องเทาเพราะ Material Type เช่น Procurement Type ของ ROH ที่อนุญาตให้ซื้ออย่างเดียว
+4. ถ้าเป็นช่องใน MRP ให้ดู MRP Profile ใน MRP 1 ถ้ามีค่าอยู่ ช่องที่ profile กำหนดตายตัวจะแก้ที่วัสดุไม่ได้ ต้องเปลี่ยนหรือเอา profile ออกก่อนตามบทที่ 8 บางช่องเทาเพราะ Material Type เช่น Procurement Type ของ ROH ที่อนุญาตให้ซื้ออย่างเดียว
 5. ให้เพื่อนที่ดูแล view เดียวกันเปิดวัสดุตัวเดิมด้วย MM02 ถ้าเขาแก้ได้ แปลว่าคุณไม่มีสิทธิ์แก้ ให้พิมพ์ `/nSU53` แล้วส่งภาพจอให้ทีมสิทธิ์
 6. ถ้าเพื่อนก็เห็นเป็นสีเทา ให้ IT ตรวจ field selection ใน `OMS9` ว่าตั้งช่องนี้ให้ดูอย่างเดียวหรือไม่
 

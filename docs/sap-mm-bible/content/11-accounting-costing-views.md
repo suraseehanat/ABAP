@@ -104,9 +104,9 @@ body:
       rows:
         - [{v: Currency, n: 3}, THB, USD]
         - [Standard Price, "0.00", "0.00"]
-        - [{v: Per. Unit Price, n: 5}, "45.00", "1.29"]
+        - [{v: Per. Unit Price, n: 4}, "45.00", "1.29"]
         - [Price Unit, "1", "1"]
-        - [{v: Price Control, n: 4}, V, V]
+        - [{v: Price Control, n: 5}, V, V]
         - [Inventory Value, "45,000.00", "1,285.71"]
     rows:
       - [{btn: Std Cost Estimate}]
@@ -115,8 +115,8 @@ notes:
   - "**Price Determ.** 2 ใช้ได้กับทั้ง S และ V ส่วน 3 ใช้กับ S เท่านั้น และมีไว้ใช้คู่กับ actual costing"
   - "**Mat. Price Analysis** เปิด `CKM3N` ของวัสดุตัวนี้"
   - "แต่ละคอลัมน์คือสกุลเงินหนึ่งชุด จำนวนคอลัมน์ขึ้นกับที่บริษัทตั้งไว้ใน material ledger อัตราในรูปสมมติ 35 บาทต่อดอลลาร์"
+  - "**Per. Unit Price** คือช่องเดียวกับ Moving price ของ ECC ใส่ราคาที่นี่เมื่อ Price Control เป็น V"
   - "**Price Control** ใส่ V หรือ S ความหมายเหมือน ECC"
-  - "**Per. Unit Price** คือช่องเดียวกับ Moving price ของ ECC ใส่ราคาที่นี่เมื่อเลือก V"
 ```
 
 ช่องที่ต้องกรอกยังเป็นสี่ช่องเดิมเหมือน ECC ส่วนตำแหน่งและชื่อป้ายอาจต่างจากรูปตาม release และการตั้งค่าของบริษัท ECC ที่ใช้ material ledger อยู่แล้วก็เห็นจอคล้ายรูปนี้ เอกสาร SAP ให้ตรวจสี่ช่องใน Accounting 1 ก่อนใช้งาน คือ ML act., Price determ., Price control และ Valuation class [@help-69f1d353ca]
