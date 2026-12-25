@@ -1,13 +1,13 @@
 # โครงสร้างองค์กรกับระดับข้อมูล
 
-ประโยคที่คลังกับฝ่าย master data เถียงกันบ่อยที่สุดคือ "วัสดุตัวนี้มีในระบบแล้ว" กับ "แต่ระบบบอกว่าไม่มี" ทั้งสองคนพูดถูก คนแรกดูที่ client คนหลังทำงานที่ plant 1100 ซึ่งยังไม่มีใครเปิดข้อมูลให้
+ฝ่าย master data กับคลังมักเถียงกันว่า "วัสดุตัวนี้มีในระบบแล้ว" กับ "แต่ระบบบอกว่าไม่มี" ทั้งสองคนพูดถูก คนแรกดูระดับ client คือดูทั้งระบบ คนหลังทำงานที่ plant 1100 ซึ่งยังไม่มีใครเปิดข้อมูลของวัสดุตัวนี้ให้
 
-วัสดุหนึ่งรหัสคือชุดของแถวข้อมูลที่เก็บคนละระดับองค์กร ใครแยกออกว่าฟิลด์ไหนอยู่ระดับไหน จะรู้ทันทีว่าแก้แล้วกระทบใคร และเมื่อ error ขึ้นจะรู้ว่าขาดแถวไหน
+วัสดุหนึ่งรหัสมีข้อมูลหลายแถว แต่ละแถวเก็บคนละระดับองค์กร ถ้ารู้ว่าช่องไหนอยู่ระดับไหน จะตอบได้ว่าแก้แล้วกระทบใคร และเมื่อเจอ error จะรู้ว่าขาดข้อมูลแถวไหน
 
-## บริษัทตัวอย่างทั้งหมดอยู่ในรูปนี้
+## โครงสร้างของบริษัทตัวอย่าง
 
 ```flow
-caption: โครงสร้างของไทยแคบิเนตใน client 100 ชื่อบนเส้นคือตารางที่เก็บการผูก
+caption: โครงสร้างของไทยแคบิเนตใน client 100 ชื่อบนเส้นคือตารางที่เก็บว่าใครผูกกับใคร
 colW: 200
 gapX: 78
 gapY: 62
@@ -26,58 +26,58 @@ edges:
   - [so, p2, TVKWZ, {o: b, i: r}]
 ```
 
-ทุกเส้นวิ่งเข้าหา plant เพราะ plant คือจุดที่จัดซื้อ ผลิต คลัง ขาย และบัญชีมาเจอกัน ส่วน Company Code กับ Purchasing Organization ไม่มีเส้นถึงกันก็ใช้งานได้ SAP ให้ผูกหรือไม่ผูกก็ได้ แต่ plant ต้องผูกกับ company code เสมอ และต้องผูกกับ purchasing organization อย่างน้อยหนึ่งแห่ง [@help-2b7eb653]
+ทุกเส้นวิ่งเข้าหา plant เพราะจัดซื้อ ผลิต คลัง ขาย และบัญชีใช้ข้อมูลของ plant ร่วมกัน แต่ละ plant ต้องผูกกับ company code เสมอ และต้องผูกกับ purchasing organization อย่างน้อยหนึ่งแห่ง ส่วนการผูก purchasing organization กับ company code นั้น SAP ให้เลือกว่าจะผูกหรือไม่ก็ได้ [@help-2b7eb653]
 
-| หน่วย | คืออะไร | ตาราง | ตั้งค่าที่ |
+| หน่วย | คืออะไร | ตาราง | T-code ที่ใช้ตั้งค่า |
 |---|---|---|---|
-| Client 100 | ชั้นบนสุด ข้อมูลหลักแยกขาดจาก client อื่น | ฟิลด์ MANDT ในทุกตาราง | ทีม Basis |
-| Company Code 1000 | หน่วยที่ทำงบการเงินได้เอง | `T001` | `OX02` |
-| Plant 1000, 1100 | ที่ผลิต ที่เก็บ หรือที่ให้บริการ | `T001W` | `OX10` |
-| Valuation Area 1000, 1100 | ระดับที่คุมมูลค่าสต็อก | `T001K` | `OX14` |
-| Storage Location RM01, SF01, FG01, SP01 | แยกสต็อกภายใน plant | `T001L` | `OX09` |
+| Client 100 | ชั้นบนสุดของระบบ ข้อมูลหลักแยกขาดจาก client อื่น | ฟิลด์ MANDT ในเกือบทุกตาราง | ทีม Basis (ผู้ดูแลระบบ) เป็นคนตั้ง |
+| Company Code 1000 | บริษัทหรือหน่วยที่ทำงบการเงินของตัวเอง | `T001` | `OX02` |
+| Plant 1000, 1100 | โรงงาน คลังสินค้า หรือที่ให้บริการ | `T001W` | `OX10` |
+| Valuation Area 1000, 1100 | ระดับที่ระบบใช้เก็บมูลค่าสต็อก | `T001K` | `OX14` |
+| Storage Location RM01, SF01, FG01, SP01 | ที่เก็บของย่อยภายใน plant | `T001L` | `OX09` |
 | Purchasing Organization 1000 | หน่วยที่ต่อรองและรับผิดชอบการซื้อ | `T024E` | `OX08` |
-| Purchasing Group 101 | คนหรือทีมผู้ซื้อ | `T024` | `OME4` |
+| Purchasing Group 101 | ผู้ซื้อหนึ่งคนหรือหนึ่งทีม | `T024` | `OME4` |
 | Sales Organization 1000 | หน่วยที่รับผิดชอบการขาย | `TVKO` | `OVX5` |
-| Distribution Channel 10 | ช่องทางขาย | `TVTW` | `OVXI` |
+| Distribution Channel 10 | ช่องทางขาย เช่น ขายส่ง | `TVTW` | `OVXI` |
 | Division 00 | กลุ่มผลิตภัณฑ์ | `TSPA` | `OVXB` |
 | MRP Controller 001 | คนวางแผนของ plant นั้น | `T024D` | `OMD0` |
 
-คน master data ไม่ได้ตั้งหน่วยเหล่านี้เอง ทีม customizing ตั้งและส่งขึ้น production ด้วย transport หน้าที่ของเราคือรู้ว่าหน่วยไหนมีแล้ว และใช้รหัสให้ถูก
+คน master data ไม่ได้ตั้งหน่วยเหล่านี้เอง ทีม customizing (ทีมตั้งค่าระบบ) ตั้งในระบบทดสอบแล้วส่งขึ้น production ให้ งานของเราคือรู้ว่ามีหน่วยไหนอยู่แล้ว และใช้รหัสให้ถูก
 
 ## หน่วยที่เข้าใจผิดกันบ่อย
 
 ### Company Code ไม่มีช่องให้กรอกใน MM01
 
-ค้นทั้งจอก็ไม่เจอ เพราะระบบไม่ถาม เวลาบันทึกหรือโพสต์ คุณใส่แค่ plant กับ storage location แล้วระบบหา company code เองจาก plant ผ่าน valuation area [@help-38b1ba53] ถ้า plant ผูกผิดบริษัท เงินก็ลงงบผิดบริษัทโดยที่คนหน้างานไม่เห็นอะไรผิดบนจอเลย ข้อยกเว้นคือระบบที่คุมมูลค่าระดับ company code จอ Organizational Levels จะถาม Company Code แทน plant ตอนเปิด Accounting [@help-b714c453]
+ใน MM01 ไม่มีช่อง Company Code เพราะระบบหาเองได้ เวลาบันทึกหรือโพสต์ คุณใส่แค่ plant กับ storage location แล้วระบบหา company code จาก plant ผ่าน valuation area [@help-38b1ba53] ถ้า plant ผูกผิดบริษัท เงินก็ลงงบผิดบริษัท โดยที่บนจอของคนหน้างานไม่มีอะไรผิดปกติเลย ข้อยกเว้นคือระบบที่คุมมูลค่าระดับ company code จอ Organizational Levels จะถาม Company Code แทน plant ตอนเปิด Accounting [@help-b714c453]
 
 ### Plant กับ Valuation Area
 
-Valuation area คือระดับที่เก็บมูลค่าสต็อก ตั้งได้สองแบบ คือเท่ากับ plant หรือเท่ากับ company code [@help-38b1ba53] โดยทั่วไป valuation area หนึ่งแห่งตรงกับ plant หนึ่งแห่ง [@help-f18abd53] ไทยแคบิเนตก็ใช้แบบนั้น รหัส 1000 ในช่อง Plant กับ `MBEW-BWKEY` จึงเป็นเลขเดียวกัน
+Valuation area คือระดับที่ระบบเก็บมูลค่าสต็อก ตั้งได้สองแบบ คือหนึ่ง plant ต่อหนึ่ง valuation area หรือทั้ง company code เป็น valuation area เดียว [@help-38b1ba53] โดยทั่วไปใช้แบบแรก [@help-f18abd53] ไทยแคบิเนตก็เช่นกัน รหัส 1000 ในช่อง Plant กับใน `MBEW-BWKEY` จึงเป็นเลขเดียวกัน
 
-การเลือกนี้มีผลกับทุก client ในระบบ ไม่ได้เลือกทีละบริษัท [@help-c4dcd353] ถ้าไม่ได้คุมมูลค่าระดับ plant จะเปิด Costing view ไม่ได้เลย [@help-2615c453] โรงงานที่คิดต้นทุนการผลิตจึงใช้ plant แทบทั้งหมด ระบบที่มีสต็อกแล้วอย่าคิดเปลี่ยน งานนั้นเทียบเท่าย้ายข้อมูลใหม่ทั้งระบบ
+การเลือกนี้มีผลกับทุก client ในระบบ เลือกแยกทีละบริษัทไม่ได้ [@help-c4dcd353] ถ้าไม่ได้คุมมูลค่าระดับ plant จะเปิด Costing view ไม่ได้เลย [@help-2615c453] โรงงานที่คิดต้นทุนการผลิตจึงใช้ plant แทบทั้งหมด ระบบที่มีสต็อกแล้วไม่ควรคิดเปลี่ยน เพราะงานใหญ่เท่ากับย้ายข้อมูลใหม่ทั้งระบบ
 
-### Storage Location ซ้ำชื่อได้
+### Storage Location ใช้รหัสซ้ำข้าม plant ได้
 
-เลข plant ต้องไม่ซ้ำกันทั้ง client แต่รหัส storage location ใช้ซ้ำใน plant อื่นได้ [@help-917cbd53] FG01 ของระยองกับ FG01 ของบางนาจึงเป็นคนละที่กัน เวลาคุยกับคลังให้พูดคู่กันเสมอ คือ 1000/FG01 หรือ 1100/FG01
+รหัส plant ต้องไม่ซ้ำกันทั้ง client แต่รหัส storage location ใช้ซ้ำใน plant อื่นได้ [@help-917cbd53] FG01 ของระยองกับ FG01 ของบางนาจึงเป็นคนละที่กัน เวลาคุยกับคลังให้บอก plant ด้วยเสมอ เช่น 1000/FG01 หรือ 1100/FG01
 
 ### MM01 ไม่ถาม Purchasing Organization
 
-บน Purchasing view มีแต่ Purchasing Group (`MARC-EKGRP`) ซึ่งเก็บระดับ plant ไม่มีช่อง Purchasing Organization เลย ข้อมูลที่ต่างกันตาม purchasing organization เช่น ราคาซื้อและ lead time ของผู้ขายแต่ละราย อยู่ใน purchasing info record (`EINE-EKORG`) ไม่ได้อยู่ในวัสดุ รายละเอียดอยู่ในบทที่ 7
+Purchasing view มีแต่ช่อง Purchasing Group (`MARC-EKGRP`) ซึ่งเก็บระดับ plant ไม่มีช่อง Purchasing Organization ข้อมูลที่ต่างกันตาม purchasing organization เช่น ราคาซื้อและ lead time ของผู้ขายแต่ละราย อยู่ใน purchasing info record (`EINE-EKORG`) ซึ่งเก็บแยกจากวัสดุ (บทที่ 7)
 
-### Division มีค่าเดียวทั้งบริษัท
+### วัสดุหนึ่งรหัสมี Division ได้ค่าเดียว
 
-Sales Area เกิดจากสามหน่วยรวมกัน คือ sales organization, distribution channel และ division [@help-6f8bc953] แต่ข้อมูลขายของวัสดุ (`MVKE`) มี key แค่สองตัวแรก ส่วน Division เก็บที่ `MARA-SPART` ระดับ client วัสดุหนึ่งรหัสจึงอยู่ได้ division เดียว ใครขอเปลี่ยน Division ของ FG-CABINET-001 ให้ช่องทางขายเดียว ต้องตอบว่าทำไม่ได้ เปลี่ยนแล้วเปลี่ยนทั้งบริษัท
+Sales Area เกิดจากสามหน่วยรวมกัน คือ sales organization, distribution channel และ division [@help-6f8bc953] แต่ข้อมูลขายของวัสดุ (`MVKE`) แยกตามสองตัวแรกเท่านั้น ส่วน Division เก็บที่ `MARA-SPART` ระดับ client วัสดุหนึ่งรหัสจึงอยู่ได้ division เดียว ถ้ามีคนขอเปลี่ยน Division ของ FG-CABINET-001 เฉพาะช่องทางขายเดียว ต้องตอบว่าทำไม่ได้ เพราะเปลี่ยนแล้วมีผลกับทุกช่องทาง
 
-### Warehouse Number มีเฉพาะที่ใช้ WM
+### Warehouse Number มีเฉพาะบริษัทที่ใช้ WM
 
-Warehouse number กับ storage type มีความหมายก็ต่อเมื่อบริษัทใช้ Warehouse Management [@help-a914c453] บริษัทที่ไม่ใช้จะไม่มี view นี้ให้เลือก ข้อมูลส่วนนี้ลงที่ `MLGN` ต่อ warehouse number และ `MLGT` ต่อ storage type (บทที่ 10)
+WM (Warehouse Management) คือโมดูลที่คุมตำแหน่งของในคลังละเอียดกว่า storage location ช่อง Warehouse number กับ Storage type มีความหมายก็ต่อเมื่อบริษัทใช้ WM [@help-a914c453] ถ้าไม่ใช้ จะไม่ต้องกรอก view นี้ ข้อมูลส่วนนี้เก็บที่ `MLGN` แยกตาม warehouse number และ `MLGT` แยกตาม storage type (บทที่ 10)
 
-## หนึ่งรหัสแตกเป็นกี่แถว
+## วัสดุหนึ่งรหัสมีข้อมูลกี่แถว
 
-FG-CABINET-001 ผลิตที่ระยองและส่งขายจากบางนา ข้อมูลหนึ่งรหัสจึงกระจายแบบนี้
+FG-CABINET-001 ผลิตที่ระยองและส่งขายจากบางนา ข้อมูลของรหัสเดียวจึงแยกเก็บเป็นหลายแถวแบบนี้
 
 ```flow
-caption: แถวข้อมูลของ FG-CABINET-001 เมื่อใช้สอง plant หนึ่งช่องทางขาย เส้นประมีเฉพาะบริษัทที่ใช้ WM
+caption: แถวข้อมูลของ FG-CABINET-001 เมื่อใช้สอง plant และหนึ่งช่องทางขาย เส้นประมีเฉพาะบริษัทที่ใช้ WM
 colW: 200
 gapX: 118
 nodes:
@@ -95,40 +95,42 @@ edges:
   - [mara, mlgn, "", {dash: true, o: b, i: l}]
 ```
 
-ข้อมูลระดับ client เช่น คำอธิบาย Base Unit และ Material Group ใช้ร่วมกันทั้งบริษัท [@help-9c14c453] ข้อมูลที่ใช้ได้กับ plant หนึ่งและที่เก็บของ plant นั้น เช่น MRP กับ forecast เก็บระดับ plant [@help-f18abd53] ใช้ตารางนี้ถามตัวเองก่อนแก้ว่าใครจะโดนด้วย
+ถ้าอยากรู้ว่าวัสดุตัวหนึ่งเปิดไว้ที่ plant ไหนแล้ว ให้เปิด `SE16N` ดูตาราง `MARC` ใส่เลขวัสดุแล้วกด F8 หนึ่งแถวคือหนึ่ง plant
 
-| ระดับ | view ที่เก็บระดับนี้ | key ของแถว | แก้หนึ่งครั้งกระทบ |
+ข้อมูลระดับ client เช่น คำอธิบาย Base Unit และ Material Group ใช้ร่วมกันทั้งบริษัท [@help-9c14c453] ข้อมูลที่ใช้เฉพาะ plant หนึ่งและที่เก็บของ plant นั้น เช่น MRP กับ forecast (การพยากรณ์ความต้องการ) เก็บระดับ plant [@help-f18abd53] ก่อนแก้ค่าใด ให้ดูจากตารางนี้ว่ากระทบใครบ้าง
+
+| ระดับ | view ที่เก็บระดับนี้ | หนึ่งแถวแยกตาม | แก้หนึ่งครั้งกระทบ |
 |---|---|---|---|
-| Client | Basic Data, Classification, คำอธิบาย, หน่วย | วัสดุ | ทุก plant ทุกช่องทางขาย ทันที |
+| Client | Basic Data, Classification, คำอธิบาย, หน่วย | วัสดุ | ทุก plant และทุกช่องทางขาย ทันที |
 | Plant | Purchasing, MRP, Work Scheduling, Quality, Plant Data | วัสดุ + plant | plant เดียว |
-| Valuation area | Accounting, Costing บางส่วน | วัสดุ + valuation area (+ valuation type) | มูลค่าสต็อกของ plant เดียว |
-| Storage location | Storage Bin, MRP ระดับ storage location | วัสดุ + plant + storage location | ที่เก็บเดียว |
-| Sales org. + channel | Sales org. 1, Sales org. 2, Sales Text | วัสดุ + sales org. + channel | ช่องทางเดียว |
+| Valuation area | Accounting, Costing บางส่วน | วัสดุ + valuation area (+ valuation type ถ้าแยกราคาหลายชุดใน plant เดียว) | มูลค่าสต็อกของ plant เดียว |
+| Storage location | Storage Bin (ตำแหน่งวางของ), MRP ระดับ storage location | วัสดุ + plant + storage location | storage location เดียว |
+| Sales org. + channel | Sales org. 1, Sales org. 2, Sales Text | วัสดุ + sales org. + channel | ช่องทางขายเดียว |
 | Warehouse / storage type | Warehouse Mgmt | วัสดุ + warehouse (+ storage type) | คลัง WM เดียว |
 
-คู่มือของ SAP ระบุไว้ด้วยว่าระดับไหนบังคับและระดับไหนเลือกใส่ เช่น MRP, Costing, Quality ต้องมี plant ส่วน Purchasing กับ Storage ใส่ plant หรือไม่ใส่ก็ได้ ข้อมูลที่เห็นจะต่างกันตามที่ใส่ [@help-b714c453] ในหน้างานให้ใส่ plant เสมอเมื่อเปิด Purchasing ไม่อย่างนั้นช่อง Purchasing Group จะไม่โผล่ แล้วคุณจะคิดว่าเป็นเรื่องสิทธิ์
+SAP ระบุไว้ด้วยว่า view ไหนบังคับให้ใส่ระดับใด เช่น MRP, Costing, Quality ต้องมี plant ส่วน Purchasing กับ Storage จะใส่ plant หรือไม่ก็ได้ แต่ช่องที่เห็นจะต่างกัน [@help-b714c453] เวลาเปิด Purchasing ให้ใส่ plant เสมอ ไม่อย่างนั้นช่อง Purchasing Group จะไม่ขึ้นมา และอาจเข้าใจผิดว่าเป็นเรื่องสิทธิ์
 
-### ฟิลด์ที่อยู่ผิดบ้าน
+### ช่องที่เก็บคนละระดับกับแท็บที่เห็น
 
-หลายช่องอยู่บน view ของแผนกหนึ่ง แต่เก็บระดับที่กว้างกว่า view นั้น นี่คือกับดักที่ทำให้คนแก้กระทบ plant อื่นโดยไม่รู้ตัว
+บางช่องอยู่บนแท็บของแผนกหนึ่ง แต่เก็บในระดับที่กว้างกว่าแท็บนั้น คนที่แก้จึงอาจกระทบ plant อื่นโดยไม่รู้ตัว
 
-| ช่องที่เห็น | เห็นที่ view | เก็บจริงที่ | แปลว่า |
+| ช่องที่เห็น | เห็นที่ view | เก็บจริงที่ | แก้แล้วเกิดอะไร |
 |---|---|---|---|
-| Order Unit | Purchasing | `MARA-BSTME` | เปลี่ยนแล้วทุก plant เปลี่ยน |
-| Division | Sales org. 1, Basic data 1 | `MARA-SPART` | หนึ่งค่าต่อวัสดุ |
-| Gross Weight | Sales, Basic data 1 | `MARA-BRGEW` | ใช้ร่วมกับการขนส่งทุก plant |
-| Transportation Group | Sales: General/Plant | `MARA-TRAGR` | ทั้งบริษัท ต่างจาก Loading Group `MARC-LADGR` ที่แยก plant |
-| Batch management | Purchasing, Plant Data, Work Scheduling | `MARC-XCHPF` และ `MARA-XCHPF` | ขึ้นกับระดับ batch ที่ตั้งไว้ |
-| Delivering Plant | Sales org. 1 | `MVKE-DWERK` | เป็นรหัส plant แต่เก็บต่อช่องทางขาย |
+| Order Unit | Purchasing | `MARA-BSTME` | เปลี่ยนพร้อมกันทุก plant |
+| Division | Sales org. 1, Basic data 1 | `MARA-SPART` | เปลี่ยนทุกช่องทางขาย เพราะมีค่าเดียวต่อวัสดุ |
+| Gross Weight | Sales, Basic data 1 | `MARA-BRGEW` | น้ำหนักที่ใช้คิดขนส่งเปลี่ยนทุก plant |
+| Transportation Group | Sales: General/Plant | `MARA-TRAGR` | เปลี่ยนทั้งบริษัท ต่างจาก Loading Group `MARC-LADGR` ในแท็บเดียวกันที่แยกตาม plant |
+| Batch management | Purchasing, Plant Data, Work Scheduling | `MARC-XCHPF` และ `MARA-XCHPF` | มีผล plant เดียวหรือทั้งบริษัท ขึ้นกับว่าบริษัทตั้งเลข batch ไว้ที่ระดับไหน (บทที่ 21) |
+| Delivering Plant | Sales org. 1 | `MVKE-DWERK` | เปลี่ยนเฉพาะช่องทางขายนั้น ค่าในช่องเป็นรหัส plant แต่ไม่ได้เก็บแยกตาม plant |
 
-วิธีตรวจที่เร็วที่สุดคือกด F1 แล้วดู Technical Information ตามบทที่ 4 ขึ้นต้นด้วย MARA คือกระทบทั้งบริษัท
+วิธีตรวจที่เร็วที่สุดคือวางเคอร์เซอร์ในช่อง กด F1 แล้วดู Technical Information (บทที่ 4) ถ้าชื่อตารางเป็น MARA แปลว่าแก้แล้วกระทบทั้งบริษัท
 
-## หน้าจอบอกระดับไว้ตรงไหน
+## ดูจากหน้าจอว่ากำลังแก้ระดับไหน
 
-จอ Organizational Levels ถามเฉพาะระดับที่ view ซึ่งเลือกไว้ต้องใช้ ถ้าเลือกครบทุกแผนกจะเห็นเต็มแบบนี้
+จอ Organizational Levels ขึ้นมาหลังเลือก view และถามเฉพาะระดับที่ view เหล่านั้นต้องใช้ ถ้าเลือกครบทุกแผนกจะเห็นช่องเต็มแบบนี้
 
 ```sapgui
-caption: ระดับองค์กรที่ MM01 ถามเมื่อเลือก view ครบทุกแผนก บริษัทที่ไม่ใช้ WM จะไม่เห็นสองช่องล่าง
+caption: ระดับองค์กรที่ MM01 ถามเมื่อเลือก view ครบทุกแผนก สองช่องล่างขึ้นเฉพาะเมื่อเลือก Warehouse Management view
 dialog:
   title: Organizational Levels
   body:
@@ -142,16 +144,16 @@ dialog:
         - [{l: Storage Type, v: "", w: 5, f4: true}]
   buttons: [{t: Continue, ok: true}, "Select View(s)", {t: Cancel, cancel: true}]
 notes:
-  - "**Plant** ตัวเดียวคุมทั้ง `MARC` และ `MBEW` เมื่อ valuation area เท่ากับ plant"
-  - "**Stor. Location** เว้นได้ ถ้าเว้น ระบบซ่อนฟิลด์ระดับนี้เช่น Storage Bin"
+  - "**Plant** ช่องเดียวใช้กับทั้ง `MARC` และ `MBEW` เมื่อ valuation area เท่ากับ plant"
+  - "**Stor. Location** เว้นได้ แต่ถ้าเว้น ระบบจะซ่อนช่องระดับนี้ เช่น Storage Bin"
   - "**Sales Org.** กับ **Distr. Channel** ต้องใส่คู่กัน ไม่มีช่อง Division เพราะเก็บที่ `MARA`"
-  - "**Warehouse No.** มาเมื่อเลือก Warehouse Management view"
+  - "**Warehouse No.** ขึ้นมาเมื่อเลือก Warehouse Management view"
 ```
 
-ใส่ plant 1100 คู่กับ sales org. 1000 ในครั้งเดียวได้ แต่ข้อมูลสองส่วนนี้ลงคนละตารางและไม่เกี่ยวกัน หลัง Enter หัวแท็บจะบอกว่าแท็บนั้นกำลังเขียนลงระดับไหน
+ใส่ plant 1100 คู่กับ sales org. 1000 ในครั้งเดียวได้ ข้อมูลสองส่วนนี้ลงคนละตารางและไม่เกี่ยวกัน หลังกด Enter ระบบเปิดจอข้อมูล แถวบนสุดของแต่ละแท็บบอกว่ากำลังเขียนลงระดับไหน
 
 ```sapgui
-caption: หัวของแท็บ Sales org. 1 แสดง sales organization กับ channel ไม่ใช่ plant
+caption: แถวบนสุดของแท็บ Sales org. 1 แสดง sales organization กับ channel แต่ไม่แสดง plant
 tcode: ""
 title: "Display Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, {t: Organizational Levels, n: 1}]
@@ -168,43 +170,43 @@ body:
       - [{l: Sales unit, v: "", w: 4, ro: true}, {l: Material Group, v: FG01, w: 9, ro: true}]
       - [{l: Delivering Plant, v: "1000", w: 5, ro: true, d: Rayong Plant, n: 4}]
 notes:
-  - "เปลี่ยน plant หรือช่องทางขายโดยไม่ต้องออกจากจอ"
-  - "แถวหัวบอกระดับ แท็บ MRP จะเห็น Plant แทน แท็บ Basic data 1 ไม่มีแถวนี้เลย เพราะเป็นระดับ client"
-  - "เห็นบนจอขาย แต่เป็น `MARA-SPART`"
-  - "`MVKE-DWERK` โรงส่งของที่ระบบเสนอใน sales order"
+  - "กดปุ่มนี้เพื่อเปลี่ยน plant หรือช่องทางขายโดยไม่ต้องออกจากจอ"
+  - "แถวนี้บอกระดับ ในแท็บ MRP จะเห็น Plant แทน ส่วนแท็บ Basic data 1 ไม่มีแถวนี้ เพราะเป็นระดับ client"
+  - "Division เห็นบนจอขาย แต่เก็บที่ `MARA-SPART` ระดับ client"
+  - "`MVKE-DWERK` คือ plant ที่ระบบเสนอให้ส่งของใน sales order"
 ```
 
-Delivering Plant บนจอนี้เป็นตัวเลือกสุดท้าย เวลาเปิด sales order ระบบดู customer-material info record ก่อน ตามด้วยข้อมูลลูกค้าปลายทาง แล้วค่อยดู Material Master [@help-168bc953] ลูกค้ากรุงเทพฯ ที่ต้องส่งจากบางนาจึงตั้ง 1100 ไว้ที่ลูกค้า ไม่ใช่มาเปลี่ยนช่องนี้ซึ่งกระทบลูกค้าทุกราย
+ระบบใช้ Delivering Plant บนจอนี้เป็นลำดับสุดท้าย เวลาเปิด sales order จะดู customer-material info record (ข้อตกลงของลูกค้ารายนั้นกับวัสดุตัวนั้น) ก่อน ตามด้วยข้อมูลของลูกค้าปลายทาง แล้วค่อยดู Material Master [@help-168bc953] ถ้าลูกค้ากรุงเทพฯ ต้องส่งจากบางนา ให้ตั้ง 1100 ไว้ที่ข้อมูลลูกค้า อย่าเปลี่ยนช่องนี้ เพราะจะกระทบลูกค้าทุกราย
 
-::: tip อ่านแถวหัวก่อนพิมพ์
-ถ้าใต้บรรทัด Material มี Plant 1000 ค่าที่แก้มีผลกับระยองเท่านั้น ถ้าไม่มีแถว plant หรือ sales org. เลย ค่าที่แก้มีผลทั้งบริษัท นิสัยนี้กันความผิดพลาดได้มากกว่าการจำตาราง
+::: tip อ่านแถวบนสุดก่อนพิมพ์
+ถ้าใต้บรรทัด Material มี Plant 1000 ค่าที่แก้มีผลกับระยองเท่านั้น ถ้าไม่มีแถว plant หรือ sales org. เลย ค่าที่แก้มีผลทั้งบริษัท
 :::
 
 ## วัสดุตัวเดียวใช้สอง plant
 
-ตู้เหล็กผลิตที่ระยอง แล้วโอนไปบางนาเพื่อส่งลูกค้าในกรุงเทพฯ รหัสเดียวกัน แต่สอง plant ใช้คนละวิธี จึงต้องกรอกคนละค่า
+ตู้เหล็กผลิตที่ระยอง แล้วโอนไปบางนาเพื่อส่งลูกค้าในกรุงเทพฯ ทั้งสอง plant ใช้รหัสเดียวกัน แต่หาของคนละวิธี จึงต้องกรอกค่าระดับ plant แยกกัน
 
 | ช่อง | Plant 1000 ระยอง | Plant 1100 บางนา | เหตุผล |
 |---|---|---|---|
-| MRP Type `MARC-DISMM` | PD | PD | วางแผนทั้งคู่ |
-| Procurement Type `MARC-BESKZ` | E ผลิตเอง | F หาจากภายนอก plant | บางนาไม่มีสายผลิต |
-| Special procurement `MARC-SOBSL` | ว่าง | key ที่ตั้งไว้ว่าดึงจาก plant 1000 | MRP ของบางนาจะเสนอใบโอน ไม่ใช่ใบสั่งผลิต |
-| Planned Delivery Time `MARC-PLIFZ` | ว่าง | 2 วัน | เวลารถวิ่งจากระยอง |
-| MRP Controller `MARC-DISPO` | 001 | 001 ของบางนา | รหัสซ้ำได้ แต่คนละคน เพราะ `T024D` ผูกกับ plant |
-| Storage Bin `MARD-LGPBE` | A-01-01 | B-12-03 | คนละอาคาร |
-| Valuation Class `MBEW-BKLAS` | 7920 | 7920 | บัญชีสินค้าสำเร็จรูปเดียวกัน |
-| Standard Price `MBEW-STPRS` | 1,000.00 | 1,000.00 | ตั้งแยกกัน และต่างกันได้ |
+| MRP Type `MARC-DISMM` | PD | PD | ใช้ MRP วางแผนทั้งสองที่ |
+| Procurement Type `MARC-BESKZ` | E ผลิตเอง | F หาจากภายนอก plant | บางนาไม่มีสายการผลิต |
+| Special procurement `MARC-SOBSL` | ว่าง | key ที่ตั้งไว้ว่าดึงของจาก plant 1000 | MRP ของบางนาจะเสนอใบโอนจากระยอง แทนที่จะเสนอซื้อจากผู้ขาย |
+| Planned Delivery Time `MARC-PLIFZ` | ว่าง | 2 วัน | เวลาขนส่งจากระยอง |
+| MRP Controller `MARC-DISPO` | 001 | 001 ของบางนา | รหัสเหมือนกันแต่เป็นคนละคน เพราะ `T024D` เก็บแยกตาม plant |
+| Storage Bin `MARD-LGPBE` | A-01-01 | B-12-03 | เก็บคนละอาคาร |
+| Valuation Class `MBEW-BKLAS` | 7920 | 7920 | ลงบัญชีสินค้าสำเร็จรูปเดียวกัน |
+| Standard Price `MBEW-STPRS` | 1,000.00 | 1,000.00 | ตั้งแยกกัน จึงต่างกันได้ |
 
-ที่เหลือทั้งหมด เช่น คำอธิบาย Base Unit น้ำหนัก Material Group ใช้ค่าเดียวกันเพราะอยู่ระดับ client ใครแก้คำอธิบายที่บางนา ใบสั่งผลิตที่ระยองก็เปลี่ยนตาม
+ข้อมูลที่เหลือ เช่น คำอธิบาย Base Unit น้ำหนัก และ Material Group อยู่ระดับ client จึงใช้ค่าเดียวกัน ถ้าบางนาแก้คำอธิบาย ระยองก็จะเห็นคำอธิบายใหม่ด้วย
 
-key ของ Special procurement ตั้งใน customizing (ตาราง `T460A`) บริษัทคุณอาจใช้รหัสไม่เหมือนบริษัทอื่น ให้กด F4 แล้วอ่านคำอธิบาย
+key ของ Special procurement ตั้งใน customizing (ตาราง `T460A`) แต่ละบริษัทใช้รหัสไม่เหมือนกัน ให้กด F4 ที่ช่องแล้วอ่านคำอธิบาย
 
 ### โอน 20 ตู้แล้วเกิดอะไรขึ้น
 
-ยอดในตัวอย่างนี้แยกจากออร์เดอร์เดือนธันวาคมในบทที่ 1 ก่อนโอนระยองมี 100 PC บางนามี 20 PC หลังโอน 20 PC ยอดเป็นแบบนี้
+ตัวอย่างนี้แยกจากใบขายเดือนธันวาคมในบทที่ 1 ก่อนโอน ระยองมี 100 PC และบางนามี 20 PC เมื่อโอนไปบางนา 20 PC แล้วเปิด `MMBE` จะเห็นแบบนี้
 
 ```sapgui
-caption: MMBE แสดงสต็อกไล่ตามโครงสร้างองค์กรชั้นต่อชั้น
+caption: MMBE แสดงสต็อกไล่ตามโครงสร้างองค์กร จาก client ลงไปถึง storage location
 tcode: MMBE
 title: "Stock Overview: Basic List"
 menu: [List, Edit, Goto, Extras, Environment, System, Help]
@@ -226,23 +228,23 @@ body:
         - ["            FG01 Finished goods", "40", "0", "0"]
 status: {k: S, t: ""}
 notes:
-  - "ยอดทั้ง client รวมแล้วเท่าเดิม 120 PC"
-  - "ลดจาก 100 เหลือ 80"
-  - "เพิ่มจาก 20 เป็น 40 ถ้าบางนาไม่มีแถวเลย แปลว่ายังไม่ได้ extend"
+  - "Full คือยอดรวมทั้ง client ยังเป็น 120 PC เท่าเดิม"
+  - "ระยองลดจาก 100 เหลือ 80"
+  - "บางนาเพิ่มจาก 20 เป็น 40 ถ้าไม่มีแถวบางนาเลย แปลว่ายังไม่ได้ extend"
 ```
 
-จำนวนรวมไม่เปลี่ยน แต่บัญชีเปลี่ยน เพราะสอง plant อยู่คนละ valuation area การโอนข้าม valuation area ทำให้เกิดเอกสารบัญชีคู่กับ material document [@help-b664bd53] มูลค่า 20 × 1,000.00 = 20,000 บาท ออกจากสต็อกระยองเข้าสต็อกบางนา บัญชีตัวอย่างเป็น 1130300 ทั้งสองฝั่งเพราะใช้ valuation class เดียวกัน ถ้าย้ายระหว่าง storage location ใน plant เดียวกันจะไม่มีเอกสารบัญชี มีแต่ material document
+จำนวนรวมไม่เปลี่ยน แต่มีการลงบัญชี เพราะสอง plant อยู่คนละ valuation area การโอนแบบนี้ทำให้เกิดเอกสารบัญชีคู่กับ material document [@help-b664bd53] มูลค่า 20 × 1,000.00 = 20,000 บาทออกจากสต็อกระยองเข้าสต็อกบางนา ในตัวอย่างทั้งสองฝั่งเป็นบัญชี 1130300 เพราะใช้ valuation class เดียวกัน แต่ถ้าย้ายระหว่าง storage location ใน plant เดียวกัน จะมีแค่ material document ไม่มีเอกสารบัญชี
 
-ถ้าบัญชีตั้งราคามาตรฐานที่บางนาเป็น 1,020.00 โดยไม่ได้ตั้งใจ การโอน 20 PC จะมีผลต่าง 400 บาทไปลงบัญชีรายได้หรือค่าใช้จ่ายจากการโอนทุกครั้ง [@help-a35eb653] (transaction key AUM ดูบทที่ 17) ต้นทุนไม่ได้เปลี่ยนจริง มีแต่คนต้องมานั่งหาสาเหตุปลายเดือน
+ถ้าราคามาตรฐานที่บางนาถูกตั้งเป็น 1,020.00 โดยไม่ได้ตั้งใจ การโอน 20 PC จะเกิดผลต่าง 400 บาททุกครั้ง และไปลงบัญชีรายได้หรือค่าใช้จ่ายจากการโอน [@help-a35eb653] (transaction key AUM ดูบทที่ 17) ต้นทุนจริงไม่ได้เปลี่ยน แต่บัญชีต้องมาหาสาเหตุตอนสิ้นเดือน
 
-ปลายทางต้องมีข้อมูลระดับ plant อยู่แล้วก่อนโอน ส่วน storage location ระบบสร้างให้ได้ถ้า customizing อนุญาต [@help-b964bd53]
+plant ปลายทางต้องมีข้อมูลวัสดุระดับ plant อยู่แล้วก่อนโอน ส่วนข้อมูลระดับ storage location ระบบสร้างให้ได้ถ้า customizing อนุญาต [@help-b964bd53]
 
-## ระบบหาแถวอย่างไรตอนรับของ
+## ตอนรับของ ระบบตรวจข้อมูลแถวไหนบ้าง
 
-ตอนโพสต์ของเข้า plant 1100 ระบบต้องหาสามแถวให้ครบ ขาดแถวไหนก็หยุดที่ข้อความนั้น ข้อความในรูปคือตัวที่เจอบ่อย เลขจริงอาจต่างไปตามโปรแกรมที่ใช้
+เมื่อรับของเข้า plant 1100 ระบบต้องหาข้อมูลให้ครบสามแถว ถ้าขาดแถวไหน จะโพสต์ไม่ผ่านและขึ้นข้อความของแถวนั้น ข้อความในรูปคือตัวที่เจอบ่อย เลขจริงอาจต่างไปตามโปรแกรมที่ใช้
 
 ```flow
-caption: ลำดับการหาข้อมูลแบบย่อเมื่อรับของเข้า 1100/FG01 และทางแก้ของแต่ละจุด
+caption: ลำดับการตรวจแบบย่อเมื่อรับของเข้า 1100/FG01 และวิธีแก้ของแต่ละจุด
 colW: 214
 gapX: 92
 nodes:
@@ -270,31 +272,31 @@ edges:
   - [q3, ok, มี]
 ```
 
-### แถวระดับ storage location เกิดได้สามทาง
+### แถวระดับ storage location เกิดได้สามวิธี
 
-ถ้าไม่มีแถวใน `MARD` ระบบเก็บยอดของที่นั่นไม่ได้ และนับสต็อกก็ไม่ได้ [@help-f362bd53] แถวนี้เกิดจาก
+ถ้าไม่มีแถวใน `MARD` ระบบจะเก็บยอดของ storage location นั้นไม่ได้ และนับสต็อกก็ไม่ได้ [@help-f362bd53] แถวนี้เกิดได้สามวิธี
 
-1. ใส่ Stor. Location ตอน `MM01` เหมาะกับตัวที่รู้ bin แน่นอนแล้ว
-2. `MMSC` (เมนู Other > Enter storage locations) ใส่วัสดุกับ plant แล้วพิมพ์รายชื่อที่เก็บทีเดียวหลายแห่ง [@help-6615c453]
-3. ปล่อยให้ระบบสร้างเองตอนรับของครั้งแรก ต้องเปิดไว้ใน customizing ตาม plant และ movement type (`OMB3` ฝั่งรับ `OMB2` ฝั่งจ่าย) และใช้ได้กับสต็อกปกติ ไม่รวม special stock [@help-f362bd53]
+1. ใส่ Stor. Location ตอนทำ `MM01` เหมาะกับวัสดุที่รู้แน่นอนแล้วว่าเก็บที่ไหน
+2. ใช้ `MMSC` (เมนู Other > Enter storage locations) ใส่วัสดุกับ plant แล้วพิมพ์ storage location ได้ทีเดียวหลายแห่ง [@help-6615c453]
+3. ให้ระบบสร้างเองตอนรับของครั้งแรก ต้องเปิดไว้ใน customizing ตาม plant และ movement type ซึ่งคือรหัสสามหลักที่บอกชนิดการรับจ่าย (`OMB3` ฝั่งรับ `OMB2` ฝั่งจ่าย) วิธีนี้ใช้กับสต็อกปกติเท่านั้น ไม่รวม special stock เช่น ของฝากขาย [@help-f362bd53]
 
-ทางที่สามสะดวกจนหลายบริษัทเปิดหมด ผลข้างเคียงคือพิมพ์ storage location ผิดหนึ่งครั้ง ระบบก็ยอมสร้างแถวใหม่ให้ เหล็กแผ่นไปโผล่ใน FG01 โดยไม่มีคำเตือน plant ที่ใช้คนหน้างานหลายกะ ควรปิดทางนี้หรือจำกัดเฉพาะ movement type ที่จำเป็น
+วิธีที่สามสะดวก หลายบริษัทจึงเปิดไว้ทั้งหมด ผลเสียคือถ้าพิมพ์ storage location ผิดหนึ่งครั้ง ระบบก็สร้างแถวใหม่ให้โดยไม่เตือน เช่น เหล็กแผ่นไปอยู่ใน FG01 ถ้า plant มีคนรับของหลายกะ ควรปิดวิธีนี้ หรือเปิดเฉพาะ movement type ที่จำเป็น
 
-## ตรวจว่าอะไรผูกกับอะไร
+## ตรวจว่าหน่วยไหนผูกกับหน่วยไหน
 
-ก่อน extend วัสดุร้อยตัวไป plant ใหม่ ตรวจก่อนว่า plant นั้นผูกครบ ใช้ `SE16N` ดูตารางเหล่านี้ได้โดยไม่ต้องมีสิทธิ์ customizing
+ก่อน extend วัสดุร้อยตัวไป plant ใหม่ ให้ตรวจก่อนว่า plant นั้นผูกไว้ครบ เปิดตารางเหล่านี้ด้วย `SE16N` ได้โดยไม่ต้องมีสิทธิ์ customizing ถ้าไม่มีสิทธิ์ `SE16N` ให้ขอทีมไอทีตรวจตามรายการนี้
 
-| คำถาม | เปิดตาราง | ดูฟิลด์ | แก้ที่ |
+| คำถาม | เปิดตาราง | ดูฟิลด์ | ถ้าผิด แก้ที่ |
 |---|---|---|---|
-| Plant 1100 อยู่ company code ไหน | `T001W` แล้วต่อด้วย `T001K` | `T001W-BWKEY` ต่อไปที่ `T001K-BUKRS` | `OX18` |
-| Plant 1100 มีที่เก็บอะไรบ้าง | `T001L` | `T001L-LGORT`, `T001L-LGOBE` | `OX09` |
+| Plant 1100 อยู่ company code ไหน | `T001W` แล้วต่อด้วย `T001K` | เอาค่า `T001W-BWKEY` ไปหา `T001K-BUKRS` | `OX18` |
+| Plant 1100 มี storage location อะไรบ้าง | `T001L` | `T001L-LGORT` รหัส, `T001L-LGOBE` ชื่อ | `OX09` |
 | Purch. org. ไหนซื้อให้ plant นี้ได้ | `T024W` | `T024W-EKORG` | `OX17` |
-| Purch. org. ผูกกับบริษัทไหน | `T024E` | `T024E-BUKRS` ว่างได้ | `OX01` |
+| Purch. org. ผูกกับบริษัทไหน | `T024E` | `T024E-BUKRS` ว่างได้ถ้าไม่ได้ผูก | `OX01` |
 | Sales org. อยู่บริษัทไหน | `TVKO` | `TVKO-BUKRS` | `OVX3` |
 | ช่องทางขายนี้ใช้กับ sales org. ได้ไหม | `TVKOV` | `TVKOV-VTWEG` | `OVXK` |
-| ขายช่องทางนี้ส่งจาก plant ไหนได้ | `TVKWZ` | `TVKWZ-WERKS` | `OVX6` |
-| Sales area ครบสามตัวไหม | `TVTA` | `TVTA-SPART` | `OVXG` |
-| Purchasing Group 101 คือใคร | `T024` | `T024-EKNAM` | `OME4` |
+| ขายช่องทางนี้แล้วส่งของจาก plant ไหนได้ | `TVKWZ` | `TVKWZ-WERKS` | `OVX6` |
+| มี sales area ครบทั้งสามหน่วยไหม | `TVTA` | `TVTA-SPART` | `OVXG` |
+| Purchasing Group 101 คือใคร | `T024` | `T024-EKNAM` ชื่อผู้ซื้อ | `OME4` |
 
 ```sapgui
 caption: ตรวจว่าสอง plant อยู่ company code เดียวกัน โดยเปิดตาราง T001K
@@ -313,47 +315,47 @@ body:
         - ["1100", "0001", "1000"]
 status: {k: S, t: ""}
 notes:
-  - "ในระบบจริงผลลัพธ์อยู่จอถัดไปหลังกด F8 ในรูปรวมไว้ด้วยกัน"
-  - "`T001K-BWMOD` กลุ่มที่บัญชีใช้แยก G/L ตาม plant รหัส 0001 เป็นตัวอย่าง (บทที่ 18)"
-  - "`T001K-BUKRS` ทั้งคู่เป็น 1000 จึงโอนข้าม plant ได้โดยไม่ต้องมีการขายระหว่างบริษัท"
+  - "พิมพ์ชื่อตารางแล้วกด F8 ในระบบจริงผลลัพธ์อยู่จอถัดไป ในรูปรวมไว้ด้วยกัน"
+  - "`T001K-BWMOD` คือกลุ่มที่บัญชีใช้แยก G/L ตาม plant รหัส 0001 เป็นตัวอย่าง (บทที่ 18)"
+  - "`T001K-BUKRS` ทั้งสอง plant เป็น 1000 จึงโอนข้าม plant ได้โดยไม่ต้องมีการขายระหว่างบริษัท"
 ```
 
-Plant เปิดใหม่ที่คัดลอกจาก plant เดิมด้วย `EC02` จะได้การผูกส่วนใหญ่ตามมาด้วย ถ้าสร้างเองทีละตัวใน `OX10` ให้ไล่ตารางข้างบนทุกแถว สองแถวที่ลืมกันบ่อยคือ `T024W` กับ `TVKWZ`
+ถ้าสร้าง plant ใหม่ด้วยการคัดลอกจาก plant เดิม (`EC02`) การผูกส่วนใหญ่จะตามมาด้วย ถ้าสร้างเองใน `OX10` ให้ไล่ตรวจตารางข้างบนทุกแถว สองแถวที่ลืมกันบ่อยคือ `T024W` กับ `TVKWZ`
 
-## ผิดตรงไหนบ่อย
+## ข้อความที่เจอบ่อยเรื่องระดับข้อมูล
 
 | ข้อความ | เกิดอะไรขึ้น | ทำอย่างไร |
 |---|---|---|
 | `M3 351` Material & not maintained in plant & | เปิด MM02 หรือ MM03 ด้วย plant ที่ยังไม่ได้ extend | ตรวจเลข plant ก่อน ถ้าถูกแล้วค่อย extend ด้วย `MM01` |
 | `M3 307` Material already maintained for this transaction/event | ใช้ `MM01` กับ view และ plant ที่มีข้อมูลครบแล้ว | ถ้าตั้งใจ extend แปลว่าใส่ plant ผิด ถ้าตั้งใจแก้ให้ใช้ `MM02` |
-| `M3 352` Material & in SLoc & of plant & not maintained | ใส่ storage location ที่ยังไม่มีแถวใน `MARD` | เว้น storage location หรือเปิดด้วย `MMSC` |
-| `M3 103` Storage location & does not exist in plant & | รหัสที่เก็บไม่มีใน plant นี้ เช่น RM01 กับ 1100 | ดู `T001L` แล้วใช้รหัสที่มี |
-| `M3 355` Sales org. & dist. channel & not maintained for mat. | ไม่มีแถวใน `MVKE` ของช่องทางนั้น | extend Sales view |
-| `ME 004` Purchasing organization & not responsible for plant & | ไม่มีแถวใน `T024W` | แจ้งทีม customizing ไม่ใช่ปัญหาของวัสดุ |
-| `ME 046` Material & not maintained by Purchasing | extend plant แล้วแต่ข้าม Purchasing view | เพิ่ม Purchasing view ที่ plant นั้น |
-| `V1 382` Material &1 is not defined for sales org.&2, distr.chan.&3, language &4 | ขายช่องทางที่ยังไม่ได้เปิด | extend Sales view ของ channel นั้น |
+| `M3 352` Material & in SLoc & of plant & not maintained | ใส่ storage location ที่วัสดุนี้ยังไม่มีแถวใน `MARD` | เว้น storage location ว่าง หรือเปิดเพิ่มด้วย `MMSC` |
+| `M3 103` Storage location & does not exist in plant & | plant นี้ไม่มีรหัส storage location นั้น เช่น RM01 กับ 1100 | ดูใน `T001L` แล้วใช้รหัสที่มี |
+| `M3 355` Sales org. & dist. channel & not maintained for mat. | วัสดุยังไม่มีแถวใน `MVKE` ของช่องทางขายนั้น | extend Sales view ด้วย `MM01` |
+| `ME 004` Purchasing organization & not responsible for plant & | ไม่มีแถวใน `T024W` | แจ้งทีม customizing เพราะข้อมูลวัสดุไม่ได้ผิด |
+| `ME 046` Material & not maintained by Purchasing | extend plant แล้ว แต่ไม่ได้เลือก Purchasing view | เพิ่ม Purchasing view ที่ plant นั้นด้วย `MM01` |
+| `V1 382` Material &1 is not defined for sales org.&2, distr.chan.&3, language &4 | เปิดใบขายในช่องทางที่วัสดุยังไม่ได้ extend | extend Sales view ของช่องทางนั้น |
 
-ข้อความทั้งหมดมาจาก message class จริง [@ds-m3; @ds-me; @ds-m7; @ds-v1] ตัวแปร & ในข้อความคือที่ที่ระบบใส่เลขวัสดุหรือ plant ให้ อ่านค่าตรงนั้นก่อนเสมอ หลายเคสจบตรงที่เห็นว่า plant ไม่ใช่ตัวที่ตั้งใจ
+ข้อความทั้งหมดมาจาก message class จริง [@ds-m3; @ds-me; @ds-m7; @ds-v1] ตรงที่เป็น & ระบบจะใส่เลขวัสดุหรือ plant มาให้ ให้อ่านค่าตรงนั้นก่อน หลายครั้งจะพบว่าใส่ plant ผิดตั้งแต่แรก
 
-::: case Plant ถูกเติมให้เอง
-ผู้วางแผนได้รับรายการ reorder point ใหม่ของบางนา 40 รหัส เปิด `MM02` ทีละตัว แต่ parameter WRK ใน `SU3` ของเขาตั้งเป็น 1000 จอ Organizational Levels จึงขึ้น 1000 มาให้ และเขากด Enter ผ่านทุกครั้ง ทั้ง 40 รหัสถูกแก้ที่ระยองแทน ระบบขึ้น "changed" สีเขียวทุกตัว
+::: case แก้ 40 รหัสลงผิด plant เพราะระบบเติม plant ให้เอง
+ผู้วางแผนได้รับรายการ reorder point (จุดสั่งซื้อ) ใหม่ของบางนา 40 รหัส แล้วเปิด `MM02` แก้ทีละตัว แต่ค่าเริ่มต้นส่วนตัวใน `SU3` (parameter WRK) ของเขาตั้งเป็น 1000 จอ Organizational Levels จึงเติม 1000 มาให้ และเขากด Enter ผ่านทุกครั้ง ทั้ง 40 รหัสจึงถูกแก้ที่ระยองแทน โดยระบบขึ้นข้อความว่าแก้สำเร็จทุกตัว
 
-สัปดาห์ต่อมา MRP ของระยองเสนอซื้อ TG-LOCK-001 ช้าไป เพราะ reorder point 200 ถูกทับเหลือ 30 ส่วนบางนาไม่มีใบเสนอซื้อเลย ตามรอยได้จาก `MM04` ซึ่งเก็บค่าเก่าไว้ แต่ต้องคืนค่าทีละตัว วิธีกันคือดูแถวหัวของแท็บ MRP 1 ให้เห็น Plant 1100 ก่อนพิมพ์ตัวแรก
+สัปดาห์ต่อมา MRP ของระยองเสนอซื้อ TG-LOCK-001 ช้าไป เพราะ reorder point 200 ถูกเปลี่ยนเป็น 30 ส่วนบางนาไม่มีใบเสนอซื้อเลย ค่าเก่ายังดูได้จาก `MM04` แต่ต้องแก้กลับทีละตัว วิธีป้องกันคือดูแถวบนสุดของแท็บ MRP 1 ให้เห็น Plant 1100 ก่อนพิมพ์ตัวแรก
 :::
 
 ::: warn extend ผิด plant แล้วลบไม่ได้
-ไม่มีปุ่มย้อน แถวที่เกิดใน `MARC` อยู่ตรงนั้นไปจนกว่าจะ archive ทำได้แค่ตั้ง deletion flag ระดับ plant ด้วย `MM06` แล้วใส่ MRP Type `ND` กันไม่ให้ MRP หยิบไปวางแผน รายละเอียดอยู่ในบทที่ 15
+แถวที่เกิดใน `MARC` จะอยู่จนกว่าจะ archive ไม่มีปุ่มย้อนกลับ ทำได้แค่ตั้งเครื่องหมายขอลบระดับ plant ด้วย `MM06` แล้วใส่ MRP Type `ND` เพื่อไม่ให้ MRP เอาไปวางแผน (บทที่ 15)
 :::
 
 ::: s4 ใน S/4HANA
-โครงสร้างองค์กรและตารางฝั่งตั้งค่าในบทนี้ใช้ชุดเดิม หน้าจอ `MM01` ก็ถามระดับเดิม ที่ต่างคือ `MARC`, `MARD` และ `MBEW` ยอดสต็อกกับมูลค่าคำนวณจาก `MATDOC` และ Material Ledger ตอนอ่าน ไม่ได้เก็บนิ่งไว้ในคอลัมน์เดิม อ่านผ่าน `SE16N` ได้ค่าถูกต้อง แต่ห้ามโปรแกรมใดเขียนตรง ส่วนระบบที่ใช้ EWM แทน WM จะไม่ใช้ `MLGN` กับ `MLGT` เป็นหลัก ดูบทที่ 21
+โครงสร้างองค์กรและตารางฝั่งตั้งค่าในบทนี้เหมือนเดิม หน้าจอ `MM01` ก็ถามระดับเดิม ที่ต่างคือยอดสต็อกกับมูลค่าใน `MARC`, `MARD` และ `MBEW` ซึ่งระบบคำนวณตอนอ่านจาก `MATDOC` (ตารางเอกสารรับจ่าย) และ Material Ledger (ส่วนที่เก็บมูลค่าวัสดุ) ไม่ได้เก็บไว้ในคอลัมน์เดิมแล้ว อ่านผ่าน `SE16N` ได้ค่าถูกต้อง แต่ห้ามโปรแกรมใดเขียนตรง ส่วนระบบที่ใช้ EWM (ระบบคลังรุ่นใหม่) แทน WM จะไม่ใช้ `MLGN` กับ `MLGT` เป็นหลัก ดูบทที่ 21
 :::
 
 ::: check ก่อน extend ไป plant ใหม่
-- `T001K` มี plant นี้และผูกกับ company code ที่ถูก
+- `T001K` มี plant นี้ และผูกกับ company code ที่ถูกต้อง
 - `T001L` มี storage location ที่จะใช้
-- `T024W` มี purchasing organization ที่จะซื้อให้
-- `TVKWZ` มี plant นี้ ถ้าจะใช้ส่งขาย
-- รู้ว่า plant ใหม่หาของจากไหน ซื้อ ผลิต หรือโอน เพื่อเลือก Procurement Type
+- `T024W` มี purchasing organization ที่จะซื้อให้ plant นี้
+- `TVKWZ` มี plant นี้ ถ้าจะใช้ส่งของขาย
+- รู้ว่า plant ใหม่ได้ของมาจากไหน (ซื้อ ผลิต หรือโอน) เพื่อเลือก Procurement Type
 - บัญชีบอกราคาตั้งต้นของ plant ใหม่แล้ว
 :::

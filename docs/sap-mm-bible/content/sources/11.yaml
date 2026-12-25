@@ -29,6 +29,7 @@ help-9d96d753: {title: "SAP Help, Product Cost Controlling: Releasing Standard C
 help-da65855c: {title: "SAP Help, What's New: Valuation Class Changes", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f5d3e1005efd4e86acf9a65abf428082/da65855cebbf4bf9b4f5eb5e5529937b.html", via: sap-docs MCP}
 help-eba2b194: {title: "SAP Help, Valuation Class Changes: Scope", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3cb1182b4a184bdd93f8d62e3f1f0741/eba2b194ff964ffda1bace2ad6e18b30.html", via: sap-docs MCP}
 ds-m3: {title: "ABAP Repository: message class M3 (Material Master)", url: "https://www.sapdatasheet.org/abap/msag/m3.html", via: sapdatasheet.org}
+ds-ckprch: {title: "ABAP Repository: message class CKPRCH (Message for price changes)", url: "https://www.sapdatasheet.org/abap/msag/ckprch.html", via: sapdatasheet.org}
 help-7480c153: {title: "SAP Help, Sourcing and Procurement: Archiving History Records for Stock Value Tables (MM-IM)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/7480c1536ca9b54ce10000000a174cb4.html", via: sap-docs MCP}
 help-0712c453: {title: "SAP Help, Inventory Controlling: Stocks", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/403655493b024be6af15811c1d6962ef/0712c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-4c13b953: {title: "SAP Help, Inventory Management: Consignment", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/4c13b953495bb44ce10000000a174cb4.html", via: sap-docs MCP}

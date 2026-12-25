@@ -1,8 +1,11 @@
 {
   const $ = i => document.getElementById(i), toc = $('toc'), btn = $('tocbtn'), q = $('q'), hits = $('hits');
   const links = [...toc.querySelectorAll('a')], secs = [...document.querySelectorAll('main .ch')];
-  btn.onclick = () => { const o = toc.classList.toggle('open'); btn.setAttribute('aria-expanded', o); };
-  toc.onclick = e => { if (e.target.closest('a')) { toc.classList.remove('open'); btn.setAttribute('aria-expanded', false); } };
+  const bar = document.querySelector('.bar'), place = () => { toc.style.top = ''; if (toc.classList.contains('open')) toc.style.top = Math.max(0, bar.getBoundingClientRect().bottom) + 'px'; };
+  btn.onclick = () => { const o = toc.classList.toggle('open'); btn.setAttribute('aria-expanded', o); if (o && bar.getBoundingClientRect().top > 0) scrollTo({ top: bar.offsetTop, behavior: 'instant' }); place(); };
+  new ResizeObserver(place).observe(bar);
+  if (innerWidth < 600) q.placeholder = 'ค้นหาในเล่ม';
+  toc.onclick = e => { if (e.target.closest('a')) { toc.classList.remove('open'); place(); btn.setAttribute('aria-expanded', false); } };
   const spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { links.forEach(a => a.classList.toggle('on', a.hash === '#' + (e.target.id))); links.find(a => a.classList.contains('on'))?.scrollIntoView({ block: 'nearest' }); } }, { rootMargin: '-12% 0px -80% 0px' });
   document.querySelectorAll('main h2[id], main .ch').forEach(e => spy.observe(e));
   const blocks = secs.flatMap(s => { let cur = s.id; return [...s.children].flatMap(el => { if (el.matches('h2[id]')) cur = el.id; const id = cur, parts = el.matches('.tb,ul,ol') ? [...el.querySelectorAll('tr,li')] : [el]; return parts.map(x => ({ el: x, id, t: x.textContent.toLowerCase() })); }); });

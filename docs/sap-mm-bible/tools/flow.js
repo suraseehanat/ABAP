@@ -1,14 +1,13 @@
 // Grid-placed flow / table-relationship diagrams -> inline SVG.
 // nodes: {id, at:[col,row], t, s?, k?, fields?:["*MATNR Material", ...], span?}  edges: [from,to,label?,{o,i,dash}]
-const { esc } = require('./sapgui');
-const seg = new Intl.Segmenter('th', { granularity: 'word' });
+const { esc } = require('./sapgui'), { words } = require('./thai');
 const vis = s => [...String(s)].filter(c => !/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u200b]/.test(c)).length;
 const K = { proc: ['#fff', '#14110f'], sap: ['#1d2bd8', '#1d2bd8', '#fff'], start: ['#14110f', '#14110f', '#fff'], doc: ['#eceefb', '#1d2bd8'], fi: ['#fff1e0', '#b45f06'], pp: ['#e8f4ea', '#2c7a3f'], sd: ['#f6eafa', '#7d3c98'], warn: ['#fdeaea', '#b3261e'], dec: ['#fffbe6', '#8a6d00'], table: ['#fff', '#14110f'], ext: ['#f2f3f5', '#6b7280'] };
 function wrap(t, max) {
   const out = [];
   for (const para of String(t).split('\n')) {
     let l = '';
-    for (const { segment } of seg.segment(para)) {
+    for (const segment of words(para)) {
       if (vis(l + segment) > max && l.trim()) { out.push(l.trimEnd()); l = segment.trimStart(); } else l += segment;
     }
     out.push(l.trimEnd());
@@ -16,13 +15,13 @@ function wrap(t, max) {
   return out;
 }
 module.exports = function flow(s, fig) {
-  const hl = (s.edges || []).filter(e => e[2]).length, FS = 13, LH = 18, gapX = s.gapX ?? (hl ? 96 : 52), gapY = s.gapY ?? 44, colW = s.colW ?? 158, cw = FS * 0.56;
-  const ns = {}, rowH = [], cols = Math.max(...s.nodes.map(n => n.at[0] + (n.span || 1)));
+  const hl = (s.edges || []).filter(e => e[2]).length, FS = 13, LH = 18, SM = 13, SH = 17, CH = 7.2, cols = Math.max(...s.nodes.map(n => n.at[0] + (n.span || 1))), gapX = s.gapX ?? (hl ? (cols > 3 ? 84 : 96) : 48), gapY = s.gapY ?? 46, colW = s.colW ?? 152, cw = FS * 0.55;
+  const ns = {}, rowH = [];
   for (const n of s.nodes) {
     if (ns[n.id]) throw new Error('flow: duplicate node ' + n.id);
     const w = colW * (n.span || 1) + gapX * ((n.span || 1) - 1), max = Math.floor((w - 20) / cw);
-    const tl = wrap(n.t, Math.floor(max * 0.94)), sl = n.s ? wrap(n.s, Math.floor(max * 1.1)) : [], fl = (n.fields || []);
-    const h = fl.length ? 14 + tl.length * LH + sl.length * 15 + 8 + fl.length * 16 + 6 : 16 + tl.length * LH + sl.length * 15;
+    const tl = wrap(n.t, Math.floor(max * 0.94)), sl = n.s ? wrap(n.s, max) : [], fl = (n.fields || []);
+    const h = fl.length ? 14 + tl.length * LH + sl.length * SH + 8 + fl.length * 18 + 6 : 16 + tl.length * LH + sl.length * SH;
     ns[n.id] = { ...n, w, h: Math.max(h, 42), tl, sl, fl };
     rowH[n.at[1]] = Math.max(rowH[n.at[1]] || 0, ns[n.id].h);
   }
@@ -56,25 +55,25 @@ module.exports = function flow(s, fig) {
     }
     if (label) {
       let best = 0, bi = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (d > best) { best = d; bi = i; } }
-      const mx = (pts[bi][0] + pts[bi - 1][0]) / 2, my = (pts[bi][1] + pts[bi - 1][1]) / 2, flat = Math.abs(pts[bi][1] - pts[bi - 1][1]) < 1, ls = wrap(label, flat ? Math.max(6, Math.floor((best - 22) / 6.4)) : 18), lw = Math.max(...ls.map(vis)) * 6.4 + 8, lh = ls.length * 13 + 4;
+      const mx = (pts[bi][0] + pts[bi - 1][0]) / 2, my = (pts[bi][1] + pts[bi - 1][1]) / 2, flat = Math.abs(pts[bi][1] - pts[bi - 1][1]) < 1, ls = wrap(label, flat ? Math.max(6, Math.floor((best - 22) / CH)) : 18), lw = Math.max(...ls.map(vis)) * CH + 8, lh = ls.length * 15 + 4;
       for (const n of Object.values(ns)) if (mx + lw / 2 > n.x + 6 && mx - lw / 2 < n.x + n.w - 6 && my + lh / 2 > n.y + 5 && my - lh / 2 < n.y + n.h - 5) fig.warn?.('label on ' + f + '->' + t + ' covers box ' + n.id + ' (shorten it or raise gapX/gapY)');
       x0 = Math.min(x0, mx - lw / 2 - 4); x1 = Math.max(x1, mx + lw / 2 + 4);
-      lg += `<rect x="${(mx - lw / 2).toFixed(1)}" y="${(my - lh / 2).toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="3" fill="#fff" fill-opacity=".94"/>` + ls.map((l, i) => `<text x="${mx.toFixed(1)}" y="${(my - lh / 2 + 12 + i * 13).toFixed(1)}" font-size="11" text-anchor="middle" fill="#374151">${esc(l)}</text>`).join('');
+      lg += `<rect x="${(mx - lw / 2).toFixed(1)}" y="${(my - lh / 2).toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="3" fill="#fff" fill-opacity=".94"/>` + ls.map((l, i) => `<text x="${mx.toFixed(1)}" y="${(my - lh / 2 + 13 + i * 15).toFixed(1)}" font-size="${SM}" text-anchor="middle" fill="#374151">${esc(l)}</text>`).join('');
     }
   }
   const ng = Object.values(ns).map(n => {
     const [bg, st, fg = '#14110f'] = K[n.k || (n.fl.length ? 'table' : 'proc')] || (() => { throw new Error('flow: unknown k ' + n.k); })();
     const cx = n.x + n.w / 2; let g = `<rect x="${n.x}" y="${n.y.toFixed(1)}" width="${n.w}" height="${n.h}" rx="${n.k === 'start' ? 20 : n.k === 'dec' ? 14 : 4}" fill="${n.fl.length && fg === '#fff' ? '#fff' : bg}" stroke="${st}" stroke-width="1.4"/>`;
     if (n.fl.length) {
-      const hh = 10 + n.tl.length * LH + n.sl.length * 15;
+      const hh = 10 + n.tl.length * LH + n.sl.length * SH;
       g += `<path d="M${n.x} ${n.y + hh}V${n.y + 4}a4 4 0 0 1 4-4H${n.x + n.w - 4}a4 4 0 0 1 4 4V${n.y + hh}z" fill="${n.k && n.k !== 'table' ? st : '#14110f'}"/>`;
       n.tl.forEach((l, i) => g += `<text x="${n.x + 10}" y="${n.y + 19 + i * LH}" font-size="${FS}" font-weight="700" fill="#fff">${esc(l)}</text>`);
-      n.sl.forEach((l, i) => g += `<text x="${n.x + 10}" y="${n.y + 18 + n.tl.length * LH + i * 15 - 2}" font-size="11" fill="#d7dae0">${esc(l)}</text>`);
-      n.fl.forEach((f, i) => { const key = f.startsWith('*'); g += `<text x="${n.x + 10}" y="${n.y + hh + 17 + i * 16}" font-size="11.5"${key ? ' font-weight="700"' : ''} fill="${key ? '#1d2bd8' : '#14110f'}">${esc(key ? f.slice(1) : f)}</text>`; });
+      n.sl.forEach((l, i) => g += `<text x="${n.x + 10}" y="${n.y + 18 + n.tl.length * LH + i * SH - 1}" font-size="${SM}" fill="#d7dae0">${esc(l)}</text>`);
+      n.fl.forEach((f, i) => { const key = f.startsWith('*'); g += `<text x="${n.x + 10}" y="${n.y + hh + 17 + i * 18}" font-size="${SM}"${key ? ' font-weight="700"' : ''} fill="${key ? '#1d2bd8' : '#14110f'}">${esc(key ? f.slice(1) : f)}</text>`; });
     } else {
-      const th = n.tl.length * LH + n.sl.length * 15; let ty = n.y + (n.h - th) / 2 + 13.5;
+      const th = n.tl.length * LH + n.sl.length * SH; let ty = n.y + (n.h - th) / 2 + 13.5;
       n.tl.forEach(l => { g += `<text x="${cx}" y="${ty.toFixed(1)}" font-size="${FS}" font-weight="600" text-anchor="middle" fill="${fg}">${esc(l)}</text>`; ty += LH; });
-      n.sl.forEach(l => { g += `<text x="${cx}" y="${(ty - 2).toFixed(1)}" font-size="11" text-anchor="middle" fill="${fg}" fill-opacity=".82">${esc(l)}</text>`; ty += 15; });
+      n.sl.forEach(l => { g += `<text x="${cx}" y="${(ty - 2).toFixed(1)}" font-size="${SM}" text-anchor="middle" fill="${fg}" fill-opacity=".82">${esc(l)}</text>`; ty += SH; });
     }
     return g;
   }).join('');

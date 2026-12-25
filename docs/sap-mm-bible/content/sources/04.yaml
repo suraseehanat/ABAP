@@ -25,3 +25,4 @@ ds-m3: {title: "ABAP Repository: message class M3 (Material Master)", url: "http
 ds-s_mat1: {title: "ABAP Repository: search help S_MAT1 (Find Material Number)", url: "https://www.sapdatasheet.org/abap/shlp/s_mat1.html", via: sapdatasheet.org}
 help-58ef6253: {title: "SAP GUI for Windows User Guide: Table Control", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/58ef62537d8944749377988c737da9f1.html", via: sap-docs MCP}
 help-2b6697d3: {title: "SAP GUI for Windows User Guide: Input History Options", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/2b6697d3e4144c3dbb0815c84ab01418.html", via: sap-docs MCP}
+help-1f8bc953: {title: "SAP Help, Sales: Creating a Material Master Record", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/1f8bc95360267214e10000000a174cb4.html", via: sap-docs MCP}

@@ -1,7 +1,7 @@
 // node build.js [--only 03,04] [--no-pdf] [--check]   content/*.md -> dist/index.html + dist/*.pdf
 const fs = require('fs'), path = require('path'), yaml = require('js-yaml');
 const MD = require('markdown-it'), attrs = require('markdown-it-attrs'), container = require('markdown-it-container');
-const sapgui = require('./sapgui'), flow = require('./flow'), { esc } = sapgui;
+const sapgui = require('./sapgui'), flow = require('./flow'), { esc } = sapgui, { nb } = require('./thai');
 const MarkdownIt = MD.default || MD, attrsP = attrs.default || attrs, containerP = container.default || container;
 const ROOT = path.join(__dirname, '..'), CONTENT = path.join(ROOT, 'content');
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] || ''; }, has = k => process.argv.includes(k);
@@ -24,6 +24,7 @@ md.renderer.rules.cite = (t, i) => '<sup class="ci">[' + t[i].meta.map(k => {
   if (!sources[k]) { problems.push(`${ch?.file}: unknown source @${k}`); return '?'; }
   if (!cited.includes(k)) cited.push(k); return `<a href="#src-${k}">${cited.indexOf(k) + 1}</a>`;
 }).join(',') + ']</sup>';
+md.renderer.rules.text = (t, i) => nb(t[i].content);
 const inline = s => md.renderInline(String(s));
 md.renderer.rules.fence = (t, i) => {
   const lang = t[i].info.trim().split(/\s+/)[0], src = t[i].content;
@@ -32,17 +33,44 @@ md.renderer.rules.fence = (t, i) => {
     try { return (lang === 'flow' ? flow : sapgui)(yaml.load(src), fig); }
     catch (e) { problems.push(`${ch.file}:${(t[i].map?.[0] ?? 0) + 1}: ${lang} ${e.message.split('\n')[0]}`); return `<pre class="err">${esc(e.message)}</pre>`; }
   }
+  if (lang === 'index') return `<!--index:${src.trim()}-->`;   // filled in when all chapters are rendered
   return `<pre class="code"><code>${esc(src)}</code></pre>`;
 };
 md.renderer.rules.table_open = () => '<div class="scroll tb"><table>\n';
 md.renderer.rules.table_close = () => '</table></div>\n';
 const heads = [];
+// back-of-book index: every `code` in the text is remembered with the section it stands in (terms.json from make_terms.py says what it is)
+const terms = JSON.parse(fs.readFileSync(path.join(__dirname, 'terms.json'), 'utf8')), refs = {};
+const mention = (term, w) => { const h = heads.at(-1); if (h) { const r = refs[term] ??= {}; (r[h.id] ??= { no: h.no, n: 0 }).n += w; } };
+let inHead = false;
+md.renderer.rules.code_inline = (t, i, o, env, self) => {
+  const c = t[i].content.trim().replace(/^\/n/, '');
+  if (terms.tcode[c] || terms.msg[c] || terms.table[c] || /^[A-Z][A-Z0-9_]{2,15}-[A-Z][A-Z0-9_]{1,15}$/.test(c)) mention(c, inHead ? 50 : 1);
+  if (/^M[0-9A-Z] \d{3}$/.test(c) && !terms.msg[c]) problems.push(`${ch.file}: message ${c} is not in terms.json (wrong number, or run make_terms.py)`);
+  return `<code${self.renderAttrs(t[i])}>${esc(t[i].content)}</code>`;
+};
+const INDEX = {
+  messages: [terms.msg, 'ข้อความ', 'ข้อความจากระบบ'], tcodes: [terms.tcode, 'T-code', 'ชื่อในระบบ'], tables: [terms.table, 'ตาราง', 'ชื่อในระบบ'], fields: [null, 'ฟิลด์', ''],
+};
+function index(kind) {
+  if (!INDEX[kind]) throw new Error('index: unknown kind ' + kind);
+  const [names, h1, h2] = INDEX[kind], own = names ? Object.keys(names) : Object.keys(refs).filter(k => k.includes('-'));
+  const rows = own.filter(k => refs[k]).sort((a, b) => a < b ? -1 : 1).map(k => {
+    const all = Object.entries(refs[k]).map(([id, r]) => ({ id, ...r })), top = Math.max(...all.map(r => r.n));
+    const keep = new Set([...all].sort((a, b) => b.n - a.n).slice(0, 7));   // the seven sections that say most about it, in book order
+    const at = all.filter(r => keep.has(r)).map(r => `<a href="#${r.id}">${r.n === top && all.length > 1 && top > 1 ? `<b>${r.no}</b>` : r.no}</a>`).join(', ');
+    return names ? `<tr><td><code>${esc(k)}</code></td><td>${esc(names[k])}</td><td class="ix">${at}</td></tr>` : `<li><code>${esc(k)}</code> <span class="ix">${at}</span></li>`;
+  });
+  return names ? `<div class="scroll tb idx ${kind}"><table><thead><tr><th>${h1}</th><th>${h2}</th><th>อยู่ในหัวข้อ</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<ul class="idx-f">${rows.join('')}</ul>`;
+}
 md.renderer.rules.heading_open = (t, i) => {
   const lv = +t[i].tag[1], text = t[i + 1].children.filter(c => c.type === 'text' || c.type === 'code_inline').map(c => c.content).join('');
+  inHead = true;
   if (lv === 1) { heads.push({ lv, id: ch.id, text, no: ch.no }); return `<h1><span class="cn">${esc(ch.label)}</span>`; }
   if (lv === 2) { const no = `${ch.no}.${++secN}`, id = `s${no.replace('.', '-')}`; heads.push({ lv, id, text, no }); return `<h2 id="${id}"><span class="sn">${no}</span> `; }
   return `<${t[i].tag}>`;
 };
+md.renderer.rules.heading_close = (t, i) => { inHead = false; return `</${t[i].tag}>\n`; };
 const files = fs.readdirSync(CONTENT).filter(f => /^\d\d.*\.md$/.test(f)).sort();
 let html = '';
 for (const f of files) {
@@ -53,29 +81,33 @@ for (const f of files) {
   figN = 0; secN = 0;
   const part = (book.parts || []).find(p => p.start === f.slice(0, 2));
   if (part) { heads.push({ lv: 0, id: `p-${part.start}`, text: part.title }); html += `<section class="part" id="p-${part.start}"><p>${esc(part.title)}</p><span>${esc(part.sub || '')}</span></section>`; }
-  html += `<section class="ch" id="${ch.id}">${md.render(raw)}</section>\n`;
+  html += `<section class="ch" id="${ch.id}" style="page:${ch.id}">${md.render(raw)}</section>\n`;
 }
+html = html.replace(/<!--index:(\w+)-->/g, (_, k) => index(k));
 if (cited.length) {
   heads.push({ lv: 1, id: 'sources', text: 'แหล่งอ้างอิง', no: '' });
-  html += `<section class="ch" id="sources"><h1><span class="cn">ท้ายเล่ม</span>แหล่งอ้างอิง</h1><ol class="src">${cited.map(k => `<li id="src-${k}">${esc(sources[k].title)}${sources[k].via ? ` <em>(${esc(sources[k].via)})</em>` : ''}${sources[k].url ? `<br><a class="full" href="${esc(sources[k].url)}">${esc(sources[k].url)}</a>` : ''}</li>`).join('')}</ol></section>`;
+  html += `<section class="ch" id="sources" style="page:sources"><h1><span class="cn">ท้ายเล่ม</span>แหล่งอ้างอิง</h1><ol class="src">${cited.map(k => `<li id="src-${k}">${esc(sources[k].title)}${sources[k].via ? ` <em>(${esc(sources[k].via)})</em>` : ''}${sources[k].url ? `<br><a class="full" href="${esc(sources[k].url)}">${esc(sources[k].url)}</a>` : ''}</li>`).join('')}</ol></section>`;
 }
 if (problems.length) console.error('PROBLEMS\n' + problems.map(p => '  ' + p).join('\n'));
 if (has('--check')) { console.log(JSON.stringify({ files: files.length, headings: heads.length, cited: cited.length, problems: problems.length })); process.exit(problems.length ? 1 : 0); }
 const font = (pkg, sub, w) => `@font-face{font-family:"${pkg.startsWith('sarabun') ? 'Sarabun' : pkg.includes('mono') ? 'Plex Mono' : 'Plex Thai'}";font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, `node_modules/@fontsource/${pkg}/files/${pkg}-${sub}-${w}-normal.woff2`)).toString('base64')}) format("woff2");unicode-range:${sub === 'thai' ? 'U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC' : 'U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212'}}`;
 const fonts = [['sarabun', 'thai', 400], ['sarabun', 'latin', 400], ['sarabun', 'thai', 700], ['sarabun', 'latin', 700], ['ibm-plex-sans-thai', 'thai', 600], ['ibm-plex-sans-thai', 'latin', 600], ['ibm-plex-mono', 'latin', 400]].map(a => font(...a)).join('\n');
+// paper: each chapter prints on its own named page, so the footer can carry the chapter title
+const cssStr = s => '"' + s.replace(/["\\]/g, '') + '"';
+const pageCss = () => heads.filter(h => h.lv === 1).map(h => `@page ${h.id}{@bottom-left{content:${cssStr((h.no && h.no !== '0' ? (/\d/.test(h.no) ? 'บทที่ ' : 'ภาคผนวก ') + h.no + '  ' : '') + h.text)}}}`).join('\n');
 const css = fs.readFileSync(path.join(__dirname, 'book.css'), 'utf8'), js = fs.readFileSync(path.join(__dirname, 'book.js'), 'utf8');
-const toc = pages => `<nav class="toc" id="toc" aria-label="สารบัญ"><h2 class="th">สารบัญ</h2>${heads.map(h => h.lv === 0 ? `<p class="tp"><a href="#${h.id}">${esc(h.text)}</a></p>` : `<a class="t${h.lv}" href="#${h.id}"><span class="tn">${esc(h.no)}</span><span class="tt">${esc(h.text)}</span>${pages ? `<span class="pg">${pages[h.id] ?? ''}</span>` : ''}</a>`).join('')}</nav>`;
+const toc = pages => `<nav class="toc" id="toc" aria-label="สารบัญ"><h2 class="th">สารบัญ</h2>${heads.map(h => h.lv === 0 ? `<p class="tp"><a href="#${h.id}">${esc(h.text)}</a></p>` : `<a class="t${h.lv}" href="#${h.id}"><span class="tn">${esc(h.no)}</span><span class="tt">${nb(h.text)}</span>${pages ? `<span class="pg">${pages[h.id] ?? ''}</span>` : ''}</a>`).join('')}</nav>`;
 const cover = () => { ch = { file: 'book.yaml', no: '0' }; return `<header class="cover"><div class="ct"><p class="k">${esc(book.kicker)}</p><h1>${esc(book.title)}</h1><p class="s">${esc(book.subtitle)}</p></div><div class="cv">${sapgui({ ...book.cover, caption: '-' }, { no: '0-0', inline }).replace(/<figcaption>.*?<\/figcaption>/s, '')}</div><p class="cf">${esc(book.edition)}</p></header>`; };
 // paper: keep the link but print only host and last path part
 const shortLinks = h => h.replace(/(<a class="full" href="[^"]*">)https?:\/\/(?:www\.)?([^/<]+)\/[^<]*\/([^/<]+)<\/a>/g, '$1$2/…/$3</a>');
-const page = (print, pages) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(book.short)}</title><meta name="claude:search" content="${esc(book.search)}"><style>${fonts}\n${css}</style></head><body class="${print ? 'print' : 'web'}">${cover()}${print ? '' : '<div class="bar"><button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">สารบัญ</button><input id="q" type="search" placeholder="ค้นหาในเล่ม เช่น MRP type, MBEW, ปิดงวด" aria-label="ค้นหาในเล่ม"><output id="hits"></output></div>'}<div class="wrap">${toc(pages)}<main>${print ? shortLinks(html) : html}</main></div>${print ? '' : `<script>${js}</script>`}</body></html>`;
+const page = (print, pages) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(book.short)}</title><meta name="claude:search" content="${esc(book.search)}"><style>${fonts}\n${css}${print ? pageCss() : ''}</style></head><body class="${print ? 'print' : 'web'}">${cover()}${print ? '' : '<div class="bar"><button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">สารบัญ</button><input id="q" type="search" placeholder="ค้นหาในเล่ม เช่น MRP type, MBEW, ปิดงวด" aria-label="ค้นหาในเล่ม"><output id="hits"></output></div>'}<div class="wrap">${toc(pages)}<main>${print ? shortLinks(html) : html}</main></div>${print ? '' : `<script>${js}</script>`}</body></html>`;
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), page(false));
 (async () => {
   if (!has('--no-pdf')) {
     const { chromium } = require('playwright'), tmp = path.join(OUT, '.print.html'), pdf = path.join(OUT, (book.file || 'book') + '.pdf');
     const b = await chromium.launch(), p = await b.newPage();
-    const opt = { path: pdf, format: 'A4', printBackground: true, displayHeaderFooter: true, outline: true, tagged: true, margin: { top: '20mm', bottom: '19mm', left: '19mm', right: '19mm' }, headerTemplate: '<span></span>', footerTemplate: `<div style="width:100%;font:8px sans-serif;color:#555;padding:0 19mm;display:flex;justify-content:space-between"><span>${esc(book.footer || book.short)}</span><span class="pageNumber"></span></div>` };
+    const opt = { path: pdf, format: 'A4', printBackground: true, preferCSSPageSize: true, outline: true, tagged: true };
     const render = async pages => { fs.writeFileSync(tmp, page(true, pages)); await p.goto('file://' + tmp); await p.evaluate(() => document.fonts.ready); await p.pdf(opt); };
     await render({});
     const map = () => JSON.parse(require('child_process').execFileSync('python3', [path.join(__dirname, 'dests.py'), pdf], { maxBuffer: 1 << 26 }));

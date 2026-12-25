@@ -8,6 +8,7 @@
 - ศัพท์ SAP คงภาษาอังกฤษตามที่เห็นบนจอ (Material Type, Valuation Class) อธิบายไทยครั้งแรกที่ใช้
 - ชื่อตาราง-ฟิลด์ใช้ `MARA-MTART` T-code ใช้ `MM01`
 - ไม่ใช้ emoji ไม่ใช้คำโฆษณา ไม่เกริ่นยาว ไม่สรุปซ้ำท้ายหัวข้อ
+- ใช้คำเดียวกันทั้งเล่ม: ใบขาย (sales order), ใบขอซื้อ (PR), ผู้ขาย (vendor), แตก BOM, หักแผน, พาเลต, `Sales: sales org. 1` ส่วนชื่อช่องบนจอคงตามจอ
 - สิ่งที่ขึ้นกับการตั้งค่าของแต่ละบริษัท ให้บอกตรง ๆ ว่าขึ้นกับ customizing และชี้ T-code/IMG ที่ใช้ดู
 
 ## อ้างอิง
@@ -58,13 +59,16 @@ notes: ["คำอธิบายเลข 1", "คำอธิบายเล�
 ## แผนภาพ
 ```flow
 caption: คำบรรยาย (จำเป็น)
-nodes:   # at: [คอลัมน์, แถว] เริ่มที่ 0 ใช้ไม่เกิน 4 คอลัมน์
+nodes:   # at: [คอลัมน์, แถว] เริ่มที่ 0 ใช้ไม่เกิน 4 คอลัมน์ กว้างรวมไม่เกิน 880 px
   - {id: a, at: [0, 0], t: "MM01", s: "คำอธิบายรอง", k: sap}
   - {id: m, at: [1, 0], t: MARA, s: General data, fields: ["*MATNR Material", "MTART Type"]}   # * = key
 edges:   # [จาก, ไป, ป้าย, {o: ด้านออก r/l/t/b, i: ด้านเข้า, dash: true}]
   - [a, m, เขียนลง]
 ```
 k: proc, sap, start, doc, fi, pp, sd, warn, dec, table, ext — ป้ายบนเส้นสั้น 1–3 คำ เส้นห้ามลากทับกล่องอื่น
+
+## ดัชนีท้ายเล่ม
+รหัสในเครื่องหมาย `...` (T-code, ตาราง, `TABLE-FIELD`, `M3 351`) เข้าดัชนีในภาคผนวก F เอง ถ้าพูดถึงรหัสใหม่ให้รัน `python3 tools/make_terms.py` เพื่อเติมชื่อใน `terms.json`
 
 ## ตรวจหน้าตาก่อนส่ง
 `node tools/build.js --only NN --no-pdf --out DIR` แล้ว `node tools/check_layout.js DIR/index.html DIR/fig`

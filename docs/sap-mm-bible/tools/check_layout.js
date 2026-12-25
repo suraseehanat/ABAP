@@ -22,7 +22,7 @@ function audit() {
   }
   for (const s of document.querySelectorAll('main .fl svg')) {
     const width = +s.getAttribute('width');
-    if (width > 960) found.push(`${s.closest('figure').id}: diagram ${width}px wide, text will be tiny in print (max 960)`);
+    if (width > 880) found.push(`${s.closest("figure").id}: diagram ${width}px wide, text will be tiny in print (max 880)`);
   }
   return found;
 }
