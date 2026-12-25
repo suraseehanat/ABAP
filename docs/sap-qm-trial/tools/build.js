@@ -5,7 +5,7 @@ const sapgui = require('./sapgui'), fiori = require('./fiori'), flow = require('
 const MarkdownIt = MD.default || MD, attrsP = attrs.default || attrs, containerP = container.default || container;
 const ROOT = path.join(__dirname, '..'), CONTENT = path.join(ROOT, 'content');
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] || ''; }, has = k => process.argv.includes(k);
-const only = arg('--only')?.split(','), OUT = arg('--out') || path.join(ROOT, 'dist');
+const only = arg('--only')?.split(','), OUT = path.resolve(arg('--out') || path.join(ROOT, 'dist'));
 const book = yaml.load(fs.readFileSync(path.join(CONTENT, 'book.yaml'), 'utf8'));
 const srcDir = path.join(CONTENT, 'sources'), sources = {};   // sources/NN.yaml, one file per chapter, merged by key
 for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir).filter(f => f.endsWith('.yaml')) : []) Object.assign(sources, yaml.load(fs.readFileSync(path.join(srcDir, f), 'utf8')) || {});
