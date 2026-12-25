@@ -44,7 +44,7 @@ body:
       - [{l: Material, v: "", w: 20, f4: true, n: 4}]
 status: {k: S, t: ""}
 notes:
-  - "**Material** ใส่เองเมื่อ Material Type ใช้เลขแบบ external ถ้าเป็น internal ให้ปล่อยว่าง ระบบจะออกเลขให้ตอนบันทึก"
+  - "**Material** ใส่เองเมื่อ Material Type ใช้เลขแบบ external ถ้าเป็น internal ให้ปล่อยว่าง ระบบออกเลขให้เมื่อเปิดจอข้อมูล เห็นเลขได้ก่อนกด Save [@help-977cbd53]"
   - "**Industry Sector** กำหนดลำดับจอและฟิลด์ที่โผล่ บันทึกแล้วเปลี่ยนไม่ได้ [@help-9a7cbd53] เก็บที่ `MARA-MBRSH`"
   - "**Material Type** กำหนด view ที่เปิดได้ ช่วงเลข และวิธีคุมสต็อก เก็บที่ `MARA-MTART`"
   - "**Copy from** ดึงค่าจากวัสดุต้นแบบมาเป็นค่าตั้งต้น"
@@ -125,23 +125,29 @@ notes:
   - "Profile เก็บค่า MRP ที่ใช้ซ้ำไว้เป็นชุด ค่าที่ตั้งเป็น fixed แก้บนจอไม่ได้ ค่าที่เป็น default แก้ได้"
 ```
 
-พฤติกรรมของช่องระดับ storage location และของ profile เป็นไปตามเอกสาร SAP [@help-dc14c453; @help-ca14c453] ตารางนี้ใช้ดูว่า view ไหนต้องการระดับไหน
+พฤติกรรมของช่องระดับ storage location และของ profile เป็นไปตามเอกสาร SAP [@help-dc14c453; @help-ca14c453] ตารางนี้ใช้ดูว่า view ไหนต้องการระดับไหน [@help-b714c453]
 
 | กลุ่ม view | Plant | Stor. Loc. | Sales Org / Distr. Channel | Warehouse No. / Storage Type | ตารางหลัก |
 |---|---|---|---|---|---|
-| Basic Data, Classification | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | `MARA`, `MAKT`, `MARM` |
-| Purchasing, MRP, Work Scheduling, Quality | ต้องใส่ | ไม่บังคับ | ไม่ใช้ | ไม่ใช้ | `MARC` |
-| General Plant Data / Storage | ต้องใส่ | ใส่เมื่อต้องการ bin | ไม่ใช้ | ไม่ใช้ | `MARC`, `MARD` |
-| Sales | ใส่เมื่อใช้ General/Plant | ไม่ใช้ | ต้องใส่ | ไม่ใช้ | `MVKE`, `MARC`, `MLAN` |
-| Warehouse Management | ต้องใส่ | ไม่ใช้ | ไม่ใช้ | ต้องใส่ | `MLGN`, `MLGT` |
-| Accounting, Costing | ต้องใส่ | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | `MBEW` |
+| Basic Data | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | `MARA`, `MAKT`, `MARM` |
+| Classification | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | `KSSK`, `AUSP` |
+| Purchasing, Purchase Order Text | ไม่บังคับ | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | `MARA`, `MARC` |
+| MRP | ต้องใส่ | ไม่บังคับ | ไม่ใช้ | ไม่ใช้ | `MARC`, `MARD` |
+| Work Scheduling, Quality | ต้องใส่ | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | `MARC` |
+| General Plant Data / Storage | ไม่บังคับ | ใส่เมื่อต้องการ bin | ไม่ใช้ | ไม่ใช้ | `MARA`, `MARC`, `MARD` |
+| Sales: Sales Org. Data | ไม่บังคับ | ไม่ใช้ | ต้องใส่ | ไม่ใช้ | `MVKE`, `MLAN` |
+| Sales: General/Plant Data | ไม่บังคับ | ไม่ใช้ | ไม่บังคับ | ไม่ใช้ | `MARA`, `MARC` |
+| Warehouse Management | ไม่บังคับ | ไม่ใช้ | ไม่ใช้ | ต้องใส่ Warehouse No. | `MLGN`, `MLGT` |
+| Accounting, Costing | ต้องใส่ | ไม่ใช้ | ไม่ใช้ | ไม่ใช้ | `MBEW`, `MARC` |
+
+"ไม่บังคับ" แปลว่าเข้าจอได้ แต่ช่องของระดับที่ไม่ได้ใส่จะไม่ขึ้นมาให้กรอก เช่น เปิด Purchasing โดยไม่ใส่ plant จะไม่มีช่อง Purchasing Group ตอนสร้างวัสดุใหม่จึงควรใส่ plant ทุกครั้ง
 
 ## ขั้นที่ 4 กรอกข้อมูลทีละแท็บ
 
-จอข้อมูลเปิดที่ view แรกที่เลือก กด Enter เพื่อไป view ถัดไป ระบบเดินตามลำดับที่ตั้งไว้และข้าม view ที่ไม่ได้เลือก [@help-dc14c453] คลิกแท็บเองก็ได้ แท็บที่ข้อมูลยังไม่ถูกเลือกไว้จะเปิดได้ถ้ามีสิทธิ์และ Material Type อนุญาต [@help-36528c53]
+จอข้อมูลเปิดที่ view แรกที่เลือก กด Enter เพื่อไป view ถัดไป ระบบเดินตามลำดับที่ตั้งไว้และข้าม view ที่ไม่ได้เลือก [@help-dc14c453] คลิกแท็บเองก็ได้ แท็บที่ไม่ได้เลือกไว้ตอนแรกก็เปิดได้ ถ้ามีสิทธิ์และ Material Type อนุญาต [@help-36528c53]
 
 ```sapgui
-caption: Basic data 1 มีสองช่องที่บังคับเสมอ คือคำอธิบายกับ Base Unit of Measure
+caption: Basic data 1 ขั้นต่ำต้องกรอกสามช่อง คือคำอธิบาย Base Unit of Measure และ Material Group
 tcode: ""
 title: "Create Material RM-STEEL-001 (Raw materials)"
 apptb: [{t: Additional Data, n: 4}, Organizational Levels, Check Screen Data]
@@ -166,10 +172,12 @@ notes:
   - "เปิดจอเสริม: คำอธิบายหลายภาษา หน่วยอื่น EAN และข้อความ"
 ```
 
-คำอธิบายกับ Base Unit เป็นข้อมูลบังคับและใช้ร่วมกันทุกแผนก SAP แนะนำให้ตกลงกับผู้ใช้คนอื่นก่อนใส่ [@help-36528c53] เมื่อเดินถึงแท็บสุดท้ายระบบขึ้น `M3 360` "Last screen reached; save your data"
+คำอธิบายกับ Base Unit เป็นข้อมูลบังคับและใช้ร่วมกันทุกแผนก SAP แนะนำให้ตกลงกับผู้ใช้คนอื่นก่อนใส่ [@help-36528c53] Material Group ปกติก็บังคับ ปล่อยว่างจะเจอ `M3 566` "Enter a material group" ช่องไหนบังคับบ้าง บริษัทปรับได้ที่ `OMS9`
+
+เมื่อเดินถึงแท็บสุดท้ายระบบขึ้น `M3 360` "Last screen reached; save your data"
 
 ::: note ค่าขั้นต่ำของ RM-STEEL-001 ที่ทำให้ซื้อ รับ และลงบัญชีได้
-Basic: Description, Base Unit `KG`, Material Group `RM01` · Purchasing: Order Unit `TO`, Purchasing Group `101` · MRP: Type `PD`, Lot Size `EX`, Controller `001`, Planned Delivery Time 14 · Accounting 1: Valuation Class `3000`, Price Control `V`, Price 45.00 ต่อ 1 KG
+Basic: Description, Base Unit `KG`, Material Group `RM01` · Purchasing: Order Unit `TO`, Purchasing Group `101` · MRP: Type `PD`, Controller `001`, Lot Size `EX`, Procurement Type `F`, Planned Delivery Time 14, SchedMargin key `000`, Availability check `02` · Accounting 1: Valuation Class `3000`, Price Control `V`, Price 45.00 ต่อ 1 KG
 :::
 
 ## ขั้นที่ 5 บันทึกและอ่านผล
@@ -189,7 +197,7 @@ body:
       - [{l: Material Type, v: ROH, w: 6, f4: true, d: Raw materials}]
 status: {k: S, t: Material RM-STEEL-001 created, n: 1}
 notes:
-  - "ถ้าใช้เลขแบบ internal นี่คือครั้งแรกที่เห็นเลขจริง ให้จดหรือคัดลอกไว้"
+  - "ถ้าใช้เลขแบบ internal ให้จดเลขจากบรรทัดนี้ ใครเปิดจอข้อมูลแล้วออกโดยไม่บันทึก เลขที่ออกไปแล้วมักถูกข้าม เลขวัสดุจึงกระโดดได้"
 ```
 
 การกด Save ครั้งเดียวเขียนหลายตารางพร้อมกันตาม view ที่เลือก
@@ -272,7 +280,7 @@ edges:
 | D | MRP | B | Accounting |
 | P | Forecasting | G | Costing |
 
-รหัสเหล่านี้คือสิ่งที่เห็นใน `MARA-PSTAT` และ `MARC-PSTAT` เมื่อดูตาราง ส่วน X (plant stock) กับ Z (storage location stock) ระบบใส่ให้เอง [@help-b414c453]
+รหัสเหล่านี้คือสิ่งที่เห็นใน `MARA-PSTAT` และ `MARC-PSTAT` เมื่อดูตาราง ยังมี F ของ Production Resources/Tools (วัสดุ type FHMI) ส่วน X (plant stock) กับ Z (storage location stock) ระบบใส่ให้เอง [@help-b414c453]
 
 ## ตั้งค่าเริ่มต้นให้เร็วขึ้น
 

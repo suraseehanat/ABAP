@@ -9,7 +9,7 @@
 ```sapgui
 caption: Basic data 1 ของ FG-CABINET-001 กรอกครบแบบที่ใช้งานจริง
 tcode: ""
-title: "Change Material FG-CABINET-001 (Finished Product)"
+title: "Change Material FG-CABINET-001 (Finished products)"
 apptb: [{t: Additional Data, n: 9}, Organizational Levels, Check Screen Data]
 tabs: [Basic data 1, Basic data 2, Classification, "Sales: sales org. 1", MRP 1]
 body:
@@ -64,7 +64,7 @@ notes:
 | Division | `MARA-SPART` | สายผลิตภัณฑ์ | SD ดึงไปใส่บรรทัดใบขาย กระทบ sales area |
 | Lab/Office | `MARA-LABOR` | แผนกออกแบบที่รับผิดชอบ | ฝ่ายวิศวกรรม ค้นหา BOM |
 | Product allocation | `MARA-KOSCH` | ใส่เมื่อจำกัดโควตาขายต่อช่วงเวลา | availability check ฝั่งขาย |
-| Prod.hierarchy | `MARA-PRDHA` | รหัส 3 ระดับ แบบ 5+5+8 ตัวในระบบมาตรฐาน | ราคาขาย รายงานกำไร |
+| Prod.hierarchy | `MARA-PRDHA` | รหัส 3 ระดับ แบบ 5+5+8 ตัวในระบบมาตรฐาน [@ds-prodhs] | ราคาขาย รายงานกำไร |
 | X-plant matl status, Valid from | `MARA-MSTAE`, `MARA-MSTDE` | เว้นว่างเมื่อใช้งานปกติ | ทุกโมดูล ดูหัวข้อ Cross-plant material status |
 | Assign effect. vals | `MARA-KZEFF` | ใช้กับ effectivity ใน change management | วิศวกรรม |
 | GenItemCatGroup | `MARA-MTPOS_MARA` | `NORM` สำหรับของขายทั่วไป | เสนอให้ `MVKE-MTPOS` ตอนสร้าง Sales view |
@@ -99,7 +99,7 @@ notes:
 
 ## Basic data 2
 
-แท็บนี้คนข้ามบ่อย แต่สองช่องในกล่องแรกไปโผล่บนเอกสารหน้างานจริง
+แท็บนี้คนข้ามบ่อย สองช่องแรกใช้เขียนสเปกสั้น ๆ ให้ฝ่ายผลิตและคนตรวจรับ จะพิมพ์ลงใบรับของหรือเอกสารผลิตด้วยหรือไม่ ขึ้นกับแบบฟอร์มของบริษัท
 
 ```sapgui
 caption: Basic data 2 ของ RM-STEEL-001 ข้อมูลด้านวิศวกรรมและความปลอดภัย
@@ -135,7 +135,7 @@ body:
       - [{cb: false, l: Variant}, {btn: Configure variant}]
 status: {k: S, t: ""}
 notes:
-  - "`MARA-FERTH` บันทึกสั้นสำหรับผลิตและตรวจรับ พิมพ์ลงใบรับของและเอกสารผลิตตามแบบฟอร์มมาตรฐานได้"
+  - "`MARA-FERTH` บันทึกสั้นสำหรับผลิตและตรวจรับ เช่น เลขที่สเปก"
   - "`MARA-NORMT` มาตรฐานอุตสาหกรรม เช่น JIS หรือ DIN"
   - "`MARA-WRKST` ชนิดเนื้อวัสดุ"
   - "`MARA-PROFL` profile สินค้าอันตราย ใช้กับโมดูล EHS และเอกสารขนส่ง"
@@ -151,7 +151,7 @@ Basic material ตรวจกับ check table ได้ แต่ระบบ
 
 ช่อง X-plant matl status หยุดวัสดุทุก plant ด้วยค่าเดียว ส่วน Plant-sp.matl status (`MARC-MMSTA`) ในแท็บ Purchasing, MRP, Work Scheduling และอื่น ๆ หยุดเฉพาะ plant นั้น ระบบพิจารณาสองค่าร่วมกันเสมอ ถ้า plant ห้ามซื้อ และ client ห้ามเบิก วัสดุนั้นใน plant นั้นก็ถูกห้ามทั้งสองเรื่อง [@help-3415c453]
 
-รหัสสถานะตั้งที่ `OMS4` เก็บใน `T141` แต่ละรหัสมีช่องต่อหนึ่งงาน ว่างคือปล่อยผ่าน `A` คือเตือน `B` คือห้าม [@ds-t141] ตัวอย่างสามสถานะที่ใช้ได้จริงกับบริษัทขนาดกลาง
+รหัสสถานะตั้งที่ `OMS4` เก็บใน `T141` แต่ละรหัสมีช่องต่อหนึ่งงาน [@ds-t141] ว่างคือปล่อยผ่าน `A` คือเตือน `B` คือห้าม [@ds-fedia] ยกเว้น Material cost estimate ที่มีรหัสของตัวเอง ว่าง `A` `B` ยังคิดต้นทุนให้ ถ้าไม่ให้คิดต้องใส่ `C` (เตือนเมื่อเป็น component) หรือ `D` (error เมื่อเป็น component) [@ds-ck_derzk] ตัวอย่างสามสถานะที่ใช้ได้จริงกับบริษัทขนาดกลาง
 
 | งานที่ตรวจ | ฟิลด์ | Z1 รออนุมัติ | Z2 เลิกซื้อ ใช้ให้หมด | Z3 เลิกใช้ |
 |---|---|---|---|---|
@@ -162,7 +162,7 @@ Basic material ตรวจกับ check table ได้ แต่ระบบ
 | BOM item | `T141-DSTLP` | A | A | B |
 | Routing/master recipe | `T141-DAPLA` | A | A | B |
 | Production order header | `T141-DFAKO` | B | A | B |
-| Material cost estimate | `T141-DERZK` | ว่าง | ว่าง | B |
+| Material cost estimate | `T141-DERZK` | ว่าง | ว่าง | D |
 
 หลังใส่ Z2 ให้ PK-CARTON-001 ผู้ซื้อที่เปิด PO จะเจอ `ME 053` "Status "&" of material & does not allow external procurement" ถ้าห้ามที่ระดับ plant จะเป็น `ME 054` "Material &1 has status "&3" in plant &2" คลังยังเบิกของที่เหลือได้เพราะช่อง Inventory management ว่าง
 
@@ -279,7 +279,7 @@ notes:
   - "น้ำหนักของทั้งพาเลตรวมไม้พาเลต ไม่ใช่ 40 เท่าของกล่องพอดี"
 ```
 
-สั่ง 2 PAL ระบบแปลงเป็น 2 × 2000 ÷ 1 = 4,000 PC ที่ราคา 120.00 ต่อชิ้นเป็นเงิน 480,000 บาท ถ้าคนกรอกเผลอใส่ Y = 40 เพราะคิดว่าหนึ่งพาเลตมี 40 กล่อง ระบบจะรับของเข้าแค่ 80 ชิ้น มูลค่า 480,000 เท่าเดิม ราคาเฉลี่ยกลายเป็น 6,000 บาทต่อชิ้นทันที
+สั่ง 2 PAL ระบบแปลงเป็น 2 × 2000 ÷ 1 = 4,000 PC ที่ราคา 120.00 ต่อชิ้นเป็นเงิน 480,000 บาท ถ้าคนกรอกเผลอใส่ Y = 40 เพราะคิดว่าหนึ่งพาเลตมี 40 กล่อง ระบบจะรับของเข้าแค่ 80 ชิ้น ถ้า PO ตั้งราคาต่อพาเลต มูลค่ายังเป็น 480,000 เท่าเดิม ของล็อตนี้จึงเข้าคลังในราคาชิ้นละ 6,000 บาท
 
 ```flow
 caption: เอกสารคนละหน่วยผ่านตัวคูณใน MARM ก่อนถึงสต็อก ยอดคลังจึงเป็น Base Unit เสมอ
@@ -432,7 +432,7 @@ status: {k: S, t: ""}
 notes:
   - "ถ้า Material Type มีหลาย class type ระบบถามก่อนเข้า เปลี่ยนได้จากปุ่มบนสุด"
   - "`KLAH-CLASS`"
-  - "สถานะของการผูก `KSSK-STATU` 1 = Released"
+  - "สถานะของการผูก `KSSK-STATU` ในระบบมาตรฐาน 1 = Released"
   - "`AUSP-ATFLV` เก็บค่าตัวเลข ค่าตัวอักษรเก็บที่ `AUSP-ATWRT`"
 ```
 

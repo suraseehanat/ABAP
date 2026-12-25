@@ -25,3 +25,8 @@ ds-m7: {title: "ABAP Repository: message class M7 (Inventory Management)", url: 
 ds-m8: {title: "ABAP Repository: message class M8 (Invoice Verification/Valuation)", url: "https://www.sapdatasheet.org/abap/msag/m8.html", via: sapdatasheet.org}
 ds-f5: {title: "ABAP Repository: message class F5 (Document Editing)", url: "https://www.sapdatasheet.org/abap/msag/f5.html", via: sapdatasheet.org}
 ds-ki: {title: "ABAP Repository: message class KI", url: "https://www.sapdatasheet.org/abap/msag/ki.html", via: sapdatasheet.org}
+help-6ff1d353: {title: "SAP Help, Sourcing and Procurement: Collecting Actual Data for Actual Costing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/6ff1d353ca9f4408e10000000a174cb4.html", via: sap-docs MCP}
+help-be5eb653: {title: "SAP Help, Sourcing and Procurement: Invoices for Purchase Orders", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/be5eb6531de6b64ce10000000a174cb4.html", via: sap-docs MCP}
+help-c4324152: {title: "SAP Help, Product Cost Controlling: Variance Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/c4324152fe4eaa1ae10000000a445394.html", via: sap-docs MCP}
+help-82a2b953: {title: "SAP Help, Sourcing and Procurement: Change Material Prices", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/82a2b9537cceb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-be96d753: {title: "SAP Help, Product Cost Controlling: Profitability Analysis (CO-PA)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/be96d7531a4d414de10000000a174cb4.html", via: sap-docs MCP}

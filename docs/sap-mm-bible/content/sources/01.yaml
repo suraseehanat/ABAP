@@ -14,3 +14,7 @@ help-a270b653: {title: "SAP Help, Sales: Account Determination", url: "https://h
 help-4715c453: {title: "SAP Help, Product Master: Change Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/4715c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-04838757: {title: "SAP Help, Product Master: Manage Product Master", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/0483875792f25c08e10000000a441470.html", via: sap-docs MCP}
 help-ff42eac0: {title: "SAP Help, Product Master: Product List", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/ff42eac00a3f466ea1950fd8687d3438.html", via: sap-docs MCP}
+help-9a7cbd53: {title: "SAP Help, Product Master: Industry Sectors", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/9a7cbd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-c864b653: {title: "SAP Help, Sales: Item Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c864b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-8fd7e5ec: {title: "SAP Help, Loading Groups", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/8fd7e5ec3c984728aadc19f6b9364988.html", via: sap-docs MCP}
+help-3a587ab2: {title: "SAP Help, Logistics Execution: Routes", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e08e0da88aa64d9095334cdb5fa3b25d/3a587ab2c38d4a0f9f72f94943a71c19.html", via: sap-docs MCP}

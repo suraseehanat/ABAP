@@ -29,7 +29,7 @@ function field(f) {
 const rows = rs => (rs || []).map(r => `<div class="sg-r">${(Array.isArray(r) ? r : [r]).map(field).join('')}</div>`).join('');
 function table(t) {
   const cols = t.cols.map(c => typeof c === 'string' ? { h: c } : c);
-  const cell = c => typeof c === 'object' && c !== null ? (c.cb !== undefined ? `<i class="sg-cb">${c.cb ? '✓' : ''}</i>` : `${esc(c.v)}${mark(c.n)}`) : esc(c);
+  const cell = c => typeof c === 'object' && c !== null ? (c.cb !== undefined ? `<i class="sg-cb">${c.cb ? '✓' : ''}</i>${mark(c.n)}` : c.rb !== undefined ? `<i class="sg-rb${c.rb ? ' on' : ''}"></i>${mark(c.n)}` : `${esc(c.v)}${mark(c.n)}`) : esc(c);
   return `<table class="sg-t"><thead><tr>${t.sel === false ? '' : '<th class="sel"></th>'}${cols.map(c => `<th${c.w ? ` style="width:${c.w}ch"` : ''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, i) => {
     const cells = Array.isArray(r) ? r : r.c, on = !Array.isArray(r) && r.sel;
     return `<tr class="${on ? 'on' : ''}">${t.sel === false ? '' : '<td class="sel"></td>'}${cells.map((c, j) => `<td${cols[j]?.r ? ' class="num"' : ''}>${cell(c)}</td>`).join('')}</tr>`;

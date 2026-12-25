@@ -4,9 +4,11 @@
 
 เลข Valuation Class เป็นค่าจากระบบมาตรฐาน ส่วนราคา เลขบัญชี cost center และเวลาผลิตเป็นตัวเลขตัวอย่าง วัสดุ OS-OIL-001 กับ SV-INSTALL-001 สมมติเพิ่มเฉพาะในบทนี้
 
+ทุกตัวที่ MRP Type ไม่ใช่ `ND` มีอีกสองช่องที่ตารางไม่ได้เขียนซ้ำทุกครั้ง คือ SchedMargin key `000` ใน MRP 2 ถ้าว่างจะเจอ `M3 070` "Enter the scheduling margin key" กับ Availability check `02` ใน MRP 3
+
 ## View ไหนต้องมี แยกตาม Material Type
 
-**ต้อง** = ขาดแล้วงานหลักของวัสดุนั้นเดินไม่ได้ · **เลือก** = ใส่เมื่อบริษัทใช้ฟังก์ชันนั้น · ว่าง = ไม่ต้องเปิด
+**ต้อง** = เปิดตั้งแต่แรก ขาดแล้วงานหลักของวัสดุนั้นติดหรือทำได้ไม่ครบ · **เลือก** = ใส่เมื่อบริษัทใช้ฟังก์ชันนั้น · ว่าง = ไม่ต้องเปิด
 
 | View | ใครกรอก | ROH | HALB | FERT | HAWA | VERP | ERSA | HIBE | UNBW | NLAG | DIEN / SERV |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -91,13 +93,13 @@ Organizational Levels: Plant `1000`, Storage Location SF01
 | MRP 1 | MRP Type / Controller / Lot size | `PD` / `001` / `EX` |
 | MRP 2 | Procurement type / Prod. stor. location | `E` / SF01 |
 | Work scheduling | Production Supervisor / Prod.Sched.Profile | `001` / `000001` |
-| Work scheduling | Setup / Processing / Interoperation / Base quantity | 0.5 / 2 / 0.5 / 100 |
+| Work scheduling | Setup / Processing / Interoperation / Base quantity | 0.5 / 2 / 0.5 / 100 (ล็อต 100 ตัวใช้ 3 วัน) |
 | Accounting 1 | Valuation Class / Price control / Standard price | `7900` / `S` / 700.00 |
 | Costing 1 | With Qty Structure / Material origin / Costing Lot Size | ติ๊กทั้งคู่ / 100 |
 
 **ทำได้ทันที** ใส่เป็น component ใน BOM ของตู้ และให้ MRP สร้าง planned order
 
-**ยังทำไม่ได้** สร้างใบสั่งผลิตที่ใช้งานได้จริง ถ้าไม่มี BOM ระบบเตือน `CO 025` "The material has no BOM" ถ้าไม่มี routing จะไม่มีเวลาและไม่มีต้นทุนค่าแรง
+**ยังทำไม่ได้** สร้างใบสั่งผลิตที่ใช้งานได้จริง ถ้าไม่มี BOM จะเจอข้อความอย่าง `CO 025` "The material has no BOM" ถ้าไม่มี routing จะไม่มีเวลาและไม่มีต้นทุนค่าแรง
 
 **พลาดบ่อย** เลือก `S` แล้วระบบบังคับราคา (`M3 132` "With price control S, enter a standard price") คนกรอกใส่ 1.00 ให้ผ่านไปก่อน แล้วไม่มีใครคำนวณต้นทุนต่อ ผลิตเสร็จ 100 ตัว สต็อกมีมูลค่า 100 บาท ส่วนต้นทุนจริงเกือบ 70,000 ไปโผล่เป็นผลต่างตอนปิดงวด ถ้ายังไม่รู้ราคาให้ใส่ค่าประมาณที่ใกล้ความจริง แล้วลงวันนัดคำนวณกับบัญชีต้นทุนไว้เลย
 
@@ -128,7 +130,7 @@ Organizational Levels: Plant `1000`, Storage Location FG01, Sales Org. `1000`, D
 ```sapgui
 caption: Work scheduling ของตู้ ใช้เวลาแบบไม่ขึ้นกับจำนวน เพราะผลิตล็อตละใกล้เคียงกัน
 tcode: MM01
-title: "Create Material FG-CABINET-001 (Finished Product)"
+title: "Create Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: [MRP 3, MRP 4, Work scheduling, Accounting 1, Costing 1]
 active: 2
@@ -164,7 +166,7 @@ notes:
 ```sapgui
 caption: Costing 1 ของตู้ Costing Lot Size ที่เลือกมีผลกับต้นทุนต่อตัว
 tcode: MM01
-title: "Create Material FG-CABINET-001 (Finished Product)"
+title: "Create Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: [Work scheduling, Accounting 1, Accounting 2, Costing 1, Costing 2]
 active: 3
@@ -211,18 +213,21 @@ dialog:
     - table:
         cols: [{h: View, w: 40}]
         rows:
-          - {c: [Basic data 1], sel: true}
-          - {c: [Basic data 2], sel: true}
+          - {c: [Basic Data 1], sel: true}
+          - {c: [Basic Data 2], sel: true}
           - [Classification]
-          - {c: [{v: "Sales: sales org. 1", n: 1}], sel: true}
-          - {c: ["Sales: sales org. 2"], sel: true}
-          - {c: [{v: "Sales: General/Plant", n: 2}], sel: true}
-          - ["Foreign trade: Export"]
+          - {c: [{v: "Sales: Sales Org. Data 1", n: 1}], sel: true}
+          - {c: ["Sales: Sales Org. Data 2"], sel: true}
+          - {c: [{v: "Sales: General/Plant Data", n: 2}], sel: true}
+          - ["International Trade: Export"]
           - {c: [{v: Purchasing, n: 3}], sel: true}
+          - [Purchase Order Text]
           - {c: [MRP 1], sel: true}
           - {c: [MRP 2], sel: true}
           - {c: [MRP 3], sel: true}
-          - {c: [Plant data / stor. 1], sel: true}
+          - {c: [MRP 4], sel: true}
+          - {c: [General Plant Data / Storage 1], sel: true}
+          - {c: [General Plant Data / Storage 2], sel: true}
           - {c: [{v: Accounting 1, n: 4}], sel: true}
           - {c: [{v: Costing 1, n: 5}], sel: true}
     - row: [{cb: false, l: View selection only on request}]
@@ -236,7 +241,7 @@ notes:
   - "เลือกเพราะตัวนี้เป็น component ของตู้ด้วย ถ้าซื้อมาขายไปอย่างเดียวข้ามได้"
 ```
 
-Organizational Levels: Plant `1000`, Storage Location FG01, Sales Org. `1000`, Distr. Channel `10`
+Organizational Levels: Plant `1000`, Storage Location RM01, Sales Org. `1000`, Distr. Channel `10` ถ้าจะเก็บบางส่วนไว้ขายที่ FG01 ให้เพิ่มทีหลังด้วย `MMSC` (บทที่ 10)
 
 | View | ช่อง | ค่า |
 |---|---|---|
@@ -245,7 +250,7 @@ Organizational Levels: Plant `1000`, Storage Location FG01, Sales Org. `1000`, D
 | Sales: sales org. 1 | Delivering Plant / Tax classification | `1000` / 1 |
 | Sales: sales org. 2 | Item category group / Acct assignment grp | `NORM` / `01` |
 | Sales: General/Plant | Availability check / Trans. Grp / LoadingGrp | `02` / `0001` / `0002` |
-| MRP 1 | MRP Type / Reorder Point / Lot size / Fixed lot size | `VB` / 200 / `FX` / 300 |
+| MRP 1 | MRP Type / Controller / Reorder Point / Lot size / Fixed lot size | `VB` / `001` / 200 / `FX` / 300 |
 | MRP 2 | Procurement type / Plnd Deliv. Time / GR Processing Time | `F` / 18 / 1 |
 | Accounting 1 | Valuation Class / Price control / Moving price | `3100` / `V` / 120.00 |
 
@@ -269,6 +274,7 @@ Organizational Levels: Plant `1000`, Storage Location RM01
 | Basic data 1 | Gross Weight | 1.200 `KG` |
 | Purchasing | Purchasing Group | `101` |
 | MRP 1, 2 | MRP Type / Controller / Lot size / Procurement type | `PD` / `001` / `EX` / `F` |
+| MRP 2 | Plnd Deliv. Time / GR Processing Time | 7 / 1 |
 | Accounting 1 | Valuation Class / Price control / Moving price | `3050` / `V` / 30.00 |
 | Costing 1 | With Qty Structure / Material origin | ติ๊กทั้งคู่ |
 | Sales: General/Plant (เมื่อใช้ handling unit) | Packaging material type / Allowed pkg weight | ตาม customizing / 25 `KG` |
@@ -291,7 +297,7 @@ Organizational Levels: Plant `1000`, Storage Location SP01
 |---|---|---|
 | Basic data 1 | Description / Base Unit / Material Group | Bearing 6204 / `PC` / SP01 |
 | Purchasing | Purchasing Group | `101` |
-| MRP 1 | MRP Type / Reorder Point / Lot size / Maximum stock level | `VB` / 4 / `HB` / 10 |
+| MRP 1 | MRP Type / Controller / Reorder Point / Lot size / Maximum stock level | `VB` / `001` / 4 / `HB` / 10 |
 | MRP 2 | Procurement type / Plnd Deliv. Time / Safety Stock | `F` / 7 / 2 |
 | Plant data / stor. 1 | Storage Bin | `SP-A-04` |
 | Accounting 1 | Valuation Class / Price control / Moving price | `3040` / `V` / 850.00 |
@@ -346,7 +352,7 @@ notes:
 |---|---|---|
 | Basic data 1 | Description / Base Unit / Material Group | Machine oil ISO 68 / `L` / กลุ่มวัสดุโรงงาน |
 | Purchasing | Order Unit / Purchasing Group | `DR` (1 DR = 200 L) / `101` |
-| MRP 1, 2 | MRP Type / Reorder Point / Lot size / Fixed lot size / Procurement type | `VB` / 100 / `FX` / 200 / `F` |
+| MRP 1, 2 | MRP Type / Controller / Reorder Point / Lot size / Fixed lot size / Procurement type | `VB` / `001` / 100 / `FX` / 200 / `F` |
 | Accounting 1 | Valuation Class / Price control / Moving price | `3030` / `V` / 95.00 |
 
 **ทำได้ทันที** ซื้อ รับ เบิกด้วย movement type 201 ใส่ cost center
@@ -355,29 +361,29 @@ notes:
 
 **พลาดบ่อย** คลังไม่เบิกในระบบ แค่หยิบไปใช้ สิ้นปีนับแล้วขาดเป็นร้อยลิตร ค่าใช้จ่ายทั้งปีไปกองเดือนเดียว ถ้าไม่มีคนเบิกจริงในระบบ ให้ใช้ NLAG แล้วลงค่าใช้จ่ายตอนซื้อไปเลย
 
-HIBE เป็น component ใน BOM ได้ แต่ทำ production BOM ให้ตัว HIBE เองไม่ควร SAP ยก HIBE เป็นตัวอย่างของ type ที่บริษัทตั้งห้ามเป็นหัว BOM ผลิตไว้ใน customizing [@help-4505c453]
+HIBE เป็น component ใน BOM ได้ ส่วนการเป็นหัวของ production BOM บริษัทตั้งห้ามได้ใน customizing SAP ใช้ HIBE เป็นตัวอย่างของกรณีนี้ [@help-4505c453]
 
 ## UNBW: NV-GLOVE-001
 
 ถุงมือเซฟตี้ ฝ่ายความปลอดภัยอยากรู้ว่าเหลือกี่คู่ แต่บัญชีไม่อยากให้เป็นสินค้าคงเหลือ
 
 ```sapgui
-caption: Select View(s) ของ UNBW ไม่มี Accounting ให้เลือกเลย ถ้าเห็นแปลว่าเลือก type ผิด
+caption: Select View(s) ของ UNBW เลือกเฉพาะ view ที่ใช้คุมจำนวน ไม่ต้องมี Accounting
 dialog:
   title: Select View(s)
   body:
     - table:
         cols: [{h: View, w: 40}]
         rows:
-          - {c: [Basic data 1], sel: true}
-          - {c: [Basic data 2], sel: true}
+          - {c: [Basic Data 1], sel: true}
+          - {c: [Basic Data 2], sel: true}
           - [Classification]
           - {c: [{v: Purchasing, n: 1}], sel: true}
-          - [Purchase order text]
+          - [Purchase Order Text]
           - {c: [{v: MRP 1, n: 2}], sel: true}
           - [MRP 2]
-          - {c: [{v: Plant data / stor. 1, n: 3}], sel: true}
-          - [Plant data / stor. 2]
+          - {c: [{v: General Plant Data / Storage 1, n: 3}], sel: true}
+          - [General Plant Data / Storage 2]
     - row: [{cb: false, l: View selection only on request}]
     - row: [{cb: false, l: Create views selected}]
   buttons: [{t: Continue, ok: true}, "Organizational levels", "Data", {t: Cancel, cancel: true}]
@@ -386,6 +392,8 @@ notes:
   - "ใส่ MRP Type `ND` เมื่อสั่งเองตามรอบ"
   - "ใส่ Storage Location SP01 ไว้เก็บยอด"
 ```
+
+บางบริษัทเปิด view Accounting ให้ UNBW ด้วย เพื่อให้ระบบเสนอเลขบัญชีค่าใช้จ่ายใน PO จาก Valuation Class สต็อกก็ยังไม่มีมูลค่าอยู่ดี เพราะ type นี้ปิด value update ไว้ที่ `T134M-WERTU`
 
 | View | ช่อง | ค่า |
 |---|---|---|
@@ -474,7 +482,7 @@ notes:
 ทั้ง NLAG และ DIEN ได้ item category group `DIEN` เป็นค่าเสนอเหมือนกัน ผลคือมีการคิดราคา แต่ไม่ตรวจ availability [@help-198bc953]
 
 ::: s4 SERV ใน S/4HANA
-SAP แนะนำ SERV แทน DIEN บน S/4HANA โดยเฉพาะเมื่อใช้ lean service procurement ข้อต่างที่กระทบผู้ใช้คือ DIEN ทำ goods receipt ได้ ส่วน SERV ล็อกบางช่องไว้ตั้งแต่ตอนสร้าง เช่น Industry standard Description และไม่มีข้อมูลสต็อกเลย [@help-9d7cbd53] การสร้าง service entry sheet แบบ lean ทำในแอป Manage Service Entry Sheets - Lean Services และต้องมีบรรทัดที่เป็น product type group 2 (Service) อย่างน้อยหนึ่งบรรทัดใน PO [@help-e175f4d4] ถ้าบริษัทยังใช้ SAP GUI เป็นหลัก ให้คุยเรื่องนี้ก่อนตัดสินใจ เพราะ `ML81N` ไม่ใช่ช่องทางของ SERV
+SAP แนะนำ SERV แทน DIEN บน S/4HANA โดยเฉพาะเมื่อใช้ lean service procurement ข้อต่างที่กระทบผู้ใช้คือ DIEN ทำ goods receipt ได้ ส่วน SERV ล็อกบางช่องไว้ตั้งแต่ตอนสร้าง เช่น Industry standard Description และไม่มีข้อมูลสต็อกเลย [@help-9d7cbd53] การสร้าง service entry sheet แบบ lean ทำในแอป Manage Service Entry Sheets - Lean Services และบรรทัดที่ลงใน service entry sheet ต้องเป็น product type group 2 (Service) อย่างน้อยหนึ่งบรรทัด [@help-e175f4d4] ถ้าบริษัทยังใช้ SAP GUI เป็นหลัก ให้คุยเรื่องนี้ก่อนตัดสินใจ เพราะ `ML81N` ไม่ใช่ช่องทางของ SERV
 
 ในใบสั่งซ่อมบำรุง SERV ใช้ item category N สำหรับงานที่รู้มูลค่าแน่นอน และ E สำหรับงานที่ตั้งวงเงินไว้ [@help-bf1d6d21]
 :::
@@ -527,7 +535,7 @@ edges:
 | 16 | ทดสอบทั้งสาย | `VA01`, `MD02`, `MD04` | ใบขาย 10 ตู้ | ดูตารางท้ายบท |
 
 ::: s4 จุดที่ต่างใน S/4HANA
-MRP ระเบิด BOM โดยเลือกจาก production version จึงต้องมีขั้น 12 เสมอ [@help-d2abce53] ถ้าขาด ตู้ยังได้ planned order แต่ไม่มีความต้องการไหลลงไปถึงโครงกับเหล็ก วิธีอ่าน exception ที่ขึ้นมาอยู่ในบทที่ 19 รอบประจำทั้ง plant ใช้ `MD01N`
+MRP ระเบิด BOM โดยเลือกจาก production version จึงต้องมีขั้น 12 เสมอ [@help-d2abce53] ถ้าขาด ตู้ยังได้ planned order แต่ติด exception 52 "No BOM selected" [@help-3138697806] และไม่มีความต้องการไหลลงไปถึงโครงกับเหล็ก วิธีแก้อยู่ในบทที่ 19 รอบประจำทั้ง plant ใช้ `MD01N`
 :::
 
 ### ตรวจโครงสร้างด้วย CS12 ก่อนคิดต้นทุน
@@ -579,7 +587,7 @@ Mark ทำให้ราคานี้เป็นราคาอนาคต
 
 ### ทดสอบด้วยใบขาย 10 ตู้
 
-สมมติทุกตัวไม่มีสต็อก ยกเว้นกุญแจมี 300 ชิ้น รัน `MD02` ที่ตู้แบบ multi-level แล้วเปิด `MD04` ทีละตัว ระบบวางแผนจาก low-level code ต่ำไปสูง ตู้เป็น 0 โครง กุญแจ กล่องเป็น 1 เหล็กเป็น 2 ความต้องการของชั้นบนจึงครบก่อนวางแผนชั้นล่าง [@help-a797b653]
+สมมติทุกตัวไม่มีสต็อก ยกเว้นกุญแจมี 320 ชิ้น รัน `MD02` ที่ตู้แบบ multi-level แล้วเปิด `MD04` ทีละตัว ระบบวางแผนจาก low-level code ต่ำไปสูง ตู้เป็น 0 โครง กุญแจ กล่องเป็น 1 เหล็กเป็น 2 ความต้องการของชั้นบนจึงครบก่อนวางแผนชั้นล่าง [@help-a797b653]
 
 | วัสดุ | ความต้องการ | สิ่งที่ควรเห็นใน `MD04` | ถ้าไม่เห็น ให้ตรวจ |
 |---|---|---|---|
@@ -587,7 +595,7 @@ Mark ทำให้ราคานี้เป็นราคาอนาคต
 | SF-FRAME-001 | 10 PC | planned order 10 | BOM ของตู้ และ production version |
 | PK-CARTON-001 | 10 PC | PR หรือ planned order 10 | BOM ของตู้ |
 | RM-STEEL-001 | 120 KG | PR หรือ planned order 500 KG เพราะ rounding value | BOM ของโครง และ Rounding value |
-| TG-LOCK-001 | 10 PC | ไม่มีข้อเสนอซื้อ เพราะใช้ VB และมี 300 ยังสูงกว่า 200 | ถูกแล้ว ไม่ใช่ข้อผิดพลาด |
+| TG-LOCK-001 | 10 PC | ไม่มีข้อเสนอซื้อ เพราะใช้ VB และมี 320 ยังสูงกว่า 200 | ถูกแล้ว ไม่ใช่ข้อผิดพลาด |
 
 ::: check ก่อนบอกว่าครอบครัวนี้พร้อมใช้
 - วัสดุทั้งห้าตัวมี view ครบตามตารางแรก ที่ plant 1000

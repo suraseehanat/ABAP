@@ -1,0 +1,15 @@
+help-5f14c453: {title: "SAP Help, Product Master: Extraction of Material Master Data in a GDS Scenario (IMG path for Assign Screen Sequences)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/5f14c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-534d74b6: {title: "SAP Help: Step 1: Create a Screen Sequence (Optional)", url: "https://help.sap.com/docs/SCMCSMCF/c5fcf8533f46486f9d71aa13199871df/534d74b6327b49a8979d6df8b67a4c1d.html", via: sap-docs MCP}
+help-8615c453: {title: "SAP Help, Product Master: Creating Production Versions with a Reference", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/8615c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-3362167944: {title: "SAP Support Content: Fields that are not ready for input in MM", url: "https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362167944.html", via: sap-docs MCP}
+help-bfe8d353: {title: "SAP Help, SAP ERP: Linking Field Status Definitions", url: "https://help.sap.com/docs/SAP_ERP/72b431fb78a649da9c8b46951e64fb88/bfe8d353ca9f4408e10000000a174cb4.html", via: sap-docs MCP}
+help-3363506165: {title: "SAP Support Content: Maintenance Status", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506165.html", via: sap-docs MCP}
+help-3353523988: {title: "SAP Support Content: Important Transaction Codes used in CTS", url: "https://help.sap.com/docs/SUPPORT_CONTENT/abap/3353523988.html", via: sap-docs MCP}
+ds-mfsn: {title: "ABAP Repository: function module MATERIAL_FIELD_SELECTION_NEW", url: "https://www.sapdatasheet.org/abap/func/material_field_selection_new.html", via: sapdatasheet.org}
+ds-m3: {title: "ABAP Repository: message class M3 (Material Master)", url: "https://www.sapdatasheet.org/abap/msag/m3.html", via: sapdatasheet.org}
+help-3363506423: {title: "SAP Support Content: Material Master Transactions", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506423.html", via: sap-docs MCP}
+help-977cbd53: {title: "SAP Help, Product Master: Material Numbers", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/977cbd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-dc14c453: {title: "SAP Help, Product Master: Screen Sequence and Field Selection", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/dc14c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-8914c453: {title: "SAP Help, Product Master: Field Selection in ALE", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/8914c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-97e3b653: {title: "SAP Help, Product Master: Locking Product Master Fields", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/97e3b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-0a98b653: {title: "SAP Help, Material Requirements Planning: Rescheduling Check", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/0a98b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}

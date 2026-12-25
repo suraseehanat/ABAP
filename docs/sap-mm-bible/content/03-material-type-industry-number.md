@@ -22,7 +22,7 @@ Material Type คือการจัดวัสดุที่มีพฤต
 
 ค่า `T134-BSEXT` และ `T134-BSINT` มีสามระดับ `0` ไม่อนุญาต `1` อนุญาตแต่ขึ้น warning `2` อนุญาต [@ds-t134] ถ้า type ห้ามซื้อจากภายนอก แล้วมีคนใส่ Procurement Type `F` จะเจอ `M3 540` "No external procurement defined for this material" ในทางกลับกันถ้า type ให้ซื้ออย่างเดียวแล้วใส่ `E` จะเจอ `M3 827` "Only external procurement is defined for the material"
 
-ฟิลด์ที่คนเข้าใจผิดบ่อยที่สุดคือ `T134-KKREF` (account category reference) มันไม่ใช่เลขบัญชี แต่เป็นตัวกรองว่า type นี้เลือก Valuation Class ไหนได้บ้าง เอกสาร SAP บอกว่าการผูกแบบนี้ทำได้ทั้งหนึ่ง type ต่อหนึ่ง class หนึ่ง type ต่อหลาย class และหลาย type ใช้ class เดียวกัน [@help-585eb653] ถ้าใส่ class นอกชุด ระบบตอบ `M3 180` "Valuation class & not allowed for material type &"
+ฟิลด์ที่คนเข้าใจผิดบ่อยที่สุดคือ `T134-KKREF` (account category reference) มันเป็นตัวกรองว่า type นี้เลือก Valuation Class ไหนได้บ้าง ส่วนเลขบัญชีผูกกับ Valuation Class อีกทอด เอกสาร SAP บอกว่าการผูกแบบนี้ทำได้ทั้งหนึ่ง type ต่อหนึ่ง class หนึ่ง type ต่อหลาย class และหลาย type ใช้ class เดียวกัน [@help-585eb653] ถ้าใส่ class นอกชุด ระบบตอบ `M3 180` "Valuation class & not allowed for material type &"
 
 ```flow
 caption: จาก Material Type ช่องเดียว ระบบเดินต่อไปหาเลขวัสดุ วิธีคุมสต็อก และบัญชี (เลขบัญชีเป็นตัวอย่าง)
@@ -134,7 +134,7 @@ edges:
 
 ## ตั้งค่า Material Type ใน OMS2
 
-งานนี้เป็นของทีม config ไม่ใช่ของ key user แต่คนทำ master data ควรอ่านจอนี้เป็น เพราะคำตอบของคำถามว่า "ทำไม view นี้ไม่ขึ้น" อยู่ที่นี่ เข้าได้จาก `OMS2` หรือเดิน IMG: Logistics - General > Material Master > Basic Settings > Material Types > Define Attributes of Material Types [@help-69f1d353]
+งานนี้เป็นของทีม config แต่คนทำ master data ควรอ่านจอนี้เป็น เพราะคำตอบของคำถามว่า "ทำไม view นี้ไม่ขึ้น" อยู่ที่นี่ เข้าได้จาก `OMS2` หรือเดิน IMG: Logistics - General > Material Master > Basic Settings > Material Types > Define Attributes of Material Types [@help-69f1d353]
 
 ```sapgui
 caption: OMS2 รายละเอียดของ ROH กล่องล่างซ้ายคือที่มาของรายการใน Select View(s)
@@ -190,7 +190,7 @@ notes:
   - "ตัวกรอง Valuation Class ที่เลือกได้ `T134-KKREF`"
 ```
 
-ค่าบนจอเป็นตัวอย่างที่ใกล้ระบบมาตรฐาน ก่อนอ้างอิงให้เปิดดูในระบบของคุณเอง
+ค่าบนจอเป็นตัวอย่างที่ใกล้ระบบมาตรฐาน และรายการ User departments แสดงแค่บางแผนก ก่อนอ้างอิงให้เปิดดูในระบบของคุณเอง
 
 บรรทัด **Quantity/value updating** ใน tree ด้านซ้ายคือครึ่งหลังของการตั้งค่า และเป็นจุดที่ลืมบ่อยเมื่อเปิด plant ใหม่ เพราะแต่ละแถวผูกกับ valuation area
 
@@ -229,7 +229,7 @@ notes:
 - เปิด plant ใหม่แล้วไม่มีแถวของ type นั้น ผู้ใช้จะเจอ `M3 123` "Plant &: material type & not maintained here" หรือ `M3 375` "Combination of plant & and material type & does not exist"
 - เปลี่ยนเครื่องหมายหลังมีสต็อกแล้ว ระบบเตือนด้วย `MM 091` "Changing the quantity/value update may cause inconsistencies" ข้อความนี้ต้องหยุดอ่าน อย่ากด Enter ผ่าน เพราะยอดกับมูลค่าที่ค้างอยู่จะไม่มีใครปรับให้
 
-ถ้าต้องการ type ใหม่ ให้คัดลอกจาก type ที่ใกล้ที่สุด ระบบเองก็แนะนำแบบนั้นใน `MM 321` "Copy an existing material type" เพราะการคัดลอกพาแถวใน Quantity/value updating มาด้วย สร้างเปล่า ๆ จาก New Entries มักลืมส่วนนี้
+ถ้าต้องการ type ใหม่ ให้คัดลอกจาก type ที่ใกล้ที่สุด ระบบเองก็แนะนำแบบนั้นใน `MM 321` "Copy an existing material type" ถ้าระบบถามว่าจะคัดลอกรายการที่ขึ้นต่อกันด้วยไหม ให้เลือกคัดลอกทั้งหมด แถวใน Quantity/value updating จะตามมา แล้วเปิดดูอีกรอบว่าครบทุก valuation area สร้างเปล่า ๆ จาก New Entries มักลืมส่วนนี้
 
 ## Industry Sector
 
@@ -254,7 +254,7 @@ Industry Sector บอกว่าวัสดุนี้อยู่ในธ�
 | `M3 104` The material type & does not exist | พิมพ์ type ผิด |
 | `M3 099` Enter an industry sector | ปล่อย Industry Sector ว่าง |
 | `M3 106` The industry sector & does not exist | พิมพ์ sector ผิด |
-| `M3 147` No view & for industry sector ref. & and mat. type ref. & | ทีม config ตั้ง screen sequence (`OMT3B`) ไม่ครบสำหรับคู่นี้ |
+| `M3 147` No view & for industry sector ref. & and mat. type ref. & | ทีม config ตั้ง screen sequence (`OMT3B`) หรือเงื่อนไขที่เลือก sequence (`OMT3E`) ไม่ครบสำหรับคู่นี้ |
 | `M3 851` No authorization for material type & | ไม่มีสิทธิ์กับ type นี้ ดูบทที่ 25 |
 
 ## เลขวัสดุ
@@ -361,8 +361,8 @@ Material Group (`MARA-MATKL` ยาว 9 ตัว) เป็นคนละเ�
 สิ่งที่ใช้ Material Group ต่อ
 
 - รายงานวิเคราะห์ยอดซื้อ และการกำหนด release strategy ของ PR กับ PO (บทที่ 7 และ 16)
-- PO ที่ซื้อโดยไม่มีเลขวัสดุ ช่อง Material Group เป็นช่องบังคับ และเป็นตัวหา Valuation Class แทนวัสดุ เมื่อทีม config ผูกไว้ที่ `OMQW`
-- Info record และ source list ที่สร้างระดับกลุ่มแทนรายวัสดุ
+- PO ที่ซื้อโดยไม่มีเลขวัสดุ ช่อง Material Group เป็นช่องบังคับ และเป็นตัวหา Valuation Class แทนวัสดุ เมื่อทีม config ผูกไว้ที่ `OMQW` ค่าที่ผูกอยู่ใน `T023-BKLAS` [@ds-t023]
+- Info record ของสิ่งที่ซื้อโดยไม่มีเลขวัสดุ ต้องสร้างที่กลุ่มวัสดุแทน [@help-5a7fb653] และ value contract ที่ครอบทั้งกลุ่มด้วย item category `W` [@help-187fb653]
 - สิทธิ์ ผ่าน authorization group ของกลุ่ม
 - หน่วยน้ำหนักที่เสนอให้ Sales view ดึงจาก Material Group ก่อน ถ้ากลุ่มไม่ได้กำหนด ใช้หน่วย SI คือ kg [@help-1d15c453]
 

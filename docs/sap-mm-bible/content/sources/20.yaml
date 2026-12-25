@@ -4,6 +4,7 @@ ds-t184: {title: "ABAP Dictionary: T184", url: "https://www.sapdatasheet.org/aba
 ds-t184l: {title: "ABAP Dictionary: T184L", url: "https://www.sapdatasheet.org/abap/tabl/t184l.html", via: sapdatasheet.org}
 ds-tvepz: {title: "ABAP Dictionary: TVEPZ", url: "https://www.sapdatasheet.org/abap/tabl/tvepz.html", via: sapdatasheet.org}
 ds-v1: {title: "ABAP Repository: message class V1 (Sales)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
+ds-vbtyp: {title: "ABAP Dictionary: domain VBTYP (SD document category)", url: "https://www.sapdatasheet.org/abap/doma/vbtyp.html", via: sapdatasheet.org}
 ds-vf: {title: "ABAP Repository: message class VF (Billing)", url: "https://www.sapdatasheet.org/abap/msag/vf.html", via: sapdatasheet.org}
 ds-vl: {title: "ABAP Repository: message class VL (Shipping)", url: "https://www.sapdatasheet.org/abap/msag/vl.html", via: sapdatasheet.org}
 help-1864bd53: {title: "SAP Help, Entering a Customer Return", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/1864bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
@@ -18,14 +19,20 @@ help-3c7bbb53: {title: "SAP Help, Sales: Controlling the Availability Check", ur
 help-4424bf53: {title: "SAP Help, Sample Scenario: Strategy 20", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/eedc1019283a438a8b73fdde490abc4f/4424bf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
 help-5d1bbf53: {title: "SAP Help, Shipping Points", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/5d1bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
 help-601bbf53: {title: "SAP Help, Route Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/601bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-68d8c353: {title: "SAP Help, Warranty Claim Processing: Revenue Account Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/68d8c353b677b44ce10000000a174cb4.html", via: sap-docs MCP}
 help-6f66b653: {title: "SAP Help, Sales: Third-Party Order Processing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/6f66b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
 help-7269b753: {title: "SAP Help, Sales: Billing Document: Definition", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/7269b753128eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-8466b653: {title: "SAP Help, Sales: Billing Third-Party Orders", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/8466b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
 help-8fd7e5ec: {title: "SAP Help, Loading Groups", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/8fd7e5ec3c984728aadc19f6b9364988.html", via: sap-docs MCP}
 help-961bbf53: {title: "SAP Help, Determining the Picking Location Automatically", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/961bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-9c0e2579: {title: "SAP Help, Sales: Canceling Inventory Management Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/9c0e2579d66b43ddbc3f1ecc833c03a0.html", via: sap-docs MCP}
 help-9c22bf53: {title: "SAP Help, Table of Planning Strategy Assignments", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/eedc1019283a438a8b73fdde490abc4f/9c22bf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
 help-a270b653: {title: "SAP Help, Sales: Account Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/a270b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
 help-a570b653: {title: "SAP Help, Sales: Analyzing Errors in Account Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/a570b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-ab7f7d00: {title: "SAP Help, Sales: Credit Block Release and Recheck", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/ab7f7d00ce2f4d0ea8838e11a1ee6388.html", via: sap-docs MCP}
+help-ad65b653: {title: "SAP Help, Sales: Blocking or Releasing Complaints", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/ad65b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-b0998b9d: {title: "SAP Help, Central Finance: Add Existing Fields to AVL Data Scope", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/26c2d5e366bc44c1a98f2a9212a0c49d/b0998b9ddbf04aa3a988c7dbea8358c4.html", via: sap-docs MCP}
+help-bbf7b6ce: {title: "SAP Help, Pricing Condition Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c9b5e9de6e674fb99fff88d72c352291/bbf7b6cedee345d2bb8319557871553c.html", via: sap-docs MCP}
 help-bc563053: {title: "SAP Help, Sales: Archiving of Condition Records (SD-MD-CM)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/bc563053b031e947e10000000a441470.html", via: sap-docs MCP}
 help-c864b653: {title: "SAP Help, Sales: Item Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c864b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
 help-cb1fbf53: {title: "SAP Help, Goods Issue", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/cb1fbf53f106b44ce10000000a174cb4.html", via: sap-docs MCP}

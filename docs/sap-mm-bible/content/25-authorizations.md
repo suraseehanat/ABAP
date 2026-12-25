@@ -37,6 +37,14 @@
 | M_MATE_MAF | ล็อกฟิลด์ของวัสดุ | ดูใน `SU21` | `MM 635` |
 | M_MATE_PER | ปิดงวด ย้อนงวด | AKTPR, BUKRS | `M3 864`, `M3 866` |
 
+ชื่อ object ทุกตัวในตารางมีในเอกสาร แต่ชื่อ field ไม่ได้ยืนยันได้เท่ากัน แบ่งไว้ให้แล้วว่าตัวไหนต้องเปิดดูเอง
+
+| สถานะ | Object |
+|---|---|
+| field ตรงกับเอกสาร SAP | M_MATE_MAR, M_MATE_WGR, M_MATE_MAT, M_MATE_MAN, M_MATE_VKO [@help-f3fdeb67] |
+| field ตรงกับนิยาม T-code ใน `SE93` | M_MATE_STA [@ds-tcode-mm06], M_MATE_PER [@ds-tcode-mmpv] |
+| **ต้องยืนยันใน `SU21` ก่อนใส่ค่าใน role** | M_MATE_WRK, M_MATE_LGN, M_MATE_BUK, M_MATE_NEU, M_MATE_MTA, M_MATE_MAF |
+
 M_MATE_MAF ใช้กับการล็อกฟิลด์ใน product master [@help-97e3b653] ถ้าบริษัทคุม batch ด้วย ยังมี M_MATE_CHG สำหรับสร้างแก้ batch, M_MATE_ZST สำหรับสถานะ และ M_MATE_BWT สำหรับ valuation type ของ batch [@help-4effb753] ส่วน classification เป็นของระบบ class คือ C_KLAH_BKL กับ C_TCLA_BKA ไม่ใช่ M_MATE
 
 ::: note ยืนยันกับระบบของคุณก่อนออกแบบ
@@ -91,7 +99,7 @@ M_MATE_MAR, M_MATE_WGR และ M_MATE_MAT ไม่ได้ตรวจค่
 
 รหัสกลุ่มที่ใช้ได้เก็บในตาราง TMBG แก้ผ่าน `SM30` view V_TMBG ใส่รหัสที่ไม่มีได้ `MM 255` "The material authorization group & does not exist"
 
-**ช่องว่างแปลว่าไม่ตรวจ ไม่ใช่ห้าม** คู่มือ SAP เขียนไว้ชัดสำหรับกลุ่มสิทธิ์ของข้อมูล QM (`MARC-QMATA`) ว่าถ้าไม่ใส่ ระบบไม่ตรวจ [@help-00340476] กลุ่มสามชนิดข้างบนใช้หลักเดียวกัน ผลที่ตามมาคือ ให้สิทธิ์ M_MATE_MAR เฉพาะกลุ่ม FERT แล้วคิดว่าคนนี้แตะ ROH ไม่ได้ แต่ ROH ไม่ได้ติดกลุ่มไว้เลย เขาจึงแก้ ROH ได้ทุกตัว ถ้าจะใช้กลุ่ม ต้องติดให้ครบทุก type
+**ช่องว่างแปลว่าไม่ตรวจ ไม่ใช่ห้าม** คำอธิบายฟิลด์ของ Material Type เขียนไว้ว่า ถ้าไม่ใส่กลุ่ม ระบบไม่ตรวจวัสดุของ type นั้น [@ds-begrm] กลุ่มสิทธิ์ของข้อมูล QM (`MARC-QMATA`) ก็เขียนแบบเดียวกัน [@help-00340476] ส่วน Material Group กับวัสดุรายตัวปกติใช้หลักเดียวกัน ให้ลองกับ user ทดสอบหนึ่งครั้งก่อนวางใจ ผลที่ตามมาคือ ให้สิทธิ์ M_MATE_MAR เฉพาะกลุ่ม FERT แล้วคิดว่าคนนี้แตะ ROH ไม่ได้ แต่ ROH ไม่ได้ติดกลุ่มไว้เลย เขาจึงแก้ ROH ได้ทุกตัว ถ้าจะใช้กลุ่ม ต้องติดให้ครบทุก type
 
 **plant ไม่มี authorization group** M_MATE_WRK ตรวจรหัส plant ตรง ๆ ใส่ 1000 ก็ได้แค่ระยอง ไม่มีค่าว่างให้หลุด
 
@@ -171,7 +179,7 @@ SAP เขียนเงื่อนไขสองข้อนี้ไว้�
 | ข้อความ | ติดที่ | ถามผู้ใช้ |
 |---|---|---|
 | S#077 You are not authorized to use transaction & | S_TCODE หรือ object ที่ผูกกับ T-code | T-code ไหน |
-| `M3 853` No authorization for this transaction | โปรแกรม material master ไม่พบสิทธิ์ของกิจกรรมนี้ | เข้าจากเมนู หรือจากปุ่มในจออื่น |
+| `M3 853` No authorization for this transaction | มักเป็น M_MATE_STA ที่ไม่มี ACTVT ของงานนี้เลยสัก view | เข้าจากเมนู หรือจากปุ่มในจออื่น |
 | `M3 851` No authorization for material type & | M_MATE_MAR | ใครเพิ่งติดกลุ่มใน `OMS2` |
 | `M3 852` No authorization for material group & | M_MATE_WGR | วัสดุเพิ่งย้ายกลุ่มหรือไม่ |
 | `M3 849` No authorization for material & | M_MATE_MAT | ค่าใน `MARA-BEGRU` |
@@ -180,8 +188,8 @@ SAP เขียนเงื่อนไขสองข้อนี้ไว้�
 | `M3 857` No authorization to process data for valuation area & | สิทธิ์ระดับ valuation area | บริษัทตีราคาระดับไหน |
 | `M3 828` You do not have the authorization to create a material | M_MATE_NEU | ตั้งใจสร้างใหม่หรือ extend |
 | `M3 617` You are not authorized to maintain the sales price | ราคาขายใน master | มักเจอในธุรกิจค้าปลีก |
-| `MM 301` You are not authorized to maintain material master data at client level | M_MATE_MAN | แก้ช่องใน Basic Data หรือไม่ |
-| `M3 781` List incomplete due to missing authorization | ผลรายงานถูกตัด | รายงานไหน |
+| `MM 301` You are not authorized to maintain material master data at client level | M_MATE_MAN [@ds-mm-301] | แก้ช่องใน Basic Data หรือไม่ |
+| `M3 781` List incomplete due to missing authorization | ผลของ `MM60` ถูกตัดตามสิทธิ์ | ถือ plant และ Material Type ครบไหม |
 
 `M3 781` อันตรายกว่าที่เห็น เพราะรายงานยังออกมา ตัวเลขดูปกติ แต่ไม่ครบ ใครปิดงบจากรายงานที่มีข้อความนี้ต้องหยุดก่อน
 
@@ -210,7 +218,7 @@ SAP เขียนเงื่อนไขสองข้อนี้ไว้�
 
 ### หน้าตาใน PFCG
 
-ใส่ T-code ในแท็บ Menu ก่อน ระบบจะเสนอ object ให้เองในแท็บ Authorizations จากนั้นกรอกค่าที่ขาด ไฟแดงแปลว่ายังไม่ได้ใส่ระดับองค์กร ให้กดปุ่ม Org. levels กรอกครั้งเดียว ค่าจะไหลไปทุก object แล้วปิดท้ายด้วย Generate [@help-526714b6]
+ใส่ T-code ในแท็บ Menu ก่อน ระบบจะเสนอ object ให้เองในแท็บ Authorizations จากนั้นกรอกค่าที่ขาด ไฟแดงแปลว่ายังไม่ได้ใส่ระดับองค์กร ให้กดปุ่ม Org. levels กรอกครั้งเดียว ค่าจะไหลไปทุก object ไฟเหลืองคือ field อื่นที่ยังว่าง แล้วปิดท้ายด้วย Generate [@help-526714b6; @help-52671571]
 
 ```sapgui
 caption: role จัดซื้อของ plant 1000 ใช้สองก้อนใน M_MATE_STA แยกแก้กับดู
@@ -300,7 +308,7 @@ notes:
 | 01 | เปิดหรือปิดการย้อนงวดด้วย `MMRV` | บัญชี | `M3 866` |
 | 51 | initialize ด้วย `MMPI` | ไม่มีใครใน production | `M3 865` |
 
-ค่า 02 กับ 03 ในรายการเป็นรหัสเก่าที่ SAP ติดป้าย obsolete [@ds-aktpr] อย่าใส่ AKTPR เป็น * เพราะจะแถม 51 ไปด้วย ซึ่งทำให้ประวัติสต็อกเสียได้ (บทที่ 15) ใส่ BUKRS ให้ตรงบริษัทที่รับผิดชอบเสมอ ในกลุ่มที่มีหลายบริษัท การปิดงวดให้บริษัทอื่นโดยไม่ตั้งใจเกิดจากช่องนี้
+ค่า 02 กับ 03 ในรายการเป็นรหัสเก่าที่ SAP ติดป้าย obsolete [@ds-aktpr] เวลาใส่ `MMPV` ใน role ให้ดูค่าที่ PFCG เสนอมาด้วย ค่าตั้งต้นของ SAP แนบ 51 มา ถ้าไม่ต้องการให้ลบออก หรือแก้ค่าเสนอใน `SU24` [@help-52671571] อย่าใส่ AKTPR เป็น * ด้วยเหตุเดียวกัน เพราะจะแถม 51 ไปด้วย ซึ่งทำให้ประวัติสต็อกเสียได้ (บทที่ 15) ใส่ BUKRS ให้ตรงบริษัทที่รับผิดชอบเสมอ ในกลุ่มที่มีหลายบริษัท การปิดงวดให้บริษัทอื่นโดยไม่ตั้งใจเกิดจากช่องนี้
 
 ## ผู้ใช้แจ้งว่าทำไม่ได้ หาสาเหตุอย่างไร
 
@@ -345,7 +353,7 @@ notes:
 
 SU53 หลอกได้สองแบบ แบบแรก โปรแกรมลองตรวจหลายค่าเพื่อซ่อนปุ่มหรือ view แล้วทำงานต่อ ค่าที่เห็นจึงอาจไม่ใช่ตัวที่ทำให้ติดจริง แบบที่สอง ผู้ใช้ติดที่ customizing ไม่ใช่สิทธิ์ แต่ SU53 ยังโชว์ของเก่าค้างอยู่ เทียบ T-code กับเวลาก่อนเชื่อเสมอ
 
-ถ้าเพิ่ง generate role แล้วยังไม่ได้ผล ให้ผู้ใช้ออกจากระบบแล้วเข้าใหม่ และเปิด `SU56` ดูว่าค่าใหม่อยู่ใน buffer แล้วหรือยัง ถ้ายังไม่มี ให้ดูใน PFCG แท็บ User ว่ากด User comparison แล้ว
+ถ้าเพิ่ง generate role แล้วยังไม่ได้ผล ให้ผู้ใช้ออกจากระบบแล้วเข้าใหม่ และเปิด `SU56` ดูว่าค่าใหม่อยู่ใน buffer แล้วหรือยัง ถ้ายังไม่มี ให้ดูใน PFCG แท็บ User ว่ากด User comparison แล้ว เพราะ profile ยังไม่เข้า user master จนกว่าจะ compare [@help-52671571]
 
 ### ขั้นที่สอง trace
 

@@ -35,3 +35,9 @@ help-5c14c453: {title: "SAP Help, Product Master: Error Handling in ALE", url: "
 help-afb1c053: {title: "SAP Help, Product Master: IDoc Types for Distributing Material Master Data by ALE", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/afb1c053f89eb64ce10000000a174cb4.html", via: sap-docs MCP}
 help-5689d9eb: {title: "SAP Help, Digital Manufacturing: Transferring a Backflushed Material (MATMAS, DRFOUT, BD10)", url: "https://help.sap.com/docs/SAP_DIGITAL_MANUFACTURING/c86ca4026fae4cb3ba66ed751866175b/5689d9eb465e405cae73a38de2b8c085.html", via: sap-docs MCP}
 help-c7eddd70: {title: "SAP Help, SAP S/4HANA 1610 Feature Scope: Material Field Length Extension for IS-OIL Downstream", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/4c6c3c99e6e94a92a626f424add61cba/c7eddd705d5048aea51e5ddc48d7f28e.html", via: sap-docs MCP}
+abap-news740sp08: {title: "ABAP Keyword Documentation: ABAP SQL in ABAP 7.40 SP08 (INTO as final clause)", url: "https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/ABENNEWS-740_SP08-ABAP_SQL.html", via: sap-docs MCP}
+help-5f1d9c22: {title: "SAP Help, S/4HANA APIs: MATMAS IDoc (list of IDoc status codes)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/18fe3fab96864826bfa0be0de4f65b85/5f1d9c221c1841e0b202c5536fc1fa87.html", via: sap-docs MCP}
+ds-mm-358: {title: "ABAP Repository: message MM 358 with long text", url: "https://www.sapdatasheet.org/abap/msag/mm-358.html", via: sapdatasheet.org}
+ds-mm-361: {title: "ABAP Repository: message MM 361 with long text", url: "https://www.sapdatasheet.org/abap/msag/mm-361.html", via: sapdatasheet.org}
+ds-mm-364: {title: "ABAP Repository: message MM 364 with long text", url: "https://www.sapdatasheet.org/abap/msag/mm-364.html", via: sapdatasheet.org}
+ds-mm-366: {title: "ABAP Repository: message MM 366 with long text", url: "https://www.sapdatasheet.org/abap/msag/mm-366.html", via: sapdatasheet.org}

@@ -49,7 +49,7 @@ Sales area ในใบสั่งขายประกอบด้วย Sales
 ```sapgui
 caption: "Sales: sales org. 1 ของ FG-CABINET-001 ช่องทาง 10"
 tcode: ""
-title: "Create Material FG-CABINET-001 (Finished Product)"
+title: "Create Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: ["Sales: sales org. 1", "Sales: sales org. 2", "Sales: General/Plant", "Foreign trade: Export", "Sales text"]
 active: 0
@@ -98,9 +98,9 @@ Sales unit ใส่เฉพาะเมื่อขายคนละหน่
 
 | ช่อง | ตัวอย่าง | ระบบทำอะไร |
 |---|---|---|
-| Min. order qty `MVKE-AUMNG` | 5 PC ลูกค้าสั่ง 3 | ขึ้น `V1 001` เป็นคำเตือน บันทึกใบขายต่อได้ [@help-138bc953; @ds-v1] |
+| Min. order qty `MVKE-AUMNG` | 5 PC ลูกค้าสั่ง 3 | ขึ้น `V1 001` เป็นคำเตือน บันทึกใบขายต่อได้ [@help-138bc953; @ds-v1] ค่านี้นับเป็น Base Unit แม้ Sales unit เป็นหน่วยอื่น [@ds-mvke] |
 | Min. dely qty `MVKE-LFMNG` | 5 PC จัดส่ง 3 | เตือนตอนทำ delivery `VL 362` [@help-138bc953; @ds-vl] |
-| Delivery unit `MVKE-SCMNG` | 5 PC | ส่งได้ 5, 10, 15 ส่ง 12 ไม่ได้ [@help-138bc953] |
+| Delivery unit `MVKE-SCMNG` | 5 PC | ส่งได้ 5, 10, 15 ส่ง 12 ไม่ได้ [@help-138bc953] ใบขายขึ้น `V1 002` ตอนทำ delivery ขึ้น `VL 365` [@ds-v1; @ds-vl] |
 | Rounding Profile `MVKE-RDPRF` | ปัดเป็นชั้นหรือพาเลท | ปัดจำนวนในใบขายตาม profile ที่ตั้งไว้ |
 
 ถ้าใส่ Min. dely qty มากกว่า Min. order qty ระบบเตือน `M3 484` [@ds-m3] เพราะลูกค้าสั่งครบขั้นต่ำแล้วยังส่งไม่ได้
@@ -142,7 +142,7 @@ edges:
   - [rec, res, อัตรา]
 ```
 
-ชื่อ Tax category บนจอคือชื่อ condition type ในระบบขาย ระบบมาตรฐานใช้ `MWST` แต่ระบบที่ตั้งจาก template ของไทยอาจใช้ชื่ออื่น ส่วนรหัส classification บริษัทกำหนดเอง ที่พบบ่อยคือ 1 เสียภาษีเต็มและ 0 ไม่เสีย อย่าเดา ให้ตรวจตามลำดับนี้
+ชื่อ Tax category บนจอปกติคือชื่อเดียวกับ condition type ภาษีในระบบขาย เช่น `MWST` [@help-b479d053] แต่ระบบที่ตั้งจาก template ของไทยอาจใช้ชื่ออื่น ส่วนรหัส classification บริษัทกำหนดเอง ค่าตัวอย่างของ SAP คือ 1 เสียภาษีและ 0 ไม่เสีย [@help-d9bdd153] อย่าเดา ให้ตรวจตามลำดับนี้
 
 1. `OVK1` ดูว่าประเทศ TH ใช้ tax category อะไรบ้างและเรียงลำดับอย่างไร เก็บที่ `TSTL` [@help-536bd053; @ds-tstl] ลำดับนี้คือเลขท้ายฟิลด์ category ลำดับที่ 1 อยู่ใน `MLAN-TAXM1` ลำดับที่ 2 อยู่ใน `MLAN-TAXM2`
 2. `OVK4` ดูรหัส classification ของวัสดุที่ใช้ได้กับ category นั้น เก็บที่ `TSKM` [@help-d9bdd153; @ds-tskm]
@@ -167,7 +167,7 @@ edges:
 ```sapgui
 caption: "Sales: sales org. 2 ช่องที่มีผลที่สุดคือ Item category group กับ Acct assignment grp"
 tcode: ""
-title: "Create Material FG-CABINET-001 (Finished Product)"
+title: "Create Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: ["Sales: sales org. 1", "Sales: sales org. 2", "Sales: General/Plant", "Foreign trade: Export", "Sales text"]
 active: 1
@@ -193,6 +193,8 @@ body:
     rows:
       - [{cb: false, l: Product attribute 1, n: 9}, {cb: false, l: Product attribute 2}, {cb: false, l: Product attribute 3}]
       - [{cb: false, l: Product attribute 4}, {cb: false, l: Product attribute 5}, {cb: false, l: Product attribute 6}]
+      - [{cb: false, l: Product attribute 7}, {cb: false, l: Product attribute 8}, {cb: false, l: Product attribute 9}]
+      - [{cb: false, l: Product attribute 10}]
 status: {k: S, t: ""}
 notes:
   - "`MVKE-KONDM` ใช้ตั้งราคาหรือส่วนลดทีเดียวทั้งกลุ่ม"
@@ -203,7 +205,7 @@ notes:
   - "`MVKE-PMATN` ใส่วัสดุอื่นเพื่อใช้ราคาของตัวนั้น เหมาะกับสินค้าที่ต่างกันแค่สี"
   - "`MVKE-PRODH` ลำดับชั้นสินค้า ใช้ในราคา รายงาน และกำไรขาดทุน"
   - "`MVKE-MVGR1` ถึง `MVKE-MVGR5` กลุ่มอิสระ บริษัทกำหนดความหมายเอง"
-  - "`MVKE-PRAT1` เป็นต้นไป ใช้กันสินค้าที่ลูกค้าไม่รับ จับคู่กับ attribute ใน customer master"
+  - "`MVKE-PRAT1` เป็นต้นไป รวมสิบช่อง ใช้กันสินค้าที่ลูกค้าไม่รับ จับคู่กับ attribute ใน customer master"
 ```
 
 ### Item category group: สวิตช์เปลี่ยนวิธีขาย
@@ -216,12 +218,12 @@ Item category group ถูกใช้ร่วมกับประเภทใ
 | DIEN / LEIS | บริการ | TAD หรือ TAX แล้วแต่ตั้งไว้ |
 | BANC | สั่งซื้อเฉพาะรายใบขาย | TAB |
 | BANS | Third-party ให้ vendor ส่งถึงลูกค้า | TAS |
-| VERP | บรรจุภัณฑ์ที่คืนได้ | ขึ้นกับ customizing |
+| LEIH | บรรจุภัณฑ์ที่ลูกค้าต้องคืน เช่น พาเลท [@help-f265b653] | TAL |
 | 0001 | ผลิตตามสั่ง (make-to-order) | TAK |
 | 0002 | วัสดุที่ปรับแต่งได้ (KMAT) | TAC |
-| ERLA / LUMF | ชุดสินค้าที่มี sales BOM | TAQ / TAP |
+| ERLA / LUMF | ชุดสินค้าที่มี sales BOM คิดราคาและส่งของที่ตัวชุด / ที่ชิ้นย่อย [@help-5d66b653] | TAQ / TAP ที่ตัวชุด |
 
-ค่า TAN และ TAS ตรงกับเอกสาร SAP [@help-c864b653; @help-6f66b653] ที่เหลือเป็นค่าที่มักพบในระบบที่ไม่ได้แก้ customizing ตรวจของจริงที่ `VOV4`
+ค่า TAN, TAS, TAB, TAC และ TAL ตรงกับเอกสาร SAP [@help-c864b653; @help-6f66b653; @help-5166b653; @help-3b1db853; @help-018cbf53] ที่เหลือเป็นค่าที่มักพบในระบบที่ไม่ได้แก้ customizing ตรวจของจริงที่ `VOV4` บรรจุภัณฑ์ที่ใช้แล้วหมดไปใช้กลุ่ม VERP ไม่ใช่ LEIH ระบบหา item category ให้ตอนสร้าง delivery เช่น HUPM [@help-018cbf53]
 
 ช่องนี้อยู่ระดับ distribution chain สินค้าตัวเดียวจึงส่งจากสต็อกในช่องทาง 10 และเป็น third-party ในช่องทาง 20 ได้ ระบบอ่าน `MVKE-MTPOS` เป็นหลัก ส่วน Gen. item cat. grp ใน `MARA` เป็นค่าเสนอตอนเปิด view ใหม่ แก้ตัว general ภายหลังไม่ไล่ไปแก้แถว `MVKE` ที่มีอยู่แล้ว
 
@@ -243,7 +245,7 @@ Product hierarchy ยาวได้ 18 ตัว แบ่งเป็นสา
 
 ค่าทั้งหมดเก็บใน `T179` ฟิลด์ `T179-STUFE` บอกว่าเป็นชั้นที่เท่าไร [@ds-t179] ต้องสร้างรหัสที่ `OVSV` หรือให้ทีม customizing สร้างก่อน จึงจะเลือกบนจอได้ รหัสที่ไม่มีจะขึ้น `MM 183` [@ds-mm]
 
-มีช่อง Product hierarchy สองที่ ที่ Basic data 1 (`MARA-PRDHA`) กับแท็บนี้ (`MVKE-PRODH`) ระบบเสนอค่าจากตัวแรกให้ตัวที่สอง (`M3 416`) แต่ใบขายใช้ตัวที่สอง เมื่อย้ายกลุ่มสินค้าที่ Basic data 1 ระบบจึงเตือน `M3 415` ให้ไล่แก้ของทุก Sales Org เอง [@ds-m3] รายงานยอดขายที่ตัวเลขสองฉบับไม่ตรงกันมักมาจากจุดนี้
+มีช่อง Product hierarchy สองที่ ที่ Basic data 1 (`MARA-PRDHA`) กับแท็บนี้ (`MVKE-PRODH`) ระบบเสนอค่าจากตัวแรกให้ตัวที่สอง (`M3 416`) แต่ใบขายใช้ตัวที่สอง เมื่อย้ายกลุ่มสินค้าที่ Basic data 1 แล้วเจอ `M3 415` แปลว่าต้องไล่ตรวจค่าของทุก Sales Org เอง [@ds-m3] รายงานยอดขายที่ตัวเลขสองฉบับไม่ตรงกันมักมาจากจุดนี้
 
 | ช่อง | ใช้ทำอะไร | ถ้าไม่ใส่ |
 |---|---|---|
@@ -263,7 +265,7 @@ S/4HANA จัดการเงินคืนลูกค้าด้วย Co
 ```sapgui
 caption: "Sales: General/Plant ข้อมูลที่ฝ่ายจัดส่งใช้"
 tcode: ""
-title: "Create Material FG-CABINET-001 (Finished Product)"
+title: "Create Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: ["Sales: sales org. 1", "Sales: sales org. 2", "Sales: General/Plant", "Foreign trade: Export", "Sales text"]
 active: 2
@@ -307,11 +309,11 @@ notes:
 
 | ค่า | ความหมาย | ผลในใบขาย |
 |---|---|---|
-| 01 | Daily requirements | ตรวจสต็อก ส่งความต้องการแบบรวมยอดต่อวัน |
-| 02 | Individual requirements | ตรวจสต็อก ส่งความต้องการแยกรายใบ เห็นเลขใบขายใน `MD04` |
+| 01 | Daily requirements | ตรวจสต็อก ส่งความต้องการแบบรวมยอดต่อวัน `MD04` ไม่บอกเลขใบขาย [@help-31386978] |
+| 02 | Individual requirements | ตรวจสต็อก ส่งความต้องการแยกรายใบ เห็นเลขใบขายใน `MD04` [@help-31386978] |
 | KP | No check | ไม่ตรวจ ยืนยันเต็มจำนวนเสมอ |
 
-สินค้าสำเร็จรูปควรใช้ 02 เพื่อให้คนวางแผนไล่ได้ว่าความต้องการมาจากลูกค้ารายใด ค่าอยู่ใน `TMVF` ขอบเขตการตรวจตั้งที่ `OVZ9` ช่องนี้เป็นช่องเดียวกับที่แท็บ MRP 3 ถ้าฝ่ายวางแผนเปลี่ยน ฝ่ายขายจะเห็นวันยืนยันส่งเปลี่ยนตาม (บทที่ 8)
+สินค้าสำเร็จรูปควรใช้ 02 เพื่อให้คนวางแผนไล่ได้ว่าความต้องการมาจากลูกค้ารายใด และเพราะ MRP Live ใน S/4HANA ใช้กับกลุ่มที่สร้างยอดรวมไม่ได้ [@help-b53c0156] ค่าอยู่ใน `TMVF` ขอบเขตการตรวจตั้งที่ `OVZ9` ช่องนี้เป็นช่องเดียวกับที่แท็บ MRP 3 ถ้าฝ่ายวางแผนเปลี่ยน ฝ่ายขายจะเห็นวันยืนยันส่งเปลี่ยนตาม (บทที่ 8)
 
 ### Transportation group และ Loading group
 
@@ -324,7 +326,7 @@ notes:
 | ใช้หา | Route ร่วมกับประเทศและโซนต้นทาง ปลายทาง และ shipping condition [@help-601bbf53] | Shipping point ร่วมกับ plant และ shipping condition [@help-8fd7e5ec] |
 | ถ้าว่าง | หา route ไม่ได้ ใบขายส่วนใหญ่ยังเดินต่อ | หา shipping point ไม่ได้ ทำ delivery ไม่ได้จนกว่าจะใส่ในใบขายเอง |
 
-Setup time, Proc. time และ Base qty ใช้คำนวณเวลาหยิบและขึ้นของเมื่อ shipping point ตั้งให้คิดเวลาจากวัสดุ บริษัทส่วนใหญ่ตั้งเวลาที่ shipping point แทน จึงเว้นว่างได้
+Setup time, Proc. time และ Base qty เป็นข้อมูลสำหรับวางแผนกำลังงานของแผนกจัดส่ง [@ds-marc] ไม่ใช่ตัวที่เลื่อนวันส่งในใบขาย เวลาหยิบและเวลาขึ้นของที่ใช้คำนวณวันส่งมาจาก shipping point, route, กลุ่มน้ำหนัก และ Loading group [@help-9dbdba53] บริษัทส่วนใหญ่จึงเว้นสามช่องนี้ว่าง
 
 ### น้ำหนัก, Serial number, Profit Center
 
@@ -341,7 +343,7 @@ Profit Center ในช่องนี้เป็นฟิลด์เดีย
 ```sapgui
 caption: "Foreign trade: Export ของ ECC ถ้าส่งตู้เหล็กไปลาว (พิกัดเป็นตัวอย่าง ให้ฝ่ายศุลกากรยืนยัน)"
 tcode: ""
-title: "Create Material FG-CABINET-001 (Finished Product)"
+title: "Create Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: ["Sales: sales org. 1", "Sales: sales org. 2", "Sales: General/Plant", "Foreign trade: Export", "Sales text"]
 active: 3
@@ -381,7 +383,7 @@ S/4HANA ใช้คำว่า International Trade บนแท็บของ
 ```sapgui
 caption: Sales text แยกภาษา ลูกค้าต่างชาติได้ข้อความตามภาษาของลูกค้า
 tcode: ""
-title: "Create Material FG-CABINET-001 (Finished Product)"
+title: "Create Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: ["Sales: sales org. 1", "Sales: sales org. 2", "Sales: General/Plant", "Foreign trade: Export", "Sales text"]
 active: 4
@@ -465,9 +467,9 @@ edges:
 
 ## หยุดขายโดยไม่ลบวัสดุ
 
-มีสองช่องที่ใช้หยุดขาย X-distr.chain status (`MARA-MSTAV`) มีผลทุกช่องทาง DChain-spec. status (`MVKE-VMSTA`) มีผลช่องทางเดียว ระบบดูทั้งสองพร้อมวันที่เริ่มมีผล [@help-3415c453] รหัสสถานะแต่ละตัวกำหนดว่าใบขาย delivery หรือ invoice จะถูกห้ามหรือแค่เตือน [@help-258bc953] ความหมายของรหัสอยู่ใน `TVMS`
+มีสองช่องที่ใช้หยุดขาย X-distr.chain status (`MARA-MSTAV`) มีผลทุกช่องทาง DChain-spec. status (`MVKE-VMSTA`) มีผลช่องทางเดียว ระบบดูทั้งสองพร้อมวันที่เริ่มมีผล [@help-3415c453] รหัสสถานะแต่ละตัวกำหนดแยกตามชนิดเอกสารว่าจะห้ามหรือแค่เตือน เช่น ใบเสนอราคา ใบสั่งขาย ใบคืน และ delivery แต่ไม่มีช่องสำหรับ invoice [@help-258bc953; @ds-tvms] ความหมายของรหัสอยู่ใน `TVMS`
 
-ใช้สถานะที่ห้ามใบขายใหม่แต่ยังให้ส่งและออกบิลได้ จะปิดการขายโดยออเดอร์ค้างเดินต่อจนจบ ส่วน deletion flag ระดับ distribution chain แรงกว่า ระบบจะฟ้องเมื่อใส่วัสดุในใบขายหรือ delivery [@help-228bc953] เรื่องสถานะระดับอื่นอยู่บทที่ 15
+ใช้สถานะที่ห้ามใบขายใหม่แต่ไม่ห้าม delivery จะปิดการขายโดยออเดอร์ค้างยังส่งและออกบิลต่อจนจบ ส่วน deletion flag ระดับ distribution chain แรงกว่า ระบบจะฟ้องเมื่อใส่วัสดุในใบขายหรือ delivery [@help-228bc953] เรื่องสถานะระดับอื่นอยู่บทที่ 15
 
 ## อาการที่เจอบ่อยจาก Sales view
 

@@ -2,7 +2,7 @@
 
 ประโยคที่คลังกับฝ่าย master data เถียงกันบ่อยที่สุดคือ "วัสดุตัวนี้มีในระบบแล้ว" กับ "แต่ระบบบอกว่าไม่มี" ทั้งสองคนพูดถูก คนแรกดูที่ client คนหลังทำงานที่ plant 1100 ซึ่งยังไม่มีใครเปิดข้อมูลให้
 
-วัสดุหนึ่งรหัสไม่ได้เป็นระเบียนเดียว แต่เป็นชุดของแถวข้อมูลที่เก็บคนละระดับองค์กร ใครแยกออกว่าฟิลด์ไหนอยู่ระดับไหน จะรู้ทันทีว่าแก้แล้วกระทบใคร และเมื่อ error ขึ้นจะรู้ว่าขาดแถวไหน
+วัสดุหนึ่งรหัสคือชุดของแถวข้อมูลที่เก็บคนละระดับองค์กร ใครแยกออกว่าฟิลด์ไหนอยู่ระดับไหน จะรู้ทันทีว่าแก้แล้วกระทบใคร และเมื่อ error ขึ้นจะรู้ว่าขาดแถวไหน
 
 ## บริษัทตัวอย่างทั้งหมดอยู่ในรูปนี้
 
@@ -48,7 +48,7 @@ edges:
 
 ### Company Code ไม่มีช่องให้กรอกใน MM01
 
-ค้นทั้งจอก็ไม่เจอ เพราะระบบไม่ถาม เวลาบันทึกหรือโพสต์ คุณใส่แค่ plant กับ storage location แล้วระบบหา company code เองจาก plant ผ่าน valuation area [@help-38b1ba53] ถ้า plant ผูกผิดบริษัท เงินก็ลงงบผิดบริษัทโดยที่คนหน้างานไม่เห็นอะไรผิดบนจอเลย
+ค้นทั้งจอก็ไม่เจอ เพราะระบบไม่ถาม เวลาบันทึกหรือโพสต์ คุณใส่แค่ plant กับ storage location แล้วระบบหา company code เองจาก plant ผ่าน valuation area [@help-38b1ba53] ถ้า plant ผูกผิดบริษัท เงินก็ลงงบผิดบริษัทโดยที่คนหน้างานไม่เห็นอะไรผิดบนจอเลย ข้อยกเว้นคือระบบที่คุมมูลค่าระดับ company code จอ Organizational Levels จะถาม Company Code แทน plant ตอนเปิด Accounting [@help-b714c453]
 
 ### Plant กับ Valuation Area
 
@@ -83,13 +83,13 @@ gapX: 118
 nodes:
   - {id: mara, at: [0, 1], t: "MARA 1 แถว", s: "ทั้ง client", k: doc, fields: ["*MATNR", "MTART = FERT", "MEINS = PC", "SPART = 00"]}
   - {id: marc, at: [1, 0], t: "MARC 2 แถว", s: "MRP, Purchasing", k: pp, fields: ["*WERKS = 1000", "*WERKS = 1100"]}
-  - {id: mbew, at: [1, 1], t: "MBEW 2 แถว", s: "Accounting, Costing", k: fi, fields: ["*BWKEY = 1000", "*BWKEY = 1100"]}
+  - {id: mbew, at: [1, 1], t: "MBEW 2 แถว", s: "ต่อ valuation area", k: fi, fields: ["*BWKEY = 1000", "*BWKEY = 1100"]}
   - {id: mvke, at: [1, 2], t: "MVKE 1 แถว", s: "Sales org. 1 และ 2", k: sd, fields: ["*VKORG = 1000", "*VTWEG = 10"]}
   - {id: mard, at: [2, 0], t: "MARD 2 แถว", s: "Storage", k: pp, fields: ["*1000 / FG01", "*1100 / FG01"]}
   - {id: mlgn, at: [1, 3], t: "MLGN, MLGT", s: "Warehouse Management", k: ext}
 edges:
   - [mara, marc, ต่อ plant]
-  - [mara, mbew, ต่อ val. area]
+  - [mara, mbew]
   - [mara, mvke, ต่อช่องทางขาย]
   - [marc, mard, ต่อ sloc]
   - [mara, mlgn, "", {dash: true, o: b, i: l}]
@@ -128,7 +128,7 @@ edges:
 จอ Organizational Levels ถามเฉพาะระดับที่ view ซึ่งเลือกไว้ต้องใช้ ถ้าเลือกครบทุกแผนกจะเห็นเต็มแบบนี้
 
 ```sapgui
-caption: ระดับองค์กรทั้งหมดที่ MM01 ถามได้ บริษัทที่ไม่ใช้ WM จะไม่เห็นสองช่องล่าง
+caption: ระดับองค์กรที่ MM01 ถามเมื่อเลือก view ครบทุกแผนก บริษัทที่ไม่ใช้ WM จะไม่เห็นสองช่องล่าง
 dialog:
   title: Organizational Levels
   body:
@@ -153,7 +153,7 @@ notes:
 ```sapgui
 caption: หัวของแท็บ Sales org. 1 แสดง sales organization กับ channel ไม่ใช่ plant
 tcode: ""
-title: "Display Material FG-CABINET-001 (Finished product)"
+title: "Display Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, {t: Organizational Levels, n: 1}]
 tabs: [Basic data 1, Basic data 2, "Sales: sales org. 1", "Sales: sales org. 2", "Sales: General/Plant"]
 active: 2
@@ -201,7 +201,7 @@ key ของ Special procurement ตั้งใน customizing (ตารา�
 
 ### โอน 20 ตู้แล้วเกิดอะไรขึ้น
 
-ก่อนโอนระยองมี 100 PC บางนามี 20 PC หลังโอน 20 PC ยอดเป็นแบบนี้
+ยอดในตัวอย่างนี้แยกจากออร์เดอร์เดือนธันวาคมในบทที่ 1 ก่อนโอนระยองมี 100 PC บางนามี 20 PC หลังโอน 20 PC ยอดเป็นแบบนี้
 
 ```sapgui
 caption: MMBE แสดงสต็อกไล่ตามโครงสร้างองค์กรชั้นต่อชั้น
@@ -233,7 +233,7 @@ notes:
 
 จำนวนรวมไม่เปลี่ยน แต่บัญชีเปลี่ยน เพราะสอง plant อยู่คนละ valuation area การโอนข้าม valuation area ทำให้เกิดเอกสารบัญชีคู่กับ material document [@help-b664bd53] มูลค่า 20 × 1,000.00 = 20,000 บาท ออกจากสต็อกระยองเข้าสต็อกบางนา บัญชีตัวอย่างเป็น 1130300 ทั้งสองฝั่งเพราะใช้ valuation class เดียวกัน ถ้าย้ายระหว่าง storage location ใน plant เดียวกันจะไม่มีเอกสารบัญชี มีแต่ material document
 
-ถ้าบัญชีตั้งราคามาตรฐานที่บางนาเป็น 1,020.00 โดยไม่ได้ตั้งใจ การโอน 20 PC จะมีผลต่าง 400 บาทไปโผล่ในบัญชีผลต่างทุกครั้งที่โอน ต้นทุนไม่ได้เปลี่ยนจริง มีแต่คนต้องมานั่งหาสาเหตุปลายเดือน
+ถ้าบัญชีตั้งราคามาตรฐานที่บางนาเป็น 1,020.00 โดยไม่ได้ตั้งใจ การโอน 20 PC จะมีผลต่าง 400 บาทไปลงบัญชีรายได้หรือค่าใช้จ่ายจากการโอนทุกครั้ง [@help-a35eb653] (transaction key AUM ดูบทที่ 17) ต้นทุนไม่ได้เปลี่ยนจริง มีแต่คนต้องมานั่งหาสาเหตุปลายเดือน
 
 ปลายทางต้องมีข้อมูลระดับ plant อยู่แล้วก่อนโอน ส่วน storage location ระบบสร้างให้ได้ถ้า customizing อนุญาต [@help-b964bd53]
 
@@ -248,7 +248,7 @@ gapX: 92
 nodes:
   - {id: s, at: [0, 0], t: "MIGO รับเข้า 1100 / FG01", k: start}
   - {id: q1, at: [0, 1], t: "มีแถวใน MARC ของ 1100 ไหม", k: dec}
-  - {id: e1, at: [1, 1], t: "M7 531", s: "not maintained in plant", k: warn}
+  - {id: e1, at: [1, 1], t: "M7 001", s: "Check table MARC: entry", k: warn}
   - {id: f1, at: [2, 1], t: "MM01 extend plant 1100", s: "Purchasing, MRP, Storage"}
   - {id: q2, at: [0, 2], t: "มีแถวใน MBEW ของ 1100 ไหม", k: dec}
   - {id: e2, at: [1, 2], t: "M7 090", s: "Accounting data", k: warn}
@@ -307,15 +307,15 @@ body:
       - [{l: Table, v: T001K, w: 18, f4: true, d: Valuation area, n: 1}]
       - [{l: Maximum No. of Hits, v: "500", w: 8}]
   - table:
-      cols: [{h: ValA, w: 8}, {h: CoCd, w: 8}, {h: ValGrpCode, w: 12}]
+      cols: [{h: ValA, w: 8}, {h: ValGrpCode, w: 12}, {h: CoCd, w: 8}]
       rows:
-        - ["1000", {v: "1000", n: 2}, "0001"]
-        - ["1100", {v: "1000"}, {v: "0001", n: 3}]
+        - ["1000", {v: "0001", n: 2}, {v: "1000", n: 3}]
+        - ["1100", "0001", "1000"]
 status: {k: S, t: ""}
 notes:
   - "ในระบบจริงผลลัพธ์อยู่จอถัดไปหลังกด F8 ในรูปรวมไว้ด้วยกัน"
-  - "`T001K-BUKRS` ทั้งคู่เป็น 1000 จึงโอนข้าม plant ได้โดยไม่ต้องมีการขายระหว่างบริษัท"
   - "`T001K-BWMOD` กลุ่มที่บัญชีใช้แยก G/L ตาม plant รหัส 0001 เป็นตัวอย่าง (บทที่ 18)"
+  - "`T001K-BUKRS` ทั้งคู่เป็น 1000 จึงโอนข้าม plant ได้โดยไม่ต้องมีการขายระหว่างบริษัท"
 ```
 
 Plant เปิดใหม่ที่คัดลอกจาก plant เดิมด้วย `EC02` จะได้การผูกส่วนใหญ่ตามมาด้วย ถ้าสร้างเองทีละตัวใน `OX10` ให้ไล่ตารางข้างบนทุกแถว สองแถวที่ลืมกันบ่อยคือ `T024W` กับ `TVKWZ`

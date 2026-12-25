@@ -4,7 +4,6 @@ help-f63fe5ab: {title: "SAP Help, NetWeaver 7.50: Managing Favorites", url: "htt
 help-d1a51615: {title: "SAP GUI for Windows User Guide: Command Field", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/d1a516153a4d438691ecee7f83a5d77b.html", via: sap-docs MCP}
 help-da4df0d8: {title: "SAP GUI for Windows User Guide: Enhanced Search for the Command Field", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/da4df0d84e6e4396957a60acde6bff80.html", via: sap-docs MCP}
 help-bf6cafb0: {title: "SAP GUI for Windows User Guide: Working with Sessions", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/bf6cafb016314fd19af1ebb1cca97ee9.html", via: sap-docs MCP}
-help-49328da7: {title: "SAP Help, NetWeaver 7.31: User Context", url: "https://help.sap.com/docs/SAP_NETWEAVER_731_BW_ABAP/f146e75588924fa4987b6c8f1a7a8c7e/49328da7e8955719e10000000a42189b.html", via: sap-docs MCP}
 help-abennews755: {title: "ABAP Keyword Documentation: ABAP Sessions in Release 7.55", url: "https://help.sap.com/docs/ABAP_Cloud/abap-cloud-docs_abap-keyword-documentation_abap_keyword_documentation_classic/abennews-755-abap_sessions.html", via: sap-docs MCP}
 abap-saplock: {title: "ABAP Keyword Documentation: SAP Locks", url: "https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/ABENSAP_LOCK.html", via: sap-docs MCP}
 abap-fieldhelp: {title: "ABAP Keyword Documentation: Dynpros, Field Help", url: "https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/ABENABAP_DYNPROS_FIELD_HELP.html", via: sap-docs MCP}
@@ -24,3 +23,5 @@ help-8a4acb58: {title: "SAP GUI for Windows User Guide: Selecting, Copying and P
 help-a1bb15c3: {title: "SAP GUI for Windows User Guide: Input History", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/a1bb15c34f28401ea49a3d60ba69363b.html", via: sap-docs MCP}
 ds-m3: {title: "ABAP Repository: message class M3 (Material Master)", url: "https://www.sapdatasheet.org/abap/msag/m3.html", via: sapdatasheet.org}
 ds-s_mat1: {title: "ABAP Repository: search help S_MAT1 (Find Material Number)", url: "https://www.sapdatasheet.org/abap/shlp/s_mat1.html", via: sapdatasheet.org}
+help-58ef6253: {title: "SAP GUI for Windows User Guide: Table Control", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/58ef62537d8944749377988c737da9f1.html", via: sap-docs MCP}
+help-2b6697d3: {title: "SAP GUI for Windows User Guide: Input History Options", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/2b6697d3e4144c3dbb0815c84ab01418.html", via: sap-docs MCP}

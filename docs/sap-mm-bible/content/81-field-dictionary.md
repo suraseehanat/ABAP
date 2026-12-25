@@ -321,7 +321,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Bwd consumption per. | `MARC-VINT1` | NUMC 3 | หักย้อนได้กี่วันทำการ | ใช้คู่ mode 1, 2, 4 |
 | Fwd consumption per. | `MARC-VINT2` | NUMC 3 | หักไปข้างหน้าได้กี่วันทำการ | ใช้คู่ mode 2, 3, 4 |
 | Mixed MRP | `MARC-MISKZ` | CHAR 1 | วางแผนที่ชิ้นประกอบย่อย | 1 มี final assembly, 2 gross, 3 ไม่มี final assembly |
-| Planning material | `MPGD-PRGRP` | CHAR 18 | วัสดุตัวแทนที่ใช้วางแผน | ใช้กับกลยุทธ์แบบ planning material |
+| Planning material | `MPGD-PRGRP` | CHAR 18 | วัสดุตัวแทนที่ใช้วางแผน | ใช้กับกลยุทธ์แบบ planning material ในตารางจริงดูที่ `PGMI` |
 | Planning plant | `MPGD-PRWRK` | CHAR 4 | plant ของวัสดุตัวแทน | กรอกคู่กับช่องบน |
 | Conv. factor | `MPGD-UMREF` | CHAR 10 | แปลงหน่วยไปหาวัสดุตัวแทน | ใช้เมื่อหน่วยฐานต่างกัน |
 | Availability check | `MARC-MTVFP` | CHAR 2 | วิธีตรวจของว่าง | 02 รายตัว, KP ไม่ตรวจ ตั้งที่ `OVZ2` กับ `OVZ9` |
@@ -352,7 +352,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 
 ## Forecasting
 
-เก็บใน `MPOP` [@ds-mpop] ใส่ Period Indicator ใน MRP 3 ก่อน แล้ว MRP Type เป็นตัวบอกว่าผล forecast เข้า MRP หรือไม่
+ชื่อ MPOP คือโครงสร้างของหน้าจอ [@ds-mpop] เปิดใน SE16N ไม่ได้ ค่าจริงอยู่ใน `PROP` หาเลขชี้จาก `MAPR-PNUM1` ก่อน (บทที่ 22) ใส่ Period Indicator ใน MRP 3 ก่อน แล้ว MRP Type เป็นตัวบอกว่าผล forecast เข้า MRP หรือไม่
 
 | ช่องบนจอ | ฟิลด์ | ชนิด ความยาว | ความหมาย | ผล หรือค่าที่ใช้ |
 |---|---|---|---|---|
@@ -396,7 +396,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Base quantity | `MARC-BASMG` | QUAN 13,3 | จำนวนฐานของเวลาข้างบน | กรอกคู่กับ processing time เสมอ |
 | Matl Grouping | `MARC-MATGR` | CHAR 20 | กลุ่มสำหรับตารางเปลี่ยนรุ่น | ใช้ลดเวลาตั้งเครื่องต่อเนื่อง |
 | Overall profile | `MARC-OCMPF` | CHAR 6 | โปรไฟล์จัดการการแก้ order | ใช้กับ order change management |
-| Task list usage (PRT) | `MFHM-PLANV` | CHAR 3 | ใช้เครื่องมือนี้ใน task list แบบไหน | เฉพาะวัสดุ FHMI |
+| Task list usage (PRT) | `MFHM-PLANV` | CHAR 3 | ใช้เครื่องมือนี้ใน task list แบบไหน | เฉพาะวัสดุ FHMI ในตารางจริงดูที่ `CRFH` |
 | Control key (PRT) | `MFHM-STEUF` | CHAR 4 | คุมว่าเครื่องมือเข้าการคำนวณขั้นไหน | เฉพาะวัสดุ FHMI |
 | Grouping key 1 (PRT) | `MFHM-FGRU1` | CHAR 4 | กลุ่มเครื่องมือ | ใช้ค้นหา |
 

@@ -8,3 +8,5 @@ help-ca14c453: {title: "SAP Help, Product Master: Profiles", url: "https://help.
 ds-m3: {title: "ABAP Repository: message class M3 (Material Master)", url: "https://www.sapdatasheet.org/abap/msag/m3.html", via: sapdatasheet.org}
 help-8114c453: {title: "SAP Help, Product Master: Changing Base Units of Measure", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/8114c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-9a7cbd53: {title: "SAP Help, Product Master: Industry Sectors", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/9a7cbd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-977cbd53: {title: "SAP Help, Product Master: Material Numbers", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/977cbd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-b714c453: {title: "SAP Help, Product Master: Interdependency of User Department and Organizational Levels", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/b714c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}

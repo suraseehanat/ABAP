@@ -7,20 +7,28 @@
 ข้อความทุกตัวมีชื่อเต็มเป็น class กับเลขสามหลัก เช่น M7 กับ 090 คุยกับทีม IT ด้วยเลขนี้เสมอ เพราะข้อความเปลี่ยนตามภาษา แต่เลขไม่เปลี่ยน
 
 ```sapgui
-caption: รับของแล้วติด ดับเบิลคลิกที่แถบล่างเพื่อเปิดคำอธิบาย
+caption: โอนเหล็กไปคลังบางนาแล้วติด ดับเบิลคลิกที่แถบล่างเพื่อเปิดคำอธิบาย
 tcode: MIGO
-title: Goods Receipt Purchase Order 4500001234 - MMUSER01
-menu: [Goods Receipt, Edit, Goto, System, Help]
-apptb: [Hold, Check, {t: Post, n: 1}]
+title: Transfer Posting Other - MMUSER01
+menu: [Goods Receipt, Edit, Goto, Settings, System, Help]
+apptb: [Hold, {t: Check, n: 1}, Post]
 body:
   - rows:
-      - [{v: A01 Goods Receipt, w: 18}, {v: R01 Purchase Order, w: 20}, {v: "4500001234", w: 12}]
-      - [{l: Document Date, v: "24.12.2026", w: 12}, {l: Posting Date, v: "24.12.2026", w: 12}]
-  - table:
-      cols: [{h: Line, w: 5}, {h: Mat. Short Text, w: 24}, {h: Qty in UnE, w: 12, r: true}, {h: EUn, w: 4}, {h: SLoc, w: 6}, {h: Plnt, w: 6}]
-      rows:
-        - {c: ["1", Steel sheet 1.2 mm, "500", KG, RM01, "1000"], sel: true}
-status: {k: E, t: Accounting data not yet maintained for material RM-STEEL-001 1000, n: 2}
+      - [{l: Transfer posting type, v: "301", w: 5, f4: true, d: TF trfr plnt to plnt}, {l: Posting Date, v: "18.12.2026", w: 12}]
+  - cols2:
+      - - group: From
+          rows:
+            - [{l: Material, v: RM-STEEL-001, w: 18, f4: true}]
+            - [{l: Plant, v: "1000", w: 6, f4: true}]
+            - [{l: Stor. Loc., v: RM01, w: 6, f4: true}]
+      - - group: Dest
+          rows:
+            - [{l: Material, v: RM-STEEL-001, w: 18, ro: true}]
+            - [{l: Plant, v: "1100", w: 6, f4: true}]
+            - [{l: Stor. Loc., v: FG01, w: 6, f4: true}]
+  - rows:
+      - [{l: Quantity, v: "100", w: 14}, {l: Unit of Entry, v: KG, w: 5, f4: true}]
+status: {k: E, t: Accounting data not yet maintained for material RM-STEEL-001 1100, n: 2}
 notes:
   - "กด Check ก่อน Post เสมอ จะเห็นข้อความครบทุกข้อในครั้งเดียว ไม่ใช่ทีละข้อ"
   - "สีแดงคือ error ไปต่อไม่ได้ สีเหลืองคือ warning กด Enter ผ่านได้ แต่ให้อ่านก่อน"
@@ -31,7 +39,7 @@ caption: คำอธิบายยาวบอกเลขข้อควา�
 dialog:
   title: Performance Assistant
   body:
-    - text: Accounting data not yet maintained for material RM-STEEL-001 1000
+    - text: Accounting data not yet maintained for material RM-STEEL-001 1100
     - rows:
         - [{l: Message No., v: M7090, w: 10, ro: true, n: 1}]
     - group: Diagnosis
@@ -78,7 +86,7 @@ notes:
 ```
 
 ::: tip ชนิดของข้อความเปลี่ยนได้
-ข้อความเดียวกันอาจเป็น error ที่บริษัทหนึ่ง แต่เป็น warning อีกบริษัท ฝั่ง inventory ตั้งที่ `OMCQ` ฝั่งตรวจใบแจ้งหนี้ตั้งที่ `OMRM` ฝั่งจัดซื้อตั้งใน customizing ของ Purchasing เก็บที่ `T160M` อย่าลดระดับ error เป็น warning เพื่อให้งานผ่าน ถ้ายังไม่รู้ว่ามันกันอะไรไว้
+ข้อความเดียวกันอาจเป็น error ที่บริษัทหนึ่ง แต่เป็น warning อีกบริษัท ฝั่ง inventory ตั้งที่ `OMCQ` [@help-3362168395] ฝั่งตรวจใบแจ้งหนี้ตั้งที่ `OMRM` ฝั่งจัดซื้อตั้งใน customizing ของ Purchasing เก็บที่ `T160M` อย่าลดระดับ error เป็น warning เพื่อให้งานผ่าน ถ้ายังไม่รู้ว่ามันกันอะไรไว้
 :::
 
 ## เปิด view ไม่ได้
@@ -92,7 +100,7 @@ nodes:
   - {id: a2, at: [1, 1], t: "MM01 extend", s: "M3 351, 354, 355", k: sap}
   - {id: q3, at: [0, 2], t: "SU53 ฟ้องสิทธิ์ไหม", k: dec}
   - {id: a3, at: [1, 2], t: "ขอสิทธิ์", s: "M_MATE_STA, M_MATE_WRK", k: doc}
-  - {id: q4, at: [0, 3], t: "จอเลือก view หายไป", k: dec}
+  - {id: q4, at: [0, 3], t: "จอเลือก view ไม่ขึ้น", k: dec}
   - {id: a4, at: [1, 3], t: "เรียกจอเลือก view", s: "ปุ่ม Select View(s)", k: sap}
   - {id: end, at: [0, 4], t: "ตรวจ OMT3E", s: "ผู้ใช้ได้จอชุดไหน", k: proc}
 edges:
@@ -106,7 +114,7 @@ edges:
   - [q4, end, ไม่ใช่]
 ```
 
-ข้อแรกดูที่ `T134-PSTAT` ซึ่งเก็บรหัส view ที่ type นั้นเปิดได้ ข้อสองดูที่ `MARA-VPSTA` (ทั้งตัว) กับ `MARC-PSTAT` (ต่อ plant) ความหมายของรหัสอยู่ในบทที่ 5
+ข้อแรกดูที่ `T134-PSTAT` ซึ่งเก็บรหัส view ที่ type นั้นเปิดได้ ข้อสองดูที่ `MARA-VPSTA` (ทั้งตัว) กับ `MARC-PSTAT` (ต่อ plant) ความหมายของรหัสอยู่ในบทที่ 5 ส่วนลำดับแท็บที่แต่ละคนเห็นตั้งใน `OMT3E` ตามผู้ใช้ Material Type T-code และ Industry Sector [@help-3363506423]
 
 ```sapgui
 caption: พิสูจน์ใน SE16N ว่า plant ไหนมี view อะไร โดยไม่ต้องเปิด MM03 ทีละแท็บ
@@ -151,7 +159,7 @@ class M3, MM และ MG [@ds-m3; @ds-mm; @ds-mg]
 | `M3 348` The EAN & is already used for the material & | EAN ซ้ำ | `MEAN-EAN11` | ตรวจบาร์โค้ดจริงก่อน อาจเป็นรหัสซ้ำสองตัว |
 | `M3 411` Profit center & not defined in plant | profit center ผูกบริษัทอื่นหรือหมดอายุ | `KE53` | ให้ CO เพิ่มหรือเลือกใหม่ |
 | `M3 189` The base unit of measure cannot be changed | มีสต็อกหรือเอกสารค้าง | ปุ่ม Display errors | บทที่ 13 |
-| `M3 368` The valuation class cannot be changed | มีสต็อก | ปุ่ม Display error | บทที่ 13 |
+| `M3 368` The valuation class cannot be changed | มีสต็อก PO หรือใบสั่งผลิต | ปุ่ม Display error | บทที่ 13 |
 | `M3 152` Company code & is not set up for Materials Management | บริษัทยังไม่เปิดงวด MM | `MARV-BUKRS` | `OMSY` (บทที่ 15) |
 | `M3 020` Material & is locked by the user & | มีคนเปิดค้าง | `SM12` | โทรหาคนนั้น |
 | `M3 851` No authorization for material type & | สิทธิ์ | `SU53` | M_MATE_MAR |
@@ -161,16 +169,16 @@ class M3, MM และ MG [@ds-m3; @ds-mm; @ds-mg]
 
 ## ข้อความฝั่งจัดซื้อ
 
-class ME, 06 และ MEPO [@ds-me; @ds-06] ข้อความคู่ที่ความหมายเดียวกันมาจาก `ME21N` กับหน้าจอรุ่นเก่า
+class ME, 06 และ MEPO [@ds-me; @ds-06] เลขในวงเล็บคือข้อความความหมายเดียวกันจากโปรแกรมจัดซื้ออีกตัว
 
 | ข้อความ | ต้นเหตุ | ตรวจที่ | แก้ |
 |---|---|---|---|
 | `ME 034` Plant & not created for material & | ยังไม่ extend plant | `MARC-WERKS` | MM01 |
 | `ME 046` Material & not maintained by Purchasing (`06 771`) | ไม่มี Purchasing view ใน plant | `MARC-PSTAT` ไม่มี E | MM01 เลือก Purchasing |
 | `ME 047` Material & not maintained by accounting department (`06 772`) | ไม่มี Accounting 1 | `MBEW` | MM01 หรือใส่ account assignment ถ้าไม่เข้าสต็อก |
-| `ME 054` Material &1 has status "&3" in plant &2 (`06 774`) | material status กันจัดซื้อ | `MARC-MMSTA`, `MARA-MSTAE`, `T141-DEINK` | ถามเจ้าของว่าใส่ไว้ทำไมก่อนถอด |
+| `ME 054` Material &1 has status "&3" in plant &2 (`ME 053`) | material status กันจัดซื้อ | `MARC-MMSTA`, `MARA-MSTAE`, `T141-DEINK` | ถามเจ้าของว่าใส่ไว้ทำไมก่อนถอด |
 | `ME 051` Material & flagged for deletion (`06 850`) | มี deletion flag | `MARA-LVORM`, `MARC-LVORM` | ใช้ตัวแทน หรือถอดใน `MM06` |
-| `ME 062` Account assignment mandatory for material & | type นี้ไม่คุมมูลค่าใน plant เช่น UNBW, NLAG | `T134M-WERTU` | ใส่ category K กับ cost center ถ้าตั้งใจให้เข้าสต็อก แปลว่าเลือก type ผิด |
+| `ME 062` Account assignment mandatory for material & | type นี้ไม่คุมมูลค่าหรือไม่คุมจำนวนใน plant เช่น UNBW, NLAG | `T134M-WERTU`, `T134M-MENGU` | ใส่ category K กับ cost center ถ้าเป็นของที่ต้องมีมูลค่าในสต็อก แปลว่าเลือก type ผิด หรือ plant ใหม่ยังไม่ตั้ง Quantity/value updating ใน `OMS2` [@help-3362167843] |
 | `ME 050` External procurement not defined for material & (`06 309`) | type ห้ามซื้อภายนอก | `T134-BSEXT` | ใช้วัสดุอื่น หรือแก้ใน `OMS2` |
 | `ME 092` Material & mainly procured internally | Procurement Type E | `MARC-BESKZ` | ถ้าซื้อจริงให้เปลี่ยนเป็น X |
 | `MEPO 040` Order unit &1 cannot be converted into base unit &2 (`06 739`) | ไม่มีอัตราแปลง | `MARM-UMREZ`, `MARM-UMREN` | MM02 Additional Data > Units of measure |
@@ -213,10 +221,12 @@ edges:
 
 | ข้อความ | ต้นเหตุ | ตรวจที่ | แก้ |
 |---|---|---|---|
+| `M7 001` Check table &: entry & & & does not exist | ถ้าตารางที่ขึ้นคือ MARC แปลว่ายังไม่ extend ไป plant นั้น | `MARC-WERKS` | MM01 ใส่ plant นั้น |
 | `M7 090` Accounting data not yet maintained for material & & | ไม่มี Accounting view ใน plant | `MBEW-BWKEY` | MM01 เลือก Accounting 1 |
 | `M7 232` Maintain the valuation class in the material master first | มีแถว MBEW แต่คลาสว่าง | `MBEW-BKLAS` | MM02 |
 | `M7 021` Deficit of & & & & | ของในช่องนั้นไม่พอ ไม่ใช่ของทั้ง plant | `MARD-LABST`, `MMBE` | ตรวจ SLoc, stock type, batch ที่ใส่ |
-| `M7 041` Enter a batch | วัสดุคุม batch | `MARC-XCHPF` | ใส่ batch หรือสร้างด้วย `MSC1N` |
+| `M7 018` Enter & | ช่องที่ต้องใช้ยังว่าง ที่เจอบ่อยคือ Storage Location | ชื่อช่องอยู่ในข้อความ, `MARC-LGFSB` | กรอกในบรรทัดนั้น ถ้าเข้าคลังเดิมทุกครั้งใส่ค่าเริ่มต้นใน MRP 2 |
+| `M7 041` Enter a batch (`M7 191` ข้อความเดียวกัน) | วัสดุคุม batch | `MARC-XCHPF` | ใส่ batch หรือสร้างด้วย `MSC1N` |
 | `M7 046` No storage locations/batches found for material & & & | ไม่มีสต็อกให้เลือก | `MCHB-CLABS`, `MARD-LABST` | ตรวจ plant |
 | `M7 216` Enter shelf life expiration date | วัสดุคุมอายุ | `MARA-MHDRZ`, `MARA-MHDHB` | ใส่วันหมดอายุ หรือวันผลิต (`M7 217`) |
 | `M7 175` Maintain serial numbers for total quantity | มี serial profile แต่ใส่เลขไม่ครบ | `MARC-SERNP` | ใส่ในแท็บ Serial Numbers |
@@ -232,11 +242,11 @@ edges:
 | `M7 206` Material & not managed in stock on quantity basis | NLAG ไม่คุมจำนวน | `T134M-MENGU` | ซื้อแบบมี account assignment |
 | `M7 415` Material type & is not entered for valuation area & | ยังไม่ตั้ง quantity/value updating ให้ plant ใหม่ | `T134M-BWKEY` | `OMS2` ปุ่ม Quantity/value updating |
 | `M7 115` Back-posting only poss. w. same val. class | เพิ่งเปลี่ยน Valuation Class | `MBEWH-BKLAS` | ลงงวดปัจจุบัน |
-| `M7 120` You have no authorization for this transaction in plant & | สิทธิ์ | `SU53` | M_MSEG_WWA |
-| `M7 121` You have no authorization for this transaction with movement type & | สิทธิ์ | `SU53` | M_MSEG_BWA |
+| `M7 120` You have no authorization for this transaction in plant & | สิทธิ์ | `SU53` | M_MSEG_WWA รับของตาม PO ใช้ M_MSEG_WWE |
+| `M7 121` You have no authorization for this transaction with movement type & | สิทธิ์ | `SU53` | M_MSEG_BWA รับของตาม PO ใช้ M_MSEG_BWE |
 
 ::: case อ่าน M7 021 ให้ถูก
-ข้อความเต็มเช่น "Deficit of SL Unrestricted-use 200 KG : RM-STEEL-001 1000 RM01" แปลว่าที่ plant 1000, RM01 ขาดอีก 200 KG เปิด `MMBE` อาจเห็น 1,500 KG ครบ แต่ 1,300 อยู่ที่ RM01 และ 200 อยู่ใน Quality Inspection หรืออยู่ SF01 ของไม่ได้หาย แต่อยู่ผิดช่อง ให้ปล่อย QI หรือโอนเข้า RM01 ก่อนเบิก การไปเปิด negative stock ให้ผ่านคือการซ่อนปัญหา
+ข้อความเต็มเช่น "Deficit of SL Unrestricted-use 200 KG : RM-STEEL-001 1000 RM01" แปลว่าที่ plant 1000, RM01 ขาดอีก 200 KG เปิด `MMBE` อาจเห็น 1,500 KG ครบ แต่ 1,300 อยู่ที่ RM01 และ 200 อยู่ใน Quality Inspection หรืออยู่ SF01 ของไม่ได้หาย แต่อยู่ผิดช่อง ให้ปล่อย QI หรือโอนเข้า RM01 ก่อนเบิก การไปเปิด negative stock ให้ผ่านคือการซ่อนปัญหา ถ้าในข้อความมีคำว่า prev. แปลว่าขาดในงวดก่อน เพราะกำลังลงย้อนงวด [@help-3362168215]
 :::
 
 ## ข้อความตอนตั้งหนี้และหาบัญชี
@@ -245,7 +255,7 @@ class M8 [@ds-m8] กับ KI, F5 และ C+
 
 | ข้อความ | ต้นเหตุ | ตรวจที่ | แก้ |
 |---|---|---|---|
-| `M8 082` Price too high (tolerance limit of & & exceeded) | ใบแจ้งหนี้สูงกว่า PO | PO กับใบแจ้งหนี้ | จัดซื้อยืนยันราคา tolerance อยู่ที่ `OMR6` |
+| `M8 082` Price too high (tolerance limit of & & exceeded) หรือ `M8 083` Price too high (tolerance limit of & % exceeded) | ใบแจ้งหนี้สูงกว่า PO เกินจำนวนเงิน (082) หรือเกินเปอร์เซ็นต์ (083) | PO กับใบแจ้งหนี้ | จัดซื้อยืนยันราคา tolerance อยู่ที่ `OMR6` |
 | `M8 504` Quantity invoiced greater than goods receipt quantity | ยังรับไม่ครบ | ประวัติ PO | รอรับของ |
 | `M8 573` Material & & & blocked | มีคนเปิด MM02 หรือกำลังรับของ | `SM12` | รอแล้วลองใหม่ |
 | `M8 345` Price change not allowed, due to negative stock | สต็อกติดลบตอนเปลี่ยนราคา | `MBEW-LBKUM` | เคลียร์สต็อกติดลบก่อน |

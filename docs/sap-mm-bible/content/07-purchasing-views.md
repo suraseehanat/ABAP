@@ -105,7 +105,7 @@ body:
   - group: Purchasing values
     rows:
       - [{l: Purchasing value key, v: "3", w: 4, f4: true, n: 1}, {l: Shipping Instr., v: "", w: 4, ro: true}]
-      - [{l: 1st Rem./Exped., v: "3-", w: 6, ro: true, d: days, n: 2}, {l: Underdel. Tolerance, v: "10.0", w: 6, ro: true, d: percent, n: 3}]
+      - [{l: 1st Reminder/Exped., v: "3-", w: 6, ro: true, d: days, n: 2}, {l: Underdel. Tolerance, v: "10.0", w: 6, ro: true, d: percent, n: 3}]
       - [{l: 2nd Reminder/Exped., v: "3", w: 6, ro: true, d: days}, {l: Overdeliv. Tolerance, v: "5.0", w: 6, ro: true, d: percent, n: 4}]
       - [{l: 3rd Reminder/Exped., v: "10", w: 6, ro: true, d: days}, {l: Min. Del. Qty in %, v: "80.0", w: 6, ro: true, d: percent}]
       - [{l: StdValueDelivDateVar, v: "5", w: 6, ro: true, d: days}, {cb: false, l: Unltd Overdelivery, n: 5}]
@@ -120,7 +120,7 @@ status: {k: S, t: ""}
 notes:
   - "เลือกชุดค่าจาก `T405` เก็บที่ `MARA-EKWSL`"
   - "จำนวนวันเทียบกับวันส่งมอบ เครื่องหมายลบคือเตือนก่อนครบกำหนด"
-  - "ส่งขาดไม่เกิน 10% ถือว่าส่งครบ"
+  - "ส่งขาดไม่เกิน 10% รับได้โดยไม่ขึ้นคำเตือน"
   - "ส่งเกินได้ไม่เกิน 5% เกินกว่านี้รับไม่ได้"
   - "ถ้าติ๊ก จะรับเกินได้ไม่จำกัด"
   - "`MARC-WEBAZ` วันทำงานที่คลังใช้ตรวจรับจนของพร้อมใช้"
@@ -140,18 +140,20 @@ notes:
 
 เหล็กแผ่นซื้อเป็นน้ำหนัก ชั่งจริงแทบไม่เคยตรงใบสั่งซื้อ tolerance จึงสำคัญกว่าของนับชิ้น
 
-ในระบบมาตรฐาน ถ้ารับขาดระบบยอมให้ลงและเตือน แต่ถ้าขาดไม่เกิน tolerance ก็ไม่เตือนและถือว่า PO รายการนั้นส่งครบ ส่วนรับเกินระบบขึ้น error เว้นแต่จะอยู่ใน tolerance หรือเปิด unlimited ไว้ [@help-af63bd53]
+ในระบบมาตรฐาน ถ้ารับขาดระบบยอมให้ลงและเตือน ถ้าขาดไม่เกิน tolerance ก็ไม่เตือน รับเกินระบบขึ้น error เว้นแต่จะอยู่ใน tolerance หรือเปิด unlimited ไว้ [@help-af63bd53]
+
+การปิดรายการ PO เป็นอีกเรื่อง ระบบติ๊ก delivery completed (`EKPO-ELIKZ`) ให้เองเมื่อขาดไม่เกิน tolerance เฉพาะบริษัทที่เปิดไว้ใน customizing ของ Inventory Management [@help-af63bd53] ถ้าไม่ได้เปิด ส่วนที่ขาดจะเป็นยอดค้างรับต่อไปจนกว่าคลังจะติ๊กเองใน `MIGO`
 
 | สั่ง 500 KG รับจริง | ผลที่ tolerance ขาด 10 เกิน 5 | ข้อความ |
 |---|---|---|
-| 460 KG | ผ่าน ปิดรายการ PO ให้ (`EKPO-ELIKZ`) | `M7 025` Flagging the item as "delivery completed" |
+| 460 KG | ผ่าน และปิดรายการ PO ให้ถ้า customizing เปิดไว้ | `M7 025` Flagging the item as "delivery completed" เมื่อระบบปิดให้ |
 | 400 KG | ผ่าน รายการยังเปิดรออีก 100 KG | เตือนว่าส่งขาด |
 | 520 KG | ผ่าน | ไม่มี |
 | 540 KG | ไม่ผ่าน | `M7 022` & exceeded by & & & |
 
 ข้อความที่ขึ้นและระดับ (warning หรือ error) ปรับได้ใน customizing ของแต่ละบริษัท
 
-Min. Del. Qty in % กับ StdValueDelivDateVar ไม่มีผลตอนรับของ สองช่องนี้ใช้ให้คะแนนใน vendor evaluation เท่านั้น [@help-407eb653] ถ้าส่งไม่ถึงร้อยละที่ตั้ง ระบบไม่ให้คะแนนการส่งตรงเวลาของการรับครั้งนั้นเลย [@help-4478b653]
+Min. Del. Qty in % กับ StdValueDelivDateVar ไม่มีผลตอนรับของ สองช่องนี้ใช้ให้คะแนนใน vendor evaluation เท่านั้น [@help-407eb653] ถ้าส่งไม่ถึงร้อยละที่ตั้ง ระบบไม่ให้คะแนนการส่งตรงเวลาของการรับครั้งนั้นเลย และจะอ่านค่าจาก material master ก็ต่อเมื่อเปิดตัวเลือกนี้ใน customizing ของ vendor evaluation ไม่อย่างนั้นใช้ค่ากลางที่ตั้งไว้ที่นั่น [@help-4478b653]
 
 ::: warn Tolerance ใน material master เป็นแค่ค่าตั้งต้น
 ค่าจาก value key ถูกคัดลอกลง info record ตอนสร้าง info record [@help-577fb653] แล้ว PO ดึงจาก info record อีกต่อ ดังนั้นการเปลี่ยน value key ใน MM02 ไม่ย้อนไปแก้ info record และ PO ที่มีอยู่ ถ้าคลังบ่นว่ายังรับเกินไม่ได้ ให้ไล่ดู `EKPO-UEBTO` ใน PO ก่อน แล้วค่อยดู `EINE-UEBTO`
@@ -171,9 +173,9 @@ Min. Del. Qty in % กับ StdValueDelivDateVar ไม่มีผลตอน
 
 ### Source list และ quota arrangement usage
 
-Source list ติ๊กแล้วบังคับว่า plant นี้ซื้อวัสดุนี้ได้เฉพาะจากแหล่งใน source list บังคับทั้ง plant ก็ได้ด้วย customizing ในเมนู Purchasing > Source list [@help-757fb653] (T-code `OME5`) ถ้าติ๊กแล้วไม่ทำ source list ผู้ซื้อจะเจอ `06 722` "Material & not included in source list despite source list requirement" [@ds-06]
+Source list ติ๊กแล้วบังคับว่า plant นี้ซื้อวัสดุนี้ได้เฉพาะจากแหล่งใน source list บังคับทั้ง plant ก็ได้ด้วย customizing ในเมนู Purchasing > Source list [@help-787fb653] (T-code `OME5`) ถ้าติ๊กแล้วไม่ทำ source list ผู้ซื้อจะเจอ `06 722` "Material & not included in source list despite source list requirement" [@ds-06]
 
-Quota arr. usage กำหนดว่าเอกสารชนิดไหนนับยอดเข้า quota และใช้ quota เลือกแหล่ง รหัสมาจากตาราง TMQ2 (`TMQ2-USEQU`) ซึ่งมีธงแยกเป็นราย PO, schedule line, planned order, PR, MRP และ production order ถ้าเว้นว่าง quota ที่ทำไว้ใน `MEQ1` จะไม่ถูกใช้ ข้อความคือ `06 561` "Please enter quota arrangement usage" [@ds-06]
+Quota arr. usage กำหนดว่าเอกสารชนิดไหนนับยอดเข้า quota และใช้ quota เลือกแหล่ง รหัสมาจากตาราง TMQ2 (`TMQ2-USEQU`) ซึ่งมีธงแยกเป็นราย PO, schedule line, planned order, PR, MRP และ production order ถ้าเว้นว่าง quota ที่ทำไว้ใน `MEQ1` จะไม่ถูกใช้ เจอ `06 561` "Please enter quota arrangement usage" เมื่อไรแปลว่าช่องนี้ยังว่าง [@ds-06]
 
 ### JIT Sched. Indicator และ Critical Part
 
@@ -253,7 +255,7 @@ body:
       - [{l: Plant, v: "1000", w: 6, ro: true, d: Rayong Plant}]
   - group: Foreign trade data
     rows:
-      - [{l: "Comm./imp. code no.", v: "72091700", w: 17, f4: true, n: 1}]
+      - [{l: "Comm./imp. code no.", v: "72092600", w: 17, f4: true, n: 1}]
       - [{l: Export/import group, v: "", w: 4, f4: true, n: 2}]
   - group: Origin
     rows:
@@ -267,7 +269,7 @@ notes:
 
 ข้อมูลพวกนี้เป็นค่าตั้งต้นของรายการ PO ถ้า info record มีประเทศกำเนิดของผู้ขายรายนั้น ระบบใช้ของ info record [@help-2c07b853] พิกัดใน PO เก็บที่ `EIPO-STAWN` โดยตั้งต้นจาก `MARC-STAWN` [@help-33629155] ถ้าเปิด PO นำเข้าไปก่อนแล้วค่อยเติมพิกัดใน material master PO เดิมไม่ได้ค่าใหม่ ต้องเปิดรายการ PO มาเติมเอง
 
-พิกัด 72091700 บนจอเป็นตัวอย่างของเหล็กแผ่นรีดเย็นแบบม้วนในระบบ HS หกหลักแรก ให้ทีมศุลกากรเป็นคนยืนยันรหัสของสินค้าจริงทุกครั้ง
+พิกัด 72092600 บนจอเป็นตัวอย่าง หกหลักแรกตามระบบ HS คือเหล็กแผ่นรีดเย็นที่ไม่เป็นม้วน หนาเกิน 1 มม. แต่ไม่ถึง 3 มม. ให้ทีมศุลกากรเป็นคนยืนยันรหัสของสินค้าจริงทุกครั้ง
 
 ::: s4 S/4HANA ย้ายพิกัดออกจาก MARC
 ใน S/4HANA แท็บชื่อ International Trade: Import และพิกัดเป็นการจำแนกที่มีช่วงวันที่ เปลี่ยนรหัสตามปีได้โดยไม่ทับของเก่า ระบบเลือกชุดรหัส (numbering scheme) จากประเทศของ plant ตอนย้ายระบบมี migration object แยกสำหรับ MM material commodity [@help-3b67d0f4]
@@ -352,7 +354,7 @@ notes:
 ความหมายของ Fix, Blk, MRP 1 และ 2 เป็นไปตามเอกสาร SAP [@help-7b7fb653] จุดที่ต้องระวังมีสองข้อ
 
 - บล็อกโดยใส่ช่วงเวลาแต่ไม่ใส่ผู้ขาย จะห้ามซื้อวัสดุนี้จากภายนอกทั้งหมด PO จะขึ้น `06 749` "Source list excludes external procurement of material &"
-- วันหมดอายุ 31.12 ของทุกรายการ เท่ากับเช้าวันที่ 1 มกราคมซื้ออะไรไม่ได้เลย ตั้งงาน `ME05` สร้างหรือต่ออายุล่วงหน้า หรือใช้ปุ่ม analysis ตรวจวัสดุที่ไม่มีรายการในปีหน้า
+- วันหมดอายุ 31.12 ของทุกรายการ เท่ากับเช้าวันที่ 1 มกราคมซื้ออะไรไม่ได้เลย ตั้งงาน `ME05` สร้างหรือต่ออายุล่วงหน้า และใช้ `ME06` ใส่ช่วงวันที่ของปีหน้าเพื่อหาวัสดุที่ยังไม่มีรายการ [@help-a82eeac2]
 
 ::: s4 MRP ใน S/4HANA ไม่ต้องพึ่ง source list
 ใน ECC ต้องมี source list ที่ MRP = 1 หรือ 2 ก่อน MRP จึงเลือกผู้ขายให้ ใน S/4HANA info record ที่ติ๊ก relevant for automatic sourcing และ outline agreement ทุกฉบับใช้เป็นแหล่งได้เลย ลำดับคือ scheduling agreement ก่อน contract ก่อน info record และแหล่งเฉพาะ plant มาก่อนแหล่งระดับ purch. org [@help-79bbb853] MRP Live ออกเป็น PR เสมอเมื่อซื้อภายนอก ยกเว้นได้ schedule line เมื่อ source list สั่งไว้ [@help-1d4ee551]
@@ -360,7 +362,7 @@ notes:
 
 ## Quota arrangement: แบ่งยอดให้ผู้ขายหลายราย
 
-ใช้เมื่อมีผู้ขายมากกว่าหนึ่งรายและต้องการคุมสัดส่วน ก่อนใช้ต้องใส่ Quota arr. usage ใน Purchasing view
+ใช้เมื่อมีผู้ขายมากกว่าหนึ่งรายและต้องการคุมสัดส่วน ก่อนใช้ต้องใส่ Quota arr. usage ใน Purchasing view ตัวอย่างนี้สมมติว่าใส่ช่องนั้นแล้ว และผู้ขาย 100002 แก้เรื่องคุณภาพเสร็จจนปลดบล็อกใน source list แล้ว
 
 ```sapgui
 caption: MEQ1 สัดส่วน 3 ต่อ 1 ระหว่างผู้ขายสองราย
@@ -386,9 +388,9 @@ notes:
   - "`EQUP-QUBMG` ใช้เมื่อเพิ่มผู้ขายใหม่กลางปี ไม่ให้งานไปกองที่รายใหม่ทั้งหมด"
 ```
 
-ระบบเลือกรายที่ quota rating ต่ำสุด สูตรคือ (Allocated Qty + Quota Base Qty) หารด้วย Quota [@help-907fb653] จากจอ ผู้ขาย 100001 ได้ 1,500 / 3 = 500 ผู้ขาย 100002 ได้ 1,000 / 1 = 1,000 PR ใบต่อไปจึงไปที่ 100001 ทั้งใบ พอรับไปอีก 500 KG rating ขึ้นเป็น 2,000 / 3 = 667 ก็ยังต่ำกว่า 1,000 ใบถัดไปจึงยังเป็นของรายเดิม
+ระบบเลือกรายที่ quota rating ต่ำสุด สูตรคือ (Allocated Qty + Quota Base Qty) หารด้วย Quota [@help-907fb653] จากจอ ผู้ขาย 100001 ได้ 1,500 / 3 = 500 ผู้ขาย 100002 ได้ 1,000 / 1 = 1,000 PR ใบต่อไปจึงไปที่ 100001 ทั้งใบ ถ้าใบนั้นสั่ง 500 KG ระบบบวกเข้า Allocated Qty ตั้งแต่ออกเอกสาร ไม่รอรับของ rating เป็น 2,000 / 3 = 667 ยังต่ำกว่า 1,000 ใบถัดไปจึงเป็นของรายเดิม
 
-ฝั่ง Purchasing ให้ทั้งใบกับรายเดียวเสมอ ไม่แบ่ง ถ้าต้องการแบ่ง PR หนึ่งใบเป็นหลายผู้ขายต้องให้ MRP ทำ โดยใช้ lot-sizing procedure ที่เปิด splitting quota [@help-7d97b653] อย่าคาดหวังว่าสัดส่วนจะตรง 75 ต่อ 25 เป๊ะเมื่อ PO ใบหนึ่งใหญ่มาก
+ฝั่ง Purchasing ให้ทั้งใบกับรายเดียวเสมอ ไม่แบ่ง [@help-8d7fb653] ถ้าต้องการแบ่ง PR หนึ่งใบเป็นหลายผู้ขายต้องให้ MRP ทำ โดยใช้ lot-sizing procedure ที่เปิด splitting quota [@help-7d97b653] อย่าคาดหวังว่าสัดส่วนจะตรง 75 ต่อ 25 เป๊ะเมื่อ PO ใบหนึ่งใหญ่มาก
 
 ## ใครชนะเมื่อค่าไม่ตรงกัน
 
@@ -420,7 +422,7 @@ edges:
 | Tax code | info record หรือ condition ภาษีที่ใช้ Tax ind. f. material | ขึ้นกับ calculation schema ของบริษัท |
 | GR processing time, inspection stock | material master | แก้ในรายการ PO ได้ |
 | ข้อความ PO text | info record ก่อนหรือเสริมกัน แล้วจึง material master | ตั้งได้ที่ copying rules ของ text |
-| แหล่งซื้อ | quota arrangement → source list → outline agreement และ info record [@help-9c7fb653] | ถ้าเหลือมากกว่าหนึ่งรายระบบไม่เลือกให้ |
+| แหล่งซื้อ | quota arrangement → source list → outline agreement และ info record [@help-9c7fb653] | ถ้าเหลือมากกว่าหนึ่งราย ระบบขึ้นรายการให้ผู้ซื้อเลือก แต่ถ้ารันเบื้องหลังจะให้ outline agreement มาก่อน info record |
 
 ถ้าไม่มีราคาจากที่ไหนเลย PO จะหยุดที่ `06 215` "Please enter net price"
 
@@ -455,7 +457,7 @@ edges:
 ถ้าผู้ขายตั้งราคาเป็นกิโลแต่ขายเป็นตัน ให้คง Order Unit เป็น TO แล้วใส่ order price unit ใน info record เป็น KG ราคา 48.00 ต่อ 1 KG order price unit เป็นหน่วยที่ใช้ตรวจบิล [@help-af7eb653] ผลลัพธ์ 24,000 เท่ากัน แต่ผู้ซื้อเทียบกับใบเสนอราคาได้ตรงตัว กรณีที่ตัวคูณไม่แน่นอน เช่นขายเป็นแผ่นแต่คิดเงินตามน้ำหนักชั่งจริง ตอนรับของต้องใส่ทั้งสองจำนวน [@help-b563bd53]
 
 ::: case ตัวคูณผิดหนึ่งช่อง ราคาเฉลี่ยพุ่งสามเท่า
-TG-LOCK-001 นับเป็น PC ซื้อเป็นกล่อง (CAR) กล่องละ 50 ชิ้น 6,000 บาท มีสต็อกอยู่ 200 PC มูลค่า 24,000 (120.00 ต่อชิ้น) ตอน MM01 คนกรอกปล่อยตัวคูณเป็น 1 CAR = 1 PC
+สมมติ TG-LOCK-001 นับเป็น PC ซื้อเป็นกล่อง (CAR) กล่องละ 50 ชิ้น 6,000 บาท และเหลือสต็อกอยู่ 200 PC มูลค่า 24,000 (120.00 ต่อชิ้น) ตอน MM01 คนกรอกปล่อยตัวคูณเป็น 1 CAR = 1 PC
 
 รับ 10 CAR มูลค่า 60,000 ระบบบวกสต็อกแค่ 10 PC จึงกลายเป็น 210 PC มูลค่า 84,000 ราคาเฉลี่ย 400.00 ที่ถูกต้องคือ 700 PC มูลค่า 84,000 ราคา 120.00 คลังจะเป็นคนเห็นก่อนเพราะนับได้เกินระบบ 490 ชิ้น
 
@@ -470,7 +472,7 @@ TG-LOCK-001 นับเป็น PC ซื้อเป็นกล่อง (CA
 |---|---|---|
 | `06 771` Material & not maintained by purchasing | ไม่มี Purchasing view ที่ plant ใน PO | `MM01` extend Purchasing view ให้ plant นั้น |
 | `06 773` Material & maintained neither by MRP nor by purchasing | ไม่มีทั้ง MRP และ Purchasing view | เหมือนข้างบน |
-| `06 774` Material &1 has status "&2" (therefore blocked for materials planning) | ติดสถานะใน `MARC-MMSTA` หรือสถานะระดับบริษัท | ถามเจ้าของว่าระงับเพราะอะไร ก่อนแก้ |
+| `ME 053` Status "&" of material & does not allow external procurement หรือ `ME 054` Material &1 has status "&3" in plant &2 | ติดสถานะใน `MARC-MMSTA` หรือ `MARA-MSTAE` | ถามเจ้าของว่าระงับเพราะอะไร ก่อนแก้ |
 | `06 156` Order unit in PO differs from order unit in info record | พิมพ์หน่วยอื่นใน PO | ดูว่าราคาถูกแปลงตามหน่วยแล้วหรือยัง |
 | `06 294` Order unit of requisition will be replaced by order unit from info record | PR เป็น KG info record เป็น TO | ปกติ ตรวจจำนวนหลังแปลง |
 | `06 723` Source of supply blocked (according to source list) | ผู้ขายติด Blk | `ME01` |

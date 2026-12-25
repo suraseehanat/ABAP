@@ -1,0 +1,16 @@
+help-3363506132: {title: "SAP Support Content: Material Master Data Structures", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506132.html", via: sap-docs MCP}
+help-3362167795: {title: "SAP Support Content: Stock Tables and Stock Types", url: "https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167795.html", via: sap-docs MCP}
+help-3362167838: {title: "SAP Support Content: How to update own fields in stock tables", url: "https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167838.html", via: sap-docs MCP}
+help-77706ca5: {title: "SAP Help, S/4HANA: CDS View I_ProductValuationBasic (Product Valuation)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/77706ca5eeff454fb20c3464fd3799b7.html", via: sap-docs MCP}
+abap-replacement: {title: "ABAP Keyword Documentation: DDIC Replacement Objects", url: "https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/ABENDDIC_REPLACEMENT_OBJECTS.html", via: sap-docs MCP}
+rel-marc: {title: "SAP API Release State: table MARC (S/4HANA private cloud, not to be released, successors I_PRODUCTPLANTBASIC and others)", url: "https://github.com/SAP/abap-atc-cr-cv-s4hc", via: sap-docs MCP}
+rel-mard: {title: "SAP API Release State: table MARD (S/4HANA private cloud, not to be released, successor I_PRODUCTSTORAGELOCATIONBASIC)", url: "https://github.com/SAP/abap-atc-cr-cv-s4hc", via: sap-docs MCP}
+rel-mseg: {title: "SAP API Release State: table MSEG (S/4HANA private cloud, not to be released, successor I_MATERIALDOCUMENTITEM_2)", url: "https://github.com/SAP/abap-atc-cr-cv-s4hc", via: sap-docs MCP}
+ds-mpop: {title: "ABAP Dictionary: MPOP", url: "https://www.sapdatasheet.org/abap/tabl/mpop.html", via: sapdatasheet.org}
+ds-mapr: {title: "ABAP Dictionary: MAPR", url: "https://www.sapdatasheet.org/abap/tabl/mapr.html", via: sapdatasheet.org}
+help-b414c453: {title: "SAP Help, Product Master: Maintenance Statuses", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/b414c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-4715c453: {title: "SAP Help, Product Master: Change Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/4715c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-6a317abf: {title: "SAP Help, Data Migration: Product - extend existing record with long text", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/d3a3eb7caa1842858bf0372e17ad3909/6a317abf80aa4e7598b690bc394688d5.html", via: sap-docs MCP}
+help-33621672: {title: "SAP Support Content: New Simplified Data Model (NSDM) for Inventory Management Tables", url: "https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html", via: sap-docs MCP}
+help-5fbc1f91: {title: "SAP Help, S/4HANA Cloud: CDS Views for Product Master", url: "https://help.sap.com/docs/SAP_S4HANA_CLOUD/c0c54048d35849128be8e872df5bea6d/5fbc1f91f9b246dd9208245f96ba7021.html", via: sap-docs MCP}
+rel-mara: {title: "SAP API Release State: table MARA (S/4HANA private cloud, not to be released, successors I_PRODUCT and others)", url: "https://github.com/SAP/abap-atc-cr-cv-s4hc", via: sap-docs MCP}

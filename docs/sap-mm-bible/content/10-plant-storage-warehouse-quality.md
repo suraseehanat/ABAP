@@ -16,7 +16,7 @@ nodes:
   - {id: s2, at: [1, 1], t: "Plant data / stor. 2", s: "น้ำหนัก สต็อกติดลบ serial", k: sap}
   - {id: qm, at: [1, 2], t: "Quality management", s: "ตรวจหรือไม่ตรวจ", k: sap}
   - {id: wm, at: [1, 3], t: "WM 1 และ WM 2", s: "วางและหยิบอย่างไร", k: sap}
-  - {id: mara, at: [0, 0], t: MARA, s: "ทุก plant", k: table, fields: ["*MATNR", "MHDHB, MHDRZ", "RAUBE, TEMPB", "BRGEW, SERLV"]}
+  - {id: mara, at: [0, 0], t: MARA, s: "ทุก plant", k: table, fields: ["*MATNR", "MHDHB, MHDRZ", "RAUBE, TEMPB", "BRGEW, SERLV", "QMPUR"]}
   - {id: marc, at: [0, 1], t: MARC, s: "ราย plant", k: table, fields: ["*MATNR, WERKS", "AUSME, ABCIN", "XCHPF, SERNP", "XMCNG, PRCTR", "SSQSS, INSMK"]}
   - {id: mard, at: [2, 0], t: MARD, s: "ราย storage location", k: table, fields: ["*MATNR, WERKS, LGORT", "LGPBE", "LWMKB"]}
   - {id: qmat, at: [2, 2], t: QMAT, s: "ราย plant และ inspection type", k: table, fields: ["*ART, MATNR, WERKS", "AKTIV, APA"]}
@@ -27,6 +27,7 @@ edges:
   - [s1, mard, "", {o: r, i: l}]
   - [s2, mara, "", {o: l, i: r}]
   - [s2, marc, "", {o: l, i: r}]
+  - [qm, mara, "", {o: l, i: r}]
   - [qm, marc, "", {o: l, i: r}]
   - [qm, qmat, "", {o: r, i: l}]
   - [wm, mlgn, "", {o: r, i: l}]
@@ -93,7 +94,7 @@ notes:
 | Container reqmts | `MARA-BEHVO` | ภาชนะที่ต้องใช้เก็บหรือขนส่ง | คลัง |
 | Haz. material number | `MARA-STOFF` | ผูกกับทะเบียนสารอันตราย ใช้ตรวจตอน WM เลือกที่วาง | จป. |
 | CC phys. inv. ind., CC fixed | `MARC-ABCIN`, `MARC-CCFIX` | รอบการนับในปี | คลัง, บัญชี |
-| Number of GR slips | `MARA-WESCH` | จำนวนใบรับของที่พิมพ์ | คลัง |
+| Number of GR slips | `MARA-WESCH` | จำนวนของต่อใบรับหนึ่งใบ เช่น ใส่ 100 แล้วรับ 500 ระบบพิมพ์ 5 ใบ ว่างไว้พิมพ์ใบเดียว [@help-1861bd53] | คลัง |
 | Label type, Label form | `MARA-ETIAR`, `MARA-ETIFO` | แบบสติกเกอร์ที่พิมพ์ตอนรับของ | คลัง |
 | Batch management | `MARC-XCHPF` หรือ `MARA-XCHPF` | คุมสต็อกแยกตาม batch อยู่ระดับไหนขึ้นกับ batch level ที่ตั้งไว้ (บทที่ 21) | QA, ผลิต |
 | Appr.batch rec. req. | `MARA-XGCHP` | บังคับให้มี batch record ที่อนุมัติแล้วก่อนใช้ พบในงานยาและอาหาร | QA |
@@ -127,10 +128,10 @@ Cycle counting คือการทยอยนับทั้งปีแท�
 
 ### Batch management เปิดง่าย ปิดยาก
 
-เมื่อเปิด ระบบแยกสต็อกเป็นราย batch และทุกการเคลื่อนไหวต้องบอกเลข batch ถ้าไม่ใส่จะเจอ `M7 191` "Enter a batch" [@ds-m7] ค่านี้เปลี่ยนได้เฉพาะตอนที่ไม่มีสต็อก ทั้งงวดปัจจุบันและงวดก่อน ถ้ายังมี ระบบขึ้น `M3 530` "Batch management requirement cannot be changed; choose "Display errors"" [@ds-m3] ปุ่ม Display errors จะบอกว่าติดที่ plant ไหน
+เมื่อเปิด ระบบแยกสต็อกเป็นราย batch และทุกการเคลื่อนไหวต้องบอกเลข batch ถ้าไม่ใส่จะเจอ `M7 041` "Enter a batch" [@ds-m7] ค่านี้เปลี่ยนได้เฉพาะตอนที่ไม่มีสต็อก ทั้งงวดปัจจุบันและงวดก่อน [@help-3362168215] ถ้ายังมี ระบบขึ้น `M3 530` "Batch management requirement cannot be changed; choose "Display errors"" [@ds-m3] ปุ่ม Display errors จะบอกว่าติดที่ plant ไหน
 
 ::: warn วัสดุที่ใช้ไปแล้วสองปีเพิ่งอยากเปิด batch
-ต้องตัดสต็อกให้เป็นศูนย์ในทุก storage location ของทุก plant ที่ batch level ครอบคลุม รอให้งวดที่ยังมียอดเลื่อนพ้นไป แล้วค่อยเปลี่ยน ส่วนมากต้องทำสองรอบสิ้นเดือน ถ้ารอไม่ได้ ทางที่ใช้กันคือสร้างรหัสใหม่ที่เปิด batch ตั้งแต่แรก แล้วโอนสต็อกข้ามรหัสด้วย movement type 309
+ต้องตัดสต็อกให้เป็นศูนย์ในทุก storage location ของทุก plant ที่ batch level ครอบคลุม ทั้งงวดนี้และงวดก่อน ทำได้สองทาง ตัดออกด้วยวันที่ของงวดก่อนขณะที่ยังลงย้อนได้ ยอดสองงวดจะเป็นศูนย์พร้อมกัน [@help-3362168215] หรือตัดออกในงวดนี้ให้หมด แล้วรอเลื่อนงวดด้วย `MMPV` หนึ่งครั้งโดยห้ามรับเข้าระหว่างรอ ขั้นตอนเต็มอยู่ในบทที่ 13 ถ้าสต็อกเป็นศูนย์ไม่ได้ ทางที่ใช้กันคือสร้างรหัสใหม่ที่เปิด batch ตั้งแต่แรก แล้วโอนสต็อกข้ามรหัสด้วย movement type 309
 :::
 
 ## Shelf life data พร้อมตัวเลขจริง
@@ -155,14 +156,16 @@ body:
       - [{l: Period Ind. for SLED, v: D, w: 3, f4: true, n: 3}, {l: Rounding rule SLED, v: "", w: 3, f4: true, n: 4}]
       - [{l: Storage percentage, v: "", w: 4, n: 5}]
 notes:
-  - "อายุคงเหลือขั้นต่ำตอนรับของ `MARA-MHDRZ` ถ้า PO ใส่ค่าไว้ ระบบใช้ค่าใน PO"
+  - "อายุคงเหลือขั้นต่ำตอนรับของ `MARA-MHDRZ` ถ้ารายการ PO มีค่าอยู่ ตอนรับเทียบกับค่าใน PO"
   - "อายุทั้งหมดนับจากวันผลิต `MARA-MHDHB` ใส่แล้วคนรับของพิมพ์วันผลิต ระบบคิดวันหมดอายุให้"
-  - "หน่วยของสองช่องบน D วัน, W สัปดาห์, M เดือน, Y ปี `MARA-IPRKZ`"
-  - "ปัดวันหมดอายุไปต้นหรือปลายงวด ใช้เมื่อหน่วยไม่ใช่วัน `MARA-RDMHD`"
-  - "สัดส่วนอายุที่ต้องเหลือเมื่อโอนไป plant อื่น `MARA-MHDLP`"
+  - "หน่วยของสองช่องบน เลือกวัน สัปดาห์ เดือน หรือปี ในตาราง `MARA-IPRKZ` เก็บเป็นว่าง, 1, 2, 3"
+  - "ใช้เมื่อหน่วยไม่ใช่วัน ว่างไม่ปัด, - ปัดไปวันแรก, + ปัดไปวันสุดท้ายของสัปดาห์ เดือน หรือปีนั้น `MARA-RDMHD`"
+  - "ร้อยละของอายุขั้นต่ำที่ต้องเหลือ เมื่อคลังกลางส่งต่อไป plant อื่น `MARA-MHDLP`"
 ```
 
-สองช่องนี้เก็บที่ `MARA` ทั้งคู่ แก้ที่ plant 1000 แล้ว plant 1100 เปลี่ยนตามทันที ระบบตรวจอายุตอนรับของก็ต่อเมื่อครบสองเงื่อนไข มีค่า Min. Rem. Shelf Life ใน material master หรือใน PO และ customizing เปิดการตรวจไว้ทั้งระดับ plant และ movement type [@help-c163bd53] ดูการเปิดได้ที่ `OMJ5`
+รหัสหน่วยกับกฎการปัดมาจากค่าที่กำหนดไว้ใน dictionary [@ds-dattp; @ds-rdmhd] ส่วน Storage percentage ใช้กับการส่งจากคลังกลางไปสาขา [@help-6ca48c11] ถ้าไม่มีงานแบบนั้นให้ปล่อยว่าง
+
+สองช่องแรกเก็บที่ `MARA` ทั้งคู่ แก้ที่ plant 1000 แล้ว plant 1100 เปลี่ยนตามทันที ระบบตรวจอายุตอนรับของก็ต่อเมื่อครบสองเงื่อนไข มีค่า Min. Rem. Shelf Life ใน material master หรือใน PO และ customizing เปิดการตรวจไว้ทั้งระดับ plant และ movement type [@help-c163bd53] ดูการเปิดได้ที่ `OMJ5`
 
 ```flow
 caption: ผลิต 10.03.2025 รับของ 15.12.2026 เหลืออายุ 75 วัน ขาดเกณฑ์ไป 105 วัน
@@ -235,7 +238,7 @@ notes:
 | Neg. stocks in plant | `MARC-XMCNG` | ให้เบิกก่อนบันทึกรับได้ |
 | Log. handling group | `MARC-LOGGR` | จัดกลุ่มเพื่อคิดภาระงานยกขนใน WM |
 | Serial no. profile | `MARC-SERNP` | กำหนดว่าขั้นตอนไหนต้องใส่ serial number |
-| SerializLevel | `MARA-SERLV` | ว่างไว้คือเลข serial ไม่ซ้ำภายในวัสดุเดียวกัน ใส่ 1 คือไม่ซ้ำทั้ง client |
+| SerializLevel | `MARA-SERLV` | ว่างไว้คือเลข serial ไม่ซ้ำภายในวัสดุเดียวกัน ใส่ 1 คือให้เลขอุปกรณ์ตรงกับเลข serial เลขจึงซ้ำข้ามวัสดุไม่ได้ ของที่เก็บใน EWM ห้ามใส่ 1 [@help-afafc0f8] |
 | Stock determ. group | `MARC-EPRIO` | ใช้คู่กับกฎเลือกสต็อก เช่น ให้หยิบของตัวเองก่อนหรือ consignment ก่อน |
 | Profit Center | `MARC-PRCTR` | ระบุหน่วยกำไรของสต็อกและการเคลื่อนไหวใน plant นี้ |
 
@@ -249,11 +252,11 @@ notes:
 
 ### Serial no. profile และ Profit Center
 
-ใส่ profile ให้วัสดุแล้วขั้นตอนที่ profile กำหนดจะถามเลขรายชิ้น วิธีกำหนด profile อยู่ในบทที่ 21 ที่ต้องรู้ตั้งแต่ตอนกรอกคือข้อห้ามสามข้อจากข้อความจริงใน class M3 [@ds-m3]
+ใส่ profile ให้วัสดุแล้วขั้นตอนที่ profile กำหนดจะถามเลขรายชิ้น วิธีกำหนด profile อยู่ในบทที่ 21 ที่ต้องรู้ตั้งแต่ตอนกรอกคือข้อห้ามจากข้อความจริงใน class M3 [@ds-m3]
 
 - Base Unit ต้องเป็นหน่วยนับเต็มชิ้น ไม่อย่างนั้นเจอ `M3 419` "Serial numbers can be managed only if base unit of measure is discrete" เหล็กที่คุมเป็น KG จึงใช้ serial ไม่ได้
-- ถ้าเปิด split valuation ใช้ไม่ได้ `M3 729`
-- ถ้าตั้ง backflush ใช้ไม่ได้ `M3 896`
+- ถ้าตั้ง backflush ใช้ profile ที่บังคับใส่เลขตอนรับจ่ายของไม่ได้ `M3 896` profile ที่ไม่บังคับขั้นตอนนี้ยังใส่ได้ [@help-990eb753]
+- `M3 729` "No serial number profile possible if split valuation defined for material" มีอยู่ในระบบ แต่เอกสารปัจจุบันเรื่องอะไหล่ซ่อมคืนใช้ serial number คู่กับ valuation type ได้ [@help-41cab653] ถ้าต้องใช้ทั้งสองอย่าง ให้ลองในระบบทดสอบก่อนรับปากหน้างาน
 
 เมื่อมี serial number เกิดแล้วจะลบ profile ออกจากวัสดุไม่ได้ [@help-990eb753]
 
@@ -300,7 +303,7 @@ notes:
 ```sapgui
 caption: WM 1 บอกระบบว่าจะหาที่วางและหาของหยิบจากโซนไหนก่อน
 tcode: MM02
-title: "Change Material FG-CABINET-001 (Finished product)"
+title: "Change Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: ["Plant data / stor. 2", Warehouse Mgmt 1, Warehouse Mgmt 2, Quality management]
 active: 1
@@ -334,7 +337,7 @@ Stock placement กับ Stock removal เป็นรหัสกลุ่ม 
 ```sapgui
 caption: WM 2 บอกว่าหนึ่งพาเลตวางได้กี่ชิ้น และช่องหยิบประจำอยู่ที่ไหน
 tcode: MM02
-title: "Change Material FG-CABINET-001 (Finished product)"
+title: "Change Material FG-CABINET-001 (Finished products)"
 apptb: [Additional Data, Organizational Levels, Check Screen Data]
 tabs: ["Plant data / stor. 2", Warehouse Mgmt 1, Warehouse Mgmt 2, Quality management]
 active: 2
@@ -364,7 +367,7 @@ notes:
   - "จำนวนที่เติมต่อครั้งเมื่อของต่ำกว่าขั้นต่ำ `MLGT-NSMNG`"
 ```
 
-ดูผลของ LE quantity จากตัวเลข รับตู้ 48 ตู้เข้า warehouse 110 พาเลตละ 10 ระบบเสนอ 5 พาเลต เต็ม 4 พาเลต และเศษ 8 ตู้อีก 1 พาเลต ถ้าไม่กรอกช่องนี้ ระบบไม่รู้จะแบ่งอย่างไร คนวางของต้องแบ่งเองทุกครั้ง ส่วนฝั่งช่องหยิบ เมื่อของใน P-01-04 เหลือต่ำกว่า 4 การรันเติมของ (`LT01` ทำมือ หรือรายงานเติมของ) จะดึงมาเพิ่มครั้งละ 10 โดยไม่ให้เกิน 20
+ดูผลของ LE quantity จากตัวเลข รับตู้ 48 ตู้เข้า warehouse 110 พาเลตละ 10 ระบบเสนอ 5 พาเลต เต็ม 4 พาเลต และเศษ 8 ตู้อีก 1 พาเลต ถ้าไม่กรอกช่องนี้ ระบบไม่รู้จะแบ่งอย่างไร คนวางของต้องแบ่งเองทุกครั้ง ส่วนฝั่งช่องหยิบ เมื่อของใน P-01-04 เหลือต่ำกว่า 4 การเติมของด้วย `LP21` จะดึงมาเพิ่มครั้งละ 10 โดยไม่ให้เกิน 20
 
 ::: s4 Classic WM กับ EWM บน S/4HANA
 - เอกสาร S/4HANA เรียก WM เดิมว่า **Stock Room Management** อธิบายว่าเป็น WMS ฉบับย่อ มีไว้ให้ลูกค้าที่ยังไม่พร้อมย้ายไป EWM ใช้การตั้งค่าเดิมต่อได้ และยังทำงานด้วย transfer order [@help-0577b653]
@@ -443,7 +446,7 @@ dialog:
         - [{cb: true, l: Post to Insp. Stock, n: 4}, {cb: true, l: Insp. with Task List, n: 5}]
         - [{cb: false, l: Insp. with Mat. Spec.}, {cb: true, l: Automatic Assignment}]
         - [{cb: true, l: Inspect Charcs}, {cb: false, l: 100% Inspection}]
-        - [{l: Smpl. Procedure, v: "", w: 9, f4: true}, {l: Inspection %, v: "10", w: 4, n: 6}]
+        - [{l: Smpl. Procedure, v: "", w: 9, f4: true}, {l: Inspection %, v: "", w: 4, n: 6}]
         - [{cb: false, l: Skips Allowed}, {cb: false, l: Automatic UD, n: 7}]
         - [{l: Avg. Insp. Duration, v: "1", w: 4, d: days}, {l: Allowed Scrap Share, v: "", w: 6}]
   buttons: [{t: Continue, ok: true}, Insp. type, {t: Cancel, cancel: true}]
@@ -453,14 +456,16 @@ notes:
   - "ไม่ติ๊ก Active เท่ากับไม่มี setup `QMAT-AKTIV`"
   - "ของเข้า quality inspection รอผล ไม่ติ๊กคือตรวจแต่ของใช้ได้ทันที"
   - "ใช้ inspection plan ที่สร้างใน `QP01`"
-  - "สุ่ม 10% ของจำนวนรับ ใช้ช่องนี้หรือ sampling procedure อย่างใดอย่างหนึ่ง"
-  - "ระบบตัดสินผลให้เองเมื่อทุกอย่างผ่าน ตั้งเฉพาะของที่ไว้ใจได้แล้ว"
+  - "สองช่องนี้ใช้เฉพาะเมื่อตรวจโดยไม่มี inspection plan ถ้ามี plan ขนาดตัวอย่างมาจาก plan"
+  - "ให้ระบบตัดสินแทนคนเมื่อครบเงื่อนไข ต้องตั้ง job ที่ `QA17` หรือรัน `QA10` ด้วย"
 ```
+
+Inspection plan หนึ่งใบกำหนดทั้งรายการที่ต้องตรวจและจำนวนที่ต้องสุ่มผ่าน sampling procedure ถ้าเลือก Insp. with Task List แต่ไม่มี plan ของวัสดุนี้ lot จะเกิดโดยรอให้คนผูก plan เอง ให้ QA สร้าง plan ก่อนเปิด setup ส่วนช่อง Smpl. Procedure กับ Inspection % ในจอนี้ใช้กับการตรวจที่ไม่มี plan [@help-fa55b853]
 
 การแก้ setup มีผลกับ inspection lot ที่เกิดใหม่เท่านั้น lot ที่เปิดแล้วเดินตามค่าเดิม [@help-fa55b853] ถ้าต้องเปิดให้วัสดุหลายร้อยตัวพร้อมกัน ใช้ `QA08` เลือกตาม plant หรือ material type แล้วเปิดหรือปิดเป็นชุดได้
 
 ::: warn เปิดหรือปิด QM ทั้งที่ยังมีของค้างใน quality inspection
-ระบบไม่ให้เปิด type ที่คุมสต็อกตัวแรก หรือปิดตัวสุดท้าย ถ้ายังมีของในช่อง quality inspection [@help-e722bd53] ข้อความคือ `QA 142` "To activate QM, the inspection stock for the material must be empty" และ `QA 148` "To deactivate QM, the inspection stock for the material must be empty" [@ds-qa] ทางออกคือเคลียร์ของออกจาก quality inspection ให้หมดก่อน แล้วค่อยเปิด โปรแกรมเปลี่ยนเป็นชุดมีตัวเลือก Activate despite insp. stock [@help-e722bd53] ใช้เมื่อรู้แน่ว่าจะตามเก็บของก้อนเก่าอย่างไร เพราะก้อนนั้นไม่มี inspection lot รองรับ
+ระบบไม่ให้เปิด type ที่คุมสต็อกตัวแรก หรือปิดตัวสุดท้าย ถ้ายังมีของในช่อง quality inspection [@help-e722bd53] ข้อความคือ `QA 142` "To activate QM, the inspection stock for the material must be empty" และ `QA 148` "To deactivate QM, the inspection stock for the material must be empty" [@ds-qa] ทางออกคือเคลียร์ของออกจาก quality inspection ให้หมดก่อน แล้วค่อยเปิด ถ้าเคลียร์ไม่ได้ โปรแกรมเปลี่ยนเป็นชุดมีตัวเลือก Activate despite insp. stock ระบบจะสร้าง inspection lot ให้ของที่ค้างอยู่ด้วย โดยใช้ inspection type ที่ตั้งไว้ใน customizing [@help-e722bd53] QA ต้องพร้อมตัดสิน lot เหล่านั้นทันที
 :::
 
 ### QM Control Key กับใบรับรอง

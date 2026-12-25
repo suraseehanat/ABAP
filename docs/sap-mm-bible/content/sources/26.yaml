@@ -10,3 +10,7 @@ ds-vl: {title: "ABAP Repository: message class VL", url: "https://www.sapdatashe
 ds-61: {title: "ABAP Repository: message class 61 (Error Messages for MRP)", url: "https://www.sapdatasheet.org/abap/msag/61.html", via: sapdatasheet.org}
 ds-t030: {title: "ABAP Dictionary: T030 (Standard Accounts Table)", url: "https://www.sapdatasheet.org/abap/tabl/t030.html", via: sapdatasheet.org}
 help-9b97b653: {title: "SAP Help, Material Requirements Planning: Checking the Planning File", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/9b97b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-3362168395: {title: "SAP Support Content: Value of Stock (BSX) in Goods Receipt for Purchase Orders with negative stocks (message M7 021 in OMCQ)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362168395.html", via: sap-docs MCP}
+help-3363506423: {title: "SAP Support Content: Material Master transactions", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506423.html", via: sap-docs MCP}
+help-3362167843: {title: "SAP Support Content: Error ME062 Account assignment mandatory for material in ME21N", url: "https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362167843.html", via: sap-docs MCP}
+help-3362168215: {title: "SAP Support Content: The period concept - Clearing the stock", url: "https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362168215.html", via: sap-docs MCP}

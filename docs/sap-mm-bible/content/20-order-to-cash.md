@@ -2,7 +2,7 @@
 
 ลูกค้า 200001 Bangkok Office Mart สั่ง FG-CABINET-001 จำนวน 10 PC บทนี้เดินตามใบสั่งขายใบเดียวตั้งแต่ตั้งราคาจนรับเงิน แล้วชี้ว่าแต่ละขั้นหยิบฟิลด์ไหนจาก material master ไปใช้ คนที่ดูแล master data จะได้เห็นว่าช่องที่กรอกผิดในบทที่ 9 ไปหยุดงานใครและหยุดตรงไหน
 
-เลขบัญชี ราคา และเลขเอกสารในบทนี้เป็นตัวอย่างทั้งหมด บัญชีที่เพิ่มจากบทอื่นคือลูกหนี้ 1120100, รายได้ 4100100 และภาษีขาย 2140100
+เลขบัญชี ราคา และเลขเอกสารในบทนี้เป็นตัวอย่างทั้งหมด ใบสั่งขาย 12358 เป็นการขายจากสต็อกที่มีอยู่ คนละใบกับใบสั่งขาย 12345 จำนวน 100 PC ที่ใช้เล่าเรื่องในบทอื่น เลข delivery และ invoice จึงเป็นคนละชุด บัญชีที่เพิ่มจากบทอื่นคือลูกหนี้ 1120100, รายได้ 4100100 และภาษีขาย 2140100
 
 ## เส้นทางทั้งสาย
 
@@ -10,10 +10,10 @@
 caption: หนึ่งออเดอร์ลงบัญชีสามจุด คือตอนส่งของ ตอนออก invoice และตอนรับเงิน
 nodes:
   - {id: price, at: [0, 0], t: "VK11 ราคาขาย", s: "PR00 1,450.00 / PC", k: sd}
-  - {id: so, at: [1, 0], t: "VA01 Sales order", s: "12345 จำนวน 10 PC", k: sd}
-  - {id: dn, at: [2, 0], t: "VL01N Delivery", s: "80004567 หยิบของ", k: sd}
+  - {id: so, at: [1, 0], t: "VA01 Sales order", s: "12358 จำนวน 10 PC", k: sd}
+  - {id: dn, at: [2, 0], t: "VL01N Delivery", s: "80004583 หยิบของ", k: sd}
   - {id: gi, at: [3, 0], t: "Post Goods Issue", s: "601 ต้นทุน 10,000", k: fi}
-  - {id: inv, at: [3, 1], t: "VF01 Invoice", s: "90003456 รวม 15,515", k: sd}
+  - {id: inv, at: [3, 1], t: "VF01 Invoice", s: "90003471 รวม 15,515", k: sd}
   - {id: ar, at: [2, 1], t: "Accounting document", s: "Dr ลูกหนี้ 15,515", k: fi}
   - {id: pay, at: [1, 1], t: "F-28 รับชำระ", s: "ล้างลูกหนี้", k: fi}
 edges:
@@ -35,7 +35,7 @@ edges:
 
 ## ตั้งราคาที่ VK11
 
-ระบบหาราคาเองได้เมื่อมี condition record ของแต่ละ condition type ที่ต้องใช้อยู่แล้ว [@help-d18dc953] ราคาขายต่อหน่วยในระบบมาตรฐานคือ `PR00` บางระบบใช้ชื่ออื่น ให้ดูจาก pricing procedure ของใบขายจริง ใส่ condition type แล้วเลือก key combination แบบ Material with release status ข้อมูลจะลงตาราง `A304` ซึ่งมี key เป็น Sales Org, Distribution Channel และวัสดุ [@ds-a304]
+ระบบหาราคาเองได้เมื่อมี condition record ของแต่ละ condition type ที่ต้องใช้อยู่แล้ว [@help-d18dc953] ราคาขายต่อหน่วยในระบบมาตรฐานเดิมคือ `PR00` ส่วนเอกสาร S/4HANA รุ่นใหม่ใช้ PPR0 [@help-bbf7b6ce] ให้ดูจาก pricing procedure ของใบขายจริง ใส่ condition type แล้วเลือก key combination แบบ Material with release status ข้อมูลจะลงตาราง `A304` ซึ่งมี key เป็น Sales Org, Distribution Channel และวัสดุ [@ds-a304]
 
 ```sapgui
 caption: บันทึกราคาขาย 1,450.00 บาทต่อ PC ให้ช่องทาง 10
@@ -139,7 +139,7 @@ edges:
   - [c1, c2]
   - [c2, c3, OVL2]
   - [d1, d2]
-  - [d2, d3]
+  - [d2, d3, 0VRF]
   - [e1, e2]
   - [e2, e3, VKOA]
   - [a3, b2, TAN, {dash: true, o: b, i: t}]
@@ -147,7 +147,7 @@ edges:
 
 **Item category** หาจากสี่กุญแจ คือ sales document type, item category group, item usage และ item category ของบรรทัดแม่ [@help-dc89c953] เก็บที่ตาราง `T184` [@ds-t184] บรรทัดปกติ usage กับบรรทัดแม่ว่างไว้ OR + NORM จึงได้ TAN ถ้าเป็น free goods ที่ห้อยอยู่ใต้ TAN จะได้ TANN และราคาเป็นศูนย์ [@help-c864b653] ถ้าคู่นี้ไม่มีในตาราง จะเจอ `V1 320` พร้อมค่ากุญแจทั้งสี่ในวงเล็บ อ่านสี่ค่านั้นแล้วเปิด `VOV4` เทียบได้เลย [@ds-v1]
 
-**Schedule line category** หาจาก item category กับ MRP type ของวัสดุ [@help-cb64b653] เก็บที่ `TVEPZ` [@ds-tvepz] ดูที่ `VOV5` TAN กับ PD ได้ CP ซึ่งส่งความต้องการเข้า MRP และตรวจสต็อก ส่วน CN ไม่ทำทั้งสองอย่าง [@help-cb64b653] ตัวนี้ยังถือ movement type `601` ที่จะใช้ตอนตัดสต็อกด้วย (`TVEP-BWART`) ฝ่ายวางแผนเปลี่ยน MRP type จาก PD เป็น ND ครั้งเดียว ใบขายใหม่จึงอาจเลิกส่งความต้องการเข้า MRP ได้
+**Schedule line category** หาจาก item category กับ MRP type ของวัสดุ [@help-cb64b653] เก็บที่ `TVEPZ` [@ds-tvepz] ดูที่ `VOV5` TAN กับ PD ได้ CP ซึ่งส่งความต้องการเข้า MRP และตรวจสต็อก ส่วน CN ไม่ทำทั้งสองอย่าง [@help-cb64b653] ตัวนี้ยังถือ movement type `601` ที่จะใช้ตอนตัดสต็อกด้วย (`TVEP-BWART`) ฝ่ายวางแผนเปลี่ยน MRP type จาก PD เป็น ND ครั้งเดียว ใบขายใหม่ก็ได้หมวดอื่นตามคู่ TAN กับ ND ใน `VOV5` ถ้าหมวดนั้นไม่ส่งความต้องการ MRP จะไม่เห็นใบขายใหม่อีก
 
 ::: note T184L ไม่ใช่ตารางของ schedule line
 ชื่อคล้ายกันจนจำสลับกันบ่อย `T184L` ใช้หา item category ของ **delivery** จาก delivery type, item category group, usage และบรรทัดแม่ [@help-df89c953; @ds-t184l] ตั้งที่ `0184` ใช้มากกับบรรทัดบรรจุภัณฑ์ที่เพิ่มเข้ามาตอนทำ delivery
@@ -159,13 +159,13 @@ edges:
 
 จอ Availability check จะขึ้นเมื่อยืนยันตามวันที่ขอไม่ได้ครบ ระบบนับสต็อกและรายการรับจ่ายตามขอบเขตที่ตั้งไว้สำหรับ checking group ของวัสดุ (`MARC-MTVFP`) กับ checking rule ของใบขาย [@help-3c7bbb53] ถ้า requirements class ปิดการตรวจไว้ schedule line category เปิดเองไม่ได้ [@help-3c7bbb53]
 
-สมมติ FG01 เหลือ 15 PC และมีใบขายเดิมยืนยันไปแล้ว 10 PC
+ใบขาย 12358 มีของพอจึงยืนยันครบโดยไม่ขึ้นจอนี้ ลองสมมติอีกแบบว่าของไม่พอ FG01 เหลือ 15 PC และมีใบขายเดิมยืนยันไปแล้ว 10 PC (ตารางไม่แสดงใบสั่งขาย 12345 กับใบสั่งผลิตของใบนั้น)
 
 | วันที่ | รายการใน `MD04` | จำนวน | เหลือสัญญาได้ (ATP) |
 |---|---|---|---|
 | 14.12.2026 | Stock | 15 | 5 |
 | 18.12.2026 | ใบขายเดิม | -10 | |
-| 23.12.2026 | Production order 1000789 | +10 | 15 |
+| 23.12.2026 | Production order 1000794 | +10 | 15 |
 
 ใบขายใหม่ขอ 10 PC วันที่ 21.12.2026 ระบบเสนอสามทาง ส่ง 5 PC ตามวันที่ขอแล้วจบ, รอส่งครบ 10 PC หลังรับของจากการผลิตวันที่ 23.12, หรือแบ่งส่งสองรอบ รอบละ 5 PC ผลที่เลือกเก็บเป็นบรรทัดใน `VBEP` ฟิลด์ `VBEP-BMENG` คือจำนวนที่ยืนยัน
 
@@ -210,7 +210,7 @@ notes:
   - "ต้นทุนจาก `MBEW` เป็นค่าสถิติ ไม่เรียกเก็บจากลูกค้า คนทั่วไปอาจไม่มีสิทธิ์เห็น"
 ```
 
-ราคาขาดหรือช่องบังคับขาด ใบขายยังบันทึกได้แต่ค้างใน incompletion log เอกสารที่ค้างอาจทำ delivery ไม่ได้ `VL 096` หรือออก invoice ไม่ได้ `VF 069` ขึ้นกับกลุ่มสถานะที่ตั้งไว้ ใช้ `V.02` ไล่ดูทุกเช้า บันทึกสำเร็จจะเห็นข้อความรูปแบบ `V1 311` คือ "Standard Order 12345 has been saved" [@ds-v1]
+ราคาขาดหรือช่องบังคับขาด ใบขายยังบันทึกได้แต่ค้างใน incompletion log เอกสารที่ค้างอาจทำ delivery ไม่ได้ `VL 096` หรือออก invoice ไม่ได้ `VF 069` ขึ้นกับกลุ่มสถานะที่ตั้งไว้ ใช้ `V.02` ไล่ดูทุกเช้า บันทึกสำเร็จจะเห็นข้อความรูปแบบ `V1 311` คือ "Standard Order 12358 has been saved" [@ds-v1]
 
 ## VL01N และ VL02N: หยิบของและตัดสต็อก
 
@@ -219,14 +219,14 @@ notes:
 ```sapgui
 caption: "แท็บ Picking ต้องหยิบครบก่อนกด Post Goods Issue"
 tcode: VL02N
-title: "Outbound Delivery 80004567 Change: Overview"
+title: "Outbound Delivery 80004583 Change: Overview"
 menu: [Outbound Delivery, Edit, Goto, Extras, Environment, Subsequent functions, System, Help]
 apptb: [{t: Post Goods Issue, n: 5}]
 tabs: [Item Overview, Picking, Loading, Transport, Status Overview, Goods Movement Data]
 active: 1
 body:
   - rows:
-      - [{l: Outbound deliv., v: "80004567", w: 11, ro: true}, {l: Document Date, v: "18.12.2026", w: 11}]
+      - [{l: Outbound deliv., v: "80004583", w: 11, ro: true}, {l: Document Date, v: "18.12.2026", w: 11}]
       - [{l: Ship-to party, v: "200001", w: 11, ro: true, d: Bangkok Office Mart}]
       - [{l: Pick Date/Time, v: "18.12.2026", w: 11}, {l: OvrllPickStatus, v: C, w: 3, ro: true, d: Fully picked, n: 1}]
       - [{l: Warehouse No., v: "", w: 5, ro: true}, {l: OvrllWM status, v: "", w: 3, ro: true, d: No WM trnsf ord reqd}]
@@ -263,7 +263,7 @@ notes:
 
 มูลค่ามาจากราคาต้นทุนใน Accounting 1 คือ 10 PC คูณ 1,000.00 ไม่เกี่ยวกับราคาขาย บัญชีฝั่งต้นทุนใช้ general modification `VAX` เมื่อบรรทัดใบขายไม่ได้เป็นตัวรับต้นทุน และใช้ `VAY` เมื่อบรรทัดรับต้นทุนและรายได้เอง เช่น make-to-order บางแบบ [@help-e5cbd853; @help-1e20ba53] ทั้งสองตัวตั้งที่ `OBYC` (บทที่ 18)
 
-ตัดสต็อกผิดให้ยกเลิกด้วย `VL09` ระบบกลับรายการแล้วคืนสถานะ delivery ให้แก้ต่อได้ อย่าใช้ `MBST` กับเอกสารที่มาจาก delivery เพราะสถานะฝั่งขายจะไม่ตามกัน
+ตัดสต็อกผิดให้ยกเลิกด้วย `VL09` [@help-9c0e2579] ระบบกลับรายการแล้วคืนสถานะ delivery ให้แก้ต่อได้ อย่ากลับรายการจากเอกสารวัสดุโดยตรง (`MIGO` หรือ `MBST` ใน ECC) เพราะสถานะฝั่งขายจะไม่ตามกัน
 
 ::: s4 แยกต้นทุนขายตามองค์ประกอบ
 ต้นทุนขายลงบัญชีเดียวตาม account determination เป็นค่าเริ่มต้น S/4HANA แตกยอดนี้เป็นหลายบัญชีตาม cost component เช่น วัตถุดิบ ค่าแรง ได้ ด้วย cost splitting profile ที่ผูกกับ company code [@help-2dd0c754] ตู้ใบนี้จึงเห็นได้ว่า 1,000 บาทเป็นเหล็กเท่าไร
@@ -289,13 +289,13 @@ body:
       - table:
           cols: [{h: Document, w: 12}, {h: Item, w: 7}, {h: SD document categ., w: 18}, {h: Processing status, w: 20}, {h: Bill. Docum., w: 12}]
           rows:
-            - [{v: "80004567", n: 3}, "", "", "", ""]
+            - [{v: "80004583", n: 3}, "", "", "", ""]
             - ["", "", "", "", ""]
 status: {k: S, t: ""}
 notes:
   - "เว้นว่าง ระบบใช้ billing type จาก customizing ของใบขาย OR คือ F2 (`TVAK-FKARV`)"
   - "`VBRK-FKDAT` วันที่ลงบัญชีและวันเริ่มนับเครดิต งวดต้องเปิดอยู่"
-  - "ใส่เลข delivery ไม่ใช่เลขใบขาย ถ้าใส่ 12345 มักเจอว่าไม่เกี่ยวกับการวางบิล เช่น `VF 016`"
+  - "ใส่เลข delivery ไม่ใช่เลขใบขาย ถ้าใส่ 12358 มักเจอว่าไม่เกี่ยวกับการวางบิล เช่น `VF 016`"
 ```
 
 Billing type ที่ใช้บ่อยคือ F2 จาก delivery, F1 จากใบขาย, F5 และ F8 เป็น pro forma, G2 ลดหนี้, L2 เพิ่มหนี้, RE ลดหนี้จากการคืนของ และ S1 ยกเลิก invoice [@help-d96fb653] พอบันทึก ระบบส่งข้อมูลเข้า FI ทันที เว้นแต่ตั้ง posting block ไว้ [@help-7269b753]
@@ -310,7 +310,7 @@ Billing type ที่ใช้บ่อยคือ F2 จาก delivery, F1 �
 
 ### หาบัญชีรายได้: VKOA
 
-การหาบัญชีใช้ chart of accounts, Sales Org, กลุ่มบัญชีของลูกค้า (`KNVV-KTGRD`), กลุ่มบัญชีของวัสดุ (`MVKE-KTGRM`) และ account key จาก pricing procedure [@help-a270b653] ระบบไล่จากตารางที่เจาะจงที่สุดไปหากว้างที่สุด เจอแล้วหยุด ลำดับมาตรฐานเป็นดังนี้
+การหาบัญชีใช้ chart of accounts, Sales Org, กลุ่มบัญชีของลูกค้า (`KNVV-KTGRD`), กลุ่มบัญชีของวัสดุ (`MVKE-KTGRM`) และ account key จาก pricing procedure [@help-a270b653] ระบบไล่จากตารางที่เจาะจงที่สุดไปหากว้างที่สุด เจอแล้วหยุด ลำดับมาตรฐานเป็นดังนี้ [@help-68d8c353]
 
 | ตาราง | กุญแจ (นอกจาก chart of accounts และ Sales Org) |
 |---|---|
@@ -346,14 +346,14 @@ notes:
 
 ### ส่งต่อให้บัญชีลูกหนี้
 
-SD จบตรงนี้ ลูกค้าโอน 15,515.00 บาท ฝ่ายการเงินลง `F-28` เลือก invoice 90003456 แล้วล้างลูกหนี้ ดูยอดค้างที่ `FBL5N` เงื่อนไขชำระเงินกับ Cash discount ที่ติ๊กไว้ใน Sales: sales org. 1 มีผลตรงนี้ เพราะเป็นตัวกำหนดว่าส่วนลดจ่ายเร็วคิดจากยอดใด
+SD จบตรงนี้ ลูกค้าโอน 15,515.00 บาท ฝ่ายการเงินลง `F-28` เลือก invoice 90003471 แล้วล้างลูกหนี้ ดูยอดค้างที่ `FBL5N` เงื่อนไขชำระเงินกับ Cash discount ที่ติ๊กไว้ใน Sales: sales org. 1 มีผลตรงนี้ เพราะเป็นตัวกำหนดว่าส่วนลดจ่ายเร็วคิดจากยอดใด
 
 ## อ่านทั้งสายจาก document flow
 
 เปิดจากเอกสารใบไหนก็ได้ในสาย (`VA03`, `VL03N`, `VF03`) แล้วกดปุ่ม Document flow เป็นจอแรกที่ควรเปิดเมื่อมีคนถามว่าออเดอร์นี้ถึงไหนแล้ว
 
 ```sapgui
-caption: ใบขาย 12345 เดินจบ เหลือรอลูกค้าจ่ายเงิน
+caption: ใบขาย 12358 เดินจบ เหลือรอลูกค้าจ่ายเงิน
 tcode: ""
 title: Document Flow
 menu: [Document flow, Edit, Goto, Environment, System, Help]
@@ -365,11 +365,11 @@ body:
   - table:
       cols: [{h: Document, w: 44}, {h: On, w: 12}, {h: Status, w: 16}]
       rows:
-        - ["Standard Order 12345 / 10", "14.12.2026", Completed]
-        - ["    Outbound Delivery 80004567 / 10", "18.12.2026", {v: Completed, n: 1}]
-        - ["        GD goods issue:delvy 4900012345 / 1", "18.12.2026", {v: complete, n: 2}]
-        - ["        Invoice 90003456 / 10", "18.12.2026", Completed]
-        - ["            Accounting document 90003456", "18.12.2026", {v: Not cleared, n: 3}]
+        - ["Standard Order 12358 / 10", "14.12.2026", Completed]
+        - ["    Outbound Delivery 80004583 / 10", "18.12.2026", {v: Completed, n: 1}]
+        - ["        GD goods issue:delvy 4900000961 / 1", "18.12.2026", {v: complete, n: 2}]
+        - ["        Invoice 90003471 / 10", "18.12.2026", Completed]
+        - ["            Accounting document 90003471", "18.12.2026", {v: Not cleared, n: 3}]
 status: {k: S, t: ""}
 notes:
   - "Completed ของ delivery แปลว่าวางบิลครบแล้ว ถ้ายังเป็น Being processed คือรอ invoice"
@@ -383,12 +383,12 @@ notes:
 caption: เอกสารสามชุดมีโครง header กับ item เหมือนกัน เอกสารถัดไปเก็บเลขของใบก่อนไว้ที่ VGBEL และ VGPOS
 colW: 200
 nodes:
-  - {id: vbak, at: [0, 0], t: VBAK, s: ใบขาย header, fields: ["*VBELN = 12345", "AUART, VKORG", "KUNNR = 200001"]}
-  - {id: likp, at: [1, 0], t: LIKP, s: delivery header, fields: ["*VBELN = 80004567", "VSTEL, ROUTE", "WADAT_IST"]}
-  - {id: vbrk, at: [2, 0], t: VBRK, s: invoice header, fields: ["*VBELN = 90003456", "FKART = F2", "KUNRG, FKDAT"]}
+  - {id: vbak, at: [0, 0], t: VBAK, s: ใบขาย header, fields: ["*VBELN = 12358", "AUART, VKORG", "KUNNR = 200001"]}
+  - {id: likp, at: [1, 0], t: LIKP, s: delivery header, fields: ["*VBELN = 80004583", "VSTEL, ROUTE", "WADAT_IST"]}
+  - {id: vbrk, at: [2, 0], t: VBRK, s: invoice header, fields: ["*VBELN = 90003471", "FKART = F2", "KUNRG, FKDAT"]}
   - {id: vbap, at: [0, 1], t: VBAP, s: ใบขาย item, fields: ["*VBELN + POSNR", "MATNR, WERKS", "PSTYV = TAN"]}
-  - {id: lips, at: [1, 1], t: LIPS, s: delivery item, fields: ["*VBELN + POSNR", "VGBEL = 12345", "LFIMG, LGORT"]}
-  - {id: vbrp, at: [2, 1], t: VBRP, s: invoice item, fields: ["*VBELN + POSNR", "VGBEL = 80004567", "AUBEL = 12345"]}
+  - {id: lips, at: [1, 1], t: LIPS, s: delivery item, fields: ["*VBELN + POSNR", "VGBEL = 12358", "LFIMG, LGORT"]}
+  - {id: vbrp, at: [2, 1], t: VBRP, s: invoice item, fields: ["*VBELN + POSNR", "VGBEL = 80004583", "AUBEL = 12358"]}
   - {id: vbep, at: [0, 2], t: VBEP, s: schedule line, fields: ["*VBELN + POSNR + ETENR", "BMENG, EDATU", "MBDAT, ETTYP"]}
   - {id: vbfa, at: [1, 2], t: VBFA, s: document flow, fields: ["*VBELV ใบก่อน", "VBELN ใบถัดไป", "VBTYP_N, RFMNG"]}
 edges:
@@ -404,14 +404,14 @@ edges:
 ::: dev ไล่จากวัสดุไปถึง invoice
 - เริ่มที่ `VBAP-MATNR` แล้วไป `LIPS-VGBEL` + `LIPS-VGPOS` จากนั้นไป `VBRP-VGBEL` + `VBRP-VGPOS`
 - ถ้าต้องการแค่ใบขายกับ invoice ใช้ `VBRP-AUBEL` + `VBRP-AUPOS` ข้าม delivery ได้
-- `VBFA` ดีเมื่อไม่รู้ว่าถัดไปเป็นเอกสารอะไร ใช้ `VBFA-VBTYP_N` แยก เช่น J delivery, R เอกสารวัสดุ, M invoice, N ยกเลิก
+- `VBFA` ดีเมื่อไม่รู้ว่าถัดไปเป็นเอกสารอะไร ใช้ `VBFA-VBTYP_N` แยก เช่น J delivery, R เอกสารวัสดุ, M invoice, N ยกเลิก invoice [@ds-vbtyp]
 - เงื่อนไขราคาของเอกสารต่อด้วย `VBAK-KNUMV` หรือ `VBRK-KNUMV` ของฝั่งใครฝั่งมัน
 - บรรทัด batch split ใน `LIPS` ใช้เลข item ใหม่ และชี้กลับด้วย `LIPS-UECHA` รวมยอดซ้ำง่าย
 :::
 
 ::: s4 ตาราง SD ที่เปลี่ยนใน S/4HANA
 - สถานะเอกสารที่ ECC เก็บใน `VBUK` (header) กับ `VBUP` (item) ย้ายไปอยู่ในตารางเอกสารเอง เช่น `VBAK`, `VBAP`, `LIKP`, `LIPS` โปรแกรมเดิมที่ join `VBUK` เพื่อดูสถานะต้องแก้
-- เงื่อนไขราคาของเอกสารที่ ECC เก็บใน `KONV` ใช้ตาราง `PRCD_ELEMENTS` แทน ใบสั่งซื้อก็ใช้ตารางเดียวกัน [@help-1d6f6bea] ส่วน condition record จาก `VK11` ยังอยู่ใน `KONH` และ `KONP` [@help-bc563053]
+- เงื่อนไขราคาของใบขายและ invoice ที่ ECC เก็บใน `KONV` ใช้ตาราง `PRCD_ELEMENTS` แทน [@help-b0998b9d] ใบสั่งซื้อก็ใช้ตารางเดียวกัน [@help-1d6f6bea] ส่วน condition record จาก `VK11` ยังอยู่ใน `KONH` และ `KONP` [@help-bc563053]
 - อ่านผ่าน CDS view เช่น `I_SALESDOCUMENT`, `I_DELIVERYDOCUMENT`, `I_BILLINGDOCUMENTBASIC` ทนกว่าการอ่านตารางตรง
 :::
 
@@ -438,13 +438,13 @@ edges:
 
 ### Third-party: vendor ส่งถึงลูกค้า
 
-ใส่ BANS ที่ Item category group วัสดุตัวนั้นจะได้ TAS ทุกครั้ง พอบันทึกใบขาย ระบบสร้าง purchase requisition ให้เอง หนึ่งใบต่อหนึ่ง schedule line [@help-6f66b653] จากนั้นเดินตามบทที่ 16 โดยที่อยู่ส่งใน PO เป็นของลูกค้า ของไม่ผ่านคลังเราจึงไม่มี delivery และไม่มี `601`
+ใส่ BANS ที่ Item category group วัสดุตัวนั้นจะได้ TAS ทุกครั้ง พอบันทึกใบขาย ระบบสร้าง purchase requisition ให้เอง หนึ่งบรรทัด PR ต่อหนึ่ง schedule line [@help-6f66b653] จากนั้นเดินตามบทที่ 16 โดยที่อยู่ส่งใน PO เป็นของลูกค้า ของไม่ผ่านคลังเราจึงไม่มี delivery และไม่มี `601`
 
 TAS ในระบบมาตรฐานวางบิลลูกค้าได้หลังจาก vendor วางบิลมาแล้ว และได้เท่าจำนวนที่ vendor วางบิล [@help-8466b653] ถ้า `VF01` บอก `VF 147` "No open billing quantity has been determined" ให้ถามบัญชีเจ้าหนี้ก่อนว่า `MIRO` ลงหรือยัง สินค้าที่ปกติขายจากสต็อกแต่นาน ๆ ครั้งให้ vendor ส่ง ไม่ต้องแก้ master เปลี่ยน TAN เป็น TAS ที่บรรทัดใบขายได้ [@help-6f66b653]
 
 ### คืนของ
 
-ลูกค้าคืน 2 PC เปิด `VA01` ด้วย order type `RE` อ้างอิง invoice 90003456 ใส่ Order reason แล้วทำ returns delivery ของที่กลับเข้ามาไปอยู่กองไหน ขึ้นกับ movement type ใน schedule line category [@help-1864bd53]
+ลูกค้าคืน 2 PC เปิด `VA01` ด้วย order type `RE` อ้างอิง invoice 90003471 ใส่ Order reason แล้วทำ returns delivery ของที่กลับเข้ามาไปอยู่กองไหน ขึ้นกับ movement type ใน schedule line category [@help-1864bd53]
 
 | Movement | เข้ากอง | ลงบัญชีตอนรับ |
 |---|---|---|
@@ -453,14 +453,14 @@ TAS ในระบบมาตรฐานวางบิลลูกค้า�
 | `655` | Quality inspection | ลงทันที |
 | `657` | Blocked | ลงทันที |
 
-`651` ปลอดภัยที่สุดเพราะของที่ยังไม่ตรวจไม่ไปโผล่เป็นสต็อกพร้อมขาย จากนั้นออกใบลดหนี้ billing type RE ปกติใบคืนถูกบล็อกการวางบิลไว้ ให้หัวหน้าขายปลดก่อนที่ `V.23` หรือในใบคืน ถ้าไม่ปลดจะเจอ `VF 064`
+`651` ปลอดภัยที่สุดเพราะของที่ยังไม่ตรวจไม่ไปโผล่เป็นสต็อกพร้อมขาย จากนั้นออกใบลดหนี้ billing type RE ระบบมาตรฐานตั้ง billing block 08 (check credit memo) ให้ใบคืน RE [@help-ad65b653] ให้หัวหน้าขายปลดก่อนที่ `V.23` หรือในใบคืน ถ้าไม่ปลดจะเจอ `VF 064`
 
 ## ปัญหาที่เจอบ่อย
 
 | ข้อความ | เกิดที่ | สาเหตุที่พบบ่อย | แก้อย่างไร |
 |---|---|---|---|
 | `V1 382` Material … is not defined for sales org. … | `VA01` | ไม่มีแถว `MVKE` ในช่องทางนี้ | `MM01` extend Sales view |
-| `V1 032` Customer … is not defined for sales from … | `VA01` | ลูกค้าไม่มี sales area นี้ | extend customer master |
+| `V1 032` Customer … is not defined for sales from … | `VA01` | ลูกค้าไม่มี sales area นี้ | extend ลูกค้าใน `BP` (ECC ใช้ `VD01`) |
 | `V1 391` Material … does not exist in plant … | `VA01` | plant ที่เสนอไม่มีข้อมูลวัสดุ | extend plant หรือแก้ plant ในบรรทัด |
 | `V1 320` No item category available (Table T184 …) | `VA01` | item category group ไม่เข้าคู่กับ order type | แก้ `MVKE-MTPOS` หรือ `VOV4` |
 | `V1 479` Schedule line categ. … cannot be determined | `VA01` | ไม่มีคู่ item category กับ MRP type | `VOV5` |
@@ -476,7 +476,7 @@ TAS ในระบบมาตรฐานวางบิลลูกค้า�
 | `VF 051` … error in account determination | หลังบันทึก | `MVKE-KTGRM` หรือ `KNVV-KTGRD` ว่าง | `VF02` เติมแล้วปล่อยเข้าบัญชี |
 | `VF 305` … Item … has already been completely billed | `VF01` | วางบิลไปแล้ว | ดู document flow |
 
-ข้อความใน V1, VL และ VF มาจาก repository ของ SAP [@ds-v1; @ds-vl; @ds-vf] ถ้าใบขายสร้าง delivery ไม่ได้โดยไม่มีข้อความชัดเจน ให้ดู log ใน `VL01N` ก่อน แล้วเช็ก credit block ที่ `VKM3` และ Delivery block ในหัวใบขาย
+ข้อความใน V1, VL และ VF มาจาก repository ของ SAP [@ds-v1; @ds-vl; @ds-vf] ถ้าใบขายสร้าง delivery ไม่ได้โดยไม่มีข้อความชัดเจน ให้ดู log ใน `VL01N` ก่อน แล้วเช็ก Delivery block ในหัวใบขายกับการบล็อกเครดิต ECC ดูใบขายที่ติดเครดิตด้วย `VKM3` ส่วน S/4HANA ไม่มี `VKM3` แล้ว ให้ใช้ Documented Credit Decisions (`UKM_MY_DCDS`) หรือ `VKM1` แทน [@help-ab7f7d00]
 
 ::: check ทดสอบวัสดุใหม่หนึ่งรอบก่อนเปิดขายจริง
 - `VA01` ได้ item category, plant, shipping point และ route ครบโดยไม่พิมพ์เอง

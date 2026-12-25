@@ -57,13 +57,13 @@ body:
       - [{l: Material Status, v: "03", w: 4, ro: true}, {v: Phase-out, w: 24, n: 1}]
   - group: Plant-Specific Material Status
     rows:
-      - [{l: Purchasing msg., v: A, w: 3, f4: true, n: 2}, {l: Inventory mgmt msg, v: "", w: 3, f4: true, n: 3}]
-      - [{l: BOM header msg., v: A, w: 3, f4: true}, {l: BOM item msg., v: B, w: 3, f4: true, n: 4}]
-      - [{l: Routing/master recipe, v: A, w: 3, f4: true}, {l: Ind. requirements msg, v: B, w: 3, f4: true}]
-      - [{l: MRP message, v: "", w: 3, f4: true, n: 5}, {l: Long-term planning, v: "", w: 3, f4: true}]
-      - [{l: Prod. order header, v: A, w: 3, f4: true}, {l: PO item/network msg., v: "", w: 3, f4: true}]
-      - [{l: Plant maintenance, v: "", w: 3, f4: true}, {l: QM inspection proc., v: "", w: 3, f4: true}]
-      - [{l: WM transfer reqmt, v: "", w: 3, f4: true}, {l: WM transfer order, v: "", w: 3, f4: true}]
+      - [{l: Purchasing msg., v: A, w: 3, f4: true, n: 2}, {l: Inventory mgmt msg., v: "", w: 3, f4: true, n: 3}]
+      - [{l: BOM header msg., v: A, w: 3, f4: true}, {l: BOM item message, v: B, w: 3, f4: true, n: 4}]
+      - [{l: Routing/master recipe, v: A, w: 3, f4: true}, {l: Ind. reqmt msg., v: B, w: 3, f4: true}]
+      - [{l: MRP message, v: "", w: 3, f4: true, n: 5}, {l: LT planning message, v: "", w: 3, f4: true}]
+      - [{l: POrder header msg., v: A, w: 3, f4: true, n: 6}, {l: PO/network item msg., v: "", w: 3, f4: true}]
+      - [{l: Plant maint. message, v: "", w: 3, f4: true}, {l: QM inspection msg., v: "", w: 3, f4: true}]
+      - [{l: Transfer reqmt msg., v: "", w: 3, f4: true}, {l: Transfer order message, v: "", w: 3, f4: true}]
 status: {k: S, t: ""}
 notes:
   - "ชื่อที่ผู้ใช้เห็นตอนกด F4 แยกตามภาษา เก็บที่ `T141T-MTSTB`"
@@ -71,6 +71,7 @@ notes:
   - "`T141-DBEST` เว้นว่าง เพราะต้องเบิกสต็อกเก่าออกให้หมด"
   - "`T141-DSTLP` B = ห้ามใส่ใน BOM ใหม่"
   - "`T141-DDISP` ถ้าใส่ B MRP จะข้ามวัสดุนี้ทั้งตัว ความต้องการที่เหลือจะไม่มีใครเห็น"
+  - "PO ในสองช่องนี้คือ production order เรื่องใบสั่งซื้ออยู่ที่ช่อง Purchasing msg."
 ```
 
 ฝั่งขายใช้อีกตารางหนึ่งคือ `TVMS` ช่องแยกตามเอกสารขาย เช่น ใบสั่งขาย `TVMS-SPVBC`, delivery `TVMS-SPVBJ`, ใบเสนอราคา `TVMS-SPVBB`, คืนสินค้า `TVMS-SPVBH` [@ds-tvms] รหัสของสองตารางนี้ไม่เกี่ยวกัน 03 ฝั่งจัดซื้อกับ 03 ฝั่งขายคนละความหมายได้ บริษัทที่รอบคอบจะตั้งให้ตรงกันเพื่อไม่ให้คนสับสน
@@ -83,12 +84,12 @@ notes:
 |---|---|---|---|---|---|---|---|
 | 01 | เปิดใหม่ ยังไม่พร้อม | B | B | A | B | B | B |
 | (ว่าง) | ใช้งานปกติ | | | | | | |
-| 03 | กำลังเลิกใช้ | A | | B | | | A |
+| 03 | กำลังเลิกใช้ | A | | B | A | | A |
 | 04 | หยุดซื้อหยุดผลิต เบิกหรือขายให้หมด | B | B | B | B | | A |
 | 05 | เลิกใช้ถาวร | B | B | B | B | B | B |
 | 09 | พักชั่วคราวเพื่อแก้ข้อมูล | A | A | A | A | B | B |
 
-ข้อความที่ผู้ใช้จะเห็นเมื่อชน status: จัดซื้อ `ME 054`, `06 774` · คลัง `M7 092` · MRP `61 130` · BOM 29 119 · ขาย V1 028 และ VL 095 (บทที่ 26 มีครบทุกตัว)
+ข้อความที่ผู้ใช้จะเห็นเมื่อชน status: จัดซื้อ `ME 054` หรือ `ME 053` · คลัง `M7 092` · MRP `61 130` · BOM 29 119 · ขาย V1 028 และ VL 095 (บทที่ 26 มีครบทุกตัว)
 
 ::: warn สถานะ 05 ที่ห้ามคลังด้วย ใส่ตอนสต็อกยังเหลือไม่ได้
 ใส่แล้วของที่เหลือจะเบิกไม่ได้ โอนไม่ได้ ตัดทิ้งก็ไม่ได้ ต้องกลับมาถอด status ก่อน ตรวจ `MMBE` ให้เป็นศูนย์ทุก plant รวม stock in transit และของที่อยู่กับ subcontractor แล้วค่อยใส่
@@ -123,8 +124,8 @@ notes:
 สิ่งที่ MRP ทำหลังวันที่มีผล [@help-2284c653]
 
 - ไม่สร้าง proposal ใหม่ให้ตัวเก่า เมื่อสต็อกหมดจะโอน dependent requirement ส่วนที่เหลือไปให้ตัวใหม่
-- โอนเฉพาะ dependent requirement และ dependent reservation ส่วน sales order, independent requirement, manual reservation ไม่ถูกโอน จะขึ้น exception "Uncovered requirement after effective-out date" ต้องไล่จัดการเอง
-- ไม่แตะ safety stock ถ้าต้องการใช้ให้หมดจริง ให้ตั้ง Safety Stock เป็น 0 ในวันที่มีผล
+- โอนเฉพาะ dependent requirement และ dependent reservation ส่วน sales order, independent requirement, manual reservation และความต้องการของ subcontracting ไม่ถูกโอน จะขึ้น exception "Uncovered requirement after effective-out date" ต้องไล่จัดการเอง
+- ไม่แตะ safety stock และถ้าสต็อกต่ำกว่า safety stock ระบบยังเสนอซื้อตัวเก่าอีก ถ้าต้องการใช้ให้หมดจริง ให้ตั้ง Safety Stock เป็น 0 ในวันที่มีผล
 - PO หรือ order ที่ firm แล้วและเข้าหลังวันที่มีผล ระบบขึ้น exception ให้ยกเลิก แต่ไม่ยกเลิกให้
 - ถ้าแทนกันเป็นกลุ่ม ต้องใส่ discontinuation group และ follow-up group ใน BOM ด้วย
 
@@ -196,14 +197,20 @@ body:
       - [{btn: Write, n: 2}, {btn: Delete}, {btn: Read}, {btn: Management}]
 status: {k: S, t: ""}
 notes:
-  - "วัสดุต้องมี deletion flag ในระดับที่จะลบ"
+  - "วัสดุต้องมี deletion flag ในระดับที่จะลบ ใน variant มีตัวเลือกให้ข้ามเงื่อนไขนี้ได้ อย่าใช้ เพราะอาจลบผิดตัว"
   - "สร้าง variant ให้รัน test mode ก่อนเสมอ อ่าน log ว่าตัวไหนติดอะไร"
   - "Network graphic บอกว่าต้อง archive object ไหนก่อน"
 ```
 
 สิ่งที่ขวางแทบทุกครั้งคือเอกสารที่ยังอ้างวัสดุนี้ ต้อง archive ของเหล่านั้นก่อน เช่น PO ใช้ MM_EKKO, info record ใช้ MM_EINA, PR ใช้ MM_EBAN, material document ใช้ MM_MATBEL [@help-0229bf53; @help-ac80c153] ส่วน BOM, routing, ใบสั่งผลิต และใบขายเป็น object ของแผนกอื่น log จะบอกสาเหตุ เช่น ยังมี PO อยู่ ดังนั้นการลบวัสดุหนึ่งตัวจริง ๆ เป็นโครงการระดับทั้งบริษัท ในทางปฏิบัติหลายแห่งหยุดที่ status 05 กับ deletion flag แล้วทำ archive ปีละครั้ง
 
+รัน Write แล้วให้รัน Delete ต่อกันเลย ระบบตรวจเงื่อนไขซ้ำทั้งสองรอบ ถ้าทิ้งช่วงนานแล้วมีคนใช้วัสดุในระหว่างนั้น รอบ Delete จะไม่ผ่าน [@help-3363506174]
+
 ใน variant มีตัวเลือก Remove Deletion Flag ใช้ถอด flag ออกจากตัวที่ลบไม่ได้ [@help-c9d5a353] ให้คิดก่อนติ๊ก เพราะตัวที่ยังลบไม่ได้จะหลุดออกจากคิวรอบหน้า
+
+::: s4 ลบเฉพาะบาง plant ใน S/4HANA
+คู่มือ S/4HANA กำหนดว่าถ้าจะลบแค่บางระดับ เช่น plant เดียว ต้องมี retention rule ของ ILM object MM_MATNR ก่อน โดยอ้างวันที่แก้ไขล่าสุด และตั้งระยะเก็บเป็น 0 วัน [@help-c9d5a353] ให้ Basis ตั้งใน `IRMPOL`
+:::
 
 ## งวดของ MM ทำไมมีผลกับทุกคน
 
@@ -245,7 +252,7 @@ body:
       - [{cb: false, l: Allow negative values in previous period}]
 status: {k: S, t: ""}
 notes:
-  - "ใส่เป็นช่วงได้ แต่ทุกบริษัทในช่วงต้องอยู่งวดเดียวกัน"
+  - "ใส่เป็นช่วงได้ แต่บริษัทไหนไม่ได้อยู่งวดก่อนหน้างวดที่ใส่ บริษัทนั้นจะเลื่อนไม่ผ่าน"
   - "ใส่ Date เช่น 01.01.2027 หรือ Period กับ Fiscal Year อย่างใดอย่างหนึ่ง ใส่ผิดได้ `MM 007` ถ้างวดนั้นผ่านไปแล้วได้คำเตือน `MM 008`"
   - "ใช้ตัวเลือกแรกเสมอ ระบบตรวจก่อนแล้วค่อยเลื่อน"
   - "ไม่ติ๊ก ถ้าไม่ได้ตกลงกับบัญชี เพราะมันยอมให้งวดก่อนติดลบ"
@@ -254,9 +261,9 @@ notes:
 
 **รันเมื่อไร** ก่อนรายการแรกของเดือนใหม่ ถ้าโรงงานทำงานกะดึก ให้ตั้ง job หลังเที่ยงคืนของวันที่ 1 ทันที ถ้าลืม คนรับของเช้าวันที่ 1 จะเจอ `M7 053` "Posting only possible in periods 2026/12 and 2026/11 in company code 1000"
 
-**เปิดเกินหนึ่งงวด** เกิดจากพิมพ์งวดผิด หรือมี job สองตัวที่คำนวณงวดเอง งวดปัจจุบันจึงเป็น 02/2027 ทั้งที่ยังเดือนมกราคม งานเดือนมกราคมยังลงได้เพราะกลายเป็นงวดก่อน แต่ธันวาคมปิดไปแล้ว ลงย้อนไม่ได้อีก ไม่มีปุ่มถอย ให้แจ้งบัญชี อย่ารัน `MMPV` อีกจนถึงมีนาคม และห้ามแก้ด้วย `MMPI`
+**เปิดเกินหนึ่งงวด** เกิดจากพิมพ์งวดผิด หรือมี job สองตัวที่คำนวณงวดเอง งวดปัจจุบันจึงเป็น 02/2027 ทั้งที่ยังเดือนมกราคม งานเดือนมกราคมยังลงได้เพราะกลายเป็นงวดก่อน ตราบที่ `MMRV` ยังเปิดให้ย้อนงวด แต่ธันวาคมปิดไปแล้ว ลงย้อนไม่ได้อีก ไม่มีปุ่มถอย ให้แจ้งบัญชี อย่ารัน `MMPV` อีกจนถึงมีนาคม และห้ามแก้ด้วย `MMPI`
 
-**ข้ามเดือนไม่ได้** ถ้าระบบทดสอบค้างอยู่ 10/2026 ต้องรัน 11 แล้ว 12 ทีละงวด
+**ข้ามเดือนไม่ได้** ถ้าระบบทดสอบค้างอยู่ 10/2026 ต้องรัน 11 แล้ว 12 ทีละงวด [@help-34db1ac6]
 
 ::: warn อย่าใช้ MMPI ในระบบที่มีสต็อก
 `MMPI` คือการ initialize ใหม่ ใช้ตอนเริ่มบริษัทเท่านั้น ถ้ารันตอนมีข้อมูล งวดเก่าและประวัติสต็อกจะไม่ตรงกับบัญชีแยกประเภท ย้อนไม่ได้ ถ้า Material Ledger ทำงานอยู่ ระบบกันไว้ด้วย `MM 017` ให้ Basis เอาสิทธิ์ `MMPI` และ `MMDE` ออกจากทุก role ใน production
@@ -329,9 +336,9 @@ caption: แถวประวัติเกิดเมื่อมีกา�
 nodes:
   - {id: p, at: [0, 0], t: MMPV, s: "งวดเป็น 01/2027", k: sap}
   - {id: v, at: [1, 0], t: MARV, s: ต่อบริษัท, fields: ["*BUKRS = 1000", "LFGJA = 2027", "LFMON = 01"]}
-  - {id: g, at: [0, 1], t: "MIGO รับของ 05.01.2027", s: "+500 KG", k: sap}
-  - {id: h, at: [1, 1], t: MBEWH, s: ค่าสิ้นงวดก่อน, fields: ["LFGJA = 2026", "LFMON = 12", "LBKUM = 1,500", "SALK3 = 69,500"]}
-  - {id: b, at: [2, 1], t: MBEW, s: ค่าปัจจุบัน, fields: ["LFGJA = 2027", "LFMON = 01", "LBKUM = 2,000"]}
+  - {id: g, at: [0, 1], t: "MIGO รับลูกปืน 05.01.2027", s: "+5 PC ที่ 850", k: sap}
+  - {id: h, at: [1, 1], t: MBEWH, s: ค่าสิ้นงวดก่อน, fields: ["LFGJA = 2026", "LFMON = 12", "LBKUM = 12", "SALK3 = 10,200"]}
+  - {id: b, at: [2, 1], t: MBEW, s: ค่าปัจจุบัน, fields: ["LFGJA = 2027", "LFMON = 01", "LBKUM = 17", "SALK3 = 14,450"]}
 edges:
   - [p, v, เลื่อนงวด]
   - [g, h, 1 เก็บของเก่า]
@@ -346,7 +353,7 @@ edges:
 | ปริมาณ มูลค่า ราคา Valuation Class | `MBEW` | `MBEWH` |
 | ของที่อยู่กับ vendor หรือ subcontractor | `MSLB` | `MSLBH` |
 
-ผลคือวัสดุที่ไม่มีการเคลื่อนไหวจะ **ไม่มีแถว** ของเดือนนั้น คนที่ดึง `MBEWH` ด้วยเงื่อนไข `MBEWH-LFMON` = 12 ตรง ๆ จะได้ยอดขาด วิธีอ่านคือถ้าไม่มีแถวของงวดที่ต้องการ ให้ใช้แถวงวดถัดไปที่ใกล้ที่สุด ถ้าไม่มีเลยให้ใช้ค่าปัจจุบัน ผู้ใช้ทั่วไปไม่ต้องทำเอง ใช้ `MB5B` แทน (บทที่ 14) แถวประวัติเก่าลบได้ด้วย archiving object MM_HDEL ยกเว้นงวดปัจจุบัน สองงวดก่อนหน้า และงวดสุดท้ายของปีก่อน [@help-7480c153]
+ผลคือวัสดุที่ไม่มีการเคลื่อนไหวจะ **ไม่มีแถว** ของเดือนนั้น คนที่ดึง `MBEWH` ด้วยเงื่อนไข `MBEWH-LFMON` = 12 ตรง ๆ จะได้ยอดขาด วิธีอ่านคือถ้าไม่มีแถวของงวดที่ต้องการ ให้ใช้แถวงวดถัดไปที่ใกล้ที่สุด ถ้าไม่มีเลยให้ใช้ค่าปัจจุบัน [@help-3363506570] ผู้ใช้ทั่วไปไม่ต้องทำเอง ใช้ `MB5B` แทน (บทที่ 14) แถวประวัติเก่าลบได้ด้วย archiving object MM_HDEL ยกเว้นงวดปัจจุบัน สองงวดก่อนหน้า และงวดสุดท้ายของปีก่อน [@help-7480c153]
 
 ::: s4 S/4HANA
 ยอดสต็อกคำนวณจาก `MATDOC` ส่วนมูลค่ามาจาก Material Ledger ตารางชื่อเดิมยังอ่านได้ แต่ห้ามเขียนตรง `MMPV` ยังต้องรันทุกเดือนเหมือนเดิม และมีแอป Close Period for Product Master ที่ตั้งเป็น job ได้ [@help-18d9464a]

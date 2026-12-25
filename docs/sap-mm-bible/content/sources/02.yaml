@@ -17,3 +17,4 @@ ds-me: {title: "ABAP Repository: message class ME (Purchasing)", url: "https://w
 ds-v1: {title: "ABAP Repository: message class V1 (Sales)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
 help-2615c453: {title: "SAP Help, Product Master: Costing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/2615c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-168bc953: {title: "SAP Help, Sales: Delivering Plants", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/168bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-a35eb653: {title: "SAP Help, SAP ERP: Transfer Posting, From Plant to Plant", url: "https://help.sap.com/docs/SAP_ERP/c587d5cadece40a285ce9a6d4a2a4908/a35eb6531de6b64ce10000000a174cb4.html", via: sap-docs MCP}

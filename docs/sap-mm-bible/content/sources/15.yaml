@@ -17,3 +17,6 @@ help-7480c153: {title: "SAP Help, Sourcing and Procurement: Archiving History Re
 help-5863bd53: {title: "SAP Help, Inventory Management: Reporting in Inventory Management", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/5863bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
 ds-t141: {title: "ABAP Dictionary: T141 (Material Status from Materials Management/PPC View)", url: "https://www.sapdatasheet.org/abap/tabl/t141.html", via: sapdatasheet.org}
 ds-tvms: {title: "ABAP Dictionary: TVMS (Materials: Status in Sales and Distribution)", url: "https://www.sapdatasheet.org/abap/tabl/tvms.html", via: sapdatasheet.org}
+help-3363506174: {title: "SAP Support Content: Archiving Material Master", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506174.html", via: sap-docs MCP}
+help-3363506570: {title: "SAP Support Content: The role of history tables, period closing example", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506570.html", via: sap-docs MCP}
+help-34db1ac6: {title: "SAP Best Practices: Closing MM Period and Opening New Posting Period (test script)", url: "https://help.sap.com/docs/SAP_S4HANA_BEST_PRACTICES/e6bb56cc6e51c3b42d4cf76e831ab93f/34db1ac6a1494cd691d3decbe42cbb5b.html", via: sap-docs MCP}

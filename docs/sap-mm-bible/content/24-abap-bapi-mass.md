@@ -2,7 +2,7 @@
 
 บทนี้เขียนให้คนที่ต้องอ่านวัสดุออกไปทำรายงาน โหลดวัสดุหลายพันตัวเข้าระบบ หรือต่อ interface กับระบบอื่น หลักมีข้อเดียว อ่านจากตารางหรือ CDS view ได้ตามสะดวก แต่เขียนต้องผ่านทางที่ SAP เตรียมไว้เท่านั้น
 
-โค้ดทุกชุดใช้ไวยากรณ์ ABAP 7.40 SP08 ขึ้นไป ค่าในตัวอย่างมาจากบริษัทสมมติของหนังสือเล่มนี้ ราคาและรหัสเป็นตัวอย่างทั้งหมด
+โค้ดทุกชุดใช้ไวยากรณ์ ABAP 7.40 SP08 ขึ้นไป ซึ่งเป็นรุ่นที่เริ่มให้วาง `INTO` เป็นบรรทัดสุดท้ายของ `SELECT` [@abap-news740sp08] ค่าในตัวอย่างมาจากบริษัทสมมติของหนังสือเล่มนี้ ราคาและรหัสเป็นตัวอย่างทั้งหมด
 
 ## อ่านข้อมูลวัสดุ
 
@@ -29,7 +29,9 @@ ENDIF.
 | ค่าที่รับมา | หลัง INPUT เก็บใน `MARA-MATNR` | หลัง OUTPUT แสดงบนรายงาน |
 |---|---|---|
 | `10000245` | `000000000010000245` | `10000245` |
-| `rm-steel-001` | `RM-STEEL-001` | `RM-STEEL-001` |
+| `RM-STEEL-001` | `RM-STEEL-001` | `RM-STEEL-001` |
+
+ตัวพิมพ์เล็กใหญ่เป็นอีกเรื่อง ช่องบนจอแปลงเป็นตัวใหญ่ให้ แต่ค่าจากไฟล์อย่าง `rm-steel-001` ให้ใส่ `to_upper( )` เองก่อนส่งเข้า exit
 
 ขากลับตอนพิมพ์รายงานหรือส่งไฟล์ให้คนอ่าน ใช้ `CONVERSION_EXIT_MATN1_OUTPUT` อย่าใช้ exit ALPHA หรือ `|{ lv_matnr ALPHA = OUT }|` แทน ALPHA รู้จักแค่เลขศูนย์นำหน้า ไม่รู้จักความยาว template และตัวเลือก lexicographical ที่ตั้งใน `OMSL` (บทที่ 3) โปรแกรมจะถูกในระบบหนึ่งแล้วผิดในอีกระบบ
 
@@ -330,19 +332,19 @@ ENDIF.
 
 **โครงสร้าง X คือช่องติ๊กว่าจะแก้ฟิลด์ไหน** ใส่ค่าใน CLIENTDATA แต่ไม่ใส่ 'X' ใน CLIENTDATAX ระบบจะไม่ใช้ค่านั้นและไม่เตือน กลับกัน ถ้าใส่ 'X' แต่ปล่อยค่าว่าง คือสั่งล้างฟิลด์ ส่วนฟิลด์ที่เป็น key เช่น PLANT, STGE_LOC, VAL_AREA และ ALT_UNIT ต้องใส่ค่าเดียวกันทั้งสองฝั่ง ถ้าไม่ตรงได้ `MM 360` "Key fields for use data &1 and checkbox structure &2 are different"
 
-**หน่วยใส่ได้สองแบบ** BASE_UOM รับรหัสภายใน ส่วน BASE_UOM_ISO รับรหัส ISO เช่น KGM, TNE, PCE ถ้าไฟล์ต้นทางให้รหัส ISO มา ใส่ช่อง ISO ช่องเดียวก็ได้ ความผูกกันของสองรหัสอยู่ที่ `T006-ISOCODE` และหนึ่ง ISO อาจผูกกับหลายหน่วย จึงต้องมีตัวหนึ่งที่ติ๊ก primary ใน `CUNI`
+**หน่วยใส่ได้สองแบบ** BASE_UOM รับรหัสภายใน ส่วน BASE_UOM_ISO รับรหัส ISO เช่น KGM, TNE, PCE ถ้าไฟล์ต้นทางให้รหัส ISO มา ใส่ช่อง ISO ช่องเดียวก็ได้ ความผูกกันของสองรหัสอยู่ที่ `T006-ISOCODE` และหนึ่ง ISO อาจผูกกับหลายหน่วย จึงต้องมีตัวหนึ่งที่ติ๊ก primary ใน `CUNI` ภาษาก็มีสองแบบเหมือนกัน LANGU ของไทยเป็นรหัสภายใน `2` ส่วน LANGU_ISO คือ `TH` ดูคู่กันได้ที่ `T002-LAISO`
 
 **เลขวัสดุยาวเกิน 18 ตัว** ถ้า S/4HANA ของคุณเปิดใช้เลข 40 ตัว ช่อง MATERIAL เดิมจะไม่ถูกใช้ ระบบอ่านจากช่องแบบ MATERIAL_LONG แทน [@help-c7eddd70] เปิด BAPIMATHEAD ใน `SE11` ดูชื่อช่องของ release ที่ใช้จริงก่อนเขียน (บทที่ 3)
 
 **RETURN บอกผล RETURNMESSAGES บอกเหตุ** สำเร็จจะได้ type S พร้อม `MM 356` "The material & has been created or extended" ถ้าพัง RETURN มักบอกกว้าง ๆ ต้องไล่ดูใน RETURNMESSAGES ช่อง PARAMETER, ROW และ FIELD ชี้ว่าผิดที่พารามิเตอร์ไหน แถวไหน ฟิลด์ไหน
 
-**ไม่มี commit ไม่มีวัสดุ** BAPI ไม่ commit ให้เอง ตัวอย่างของ SAP เรียก BAPI_TRANSACTION_COMMIT ต่อท้ายเพื่อปล่อย lock ด้วย [@help-3363506211] ใส่ `wait = 'X'` เมื่อโปรแกรมจะทำงานต่อกับวัสดุตัวเดิม ไม่อย่างนั้นรอบถัดไปจะชน lock ของตัวเอง ได้ `M3 023` "Plant data is locked by the user &" หรือ `MM 112`
+**ไม่มี commit ไม่มีวัสดุ** BAPI ไม่ commit ให้เอง ตัวอย่างของ SAP เรียก BAPI_TRANSACTION_COMMIT ต่อท้ายเพื่อปล่อย lock ด้วย [@help-3363506211] ใส่ `wait = 'X'` เมื่อโปรแกรมจะทำงานต่อกับวัสดุตัวเดิม ไม่อย่างนั้นรอบถัดไปอาจชน lock ของตัวเอง ได้ `M3 897` "The plant data of the material & is locked by the user &" ซึ่งชื่อ user ในข้อความคือชื่อของคุณเอง
 
 **เจอ error แล้ว BAPI จะ rollback เอง** พารามิเตอร์ NO_ROLLBACK_WORK มีไว้ปิดพฤติกรรมนี้ [@ds-bapi_material_savedata] ถ้าโปรแกรมของคุณมีรายการอื่นค้างอยู่ใน LUW เดียวกันก่อนเรียก BAPI งานนั้นจะหายไปด้วย ให้ commit งานก่อนหน้าให้จบ แล้วค่อยเรียก
 
 ### ให้ระบบออกเลขให้
 
-Material Type ที่ตั้งเป็น internal numbering ต้องขอเลขก่อน แล้วใส่เลขนั้นใน HEADDATA เอกสาร SAP ระบุ BAPI_STDMATERIAL_GETINTNUMBER สำหรับงานนี้ [@help-6a14c453] ในระบบยังมี BAPI_MATERIAL_GETINTNUMBER ที่พารามิเตอร์เหมือนกัน
+Material Type ที่ตั้งเป็น internal numbering ต้องขอเลขก่อน แล้วใส่เลขนั้นใน HEADDATA เอกสาร SAP ระบุ BAPI_STDMATERIAL_GETINTNUMBER สำหรับงานนี้ [@help-6a14c453] ในระบบยังมี BAPI_MATERIAL_GETINTNUMBER ที่พารามิเตอร์เหมือนกัน REQUIRED_NUMBERS เป็นชนิด INT1 จึงขอได้ไม่เกิน 255 เลขต่อครั้ง
 
 ```abap
 DATA: ls_ret1 TYPE bapireturn1,
@@ -432,9 +434,10 @@ notes:
 | อาการ | สาเหตุ | แก้ |
 |---|---|---|
 | RETURN เป็น S แต่ค่าไม่เปลี่ยน | ลืมใส่ 'X' ในโครงสร้างคู่ หรือช่องนั้นถูกตั้งเป็น display | ตรวจโครงสร้าง X แล้วดู field selection |
-| `MM 366` No data was transferred in parameter &1 | ติ๊กธง view แต่ไม่ส่งข้อมูลของ view นั้น | ส่งข้อมูล หรือเอาธงออก |
-| `MM 364` Duplicate entries for parameter &1 | ภาษาหรือหน่วยซ้ำใน internal table | ลบแถวซ้ำก่อนเรียก |
-| `M3 490` Unit of measure & is not defined; check your entry | ส่ง PC แทน ST หรือรหัส ISO ไม่มีใน T006 | แปลงด้วย CUNIT หรือใช้ช่อง ISO |
+| `MM 361` The material does not exist in plant &1 | ช่อง TEXT_NAME ของข้อความ MRP ระบุ plant ที่วัสดุยังไม่ได้เปิด [@ds-mm-361] | extend plant ก่อน หรือแก้ TEXT_NAME |
+| `MM 364` Duplicate entries for parameter &1 (เจอเมื่อเรียก BAPI_MATERIAL_SAVEREPLICA) | มีแถว key ซ้ำในตารางที่ส่ง [@ds-mm-364] | ลบแถวซ้ำแล้วเรียกใหม่ |
+| `MM 366` No data was transferred in parameter &1 (SAVEREPLICA เช่นกัน) | มีแถวที่เลขวัสดุว่าง [@ds-mm-366] | ลบแถวว่างท้ายไฟล์ก่อนเรียก |
+| `M3 490` Unit of measure & is not defined; check your entry | มักเพราะส่ง PC แทน ST หรือรหัสหน่วยยังไม่มีใน `T006` | แปลงด้วย CUNIT หรือใช้ช่อง ISO |
 | `MM 356` แต่ใน `MM03` ไม่พบวัสดุ | ไม่ได้ commit หรือ update task ล้ม | ดู `SM13` แล้วแก้โปรแกรม |
 | plant 1000 สำเร็จ plant 1100 ไม่สำเร็จ | เรียกคนละครั้งและ commit แยกกัน | เก็บผลราย plant แล้วโหลดซ้ำเฉพาะที่พัง |
 | ช่องบังคับไม่ตรงกับที่เห็นใน MM01 | ALE และ BAPI ใช้ field selection ของ MAL1 กับ MAL2 | ตั้งค่าที่ `OMS9` หรือส่ง FLAG_ONLINE = 'X' |
@@ -472,7 +475,7 @@ APPEND INITIAL LINE TO lt_extx ASSIGNING FIELD-SYMBOL(<ls_extx>).
 <ls_extx>-valuepart1 = ls_tex.
 ```
 
-ห้ามใส่ฟิลด์ชนิด P, I หรือ F ในโครงสร้าง BAPI_TE เพราะ ABAP แบบ Unicode ไม่ยอมให้ย้ายโครงสร้างที่มีฟิลด์ตัวเลขลงช่องตัวอักษรตรง ๆ ให้ประกาศเป็น CHAR หรือ NUMC แทน ถ้าชื่อโครงสร้างผิดหรือไม่ส่งคู่ X จะได้ `MM 358` "Customer-defined fields for structure &1 have not been transferred"
+ห้ามใส่ฟิลด์ชนิด P, I หรือ F ในโครงสร้าง BAPI_TE เพราะ ABAP แบบ Unicode ไม่ยอมให้ย้ายโครงสร้างที่มีฟิลด์ตัวเลขลงช่องตัวอักษรตรง ๆ ให้ประกาศเป็น CHAR หรือ NUMC แทน ถ้าได้ `MM 358` "Customer-defined fields for structure &1 have not been transferred" ให้ดูฟิลด์ key ก่อน เลขวัสดุ (และ plant ถ้าเป็น BAPI_TE_MARC) ใน EXTENSIONIN, EXTENSIONINX และ HEADDATA ต้องมีครบและตรงกันทั้งหมด [@ds-mm-358]
 
 ### MATERIAL_MAINTAIN_DARK
 
@@ -492,7 +495,7 @@ APPEND INITIAL LINE TO lt_extx ASSIGNING FIELD-SYMBOL(<ls_extx>).
 | ตรวจค่า แบบ BAdI | BADI_MATERIAL_CHECK | method CHECK_DATA |
 | เติมค่าเริ่มต้นตอนสร้าง | BADI_MATERIAL_REF | method CREATE_MATERIAL |
 | กำหนดเลขวัสดุเอง | MGA00002 | EXIT_SAPLMG02_001 (internal), EXIT_SAPLMG02_002 (external) |
-| เปลี่ยนรูปแบบเลขที่แสดง | MGA00003 | EXIT_SAPLOMCV_001, EXIT_SAPLOMCV_002 |
+| เปลี่ยนรูปแบบเลขที่แสดง | MGA00003 | ขารับค่า EXIT_SAPLOMCV_001, 002 ขาแสดงผล EXIT_SAPLOMCV_901, 902 |
 | เติมหรืออ่าน segment ของ IDoc | MGV00001 | EXIT_SAPLMV01_002 (ออก), EXIT_SAPLMV02_002 (เข้า) |
 | ส่งข้อมูลต่อหลังบันทึก แต่แก้ข้อมูลไม่ได้ | BTE 00001250 | คัดลอกจาก SAMPLE_INTERFACE_00001250 |
 
@@ -509,6 +512,13 @@ METHOD if_ex_badi_material_check~check_data.
 
   " ตรวจเฉพาะตอนสร้าง วัสดุเก่าที่ผิดกฎจะได้ยังแก้เรื่องอื่นได้
   CHECK wstat-aktyp = 'H'.
+
+  " extend ด้วย MM01 ก็เป็น H จึงข้ามวัสดุที่มีใน database แล้ว
+  SELECT SINGLE matnr FROM mara
+    WHERE matnr = @wmara-matnr
+    INTO @DATA(lv_exists).
+  CHECK sy-subrc <> 0.
+
   CHECK wmara-mtart = 'ROH' OR wmara-mtart = 'HALB' OR wmara-mtart = 'FERT'.
 
   READ TABLE stext ASSIGNING FIELD-SYMBOL(<ls_en>) WITH KEY spras = 'E'.
@@ -534,7 +544,7 @@ ENDMETHOD.
 
 ข้อควรระวังของโค้ดใน exit
 
-- WSTAT-AKTYP บอกว่าเป็นงานชนิดไหน H คือสร้าง V คือแก้ การ extend วัสดุเดิมด้วย MM01 ให้ลองวาง breakpoint ดูค่าจริงก่อนตัดสินใจว่าจะตรวจหรือไม่
+- WSTAT-AKTYP บอกว่าเป็นงานชนิดไหน ปกติ H คือสร้าง V คือแก้ และการ extend ด้วย MM01 ก็นับเป็น H ค่าพวกนี้ไม่มีคำอธิบายใน domain ให้วาง breakpoint ดูค่าจริงของแต่ละทางเข้าก่อนใช้เป็นเงื่อนไข
 - จุดนี้ถูกเรียกจาก MM01, MM02, BAPI และงานเบื้องหลังด้วย ห้ามเปิด popup หรือเขียนออกจอ
 - ห้าม COMMIT WORK เพราะจะตัด LUW ของ SAP กลางคัน
 - วัสดุหมื่นตัวเรียก method หมื่นครั้ง อ่านตาราง config ของคุณเข้า memory ครั้งเดียว
@@ -546,7 +556,7 @@ SAP อธิบายวิธีเพิ่มฟิลด์ในตาร�
 
 1. Append structure บน `MARA` หรือ `MARC` ใน `SE11` ชื่อฟิลด์ขึ้นต้น ZZ
 2. Subscreen ใน function group ที่คัดลอกจาก SAPLMGD1 แล้วแทนใน screen sequence ที่ `OMT3B`
-3. ลงทะเบียนฟิลด์ที่ `OMSR` ซึ่งเขียนลง `T130F-FNAME` ผูกกับ field selection group (`T130F-FGRUP`) และ maintenance status (`T130F-PSTAT`) ถ้าไม่มีแถวนี้ ช่องจะขึ้นแต่ค่าไม่ถูกเก็บหรือเปิดปิดไม่ได้
+3. ลงทะเบียนฟิลด์ที่ `OMSR` ซึ่งเขียนลง `T130F-FNAME` ผูกกับ field selection group (`T130F-FGRUP`) และ maintenance status (`T130F-PSTAT`) ถ้าไม่มีแถวนี้ field selection จะคุมช่องไม่ได้ และค่าที่ส่งผ่าน BAPI หรือ IDoc อาจไม่ถูกรับ ให้ทดสอบทั้งทางจอและทาง BAPI
 4. ติ๊ก change document ใน data element ไม่อย่างนั้นไม่มีประวัติการแก้
 5. Append ใน BAPI_TE_MARA และ BAPI_TE_MARAX ให้โหลดผ่าน BAPI ได้
 6. Segment ใหม่ของ IDoc กับโค้ดใน MGV00001 ถ้าต้องส่งข้ามระบบ [@help-8c14c453]
@@ -595,7 +605,7 @@ edges:
 | โปรแกรมที่เรียก BAPI | กฎเฉพาะของบริษัท | ต้องมีคนดูแลโค้ด | ใช้ได้ | ใช้ได้ |
 | RMDATIND (direct input) | โหลดเริ่มต้นจำนวนมาก | รูปแบบไฟล์ตายตัว แก้ยาก | ใช้ได้ | ตรวจตาม release |
 | IDoc MATMAS | ส่งต่อเนื่องระหว่างระบบ | ต้องตั้ง ALE และเฝ้าสถานะ | ใช้ได้ | ใช้ได้ |
-| Product API | ระบบภายนอกที่คุย OData | ทีละวัสดุ งานล้านตัวจะช้า | ไม่มี | ใช้ได้ |
+| Product API | ระบบภายนอกที่คุย OData | รวมหลายคำขอด้วย `$batch` ได้ แต่งานล้านตัวยังช้ากว่าทางอื่น | ไม่มี | ใช้ได้ |
 
 หน้า support ของ SAP เองก็ให้สามทางสำหรับแก้จำนวนมากบน SAP GUI คือ MM17, BAPI_MATERIAL_SAVEDATA และ RMDATIND [@help-3363506518]
 
@@ -633,7 +643,7 @@ notes:
 ค่าใหม่ที่ต่างกันรายตัว เช่น lead time จากซัพพลายเออร์แต่ละราย ใช้ MASS ไม่คุ้ม ให้เขียนโปรแกรม BAPI อ่านไฟล์แทน
 
 ::: s4 LSMW และ LTMC ใน S/4HANA
-`LSMW` ยังมี T-code ให้เรียก แต่ SAP เขียนไว้ว่าไม่แนะนำ และลูกค้ารับผิดชอบเอง รายละเอียดอยู่ใน SAP Note 2287723 [@help-07d1bb36] ตัวเครื่องมือถูกออกแบบมาสำหรับการโอนครั้งเดียว ไม่มีการเฝ้า interface ถาวร [@help-4dafeb6a]
+`LSMW` ยังมี T-code ให้เรียก แต่ SAP เขียนไว้ว่าไม่แนะนำ และลูกค้ารับผิดชอบเอง รายละเอียดอยู่ใน SAP Note 2287723 [@help-07d1bb36] ตัวเครื่องมือออกแบบมาสำหรับการโอนครั้งเดียว ใช้โอนเป็นรอบได้จำกัด และไม่มีหน้าจอเฝ้างานที่รันประจำ [@help-4dafeb6a]
 
 `LTMC` คือ Migration Cockpit รุ่นเก่า ใน release ปัจจุบันใช้โอนข้อมูลไม่ได้แล้ว เหลือไว้ดูโครงการเก่า ตัวที่มาแทนคือแอป Fiori "Migrate Your Data - Migration Cockpit" [@help-8f97f0b4] โหลดได้จาก staging table หรือดึงตรงจากระบบ SAP บางรุ่น และจำลองผลก่อนโหลดจริงได้ [@help-2f0dbe41] ฟิลด์ที่บริษัทเพิ่มเองให้ผูกผ่าน Migration Object Modeler `LTMOM` [@help-93f7d86b]
 
@@ -641,7 +651,7 @@ notes:
 :::
 
 ::: s4 Product API
-ระบบภายนอกควรคุยผ่าน OData API_PRODUCT_SRV ซึ่ง entity หลักคือ A_Product [@help-7a2ad47f] หรือ API_PRODUCT ที่เป็น OData V4 [@help-2affdfde] ตัว V4 ต้องส่ง ETag กลับมาใน If-Match ตอนแก้ ถ้ามีคนอื่นแก้ไปก่อน คำขอจะถูกปฏิเสธแทนที่จะเขียนทับ ใน change document รายการเหล่านี้ขึ้นเป็น MM01 (ODATAV2), MM02 (ODATAV4) และพวกเดียวกัน [@help-4715c453]
+ระบบภายนอกควรคุยผ่าน OData API_PRODUCT_SRV ซึ่ง entity หลักคือ A_Product และรวมหลายคำขอใน `$batch` เดียวได้ [@help-7a2ad47f] หรือ API_PRODUCT ที่เป็น OData V4 [@help-2affdfde] ตัว V4 ต้องส่ง ETag กลับมาใน If-Match ตอนแก้ ถ้ามีคนอื่นแก้ไปก่อน คำขอจะถูกปฏิเสธแทนที่จะเขียนทับ ใน change document รายการเหล่านี้ขึ้นเป็น MM01 (ODATAV2), MM02 (ODATAV4) และพวกเดียวกัน [@help-4715c453]
 
 BAPI_MATERIAL_SAVEDATA ยังทำงานใน S/4HANA แต่ SAP ไม่ release ให้โค้ดแบบ ABAP Cloud ตัวที่ชี้ให้ใช้แทนคือ business object I_PRODUCTTP_2 ซึ่งเรียกด้วย EML [@rel-bapi_material_savedata] โปรแกรม classic เดิมไม่ต้องรีบเปลี่ยน โปรแกรมใหม่บน S/4HANA ควรคิดเรื่องนี้ตั้งแต่ต้น
 :::
@@ -714,6 +724,8 @@ notes:
 ถ้าได้ master IDoc แต่ communication IDoc เป็นศูนย์ แปลว่า `BD64` ไม่มีเส้นทางให้ message type นี้ หรือตัวกรองตัดออกหมด ไม่ใช่ปัญหาที่วัสดุ
 
 ฝั่งปลายทางตรวจเหมือนกรอกบนจอ รวมถึงช่องบังคับ [@help-8614c453] วัสดุที่ต้นทางผ่านจึงติดที่ปลายทางได้ ถ้าปลายทางไม่มี Purchasing Group 101 หรือบังคับช่องต่างกัน error ทำให้งานของวัสดุนั้นถูกยกเลิกทั้งตัว อ่านข้อความได้จาก application log แล้วส่งซ้ำหลังแก้เหตุ [@help-5c14c453]
+
+ความหมายของ status ที่เจอบ่อย [@help-5f1d9c22]
 
 | เห็นใน `WE02` | แปลว่า | ทำต่อ |
 |---|---|---|

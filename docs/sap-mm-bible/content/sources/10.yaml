@@ -27,3 +27,10 @@ ds-12: {title: "ABAP Repository: message class 12 (Batches, Shelf Life)", url: "
 ds-qa: {title: "ABAP Repository: message class QA (Quality Management)", url: "https://www.sapdatasheet.org/abap/msag/qa.html", via: sapdatasheet.org}
 ds-t159c: {title: "ABAP Dictionary: T159C (Physical Inventory Indicators for Cycle Counting)", url: "https://www.sapdatasheet.org/abap/tabl/t159c.html", via: sapdatasheet.org}
 ds-tq08: {title: "ABAP Dictionary: TQ08 (Control Data for QM in Procurement)", url: "https://www.sapdatasheet.org/abap/tabl/tq08.html", via: sapdatasheet.org}
+help-1861bd53: {title: "SAP Help, Inventory Management: Multiple Printout of Goods Receipt/Issue Slips", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/1861bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-3362168215: {title: "SAP Support Content: The period concept - Clearing the stock", url: "https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362168215.html", via: sap-docs MCP}
+help-6ca48c11: {title: "SAP Help, Product Master API: Product Storage", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/18fe3fab96864826bfa0be0de4f65b85/6ca48c11f5f444e5884ebf237dff6810.html", via: sap-docs MCP}
+help-afafc0f8: {title: "SAP Help, Serial Number Management: Serial Numbers in Extended Warehouse Management", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/25a41481f62e469ba0e61015a0d39d20/afafc0f8d4794c27a626f31e598e403c.html", via: sap-docs MCP}
+ds-dattp: {title: "ABAP Dictionary: domain DATTP (Period indicator)", url: "https://www.sapdatasheet.org/abap/doma/dattp.html", via: sapdatasheet.org}
+ds-rdmhd: {title: "ABAP Dictionary: domain RDMHD (Rounding rule for calculation of SLED)", url: "https://www.sapdatasheet.org/abap/doma/rdmhd.html", via: sapdatasheet.org}
+help-41cab653: {title: "SAP Help, Maintenance Orders: Repairable Spare", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/41cab65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}

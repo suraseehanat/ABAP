@@ -22,3 +22,6 @@ help-83d5e453: {title: "SAP Help, Classification: User Settings: Finding Objects
 help-3643f856: {title: "SAP Help, Product Master: Product", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/3643f8566afb45ab8703a1f6600d3d88.html", via: sap-docs MCP}
 help-7215c453: {title: "SAP Help, Product Master: Basic Data Texts, Inspection Texts, Internal Comments", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/7215c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-6a317abf: {title: "SAP Help, Data Migration: Product - extend existing record with long text", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/d3a3eb7caa1842858bf0372e17ad3909/6a317abf80aa4e7598b690bc394688d5.html", via: sap-docs MCP}
+ds-fedia: {title: "ABAP Dictionary: domain FEDIA (Error dialog)", url: "https://www.sapdatasheet.org/abap/doma/fedia.html", via: sapdatasheet.org}
+ds-ck_derzk: {title: "ABAP Dictionary: domain CK_DERZK (Procedure for Usage in Product Costing)", url: "https://www.sapdatasheet.org/abap/doma/ck_derzk.html", via: sapdatasheet.org}
+ds-prodhs: {title: "ABAP Dictionary: PRODHS (Structure of Product Hierarchy)", url: "https://www.sapdatasheet.org/abap/tabl/prodhs.html", via: sapdatasheet.org}

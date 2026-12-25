@@ -11,7 +11,11 @@ help-2c15c453: {title: "SAP Help, Product Master: Displaying Material Master Rec
 help-4715c453: {title: "SAP Help, Product Master: Change Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/4715c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-4a15c453: {title: "SAP Help, Product Master: Displaying Change Documents and the Relevant Changes", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/4a15c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
 help-f9dd5c58: {title: "SAP Help: Mass Maintenance of Master Data Objects", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f899ce30af9044299d573ea30b533f1c/f9dd5c58eb021f60e10000000a44147b.html", via: sap-docs MCP}
-help-1525bd53: {title: "SAP Help, SAP ERP 6.0: Changing Material PP-SATST01 (change number in the material master)", url: "https://help.sap.com/docs/SAP_ERP/9d59d0a6bdd14004adc69f4367d36a50/1525bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-1525bd53: {title: "SAP Help: Changing Material PP-SATST01 (change number in the material master)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/80ba6f1ebc664faaa6df32575c640582/1525bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
 ds-m3: {title: "ABAP Repository: message class M3 (Material Master)", url: "https://www.sapdatasheet.org/abap/msag/m3.html", via: sapdatasheet.org}
 ds-mm: {title: "ABAP Repository: message class MM (material master maintenance and Customizing)", url: "https://www.sapdatasheet.org/abap/msag/mm.html", via: sapdatasheet.org}
 ds-m7: {title: "ABAP Repository: message class M7 (Inventory Management and Physical Inventory)", url: "https://www.sapdatasheet.org/abap/msag/m7.html", via: sapdatasheet.org}
+help-3363506413: {title: "SAP Support Content: Material Valuation (prerequisites for changing valuation category and valuation class)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506413.html", via: sap-docs MCP}
+help-3362168215: {title: "SAP Support Content: The period concept - Clearing the stock", url: "https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362168215.html", via: sap-docs MCP}
+help-3363506297: {title: "SAP Support Content: Planned change in material master", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506297.html", via: sap-docs MCP}
+help-0964bd53: {title: "SAP Help: Initial Entry of Inventory Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/0964bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
