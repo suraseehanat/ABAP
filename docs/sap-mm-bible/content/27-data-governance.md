@@ -349,7 +349,7 @@ body:
       cols: [{h: Material, w: 18}, {h: Plnt, w: 6}, {h: Maintenance status, w: 18}, {h: Typ, w: 5}]
       rows:
         - [NS-PEN-001, "1000", {v: E, n: 4}, ""]
-        - [NV-GLOVE-001, "1000", EDLX, ND]
+        - [NV-GLOVE-001, "1000", EDL, ND]
         - {c: [PK-CARTON-001, "1100", {v: EDL, n: 5}, PD], sel: true}
         - {c: [RM-STEEL-001, "1100", ED, PD], sel: true}
 status: {k: S, t: ""}
@@ -523,7 +523,7 @@ Old material number เก็บได้เลขเดียว ถ้าส�
 - ใช้แอป Migrate Your Data ส่วน `LTMC` เลิกใช้แล้ว [@help-8f97f0b4]
 - โหลด object Product ก่อน เพราะ valuation data เป็นเงื่อนไขของ object Material inventory balance ถ้าไม่ส่งมูลค่ามากับไฟล์สต็อก ระบบคิดมูลค่าจากราคาใน product master [@help-289644d4] ราคาในไฟล์วัสดุจึงต้องถูกก่อนโหลดสต็อก
 - อย่าใส่ product status ในไฟล์วัสดุถ้าไม่จำเป็น ค่า 01 ที่มากับระบบมาตรฐานทำให้การโพสต์สต็อกขึ้น error [@help-289644d4] ให้ใส่ status หลังโหลดสต็อกเสร็จ
-- object Product สร้างได้อย่างเดียว ถ้าจะเพิ่ม plant ทีหลังใช้ object Product - extend existing record by new org levels ซึ่งไม่รองรับบางระดับ เช่น MRP area [@help-289644d4]
+- object Product สร้างได้อย่างเดียว ถ้าจะเพิ่ม plant ทีหลังใช้ object Product - extend existing record by new org levels ซึ่งเพิ่มได้เฉพาะระดับที่ยังไม่มี และแก้ค่าของระดับที่มีอยู่แล้วไม่ได้ [@help-9c62e3f7] เอกสารของสอง object เขียนเรื่อง MRP area ไม่ตรงกัน [@help-289644d4] ถ้าบริษัทใช้ MRP area ให้เปิด template ใน release ของคุณดูก่อนว่ามี sheet ของ MRP area หรือไม่
 
 ฝั่ง ECC ใช้ LSMW หรือ BAPI รายละเอียดอยู่บทที่ 24
 :::

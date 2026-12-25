@@ -34,3 +34,5 @@ help-afafc0f8: {title: "SAP Help, Serial Number Management: Serial Numbers in Ex
 ds-dattp: {title: "ABAP Dictionary: domain DATTP (Period indicator)", url: "https://www.sapdatasheet.org/abap/doma/dattp.html", via: sapdatasheet.org}
 ds-rdmhd: {title: "ABAP Dictionary: domain RDMHD (Rounding rule for calculation of SLED)", url: "https://www.sapdatasheet.org/abap/doma/rdmhd.html", via: sapdatasheet.org}
 help-41cab653: {title: "SAP Help, Maintenance Orders: Repairable Spare", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/41cab65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-ac63bd53: {title: "SAP Help, Inventory Management: Results of a Goods Receipt Posting", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/ac63bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-f362bd53: {title: "SAP Help, Inventory Management: Automatic Creation of Storage Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/f362bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}

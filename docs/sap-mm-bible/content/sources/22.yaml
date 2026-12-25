@@ -25,3 +25,8 @@ help-4e56e44e: {title: "SAP Help, SAP Query: QuickViewer", url: "https://help.sa
 help-4e547c54: {title: "SAP Help, SAP Query: Converting QuickViews to Queries", url: "https://help.sap.com/docs/ABAP_PLATFORM_NEW/40d2cb3a4f9249d58e9bbc95f4dbaff8/4e547c54f59f5656e10000000a15822b.html", via: sap-docs MCP}
 abap-join: {title: "ABAP Keyword Documentation: SELECT, JOIN", url: "https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/ABAPSELECT_JOIN.html", via: sap-docs MCP}
 ds-cdpos: {title: "ABAP Dictionary: CDPOS", url: "https://www.sapdatasheet.org/abap/tabl/cdpos.html", via: sapdatasheet.org}
+help-ee045184: {title: "SAP Help, Inventory Management: Valuated Stock in Transit", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/ee045184edf24e15928397fc12b6296e.html", via: sap-docs MCP}
+ds-a017: {title: "ABAP Dictionary: A017 (pooled table)", url: "https://www.sapdatasheet.org/abap/tabl/a017.html", via: sapdatasheet.org}
+ds-a018: {title: "ABAP Dictionary: A018 (pooled table)", url: "https://www.sapdatasheet.org/abap/tabl/a018.html", via: sapdatasheet.org}
+abap-pooled: {title: "ABAP Keyword Documentation: Glossary, pooled table", url: "https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/ABENPOOLED_TABLE_GLOSRY.html", via: sap-docs MCP}
+rel-partner: {title: "SAP API Release State: tables LFA1, LFM1, KNA1, KNVV, KONH and KONP (S/4HANA private cloud, successors I_SUPPLIER, I_SUPPLIERPURCHASINGORG, I_CUSTOMER, I_CUSTOMERSALESAREA and I_SLSPRCGCONDITIONRECORD)", url: "https://github.com/SAP/abap-atc-cr-cv-s4hc", via: sap-docs MCP}

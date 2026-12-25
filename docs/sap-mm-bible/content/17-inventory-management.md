@@ -201,6 +201,52 @@ Movement type คือรหัสสามหลักที่บอกระ
 S/4HANA ให้ใช้ `MIGO` เป็นตัวหลัก เอกสารเปรียบเทียบความสามารถของแอประบุว่า MIGO ทำได้ครบทุก movement type ส่วนแอป Fiori แต่ละตัวทำได้เฉพาะงาน [@help-de29287f] T-code เก่า เช่น `MB01`, `MB1A`, `MB1B`, `MB1C`, `MB11`, `MB31`, `MBST` เอกสาร SAP ระบุว่าแทนด้วย MIGO แล้ว [@help-39000617] จึงไม่ควรเขียนคู่มืองานใหม่ด้วย T-code ชุดนี้ ถ้ามี batch input หรือ LSMW ที่บันทึกจากจอชุดนี้ ต้องเขียนใหม่ด้วย BAPI (บทที่ 24) ส่วนรายงาน `MB51`, `MB52`, `MB5B` ยังใช้ได้
 :::
 
+### ปล่อยของจาก quality inspection ด้วย 321
+
+ใช้กับวัสดุที่เข้า quality inspection เพราะติ๊ก Post to insp. stock ใน material master หรือเพราะคนรับเลือก stock type เอง ตัวอย่างนี้โครง SF-FRAME-001 จำนวน 5 PC ตรวจผ่านแล้ว จึงย้ายให้เบิกใช้ได้ (รูป `MB52` ท้ายบทแสดงยอดก่อนย้าย)
+
+1. เปิด `MIGO` เลือก Transfer Posting กับ Other แล้วใส่ 321
+2. ฝั่ง From ใส่ Material SF-FRAME-001, Plant 1000, Stor. Loc. SF01 และจำนวน 5 PC ฝั่ง Dest เว้น Stor. Loc. ว่างเมื่อของยังอยู่ที่เดิม [@help-ce64bd53]
+3. กด Check ถ้าขึ้น "Document is O.K." จึงกด Post แล้วจดเลขเอกสาร
+4. เปิด `MMBE` ช่อง Qual. inspection ต้องลดลง 5 และช่อง Unrestricted use ต้องเพิ่มขึ้น 5 มูลค่าสต็อกเท่าเดิม จึงไม่มีเอกสารบัญชี
+
+```sapgui
+caption: ปล่อยโครง 5 PC จาก quality inspection ให้เบิกใช้ได้
+tcode: MIGO
+title: "Transfer Posting Other - MMUSER01"
+menu: [Goods Receipt, Edit, Goto, Settings, System, Help]
+apptb: [Show Overview, Hold, Check, Post, Help]
+tabs: [Transfer Posting, Material, Quantity, Where, Partner]
+active: 0
+body:
+  - rows:
+      - [{l: "Transfer posting type", v: "321", w: 5, f4: true, d: TF quality to unrestr., n: 1}]
+  - cols2:
+      - - group: From
+          rows:
+            - [{l: Material, v: SF-FRAME-001, w: 18, f4: true}]
+            - [{l: Plant, v: "1000", w: 6, f4: true}]
+            - [{l: Stor. Loc., v: SF01, w: 6, f4: true, n: 2}]
+      - - group: Dest
+          rows:
+            - [{l: Material, v: SF-FRAME-001, w: 18, ro: true}]
+            - [{l: Plant, v: "1000", w: 6, ro: true}]
+            - [{l: Stor. Loc., v: "", w: 6, f4: true, n: 3}]
+  - rows:
+      - [{l: Quantity, v: "5", w: 14}, {l: Unit of Entry, v: PC, w: 5, f4: true}]
+status: {k: S, t: Material document 4900000972 posted}
+notes:
+  - "321 จาก quality inspection ไป unrestricted เลขนี้กำหนด stock type ทั้งสองฝั่งให้แล้ว"
+  - "Storage location ที่ของรอตรวจอยู่"
+  - "ใส่เมื่อจะย้ายไปเก็บที่อื่นพร้อมกัน"
+```
+
+ถ้าปล่อยผิด ให้กลับด้วย Cancellation ตามขั้นตอนข้างบน ระบบใช้ 322 ให้เอง ถ้าตรวจแล้วไม่ผ่าน ให้ใช้ 350 ย้ายไป blocked stock แทน เมื่อแก้ไขของเสร็จจึงปลดด้วย 343 [@help-d164bd53]
+
+::: warn วัสดุที่เปิด QM ปล่อยใน MIGO ไม่ได้
+ถ้าวัสดุมี inspection lot คุมอยู่ ของออกจาก quality inspection ได้ทาง QM เท่านั้น [@help-d164bd53] ข้อความของกรณีนี้คือ `QA 495` "Change the inspection stock of material & in QM only" [@ds-qa] ให้แจ้งฝ่ายคุณภาพบันทึก usage decision ใน `QA11` (บทที่ 21) เมื่อบันทึกแล้วระบบลง 321 ให้เอง
+:::
+
 ## โอนของ: ทำไม 311 ไม่ลงบัญชีแต่ 301 ลง
 
 ระบบเก็บมูลค่าสต็อกที่ระดับ valuation area ซึ่งในบริษัทนี้คือ plant ไม่ได้เก็บแยกราย storage location เมื่อย้ายเหล็กจาก RM01 ไป SF01 ใน plant 1000 มูลค่ารวมของ plant เท่าเดิม จึงไม่มีเอกสารบัญชี แต่เมื่อย้ายตู้จาก plant 1000 ไป 1100 มูลค่าลดที่ plant หนึ่งและเพิ่มที่อีก plant ระบบจึงสร้างเอกสารบัญชี [@help-9e64bd53; @help-b664bd53]
@@ -385,7 +431,7 @@ notes:
 
 ### MB52: ทั้งคลังพร้อมมูลค่า
 
-เปิด `MB52` ใส่ Plant กับ Storage Location ถ้าเว้นช่อง Material ไว้จะได้ทุกตัวในคลังนั้น แล้วกด Execute
+เปิด `MB52` ใส่ Plant กับ Storage Location ถ้าเว้นช่อง Material ไว้จะได้ทุกตัวในคลังนั้น แล้วกด Execute รูปหน้าเลือกเงื่อนไขและความหมายของช่องติ๊กทุกช่องอยู่ในบทที่ 14
 
 ```sapgui
 caption: MB52 แสดงยอด ณ ตอนที่รัน ดูย้อนหลังไม่ได้ ในรูปเป็นยอดหลังรับเหล็กและก่อนเบิก 120 KG
@@ -553,7 +599,30 @@ notes:
 
 ถ้าปล่อยทั้งช่องจำนวนและ ZC ว่าง ระบบขึ้น `M7 410` "Enter count value or zero count indicator for item &" [@ds-m7] ที่ต้องมีช่อง ZC แยก เพราะเลขศูนย์ในช่องจำนวนแปลว่ายังไม่ได้นับ [@help-4861bd53] และถ้าใส่วันนับเป็นของเดือนก่อน ระบบจะเอายอดสิ้นเดือนก่อนมาเทียบ ไม่ใช่ยอดของวันนั้น [@help-e264bd53]
 
-จากนั้นเปิด `MI20` ดูรายการส่วนต่าง ถ้าต่างมากให้สั่งนับใหม่ด้วย `MI11` ถ้ายอมรับได้จึงลงส่วนต่างใน `MI07`
+จากนั้นเปิด `MI20` ใส่ Plant กับเลขเอกสารนับ หรือใส่ชื่อรอบ YE2026-RM01 เพื่อดูทั้งรอบ แล้วกด Execute จะได้รายการส่วนต่างก่อนลงบัญชี
+
+```sapgui
+caption: MI20 รายการส่วนต่างของเอกสารนับ 100000045 ยอดในระบบยังไม่เปลี่ยน
+tcode: MI20
+title: List of Inventory Differences
+menu: [List, Edit, Goto, Environment, Settings, System, Help]
+apptb: [Change Count, Post Difference, List of Unposted Docs]
+body:
+  - table:
+      cols: [{h: Phys.Inv.Doc, w: 11}, {h: Itm, w: 4}, {h: Material, w: 15}, {h: SLoc, w: 5}, {h: Book quantity, w: 10, r: true}, {h: Qty Counted, w: 10, r: true}, {h: Difference qty, w: 10, r: true}, {h: BUn, w: 4}, {h: Difference amt., w: 11, r: true}, {h: Crcy, w: 5}]
+      rows:
+        - {c: ["100000045", "1", RM-STEEL-001, RM01, {v: "1,380", n: 1}, "1,350", {v: "30-", n: 2}, KG, {v: "1,380.00-", n: 3}, THB], sel: true}
+        - ["100000045", "2", TG-LOCK-001, RM01, "320", "325", "5", PC, "600.00", THB]
+        - ["100000045", "3", PK-CARTON-001, RM01, "0", {v: "0", n: 4}, "0", PC, "0.00", THB]
+status: {k: S, t: ""}
+notes:
+  - "ยอดในระบบ ณ ตอนที่คีย์ผลนับ `ISEG-BUCHM`"
+  - "ลบแปลว่านับได้น้อยกว่าระบบ"
+  - "ส่วนต่างคูณราคาปัจจุบัน ให้ไล่ดูจากยอดเงินมากก่อน"
+  - "ติ๊ก ZC ไว้และในระบบก็เป็นศูนย์ จึงไม่มีอะไรให้ลงใน `MI07`"
+```
+
+บรรทัดไหนต่างมาก ให้หาสาเหตุใน `MB51` ก่อน แล้วสั่งนับใหม่ด้วย `MI11` เมื่อทุกบรรทัดอธิบายได้หรือยอมรับได้แล้วจึงลงส่วนต่างใน `MI07`
 
 ```sapgui
 caption: MI07 ส่วนต่างเป็นเงิน ตรวจก่อนกด Post เพราะลงแล้วลบไม่ได้

@@ -15,3 +15,4 @@ help-3363506423: {title: "SAP Support Content: Material Master transactions", ur
 help-3362167843: {title: "SAP Support Content: Error ME062 Account assignment mandatory for material in ME21N", url: "https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362167843.html", via: sap-docs MCP}
 help-3362168215: {title: "SAP Support Content: The period concept - Clearing the stock", url: "https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362168215.html", via: sap-docs MCP}
 help-97e3b653: {title: "SAP Help, Product Master: Locking Product Master Fields", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/97e3b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+ds-mk: {title: "ABAP Repository: message class MK (Mass Handling in the Material Master)", url: "https://www.sapdatasheet.org/abap/msag/mk.html", via: sapdatasheet.org}

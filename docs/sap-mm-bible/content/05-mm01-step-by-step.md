@@ -2,7 +2,7 @@
 
 MM01 ทำงานสองอย่างด้วยหน้าจอเดียวกัน อย่างแรกคือสร้างวัสดุใหม่ อย่างที่สองคือ **extend** หรือเพิ่ม view, plant, storage location ให้วัสดุที่มีอยู่แล้ว ระบบแยกสองกรณีนี้จากช่อง Material ช่องเดียว ถ้าเลขที่ใส่มีอยู่แล้ว MM01 จะกลายเป็นการ extend ทันที
 
-บทนี้เดินตั้งแต่เปิด T-code จนได้ข้อความ "created" โดยใช้วัตถุดิบ RM-STEEL-001 เป็นตัวอย่าง ส่วนความหมายของทุกช่องในแต่ละ view อยู่ในบทที่ 6 ถึง 11
+บทนี้เดินตั้งแต่เปิด T-code จนได้ข้อความ "created" โดยใช้วัตถุดิบ RM-STEEL-001 เป็นตัวอย่าง ส่วนความหมายของช่องที่ใช้ประจำในแต่ละ view อยู่ในบทที่ 6 ถึง 11 และช่องที่ใช้ไม่บ่อยรวมไว้ในภาคผนวก B
 
 ## เตรียมอะไรก่อนพิมพ์ MM01
 
@@ -174,7 +174,7 @@ notes:
 
 คำอธิบายกับ Base Unit เป็นข้อมูลบังคับและใช้ร่วมกันทุกแผนก SAP แนะนำให้ตกลงกับผู้ใช้คนอื่นก่อนใส่ [@help-36528c53] Material Group ปกติก็บังคับ ปล่อยว่างจะเจอ `M3 566` "Enter a material group" ช่องไหนบังคับบ้าง บริษัทปรับได้ที่ `OMS9`
 
-เมื่อเดินถึงแท็บสุดท้ายระบบขึ้น `M3 360` "Last screen reached; save your data"
+เมื่อเดินถึงแท็บสุดท้ายระบบขึ้น `M3 360` "Last screen reached; save your data" บางระบบเปิด dialog ถามว่าจะบันทึกหรือไม่ ให้ตอบ Yes [@help-1f8bc953]
 
 ::: note ค่าขั้นต่ำของ RM-STEEL-001 ที่ทำให้ซื้อ รับ และลงบัญชีได้
 Basic: Description, Base Unit `KG`, Material Group `RM01` · Purchasing: Order Unit `TO`, Purchasing Group `101` · MRP: Type `PD`, Controller `001`, Lot Size `EX`, Procurement Type `F`, Planned Delivery Time 14, SchedMargin key `000`, Availability check `02` · Accounting 1: Valuation Class `3000`, Price Control `V`, Price 45.00 ต่อ 1 KG
@@ -269,18 +269,146 @@ edges:
   - [q2, chg, มีแล้ว]
 ```
 
-ถ้าไม่แน่ใจว่าวัสดุตัวไหนยังขาด view ใด ใช้ `MM50` (เมนู Other > Extend material view(s)) ระบบแสดงรายการตาม maintenance status ให้เลือกแล้วเข้าไปกรอกต่อได้ทันที [@help-e914c453]
+### ทำทีละขั้น: เหล็กแผ่นไป plant 1100
 
-| รหัส | แผนก | รหัส | แผนก |
-|---|---|---|---|
-| K | Basic Data | A | Work Scheduling |
-| C | Classification | L | Storage |
-| V | Sales | S | Warehouse Management |
-| E | Purchasing | Q | Quality Management |
-| D | MRP | B | Accounting |
-| P | Forecasting | G | Costing |
+ปกติ RM-STEEL-001 มีที่ plant 1000 ที่เดียว ตัวอย่างนี้สมมติว่าคลังบางนา (plant 1100) ต้องเก็บเหล็กแผ่นไว้เองด้วย ก่อนเริ่มให้ตรวจว่า plant ปลายทางตั้งค่าไว้ครบ ตามรายการตรวจท้ายบทที่ 2
 
-รหัสเหล่านี้คือสิ่งที่เห็นใน `MARA-PSTAT` และ `MARC-PSTAT` เมื่อดูตาราง ยังมี F ของ Production Resources/Tools (วัสดุ type FHMI) ส่วน X (plant stock) กับ Z (storage location stock) ระบบใส่ให้เอง [@help-b414c453]
+1. เปิด `MM01` ใส่ RM-STEEL-001 ในช่อง Material และใส่เลขเดียวกันในช่อง Copy from เพื่อดึงค่าจาก plant 1000 มาเป็นค่าตั้งต้น เว้น Industry Sector กับ Material Type แล้วกด Enter ระบบขึ้น `M3 364` "The material already exists and will be extended" ซึ่งถูกต้องสำหรับงานนี้ ถ้าไม่ใส่ Copy from ก็ทำต่อได้ แต่ต้องกรอกช่องระดับ plant เองทั้งหมด
+2. ที่จอ Select View(s) เลือก Purchasing, MRP 1 ถึง 4, General Plant Data / Storage 1 กับ 2, Accounting 1 และ Costing 1 แล้วกดปุ่ม Organizational levels
+3. ใส่ระดับของ plant ใหม่ทางซ้าย และระดับของต้นแบบทางขวาตามรูป แล้วกด Continue
+
+```sapgui
+caption: Extend RM-STEEL-001 ไป plant 1100 โดยคัดลอกค่าจาก plant 1000 ของวัสดุตัวเดียวกัน
+dialog:
+  title: Organizational Levels
+  body:
+    - cols2:
+        - - group: Organizational levels
+            rows:
+              - [{l: Plant, v: "1100", w: 6, f4: true, hot: true, n: 1}]
+              - [{l: Stor. Location, v: FG01, w: 6, f4: true, n: 2}]
+        - - group: Copy from
+            rows:
+              - [{l: Plant, v: "1000", w: 6, f4: true, hot: true, n: 3}]
+              - [{l: Stor. Location, v: RM01, w: 6, f4: true, n: 4}]
+  buttons: [{t: Continue, ok: true}, "Select View(s)", {t: Cancel, cancel: true}]
+notes:
+  - "Plant ปลายทาง ที่วัสดุนี้ยังไม่มีข้อมูล"
+  - "ต้องเป็น storage location ที่มีอยู่ใน plant 1100 ซึ่งมีแค่ FG01 ถ้าใส่ RM01 จะเจอ `M3 103` \"Storage location & does not exist in plant &\""
+  - "Plant ต้นแบบ ถ้าเว้นว่าง ค่าระดับ plant จะไม่ถูกคัดลอก"
+  - "Storage location ของต้นแบบ ใช้ดึงค่าระดับนี้มา เช่น Storage Bin"
+```
+
+4. กด Enter ไล่ดูทีละแท็บ แล้วแก้ค่าที่เป็นของ plant 1000 ตามตารางถัดไป
+5. กด Save แถบล่างขึ้น "Material RM-STEEL-001 created" แม้เป็นการ extend [@help-1f8bc953]
+6. เปิด `SE16N` ตาราง `MARC` ใส่เลขวัสดุกับ plant 1100 แล้วดูช่อง `MARC-PSTAT` ต้องมี E, D, L, B และ G ครบ ตัวที่หายไปคือ view ที่ยังไม่ได้สร้าง
+
+ค่าที่คัดลอกมาเป็นค่าของระยอง เจ้าของข้อมูลแต่ละช่องต้องยืนยันหรือเปลี่ยนให้ตรงกับบางนา
+
+| ช่อง | ค่าที่คัดลอกมาจาก 1000 | ค่าที่ควรใส่ให้ 1100 |
+|---|---|---|
+| Purchasing Group | 101 | ใช้ 101 ต่อได้ถ้าผู้ซื้อคนเดิมดูแล plant นี้ด้วย |
+| MRP Controller | 001 | รหัสผู้วางแผนของ plant 1100 ซึ่งตั้งแยกจาก plant 1000 |
+| Special procurement | ว่าง | ปล่อยว่างถ้าซื้อจากผู้ขาย ถ้าให้ระยองส่งมาเติม ให้ใส่รหัสที่ตั้งไว้ว่าโอนจาก plant 1000 (บทที่ 8) |
+| Planned Delivery Time | 14 | 14 ถ้าซื้อจากผู้ขาย หรือจำนวนวันขนส่งถ้าโอนมาจากระยอง |
+| Prod. stor. location และ Storage loc. for EP | RM01 | FG01 หรือปล่อยว่าง เพราะ plant 1100 ไม่มี RM01 |
+| Storage Bin | ตำแหน่งในคลังระยอง | ตำแหน่งที่วางจริงในคลังบางนา |
+| Valuation Class กับราคา | `3000` และ 45.00 | บัญชีเป็นคนยืนยันราคาตั้งต้นของ plant นี้ |
+
+ตัวอย่างค่าที่กรอกเสร็จแล้วของสอง plant เทียบกันทีละช่อง ดูได้จากตารางของ FG-CABINET-001 ในบทที่ 2
+
+### Plant ที่เป็นคลังกระจายสินค้าต้องใช้ view ไหน
+
+Plant 1100 เก็บและส่งของอย่างเดียว ไม่ได้ผลิต จึงไม่ต้องเปิดทุก view ที่ plant 1000 มี
+
+| View | เปิดที่ 1100 ไหม | เหตุผล |
+|---|---|---|
+| Purchasing, MRP 1 ถึง 4 | เปิด | ใช้เติมของเข้าคลัง ทั้งแบบซื้อและแบบโอนจาก plant 1000 |
+| General Plant Data / Storage 1, 2 | เปิด | ใส่ที่เก็บและ Storage Bin ของคลังนี้ |
+| Accounting 1, Costing 1 | เปิด | Plant นี้มีราคาและมูลค่าสต็อกของตัวเอง ถ้าลืม Accounting 1 การรับและการโอนของเข้าจะหยุดที่ `M7 090` (บทที่ 26) |
+| Sales: General/Plant | เปิดเฉพาะของที่ส่งให้ลูกค้าจากคลังนี้ | เช่น FG-CABINET-001 ส่วนเหล็กแผ่นไม่ได้ขายจึงไม่ต้องเปิด |
+| Quality, Warehouse Management | เปิดเมื่อคลังนี้ใช้ | ใช้เมื่อคลังมีการตรวจรับ หรือมี Warehouse No. ของตัวเอง |
+| Work Scheduling, Production Resources/Tools | ไม่ต้อง | ไม่มีการผลิตที่นี่ |
+
+บริษัทกำหนดได้ที่ `OMSA` ว่าแต่ละ plant เปิด view ใดได้บ้าง (บทที่ 23) ถ้าใส่ plant 1100 แล้วบางแท็บไม่ขึ้น ทั้งที่ plant 1000 มี ให้ถามทีม config เรื่องนี้ก่อน
+
+### จะเพิ่มอะไร ใช้ T-code ไหน
+
+```flow
+caption: งานเพิ่มข้อมูลให้วัสดุเดิมแต่ละแบบ เริ่มที่ T-code ไหนและอ่านต่อที่บทใด
+colW: 214
+gapX: 60
+nodes:
+  - {id: a1, at: [0, 0], t: "Plant ใหม่", s: "เช่น คลังบางนา", k: start}
+  - {id: a2, at: [1, 0], t: "MM01", s: "view ระดับ plant และ Accounting 1", k: sap}
+  - {id: a3, at: [2, 0], t: "บทนี้ และบทที่ 2", k: doc}
+  - {id: b1, at: [0, 1], t: "Storage location ใหม่", s: "ใน plant ที่มีข้อมูลแล้ว", k: start}
+  - {id: b2, at: [1, 1], t: "MMSC", s: "ใส่ได้หลายแห่งพร้อมกัน", k: sap}
+  - {id: b3, at: [2, 1], t: "บทที่ 10", k: doc}
+  - {id: c1, at: [0, 2], t: "Sales Org หรือช่องทางขายใหม่", s: "เช่น ช่องทาง 20", k: start}
+  - {id: c2, at: [1, 2], t: "MM01", s: "Sales: sales org. 1, 2", k: sap}
+  - {id: c3, at: [2, 2], t: "บทที่ 9", k: doc}
+  - {id: d1, at: [0, 3], t: "View ที่ยังขาด", s: "ใน plant ที่มีข้อมูลแล้ว", k: start}
+  - {id: d2, at: [1, 3], t: "MM50 หรือ MM01", s: "เลือกเฉพาะ view ที่ขาด", k: sap}
+  - {id: d3, at: [2, 3], t: "ย่อหน้าถัดไป", k: doc}
+edges:
+  - [a1, a2]
+  - [a2, a3]
+  - [b1, b2]
+  - [b2, b3]
+  - [c1, c2]
+  - [c2, c3]
+  - [d1, d2]
+  - [d2, d3]
+```
+
+ถ้าไม่แน่ใจว่าวัสดุตัวไหนยังขาด view ใด ใช้ `MM50` (เมนู Other > Extend material view(s)) ระบบแสดงรายการตาม maintenance status ให้เลือกแล้วเข้าไปกรอกต่อได้ทันที [@help-e914c453] รหัส maintenance status ของแต่ละแผนกอยู่ในตารางถัดไป
+
+## View ทั้งหมดของ MM01 และรหัสของแต่ละแผนก
+
+ตารางนี้รวม view มาตรฐานของ MM01 ไว้ครบ ช่องรหัสคือ maintenance status ที่ `MM50` ใช้ค้น และเป็นตัวอักษรที่เห็นใน `MARA-PSTAT` กับ `MARC-PSTAT` เมื่อดูตาราง [@help-b414c453] ช่องระดับบอกว่าข้อมูลเก็บแยกตามอะไร ส่วนระดับไหนบังคับใส่ให้ดูตารางในขั้นที่ 3
+
+| View | รหัส | ระดับ | ตารางหลัก | ใครมักกรอก | อ่านต่อ |
+|---|---|---|---|---|---|
+| Basic data 1, 2 | K | Client | `MARA`, `MAKT`, `MARM` | ทีม master data | บทที่ 6 |
+| Classification | C | Client | `KSSK`, `AUSP` | ทีม master data | บทที่ 6 |
+| Sales: sales org. 1, 2 | V | Sales Org. กับ Distr. Channel | `MVKE`, `MLAN` | ขาย | บทที่ 9 |
+| Sales: General/Plant | V | Plant | `MARA`, `MARC` | ขาย, จัดส่ง | บทที่ 9 |
+| Foreign trade: Export | ดู `T133A` | Plant | `MARC` | ส่งออก | บทที่ 9 |
+| Sales text | V | Sales Org. กับ Distr. Channel | `STXH`, `STXL` | ขาย | บทที่ 9 |
+| Purchasing | E | Plant | `MARA`, `MARC` | จัดซื้อ | บทที่ 7 |
+| Foreign trade: Import | ดู `T133A` | Plant | `MARC` | จัดซื้อ, นำเข้า | บทที่ 7 |
+| Purchase order text | E | Client | `STXH`, `STXL` | จัดซื้อ | บทที่ 7 |
+| MRP 1 ถึง 4 | D | Plant, บางช่องราย Stor. Loc. | `MARC`, `MARD` | วางแผน | บทที่ 8 |
+| Forecasting | P | Plant | `MAPR`, `PROP` | วางแผน | บทที่ 8 |
+| Work scheduling | A | Plant | `MARC` | ผลิต | บทที่ 8 |
+| Production resources/tools | F | Plant | `CRVM_A`, `CRFH` | ผลิต | บทที่ 8, 12 |
+| General Plant Data / Storage 1, 2 | L | Plant กับ Stor. Loc. | `MARA`, `MARC`, `MARD` | คลัง | บทที่ 10 |
+| Warehouse Management 1, 2 | S | Warehouse No. กับ Storage Type | `MLGN`, `MLGT` | คลัง | บทที่ 10 |
+| Quality management | Q | Plant | `MARC`, `QMAT` | QC | บทที่ 10 |
+| Accounting 1, 2 | B | Valuation area (ปกติคือ plant) | `MBEW` | บัญชี | บทที่ 11 |
+| Costing 1, 2 | G | Plant | `MARC`, `MBEW` | บัญชีต้นทุน | บทที่ 11 |
+| Plant stock | X | Plant | `MARC`, `MARD` | ดูอย่างเดียว | บทที่ 10 |
+| Storage location stock | Z | Stor. Loc. | `MARD` | ดูอย่างเดียว | บทที่ 10 |
+
+มีสี่เรื่องที่ควรรู้เพิ่มเมื่อใช้ตารางนี้
+
+- รหัส X กับ Z ระบบใส่ให้เอง ไม่มีใครกรอก [@help-b414c453]
+- แท็บ Foreign trade ไม่มีรหัสของตัวเองในรายการของ SAP ถ้าต้องรู้ว่าระบบผูกแท็บนี้ไว้กับรหัสใด ให้ดูช่อง PSTAT ในตาราง `T133A` [@help-3363506165] บน S/4HANA สองแท็บนี้ใช้ชื่อ International Trade
+- Purchase order text ใช้ข้อความเดียวกันทุก plant [@help-6915c453] ส่วน Sales text แยกตามช่องทางขาย [@help-2015c453]
+- Production resources/tools ขึ้นให้เลือกเฉพาะวัสดุ type FHMI ในระบบมาตรฐาน [@help-8915c453]
+
+ไม่มีวัสดุตัวไหนต้องเปิดครบทุก view ตารางต้นบทที่ 12 บอกว่า Material Type แต่ละแบบต้องมี view ใดบ้าง
+
+::: s4 แท็บที่ S/4HANA เพิ่มให้เมื่อเปิดใช้ฟังก์ชันเสริม
+| แท็บ | ใช้กับ | ข้ามได้เมื่อ |
+|---|---|---|
+| Advanced Planning | PP/DS ซึ่งเป็นการวางแผนผลิตแบบละเอียดถึงเครื่องและเวลา ติ๊กช่อง Advanced Planning เพื่อให้ PP/DS วางแผนวัสดุนี้ได้ [@help-14776058] | โรงงานวางแผนด้วย MRP อย่างเดียว |
+| Ext. SPP Basic Data, Extended SPP | extended service parts planning คือการวางแผนอะไหล่สำหรับงานบริการหลังการขาย [@help-6708fadd] | บริษัทไม่ได้ใช้ eSPP |
+| WM Execution, WM Packaging | คลังที่ใช้ EWM เช่น กำหนดชนิดของพาเลตหรือกล่องที่ใช้เก็บ [@help-0cdab7fd] | คลังไม่ได้ใช้ EWM (บทที่ 21) |
+
+อย่าติ๊ก Advanced Planning เพื่อทดลอง เพราะตราบใดที่ยังติ๊กอยู่ MRP ปกติจะไม่วางแผนวัสดุนี้ และจะเอาเครื่องหมายออกได้ก็ต่อเมื่อไม่มีเอกสารวางแผนของ PP/DS อ้างถึงวัสดุแล้ว [@help-fac08b40]
+:::
 
 ## ตั้งค่าเริ่มต้นให้เร็วขึ้น
 

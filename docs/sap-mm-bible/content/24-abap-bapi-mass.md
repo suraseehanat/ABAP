@@ -127,6 +127,26 @@ ENDIF.
 
 ต้องใส่ EXCEPTIONS ทุกครั้ง วัสดุส่วนใหญ่ไม่มีข้อความ ถ้าไม่ดัก `not_found` โปรแกรมจะหยุดที่วัสดุตัวแรกที่ไม่มีข้อความ
 
+ถ้าจะเขียนข้อความ ใช้ `SAVE_TEXT` ซึ่งรับหัวข้อความเป็นโครงสร้าง THEAD และรับบรรทัดข้อความเป็นตาราง TLINE เหมือนตอนอ่าน [@ds-save_text] ตัวอย่างนี้เขียน Sales text ภาษาอังกฤษของ FG-CABINET-001 ข้อความชนิดนี้ใช้ object MVKE และ ID 0001 [@help-6a317abf]
+
+```abap
+DATA lt_sales TYPE STANDARD TABLE OF tline.
+lt_sales = VALUE #( ( tdformat = '*' tdline = 'Steel cabinet, 2 doors, powder coated, 3 shelves.' ) ).
+
+DATA(ls_thead) = VALUE thead( tdobject = 'MVKE' tdid = '0001' tdspras = 'E'
+  tdname = |{ 'FG-CABINET-001' WIDTH = 18 }100010| ).   " วัสดุ + 1000 + 10
+
+CALL FUNCTION 'SAVE_TEXT'
+  EXPORTING  header = ls_thead  savemode_direct = 'X'
+  TABLES     lines  = lt_sales
+  EXCEPTIONS id = 1 language = 2 name = 3 object = 4 OTHERS = 5.
+IF sy-subrc = 0.
+  COMMIT WORK.
+ENDIF.
+```
+
+TDNAME ของ Sales text คือเลขวัสดุที่เติมช่องว่างจนเต็มความยาว ต่อด้วย Sales Org. และ Distr. Channel ตัวอย่างนี้เติมให้ครบ 18 ตัว ก่อนใช้จริงให้เปิดแถวของข้อความที่มีอยู่แล้วใน `STXH` แล้วนับว่าระบบของคุณเว้นกี่ตัว ถ้าเว้นผิด `SAVE_TEXT` จะบันทึกไว้ใต้ชื่ออื่นและหน้าจอ MM03 จะไม่แสดงข้อความ ฟังก์ชันนี้ตรวจแค่ object, ID, ภาษา และชื่อ จึงต้องตรวจเองก่อนว่ามีวัสดุและช่องทางขายนั้นจริง ถ้าโปรแกรมเรียก BAPI_MATERIAL_SAVEDATA อยู่แล้ว ส่งข้อความผ่าน MATERIALLONGTEXT ในการเรียกครั้งเดียวกันจะง่ายกว่า
+
 ### แปลงหน่วย
 
 RM-STEEL-001 เก็บสต็อกเป็น KG แต่สั่งซื้อเป็น TO ให้ใช้ `MD_CONVERT_MATERIAL_UNIT` แปลง ฟังก์ชันนี้อ่านอัตราแปลงของวัสดุจาก `MARM` และอัตรากลางของระบบให้เอง
@@ -177,7 +197,7 @@ I_Product มี access control ผูกกับ authorization object ขอ�
 
 ## สร้างและแก้วัสดุด้วย BAPI_MATERIAL_SAVEDATA
 
-BAPI ตัวนี้ใช้ได้ทั้งสร้าง ขยาย (extend) และแก้วัสดุ โดยระบบดูให้เองว่าวัสดุมีอยู่แล้วหรือยัง เรียกหนึ่งครั้งได้หนึ่งวัสดุ หนึ่ง plant หนึ่ง storage location และหนึ่ง valuation area เพราะพารามิเตอร์เหล่านี้เป็น structure ไม่ใช่ตาราง [@ds-bapi_material_savedata] ถ้าต้องเปิดสอง plant จึงต้องเรียกสองครั้ง
+BAPI ตัวนี้ใช้ได้ทั้งสร้าง ขยาย (extend) และแก้วัสดุ โดยระบบดูให้เองว่าวัสดุมีอยู่แล้วหรือยัง เรียกหนึ่งครั้งได้หนึ่งวัสดุ หนึ่ง plant หนึ่ง storage location และหนึ่ง valuation area เพราะพารามิเตอร์เหล่านี้เป็น structure ไม่ใช่ตาราง [@ds-bapi_material_savedata] ถ้าต้องเปิดสอง plant จึงต้องเรียกสองครั้ง ตัวอย่างการเปิด plant ที่สองอยู่ในหัวข้อ Extend ด้านล่าง
 
 | พารามิเตอร์ | คู่ X | เทียบกับ view | หมายเหตุ |
 |---|---|---|---|
@@ -367,6 +387,106 @@ ENDIF.
 
 เลขที่ขอไปแล้วคืนไม่ได้ ถ้าสร้างวัสดุไม่สำเร็จ เลขนั้นจะถูกข้ามไป ซึ่งไม่มีผลเสีย จึงไม่ต้องเขียนโปรแกรมมาไล่ใช้เลขที่ขาด
 
+### Extend: เปิด RM-STEEL-001 ที่ plant 1100
+
+งานนี้คือการ extend แบบเดียวกับที่ทำใน MM01 (บทที่ 5) วัสดุมีที่ plant 1000 แล้ว และต้องการใช้ที่บางนาด้วย ใช้ BAPI ตัวเดิม แต่ส่งเฉพาะข้อมูลของ plant ใหม่ ไม่ต้องส่ง CLIENTDATA คำอธิบาย และหน่วย เพราะสามอย่างนี้ใช้ร่วมกันทุก plant และมีอยู่แล้ว ส่วน storage location ของบางนามีแห่งเดียวคือ FG01
+
+```abap
+REPORT zmm_extend_rm_steel.
+
+CONSTANTS: lc_matnr TYPE mara-matnr  VALUE 'RM-STEEL-001',
+           lc_werks TYPE t001w-werks VALUE '1100',
+           lc_lgort TYPE t001l-lgort VALUE 'FG01'.
+
+DATA: ls_return TYPE bapiret2,
+      lt_msg    TYPE STANDARD TABLE OF bapi_matreturn2.
+
+" 1 อ่านค่าที่ต้องตรงกับของเดิม และ valuation area ของ plant ปลายทาง
+SELECT SINGLE mbrsh, mtart FROM mara
+  WHERE matnr = @lc_matnr INTO @DATA(ls_mat).
+IF sy-subrc <> 0.
+  WRITE / 'Material not found'.
+  RETURN.
+ENDIF.
+SELECT SINGLE bwkey FROM t001w
+  WHERE werks = @lc_werks INTO @DATA(lv_bwkey).
+
+" 2 ธงเฉพาะ view ที่จะเพิ่ม ไม่มี basic_view
+DATA(ls_head) = VALUE bapimathead(
+  material      = lc_matnr
+  ind_sector    = ls_mat-mbrsh
+  matl_type     = ls_mat-mtart
+  purchase_view = 'X'
+  mrp_view      = 'X'
+  storage_view  = 'X'
+  account_view  = 'X'
+  cost_view     = 'X' ).
+
+" 3 ข้อมูลของ plant 1100
+DATA(ls_marc) = VALUE bapi_marc(
+  plant      = lc_werks  pur_group  = '101'
+  mrp_type   = 'PD'      mrp_ctrler = '001'
+  lotsizekey = 'EX'      round_val  = 500
+  proc_type  = 'F'       plnd_delry = 14
+  gr_pr_time = 1         sm_key     = '000'
+  availcheck = '02'      period_ind = 'M' ).
+DATA(ls_marcx) = VALUE bapi_marcx(
+  plant      = lc_werks  pur_group  = 'X'
+  mrp_type   = 'X'       mrp_ctrler = 'X'
+  lotsizekey = 'X'       round_val  = 'X'
+  proc_type  = 'X'       plnd_delry = 'X'
+  gr_pr_time = 'X'       sm_key     = 'X'
+  availcheck = 'X'       period_ind = 'X' ).
+
+DATA(ls_mard)  = VALUE bapi_mard(  plant = lc_werks stge_loc = lc_lgort ).
+DATA(ls_mardx) = VALUE bapi_mardx( plant = lc_werks stge_loc = lc_lgort ).
+
+DATA(ls_mbew) = VALUE bapi_mbew(
+  val_area   = lv_bwkey  val_class  = '3000'
+  price_ctrl = 'V'       moving_pr  = '45.00'  price_unit = 1 ).
+DATA(ls_mbewx) = VALUE bapi_mbewx(
+  val_area   = lv_bwkey  val_class  = 'X'
+  price_ctrl = 'X'       moving_pr  = 'X'      price_unit = 'X' ).
+
+CALL FUNCTION 'BAPI_MATERIAL_SAVEDATA'
+  EXPORTING
+    headdata             = ls_head
+    plantdata            = ls_marc
+    plantdatax           = ls_marcx
+    storagelocationdata  = ls_mard
+    storagelocationdatax = ls_mardx
+    valuationdata        = ls_mbew
+    valuationdatax       = ls_mbewx
+  IMPORTING
+    return               = ls_return
+  TABLES
+    returnmessages       = lt_msg.
+
+IF ls_return-type CA 'EA'.
+  CALL FUNCTION 'BAPI_TRANSACTION_ROLLBACK'.
+  LOOP AT lt_msg INTO DATA(ls_msg) WHERE type CA 'EA'.
+    WRITE: / ls_msg-id, ls_msg-number, ls_msg-message.
+  ENDLOOP.
+ELSE.
+  CALL FUNCTION 'BAPI_TRANSACTION_COMMIT' EXPORTING wait = 'X'.
+  WRITE: / ls_return-message.
+ENDIF.
+```
+
+ค่าที่ส่งต้องตรงกับข้อมูลที่ระบบมีอยู่ก่อนแล้ว
+
+| ค่าที่ส่ง | ต้องตรงกับ | ข้อความของเรื่องนี้ |
+|---|---|---|
+| MATERIAL, IND_SECTOR, MATL_TYPE | แถวเดิมใน `MARA` สองค่าหลังเป็นของวัสดุทั้งตัว จึงต่างกันราย plant ไม่ได้ | โปรแกรมหยุดเองถ้าไม่พบวัสดุ |
+| PLANT, STGE_LOC และ VAL_AREA | ค่าเดียวกันทั้งในโครงสร้างข้อมูลและโครงสร้าง X | `MM 360` |
+| STGE_LOC | storage location ที่สร้างไว้ใน plant 1100 (`T001L`) | `M3 103` Storage location & does not exist in plant & |
+| MRP_CTRLER | MRP controller ของ plant 1100 (`T024D`) รหัส 001 ของ plant 1000 ใช้แทนกันไม่ได้ | `MM 214` The MRP controller &2 does not exist for plant &1 |
+| VAL_AREA | `T001W-BWKEY` ของ plant 1100 บางบริษัทใช้รหัสที่ไม่เหมือน plant | โปรแกรมจึงอ่านค่าจากตารางแทนการพิมพ์เอง |
+
+BAPI ไม่มีพารามิเตอร์ให้ใส่ plant ต้นแบบเหมือน Copy from ใน MM01 [@ds-bapi_material_savedata] ช่องไหนที่ไม่ได้ส่งจึงไม่ถูกคัดลอกจาก plant 1000 ถ้าอยากให้เหมือนกัน โปรแกรมต้องอ่านแถวของ plant 1000 จาก `MARC` แล้วใส่เอง หรือใช้ `MM17` ซึ่งระบุ plant ต้นแบบได้ (บทที่ 13) ค่าที่ควรทบทวนทุกครั้งคือ Planned Delivery Time, Safety Stock และราคา เพราะแต่ละแห่งต่างกันได้ ถ้าบางนาจะรับเหล็กจากระยองแทนการซื้อเอง ให้ส่ง SPPROCTYPE เป็น key ที่บริษัทตั้งไว้ด้วย (บทที่ 8)
+
+ถ้าวัสดุมีแถวของ plant 1100 อยู่แล้ว BAPI จะแก้แถวนั้นด้วยค่าที่ส่งไป และข้อความ `MM 356` ไม่ได้บอกว่าเป็นแถวใหม่หรือแถวเดิม โปรแกรม extend จำนวนมากจึงควรอ่าน `MARC` ก่อนเรียก แล้วแยกแถวที่มีอยู่แล้วออกมาให้คนดู ถ้าแถวเดิมขาดแค่บาง view เช่น `MARC-PSTAT` มีแค่ E กับ D ให้ส่งเฉพาะ view ที่ขาด หลังรันเสร็จให้เปิด `SE16N` ตรวจว่า `MARC-PSTAT` ของ plant 1100 มี E, D, L, B, G ครบ และมีแถวใน `MARD` กับ `MBEW` ของ plant 1100 (บทที่ 22)
+
 ### ลองใน SE37 ก่อนเขียนโปรแกรม
 
 เปิด `SE37` ใส่ชื่อ BAPI กด F8 กรอกค่าลงช่องตามรูป แล้วกด F8 อีกครั้งเพื่อรัน วิธีนี้ช่วยหาว่า customizing บังคับฟิลด์อะไรบ้าง เร็วกว่าแก้โปรแกรมทีละรอบ
@@ -444,6 +564,8 @@ notes:
 
 แถวสุดท้ายเข้าใจยากที่สุด การตั้งว่าช่องไหนบังคับหรือห้ามแก้ (field selection) แยกตาม transaction เมื่อโอนผ่าน ALE ระบบใช้ชื่อ MAL1 ตอนสร้างและ MAL2 ตอนแก้ แทน MM01 กับ MM02 ฟิลด์ที่ตั้งเป็นรับค่าไม่ได้จะไม่ถูกโอนและมีคำเตือน [@help-8914c453] พารามิเตอร์ FLAG_ONLINE ของ BAPI มีคำอธิบายว่า "No ALE Field Selection" [@ds-bapi_material_savedata] ถ้าบริษัทล็อกช่องไว้ใน MM02 แต่ไม่ได้ล็อกใน MAL2 คนที่ upload ผ่าน BAPI จะยังแก้ช่องนั้นได้
 
+ช่องที่ตั้งบังคับไว้ที่ Material Type มีผลกับการโหลดอยู่แล้ว จึงไม่ต้องตั้งซ้ำที่ MAL1 และไม่ควรตั้ง Reqd. Entry ที่บรรทัด MAL1 หรือ MAL2 เพราะจะบังคับวัสดุทุก Material Type ที่โหลดเข้ามา [@help-8914c453] วิธีตั้งอยู่บทที่ 23
+
 ::: check โครงโปรแกรมโหลดที่ทำซ้ำได้
 - หนึ่งแถวผลลัพธ์ต่อหนึ่งวัสดุหนึ่ง plant มีสถานะ เลขข้อความ และข้อความ
 - commit ทีละวัสดุ ถ้าตัวหนึ่งพัง ตัวอื่นจะไม่ถูกยกเลิกไปด้วย
@@ -491,6 +613,91 @@ APPEND INITIAL LINE TO lt_extx ASSIGNING FIELD-SYMBOL(<ls_extx>).
 - change pointer ที่บอกระบบส่งข้อมูลว่าวัสดุนี้เปลี่ยนแล้ว
 
 ค่าในตารางจึงเปลี่ยน แต่ MRP ไม่วางแผนใหม่ ระบบปลายทางไม่ได้รับ และผู้สอบบัญชีหาไม่เจอว่าใครแก้ ส่วนใน S/4HANA ตัวเลขสต็อกและราคาบางช่องไม่ได้อ่านจากตารางเดิมแล้ว แก้ไปก็ไม่มีผล ถ้าข้อมูลเสียหายจนต้องแก้ตารางโดยตรง ให้เปิด case กับ SAP
+:::
+
+## โพสต์สต็อกด้วย BAPI_GOODSMVT_CREATE
+
+BAPI_MATERIAL_SAVEDATA สร้างได้แค่ข้อมูลของวัสดุ วัสดุใหม่จึงมียอดเป็นศูนย์ การตั้งยอดยกมาและการรับจ่ายจากโปรแกรมต้องโพสต์เป็น material document ผ่าน BAPI_GOODSMVT_CREATE เรียกหนึ่งครั้งได้หนึ่งเอกสาร และหนึ่งเอกสารมีหลายรายการได้ [@help-3362167803] ช่องที่ส่งเป็นชุดเดียวกับที่กรอกใน `MIGO` (บทที่ 17) แต่ต้องบอกเพิ่มสองรหัส คือ GM_CODE ซึ่งบอกว่าเป็นงานประเภทไหน และ MVT_IND (movement indicator) ในแต่ละรายการ ซึ่งบอกว่าอ้างเอกสารชนิดไหน
+
+| GM_CODE | งาน | Movement type ตัวอย่าง | MVT_IND |
+|---|---|---|---|
+| 01 | รับของตาม PO | 101 | B |
+| 02 | รับของจากใบสั่งผลิต | 101 | F |
+| 03 | เบิกของ | 201, 261 | เว้นว่าง |
+| 04 | โอนของ | 301, 311 | เว้นว่าง |
+| 05 | รับของโดยไม่อ้าง PO หรือใบสั่งผลิต | 501, 561 | เว้นว่าง |
+| 06 | กลับรายการ | ดูท้ายหัวข้อ | เว้นว่าง |
+| 07 | ปรับยอดวัตถุดิบของงานจ้างทำหลังรับของแล้ว | 121 | O ที่รายการหลัก |
+
+รหัสชุดนี้เก็บอยู่ในตาราง `T158G` [@help-3362167803; @ds-t158g] ตัวอย่างต่อไปนี้ตั้งยอดยกมาของ RM-STEEL-001 จำนวน 1,000 KG ที่ RM01 ด้วย movement type 561 [@help-0964bd53] ก่อนรันต้องมี Accounting view และราคาของ plant 1000 แล้ว
+
+```abap
+DATA: lt_item    TYPE STANDARD TABLE OF bapi2017_gm_item_create,
+      lt_ret     TYPE STANDARD TABLE OF bapiret2,
+      ls_headret TYPE bapi2017_gm_head_ret.
+
+DATA(ls_gmhead) = VALUE bapi2017_gm_head_01(
+  pstng_date = '20261125'
+  doc_date   = '20261125'
+  ref_doc_no = 'OPENING-STOCK' ).
+
+lt_item = VALUE #( ( material  = 'RM-STEEL-001'   " รูปแบบภายใน
+                     plant     = '1000'
+                     stge_loc  = 'RM01'
+                     move_type = '561'
+                     entry_qnt = 1000
+                     entry_uom = 'KG' ) ).
+
+CALL FUNCTION 'BAPI_GOODSMVT_CREATE'
+  EXPORTING
+    goodsmvt_header  = ls_gmhead
+    goodsmvt_code    = VALUE bapi2017_gm_code( gm_code = '05' )
+  IMPORTING
+    goodsmvt_headret = ls_headret
+  TABLES
+    goodsmvt_item    = lt_item
+    return           = lt_ret.
+
+IF lt_ret IS INITIAL.
+  CALL FUNCTION 'BAPI_TRANSACTION_COMMIT' EXPORTING wait = 'X'.
+  WRITE: / ls_headret-mat_doc, ls_headret-doc_year.
+ELSE.
+  CALL FUNCTION 'BAPI_TRANSACTION_ROLLBACK'.
+  LOOP AT lt_ret INTO DATA(ls_ret).
+    WRITE: / ls_ret-type, ls_ret-id, ls_ret-number, ls_ret-message.
+  ENDLOOP.
+ENDIF.
+```
+
+ถ้าสำเร็จจะได้เลขเอกสาร เช่น 4900000102 ปี 2026 และ `MB51` แสดงรายการ 561 วันที่ 25.11.2026 เหมือนในบทที่ 14 มูลค่าคือ 1,000 × 45.00 = 45,000.00 บาท เพราะเมื่อไม่ส่งมูลค่า ระบบคิดจากราคาบนวัสดุ [@help-9c62e3f7] ถ้าต้องใช้มูลค่าจากระบบเก่า ให้ส่งช่อง AMOUNT_LC ในรายการด้วย [@ds-gm_item_create]
+
+เรื่องที่ต้องรู้ก่อนใช้จริง [@help-3362167803]
+
+- ต้องส่ง Posting Date ทุกครั้ง และเลขวัสดุต้องเป็นรูปแบบภายใน เลขที่เป็นตัวเลขล้วนจึงต้องเติมศูนย์ข้างหน้า ส่วนเลข batch ต้องเป็นตัวพิมพ์ใหญ่
+- BAPI ตัวนี้ไม่ commit ให้ ถ้า RETURN ว่างให้เรียก BAPI_TRANSACTION_COMMIT ถ้ามีข้อความให้ rollback เอกสารหนึ่งใบผ่านทั้งใบหรือไม่ผ่านทั้งใบ
+- ใส่ TESTRUN = 'X' เพื่อทดสอบโดยไม่บันทึก
+- ถ้าโพสต์วัสดุตัวเดียวกันหลายใบต่อกันในโปรแกรมเดียว เช่น รับแล้วโอนทันที อาจได้ `M7 021` "Deficit of & & & &" ทั้งที่ของพอ เพราะการเรียกครั้งหลังอ่านยอดเก่าที่ค้างในหน่วยความจำ เอกสาร SAP ให้รวม BAPI กับ commit ไว้ใน function module เดียว แล้วเรียกแบบ DESTINATION 'NONE'
+
+เมื่อต้องยกเลิกทั้งใบ ใช้ BAPI_GOODSMVT_CANCEL โดยส่งเลขเอกสารกับปี แล้วระบบสร้างเอกสารกลับรายการให้
+
+```abap
+CLEAR lt_ret.
+CALL FUNCTION 'BAPI_GOODSMVT_CANCEL'
+  EXPORTING
+    materialdocument    = ls_headret-mat_doc
+    matdocumentyear     = ls_headret-doc_year
+    goodsmvt_pstng_date = '20261125'
+  IMPORTING
+    goodsmvt_headret    = ls_headret
+  TABLES
+    return              = lt_ret.        " ว่าง = ผ่าน แล้ว commit เหมือนข้างบน
+```
+
+ถ้าจะยกเลิกแค่บางรายการ ให้ส่งเลขรายการในตาราง GOODSMVT_MATDOCITEM [@ds-bapi_goodsmvt_cancel] ถ้าไม่มีเลขเอกสารเดิม ให้เรียก BAPI_GOODSMVT_CREATE ด้วย GM_CODE 06 พร้อมใส่ XSTOB = 'X' ในรายการ แล้วระบบแปลง movement type เป็นตัวกลับรายการเอง เช่น 561 เป็น 562 [@help-3362167803]
+
+::: s4 โพสต์สต็อกใน S/4HANA
+- BAPI ทั้งสองตัวยังใช้ได้ในโปรแกรม classic แต่ SAP ไม่ release ให้ ABAP Cloud และชี้ไปที่ business object I_MATERIALDOCUMENTTP แทน [@rel-bapi_goodsmvt_create]
+- ถ้าโหลดยอดยกมาด้วย Migration Cockpit ให้ใช้ object Material inventory balance ซึ่งเรียก BAPI ตัวเดียวกันด้วย GM_CODE 05 และ movement type 561 [@help-c1af02cd]
 :::
 
 ## แทรกกฎของบริษัท
@@ -611,6 +818,7 @@ edges:
 | `LSMW` | โหลดครั้งเดียวจากไฟล์ | ถ้าอัดหน้าจอไว้ (recording) จะใช้ไม่ได้เมื่อจอเปลี่ยน | ใช้ได้ | ไม่แนะนำ |
 | Migration Cockpit | โหลดข้อมูลตั้งต้นของระบบใหม่ | ทำได้เฉพาะตาม template ที่มี | ไม่มี | วิธีหลัก |
 | โปรแกรมที่เรียก BAPI | งานที่มีกฎเฉพาะของบริษัท หรือต้องทำซ้ำบ่อย | ต้องมีคนดูแลโค้ด | ใช้ได้ | ใช้ได้ |
+| Extend จำนวนมาก | เปิด plant หรือ sales org. ใหม่ให้วัสดุเดิมหลายร้อยตัว | ค่าที่คัดลอกจาก plant เดิมต้องแก้ให้ตรงกับ plant ใหม่ก่อนบันทึก | `MM17` (บทที่ 13) หรือโปรแกรม BAPI | เหมือน ECC หรือใช้ Migration Cockpit กับ object Product - extend existing record by new org levels |
 | RMDATIND (direct input) | โหลดเริ่มต้นจำนวนมาก | รูปแบบไฟล์ตายตัว แก้ยาก | ใช้ได้ | ตรวจตาม release |
 | IDoc MATMAS | ส่งต่อเนื่องระหว่างระบบ | ต้องตั้ง ALE และเฝ้าสถานะ | ใช้ได้ | ใช้ได้ |
 | Product API | ระบบภายนอกที่คุย OData | รวมหลายคำขอด้วย `$batch` ได้ แต่งานล้านตัวยังช้ากว่าทางอื่น | ไม่มี | ใช้ได้ |
@@ -654,6 +862,8 @@ notes:
 `LSMW` ยังมี T-code ให้เรียก แต่ SAP เขียนไว้ว่าไม่แนะนำ และลูกค้ารับผิดชอบเอง รายละเอียดอยู่ใน SAP Note 2287723 [@help-07d1bb36] ตัวเครื่องมือออกแบบมาสำหรับการโอนครั้งเดียว ใช้โอนเป็นรอบได้จำกัด และไม่มีหน้าจอเฝ้างานที่รันประจำ [@help-4dafeb6a]
 
 `LTMC` คือ Migration Cockpit รุ่นเก่า ใน release ปัจจุบันใช้โอนข้อมูลไม่ได้แล้ว เหลือไว้ดูโครงการเก่า ตัวที่มาแทนคือแอป Fiori "Migrate Your Data - Migration Cockpit" [@help-8f97f0b4] โหลดได้จาก staging table หรือดึงตรงจากระบบ SAP บางรุ่น และจำลองผลก่อนโหลดจริงได้ [@help-2f0dbe41] ฟิลด์ที่บริษัทเพิ่มเองให้ผูกผ่าน Migration Object Modeler `LTMOM` [@help-93f7d86b]
+
+การเปิด plant, sales org. หรือ storage location เพิ่มให้วัสดุที่มีอยู่แล้ว ใช้ object Product - extend existing record by new org levels object นี้เพิ่มได้เฉพาะระดับที่ยังไม่มี ถ้า plant นั้นเปิดไว้แล้วจะใช้แก้ค่าหรือเติมช่องที่ขาดไม่ได้ และไม่รับข้อความยาว ถ้าต้องโหลดวัสดุตัวเดิมอีกรอบในโครงการเดียวกัน ให้เปลี่ยนเลขในช่อง Run ID [@help-9c62e3f7]
 
 วัสดุที่โหลดด้วย Migration Cockpit จะเห็นใน change document เป็น MM02 (MIG) [@help-4715c453] จึงแยกได้ว่าค่าไหนโหลดมาตั้งแต่วันขึ้นระบบ
 :::

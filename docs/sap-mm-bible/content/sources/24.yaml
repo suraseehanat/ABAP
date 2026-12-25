@@ -41,3 +41,12 @@ ds-mm-358: {title: "ABAP Repository: message MM 358 with long text", url: "https
 ds-mm-361: {title: "ABAP Repository: message MM 361 with long text", url: "https://www.sapdatasheet.org/abap/msag/mm-361.html", via: sapdatasheet.org}
 ds-mm-364: {title: "ABAP Repository: message MM 364 with long text", url: "https://www.sapdatasheet.org/abap/msag/mm-364.html", via: sapdatasheet.org}
 ds-mm-366: {title: "ABAP Repository: message MM 366 with long text", url: "https://www.sapdatasheet.org/abap/msag/mm-366.html", via: sapdatasheet.org}
+ds-save_text: {title: "ABAP Repository: function module SAVE_TEXT", url: "https://www.sapdatasheet.org/abap/func/save_text.html", via: sapdatasheet.org}
+help-3362167803: {title: "SAP Support Content: Goods Movements with BAPI", url: "https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167803.html", via: sap-docs MCP}
+ds-t158g: {title: "ABAP Dictionary: T158G (Possible Codes for BAPI Goods Movement)", url: "https://www.sapdatasheet.org/abap/tabl/t158g.html", via: sapdatasheet.org}
+ds-gm_item_create: {title: "ABAP Dictionary: BAPI2017_GM_ITEM_CREATE", url: "https://www.sapdatasheet.org/abap/tabl/bapi2017_gm_item_create.html", via: sapdatasheet.org}
+ds-bapi_goodsmvt_cancel: {title: "ABAP Repository: function module BAPI_GOODSMVT_CANCEL", url: "https://www.sapdatasheet.org/abap/func/bapi_goodsmvt_cancel.html", via: sapdatasheet.org}
+help-0964bd53: {title: "SAP Help, Inventory Management: Initial Entry of Inventory Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/0964bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+rel-bapi_goodsmvt_create: {title: "SAP API Release State: BAPI_GOODSMVT_CREATE and BAPI_GOODSMVT_CANCEL (S/4HANA private cloud, successor I_MATERIALDOCUMENTTP)", url: "https://github.com/SAP/abap-atc-cr-cv-s4hc", via: sap-docs MCP}
+help-c1af02cd: {title: "SAP Help, Data Migration: MM - Material inventory balance", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/d3a3eb7caa1842858bf0372e17ad3909/c1af02cdf5344d7ab71306ef1fed3e5d.html", via: sap-docs MCP}
+help-9c62e3f7: {title: "SAP Help, Data Migration: Product - extend existing record by new org levels", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/d3a3eb7caa1842858bf0372e17ad3909/9c62e3f7092744d49021051301263e85.html", via: sap-docs MCP}

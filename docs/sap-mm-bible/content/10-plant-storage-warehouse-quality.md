@@ -300,8 +300,18 @@ notes:
 
 ถ้าพิมพ์รหัสที่มีอยู่แล้ว ระบบขึ้น `M3 250` "Storage location already exists; correct your entry or it will be ignored" [@ds-m3] วัสดุต้องมีข้อมูลระดับ plant อยู่ก่อน เพราะจอนี้เพิ่มแค่แถวใน `MARD` ไม่ได้เปิด view อื่นให้ บันทึกแล้วตรวจผลได้ใน `SE16N` ตาราง `MARD`
 
-::: tip ควรให้ระบบสร้าง storage location เองตอนรับของหรือไม่
-ระบบสร้างแถวใน `MARD` ให้เองตอนรับของครั้งแรกได้ ถ้าเปิดไว้ใน customizing ที่ `OMJ8` [@help-cc52bf53] ส่วนการตั้งราย movement type อยู่ที่ `OMB3` (ฝั่งรับ) และ `OMB2` (ฝั่งจ่าย) ดูบทที่ 2 ข้อดีคือหน้างานรับของได้ไม่ติด ข้อเสียคือพิมพ์รหัส storage location ผิดก็ผ่านเหมือนกัน แล้ววัสดุตัวเดียวจะมีแถว `MARD` เกินมาหลายแห่ง แนะนำให้เปิดเฉพาะการรับจากการผลิตและการโอน ส่วนการรับจาก PO ให้ใช้ค่าใน PO หรือค่าเริ่มต้นจากช่อง Storage loc. for EP ใน MRP 2 (`MARC-LGFSB`)
+### แถวใน MARD เกิดได้สามวิธี
+
+`MMSC` เป็นหนึ่งในสามวิธีที่บทที่ 2 สรุปไว้
+
+1. ใส่ Stor. Location ในจอ Organizational Levels ตอนทำ `MM01`
+2. เพิ่มด้วย `MMSC` ตามรูปข้างบน
+3. ให้ระบบสร้างเองตอนรับของเข้า storage location นั้นครั้งแรก [@help-cc52bf53]
+
+วิธีที่สามต้องเปิดไว้ใน customizing ทั้งสองระดับ คือระดับ plant ที่ `OMJ8` (`T159L-XLAUT`) และระดับ movement type ที่ `OMB3` ฝั่งรับกับ `OMB2` ฝั่งจ่าย (`T156-XLAUT`) ถ้าเปิดแค่ระดับเดียว ระบบจะไม่สร้างให้และต้องเพิ่ม storage location เองก่อนรับของ [@help-ac63bd53] วิธีนี้ใช้กับสต็อกปกติเท่านั้น ถ้ารับเข้า special stock เช่น สต็อกของใบขาย ระบบไม่สร้างแถวให้ [@help-f362bd53]
+
+::: tip ควรเปิดให้ระบบสร้างเองหรือไม่
+ข้อดีคือหน้างานรับของได้ไม่ติด ข้อเสียคือพิมพ์รหัส storage location ผิดก็ผ่านเหมือนกัน แล้ววัสดุตัวเดียวจะมีแถว `MARD` เกินมาหลายแห่ง แนะนำให้เปิดเฉพาะการรับจากการผลิตและการโอน ส่วนการรับจาก PO ให้ใช้ค่าใน PO หรือค่าเริ่มต้นจากช่อง Storage loc. for EP ใน MRP 2 (`MARC-LGFSB`)
 :::
 
 ## Warehouse Management 1 และ 2
@@ -432,7 +442,7 @@ View นี้ต้องใส่ plant [@help-1415c453] ความหมา
 | ใช้โมดูล QM | ไม่ใช้ | ใช้ |
 | ของที่รับไปอยู่ที่ | quality inspection | quality inspection ถ้า inspection type นั้นตั้งให้เข้า |
 | เปิด inspection lot | ไม่เปิด | เปิดให้เอง |
-| ปล่อยของออกมาใช้ด้วย | movement type 321 ใน `MIGO` ซึ่งคนคลังทำเองได้ | usage decision (บันทึกผลตัดสิน) ใน `QA11` เท่านั้น |
+| ปล่อยของออกมาใช้ด้วย | movement type 321 ใน `MIGO` ซึ่งคนคลังทำเองได้ (บทที่ 17) | usage decision (บันทึกผลตัดสิน) ใน `QA11` เท่านั้น |
 | เหมาะกับ | บริษัทเล็กที่ QA ตรวจแล้วบอกผลกันเอง | งานที่ต้องเก็บผลตรวจไว้เป็นหลักฐานให้ลูกค้า |
 
 สองแบบนี้ใช้พร้อมกันไม่ได้ เมื่อมี inspection type ที่คุมสต็อก active แล้ว ช่อง Post to insp. stock จะหายไปจาก view [@help-af22bd53]
@@ -548,8 +558,8 @@ notes:
 
 | อาการ | สาเหตุใน view กลุ่มนี้ | แก้ที่ |
 |---|---|---|
-| รับของแล้วขึ้น `M7 503` "No storage location data for ..." | วัสดุยังไม่มีแถว `MARD` ของ storage location นั้น และ customizing ไม่ให้ระบบสร้างเอง | เพิ่ม storage location ด้วย `MMSC` |
-| รับของแล้วยอดไม่ขึ้นใน unrestricted | มี inspection type ที่ active หรือติ๊ก Post to insp. stock ของจึงอยู่ใน quality inspection | ดูยอดใน `MMBE` ถ้ามี inspection lot ให้ QA ตัดสินที่ `QA32` ถ้าไม่มีให้ใช้ 321 ใน `MIGO` |
+| รับของแล้วขึ้น `M7 503` "No storage location data for ..." | วัสดุยังไม่มีแถว `MARD` ของ storage location นั้น และ `OMJ8` หรือ `OMB3` ไม่ได้เปิดให้ระบบสร้างเอง | เพิ่ม storage location ด้วย `MMSC` |
+| รับของแล้วยอดไม่ขึ้นใน unrestricted | มี inspection type ที่ active หรือติ๊ก Post to insp. stock ของจึงอยู่ใน quality inspection | ดูยอดใน `MMBE` ถ้ามี inspection lot ให้ QA ตัดสินที่ `QA32` ถ้าไม่มีให้ใช้ 321 ใน `MIGO` ตามบทที่ 17 |
 | รับของใกล้หมดอายุได้โดยไม่มีคำเตือน | Min. Rem. Shelf Life ว่าง หรือไม่ได้เปิดการตรวจที่ plant หรือ movement type | ช่อง Min. Rem. Shelf Life ในแท็บ Plant data / stor. 1 และ `OMJ5` |
 | แก้อายุที่ plant เดียว แต่ plant อื่นเปลี่ยนตาม | `MARA-MHDRZ` กับ `MARA-MHDHB` ใช้ร่วมกันทุก plant | ตกลงค่าเดียวกันทั้งบริษัท หรือใส่ค่าเฉพาะใน PO |
 | สร้าง transfer order แล้วระบบหาที่วางไม่เจอ | Stock placement ว่าง หรือกลุ่มนั้นไม่มีในตารางค้นหา | แท็บ Warehouse Mgmt 1 และ customizing ของ WM |

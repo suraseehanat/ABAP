@@ -69,6 +69,9 @@ body:
       - [{l: Fixed lot size, v: "", w: 13}, {l: Maximum stock level, v: "", w: 13}]
       - [{l: Assembly scrap (%), v: "", w: 6}, {l: Takt time, v: "", w: 4}]
       - [{l: Rounding Profile, v: "", w: 5, f4: true}, {l: Rounding value, v: "500", w: 13, hot: true, n: 7}]
+  - group: MRP areas
+    rows:
+      - [{btn: MRP areas, n: 8}]
 notes:
   - "**MRP group** ชุดค่าคุมการวางแผนที่ใช้ร่วมกันหลายวัสดุ `MARC-DISGR` ตั้งที่ `OPPR` ปล่อยว่างก็ได้"
   - "**Plant-sp.matl status** `MARC-MMSTA` สถานะที่ห้ามวางแผนทำให้ MRP ข้ามหรือเตือนวัสดุตัวนี้"
@@ -77,6 +80,7 @@ notes:
   - "**MRP Controller** `MARC-DISPO` คนที่ต้องเปิดดูและตามแผนของวัสดุนี้"
   - "**Lot size** `MARC-DISLS` กติกาว่าเมื่อของขาดแล้วให้สั่งใบละเท่าไร"
   - "**Rounding value** `MARC-BSTRF` ปัดจำนวนขึ้นเป็นทวีคูณของเลขนี้"
+  - "**MRP areas** ใส่ค่าแยกให้บางส่วนของ plant เห็นปุ่มนี้เมื่อระบบเปิดใช้ MRP area แล้วเท่านั้น (ดูหัวข้อ MRP area)"
 ```
 
 ### เลือก MRP Type จากลักษณะการใช้ของวัสดุ
@@ -302,6 +306,23 @@ Safety stock มีผลต่างกันตาม MRP Type
 - `PD` ถ้าตั้ง safety stock 200 แล้วสต็อกเหลือ 150 ระบบเสนอซื้อเติมให้ครบ แม้ยังไม่มีใครต้องการใช้ของ
 - `VB` ระบบใช้ safety stock แค่เตือนเมื่อสต็อกต่ำกว่านั้น ไม่เอามาคิดจำนวนที่สั่ง [@help-b697b653]
 
+### เลือก Coverage profile และ Service level
+
+สองช่องนี้อยู่ใกล้กันใน MRP 2 แต่ใช้กับวัสดุคนละกลุ่ม Coverage profile เหมาะกับของที่วางแผนแบบ `PD` และมีความต้องการสม่ำเสมอ [@help-44acce53] ส่วน Service level ใช้เมื่อให้ระบบคำนวณ safety stock จาก forecast เช่น `VM`
+
+**Coverage profile** คือกติกาว่าต้องมีของพอใช้กี่วัน สร้างใน customizing ที่ `OMIA` เก็บแยกตาม plant ในตาราง `T438R` คนวางแผนที่ไม่มีสิทธิ์ customizing เปิดได้จากเมนูของ MRP ที่ Environment > Current settings > Define range of coverage profile [@help-44acce53]
+
+1. หาว่าวัสดุใช้เฉลี่ยวันละเท่าไร ตัวอย่างของ SAP ใช้วันละ 15 ชิ้น [@help-4dacce53]
+2. กำหนดจำนวนวันสามค่า Minimum คือจุดที่ให้ระบบเสนอสั่ง Target คือระดับที่สั่งเติมให้ถึง และ Maximum คือระดับที่ให้ระบบลดข้อเสนอลง โดยทั่วไป Minimum ควรไม่น้อยกว่าจำนวนวันที่ผู้ขายเคยส่งช้า
+3. ใส่รหัส profile ที่ช่อง Coverage profile ใน MRP 2 แล้ว Save
+4. หลังรัน MRP เปิด `MD04` ดูแบบสรุปตามงวด (period totals) จะเห็นค่าเฉลี่ยต่อวันกับระดับทั้งสามที่ระบบคำนวณได้ [@help-56acce53]
+
+ในตัวอย่างของ SAP ตั้งไว้ 3, 5 และ 7 วัน ได้ระดับ 45, 75 และ 105 ชิ้น เมื่อเหลือของ 40 ชิ้น ระบบเสนอสั่ง 35 ชิ้นเพื่อให้กลับไปถึง 75
+
+**Service level** คือเปอร์เซ็นต์ความมั่นใจว่าของจะไม่ขาดระหว่างรอเติม ยิ่งตั้งสูง safety stock ยิ่งสูงตาม [@help-a06db653] ตัวเลขที่เหมาะขึ้นกับว่าของขาดแล้วเสียหายแค่ไหน โดยทั่วไปของที่หาแทนได้ง่ายตั้งต่ำกว่าของที่ขาดแล้วต้องหยุดเครื่อง ส่วน 100 แทบทำไม่ได้จริง [@help-e56db653]
+
+วิธีเลือกที่เห็นเป็นตัวเงินคือลองสองค่าแล้วเทียบกัน เปิด `MM02` ของวัสดุที่ใช้ `VM` ใส่ 95 ใน MRP 2 กด Execute forecast ในแท็บ Forecasting แล้วจด Safety Stock ที่ได้ จากนั้นเปลี่ยนเป็น 98 แล้วทำซ้ำ ถ้าเป็นแบริ่งตลับละ 850 บาทและต้องเก็บเพิ่ม 4 ตลับ ก็คือเก็บเงินไว้ในสต็อกเพิ่ม 3,400 บาทเพื่อลดโอกาสที่ของจะขาด เมื่อลองเสร็จให้ออกจากจอโดยไม่บันทึก
+
 ::: s4 Safety stock ใน S/4HANA เลือกวิธีได้
 S/4HANA มีวิธีเก็บ safety stock สามแบบ คือคงที่ เปลี่ยนตามช่วงเวลา และกำหนดเป็นจำนวนวันตามช่วงเวลา [@help-c6f52b36] ถ้าเลือกแบบเปลี่ยนตามช่วงเวลา จะใช้ Coverage profile, Safety time และ Safety time profile ร่วมไม่ได้ [@help-6a26380f]
 :::
@@ -446,11 +467,36 @@ MRP ใน S/4HANA วางแผนแค่ระดับ plant กับ MR
 MRP เลือก BOM ผ่าน production version (คู่ของ BOM กับ routing ที่กำหนดว่าใช้ผลิตได้) ที่ยังไม่หมดอายุเท่านั้น ถ้าไม่มีจะขึ้น exception 52 "No BOM selected" [@help-3138697806] เปลี่ยน Selection method เป็นค่าอื่นก็ไม่ช่วย ต้องสร้าง production version ก่อน วิธีสร้างทีละตัวและทีละหลายตัวอยู่ในบทที่ 19
 :::
 
+### ช่องที่ใช้น้อย
+
+ช่องเหล่านี้อยู่ในรูปของ MRP 1 ถึง MRP 4 แต่ส่วนใหญ่ปล่อยว่างได้ ถ้าเจอวัสดุที่มีค่าอยู่ ให้ถามคนวางแผนก่อนลบ
+
+| ช่อง | อยู่ที่ | ฟิลด์ | ใช้ทำอะไร |
+|---|---|---|---|
+| ABC Indicator | MRP 1 | `MARC-MAABC` | จัดวัสดุเป็นกลุ่ม A สำคัญมาก B ปานกลาง C น้อย ใช้กรองรายงาน พิมพ์เองหรือให้รายงาน ABC analysis ใส่ให้ก็ได้ [@help-7610c453] คนละช่องกับกลุ่มตรวจนับของคลัง (บทที่ 10) |
+| Takt time | MRP 1 | `MARC-TAKZT` | ใช้กับ Lot size แบบแบ่งใบและผลิตเหลื่อมเวลา เช่น `FS` บอกว่าใบถัดไปเหลื่อมจากใบก่อนนานเท่าไร [@help-e997b653] |
+| Splitting indicator | MRP 3 | `MARC-AUFTL` | แบ่งค่า forecast รายเดือนเป็นรายสัปดาห์หรือรายวันก่อนส่งให้ MRP [@help-c76db653] |
+| Mixed MRP | MRP 3 | `MARC-MISKZ` | ใส่ 1 คู่กับ strategy `70` เมื่อวางแผนที่ชิ้นประกอบย่อย [@help-4223bf53] ใส่ 2 คู่กับ strategy `11` เมื่อต้องผลิตตามแผนโดยไม่เอาสต็อกมาหัก [@help-f722bf53] |
+| Action control | MRP 4 | `MARC-MDACH` | บอกว่าสั่งทำอะไรกับ planned order ได้บ้างและทำตามลำดับไหน เช่น แตก BOM แล้วตรวจของ [@help-f6a9ce53] |
+| Fair share rule | MRP 4 | `MARC-DPLFS` | ใช้กับการกระจายสินค้าไปหลายคลัง (DRP) เมื่อของไม่พอ A แบ่งตามสัดส่วนความต้องการ B เติมทุกคลังให้ได้เปอร์เซ็นต์ของเป้าเท่ากัน [@help-6767b653] |
+
+### Material memo: ข้อความถึงคนวางแผน
+
+ข้อความเรื่อง MRP ของวัสดุ เช่น "ผู้ขายหยุดส่งช่วงสงกรานต์ ให้สั่งล่วงหน้าสองสัปดาห์" เก็บใน Material memo ซึ่งแยกตาม plant และใช้ภาษาที่ตั้งไว้ให้ plant นั้น เขียนได้จาก view กลุ่ม MRP และจาก stock/requirements list [@help-f514c453]
+
+ถ้าเปิด `MD04` ดูวัสดุอยู่แล้ว ให้กดสัญลักษณ์ material memo พิมพ์ข้อความแล้วบันทึก ครั้งต่อไปที่เปิดรายการ จะเห็นชื่อคนแก้ล่าสุดกับวันที่อยู่ข้างสัญลักษณ์นี้ [@help-8b98b653] ส่วนข้อความที่ต้องพิมพ์ลง PO ให้ผู้ขายอ่าน ให้ใส่ใน PO text (บทที่ 7)
+
 ## MRP area: เมื่อ plant เดียวต้องวางแผนแยกกัน
 
 MRP area คือส่วนของ plant ที่ MRP วางแผนแยกจากส่วนอื่น มีสามแบบ คือทั้ง plant, กลุ่ม storage location และผู้รับจ้าง storage location หนึ่งอยู่ได้ใน MRP area เดียว [@help-667ac053]
 
-ถ้าวัสดุต้องใช้ค่าต่างจากของ plant ให้กดปุ่ม MRP areas ใน MRP 1 แล้วสร้างข้อมูลของ MRP area นั้น ค่าเก็บที่ `MDMA` เช่น `MDMA-DISMM`, `MDMA-MINBE`, `MDMA-DISLS`, `MDMA-PLIFZ`
+ถ้าวัสดุต้องใช้ค่าต่างจากของ plant ให้เพิ่มค่าเฉพาะของ MRP area นั้นในวัสดุ ถ้าไม่เพิ่ม MRP จะวางแผนวัสดุตัวนี้รวมกับทั้ง plant เหมือนเดิม [@help-6c7ac053]
+
+1. เปิด `MM02` แท็บ MRP 1 แล้วกดปุ่ม **MRP areas** ที่กรอบล่างสุดของจอ จะเห็นรายการ MRP area ที่วัสดุนี้มีอยู่
+2. สั่งสร้างแบบคัดลอก แล้วเลือกว่าจะลอกค่าจากระดับ plant หรือจาก MRP area อื่น จากนั้นใส่รหัส MRP area ปลายทาง
+3. แก้ค่าที่ต้องการให้ต่าง เช่น MRP Type หรือ Reorder Point แล้ว Save
+
+ค่าเก็บที่ `MDMA` เช่น `MDMA-DISMM`, `MDMA-MINBE`, `MDMA-DISLS`, `MDMA-PLIFZ`
 
 ::: warn เปิดใช้แล้วปิดไม่ได้
 การเปิดใช้ MRP area มีผลกับทั้ง client และย้อนกลับไม่ได้ [@help-1c98b653] ให้ทดสอบในระบบทดสอบจนครบก่อน ถ้าคุณไม่เห็นปุ่ม MRP areas แปลว่าระบบยังไม่ได้เปิดใช้ [@help-f514c453]
@@ -510,6 +556,59 @@ notes:
 
 ถ้าต้องดึงข้อมูลจากตาราง ค่าตั้งของ forecast เก็บใน `PROP` และค่าพยากรณ์รายงวดเก็บใน `PROW` โดยมี `MAPR` เป็นตัวเชื่อมจากวัสดุกับ plant ถ้ากด F1 ที่ช่องในจอจะเห็นชื่อ `MPOP` ซึ่งเป็นโครงสร้างของจอ ค้นใน `SE16N` ไม่ได้ (บทที่ 22)
 
+### ยอดใช้ย้อนหลังที่ forecast เอาไปคิด
+
+กดปุ่ม Consumption vals ใน Forecasting view หรือเปิดแท็บ Consumption ใน Additional Data จะเห็นยอดใช้ทีละงวด ระบบเก็บไว้สองชุดในตาราง `MVER` และมีปุ่มสลับดู [@help-0215c453; @help-c438c353]
+
+| ชุด | นับอะไร | ยอดที่ระบบบวกให้ | ยอดที่คนแก้ |
+|---|---|---|---|
+| Total consumption | การเบิกใช้ทั้งหมด | `MVER-GSV01` | `MVER-MGV01` |
+| Unplanned consumption | การเบิกที่ไม่มี reservation (ใบจอง) และการเบิกเกินจำนวนที่จองไว้ เก็บเฉพาะวัสดุที่วางแผนแบบ MRP เช่น `PD` | `MVER-UNV01` | `MVER-MUV01` |
+
+ตัวอย่างเช่น ใบสั่งผลิตจองเหล็กไว้ 1,200 KG ถ้าเบิกไม่เกินนี้ ระบบบวกเฉพาะ Total consumption ถ้าเบิก 1,250 KG หรือเบิกเข้า cost center โดยไม่ได้จอง ระบบบวก Unplanned consumption ด้วย ถ้ายอดนี้ของเหล็กสูงทุกเดือน ให้ตรวจว่าจำนวนใน BOM น้อยกว่าที่ใช้จริงหรือไม่ การเบิกจากสต็อกที่ผูกกับใบขายหรือโครงการไม่ถูกนับในยอดใช้ [@help-8964bd53]
+
+```sapgui
+caption: ยอดใช้ของแบริ่ง เดือนกันยายนเปลี่ยนพร้อมกันทุกเครื่อง จึงแก้ 12 เป็น 4
+tcode: ""
+title: "Change Material SP-BEARING-001 (Spare parts)"
+apptb: [Main Data, Unplanned consumption]
+tabs: [Descriptions, Units of measure, Additional EANs, Document data, Consumption]
+active: 4
+body:
+  - rows:
+      - [{l: Material, v: SP-BEARING-001, w: 18, ro: true}, {v: Bearing 6204, w: 36}]
+      - [{l: Plant, v: "1000", w: 5, ro: true, d: Rayong Plant}, {l: Period Indicator, v: M, w: 2, ro: true, n: 1}]
+  - table:
+      cols: [{h: Period, w: 10}, {h: Total consumption, w: 18, r: true}, {h: Corrected value, w: 18, r: true}, {h: Quotient, w: 10, r: true}]
+      rows:
+        - ["12.2026", {v: "4", n: 2}, "4", "1.00"]
+        - ["11.2026", "4", "4", "1.00"]
+        - ["10.2026", "3", "3", "1.00"]
+        - {c: ["09.2026", "12", {v: "4", n: 3}, {v: "0.33", n: 4}], sel: true}
+        - ["08.2026", "5", "5", "1.00"]
+        - ["07.2026", "4", "4", "1.00"]
+status: {k: S, t: ""}
+notes:
+  - "ความยาวของหนึ่งงวด `MARC-PERKZ` M เดือน, W สัปดาห์, T วัน, P ตาม fiscal year variant"
+  - "ยอดที่ระบบบวกให้เมื่อเบิกของ"
+  - "พิมพ์ยอดที่อยากให้ forecast ใช้แทนยอดจริง ยอดเดิมยังอยู่"
+  - "ยอดที่แก้หารด้วยยอดเดิม ระบบคิดให้เมื่อกด Enter"
+```
+
+ช่อง Corrected value มีผลกับ forecast ครั้งถัดไป [@help-ff14c453] ควรแก้เฉพาะงวดที่ผิดปกติจริง เช่น เปลี่ยนอะไหล่พร้อมกันทั้งโรงงาน และเลือก Period Indicator ให้ถูกก่อนเริ่มใช้ เพราะยอดเก็บแยกตามค่านี้ ถ้าเปลี่ยนภายหลังระบบเตือน `M3 050` "You are changing the period ind. although consumption already maintained"
+
+### วัสดุใหม่ที่ยังไม่มีประวัติ
+
+ถ้าประวัติการใช้อยู่ใน Excel หรือระบบเก่า ให้กรอกยอดเข้าไปเองก่อนรัน forecast ครั้งแรก [@help-fc14c453]
+
+1. เปิด `MM02` ของ SP-BEARING-001 plant 1000 ที่แท็บ Forecasting ใส่ Period Indicator เป็น M ถ้าเว้นว่างจะกรอกยอดไม่ได้ (`M3 154` "Consumption only maintainable if period indicator entered")
+2. ดูช่อง Hist. periods ว่าต้องใช้ข้อมูลกี่งวด แล้วเตรียมยอดให้ครบ
+3. กด Consumption vals แล้วพิมพ์ Total consumption เริ่มจากงวดปัจจุบันย้อนกลับไปทีละงวด
+4. ถ้าเป็นวัสดุที่วางแผนแบบ `PD` และรู้ยอดที่เบิกโดยไม่ได้จอง ให้กด Unplanned consumption แล้วกรอกอีกชุด
+5. กด Save แล้วรัน `MP30` ค่าพยากรณ์ที่ได้ควรใกล้เคียงกับยอดที่เพิ่งกรอก ถ้าห่างกันมากให้ตรวจตัวเลขและ Forecast model
+
+ถ้าวัสดุใหม่มาแทนรุ่นเดิมที่มีประวัติอยู่ในระบบแล้ว ไม่ต้องพิมพ์ยอดเอง ให้กรอกสี่ช่องใน Forecasting view แทน คือ RefMatl. consumption (รหัสรุ่นเดิม), RefPlant consumption (plant ของรุ่นเดิม), Date to (ใช้ประวัติของรุ่นเดิมถึงวันไหน) และ Multiplier (ตัวคูณ เช่น 0.80 ถ้าคาดว่าจะใช้ 80% ของรุ่นเดิม) เก็บที่ `MARC-VRBMT`, `MARC-VRBWK`, `MARC-VRBDT` และ `MARC-VRBFK` [@ds-marc]
+
 ## Work Scheduling: ข้อมูลของฝ่ายผลิต
 
 เปิดเฉพาะของที่ผลิตเอง (HALB, FERT) ช่องหลักของ view นี้คือเวลาผลิต ซึ่งต้องเลือกกรอกแบบใดแบบหนึ่ง คือแบบขึ้นกับจำนวนที่ผลิต หรือแบบไม่ขึ้นกับจำนวน [@help-1115c453]
@@ -559,6 +658,57 @@ notes:
 
 ถ้ากรอกแบบหนึ่งแล้วเปลี่ยนไปกรอกอีกแบบ ระบบจะล้างค่าของแบบเดิม และขึ้น `MM 171` "Lot size dependent in-house production time will be reset" หรือ `MM 172` เมื่อเปลี่ยนในทางกลับกัน ถ้ามี routing แล้ว ไม่ต้องประมาณเวลาเอง ให้สั่ง scheduling ใน `CA02` แล้วโอนเวลาที่ได้มาใส่เป็นแบบขึ้นกับจำนวน [@help-d485b653]
 
+## Production Resources/Tools: เครื่องมือที่ใช้ตอนผลิต
+
+View นี้ใช้กับเครื่องมือที่ย้ายไปมาได้ เช่น jig แม่พิมพ์ หรือเครื่องมือวัด ซึ่ง SAP เรียกรวมว่า production resources/tools (PRT) ในระบบมาตรฐานจะเห็น view นี้เฉพาะ Material Type `FHMI` และต้องใส่ plant ใน Organizational Levels [@help-8915c453]
+
+สร้างเครื่องมือเป็นวัสดุเมื่อต้องคุมสต็อก สั่งซื้อ หรือวางแผน ถ้าต้องซ่อมบำรุงตามรอบให้สร้างเป็น equipment (บทที่ 21) ส่วนของที่ดูแลไม่มากสร้างเป็น PRT master ที่ `CF01` [@help-8915c453]
+
+```sapgui
+caption: MM01 ของ jig เชื่อมโครงตู้ (รหัสวัสดุและค่าในช่องเป็นตัวอย่าง)
+tcode: ""
+title: "Create Material FX-WELD-001 (Prod. resources/tools)"
+apptb: [Additional Data, Organizational Levels, Check Screen Data]
+tabs: [Basic data 1, Prod.resources/tools, "Plant data / stor. 1"]
+active: 1
+body:
+  - rows:
+      - [{l: Material, v: FX-WELD-001, w: 18, ro: true}, {v: Welding jig for cabinet frame, w: 36}]
+      - [{l: Plant, v: "1000", w: 5, ro: true, d: Rayong Plant}]
+  - group: General data
+    rows:
+      - [{l: Base Unit of Measure, v: PC, w: 4, d: Piece}, {l: Plant-sp.matl status, v: "", w: 3, f4: true, n: 1}]
+      - [{l: Task list usage, v: "009", w: 4, f4: true, n: 2}, {cb: false, l: Load records, n: 3}]
+      - [{l: Grouping key 1, v: "", w: 5, f4: true, n: 4}, {l: Grouping key 2, v: "", w: 5, f4: true}]
+  - group: Default values for task list assignment
+    rows:
+      - [{l: Control key, v: "1", w: 5, f4: true, n: 5}, {l: Standard text key, v: "", w: 8, f4: true}]
+      - [{l: Quantity formula, v: "", w: 7, f4: true, n: 6}, {l: Usage value formula, v: "", w: 7, f4: true}]
+      - [{l: "Ref. date for start", v: "01", w: 3, f4: true, n: 7}, {l: Offset to start, v: "", w: 6}]
+      - [{l: "Ref. date for finish", v: "", w: 3, f4: true}, {l: Offset to finish, v: "", w: 6}]
+notes:
+  - "`MARC-MMSTA` สถานะต้องยอมให้ใช้วัสดุนี้เป็นเครื่องมือ ช่องที่คุมคือ `T141-DFHMI`"
+  - "`MFHM-PLANV` ใช้ในเอกสารขั้นตอนงานชนิดไหนได้ ต้องเลือกค่าที่รวม routing"
+  - "`MFHM-KZKBL` ติ๊กเมื่อต้องการบันทึกความต้องการใช้เครื่องมือตอนจัดตารางผลิต"
+  - "`MFHM-FGRU1` กลุ่มเครื่องมือ ใช้ค้นและเรียงรายการ"
+  - "`MFHM-STEUF` กำหนดว่าเครื่องมือนี้ถูกนำไปใช้ในการจัดตาราง ยืนยันงาน คิดต้นทุน และพิมพ์หรือไม่"
+  - "`MFHM-MGFORM` สูตรคิดจำนวนเครื่องมือ ช่องข้าง ๆ คือสูตรคิดปริมาณการใช้"
+  - "`MFHM-BZOFFB` เริ่มใช้เครื่องมือนับจากจุดไหนของขั้นตอน 01 คือวันเริ่ม setup ใส่ Offset ติดลบถ้าต้องใช้ก่อนหน้านั้น"
+```
+
+ค่าในกรอบ Default values เป็นค่าตั้งต้นที่ระบบเสนอเมื่อเอาเครื่องมือไปผูกกับขั้นตอนงาน [@help-e480a113] ความหมายของรหัสในช่องที่มี F4 ตั้งใน customizing
+
+### ผูกเครื่องมือกับขั้นตอนใน CA02
+
+1. เปิด `CA02` ใส่ SF-FRAME-001 กับ plant 1000 จนถึงจอรายการขั้นตอน (operation overview) แล้วเลือกขั้นตอนเชื่อมที่ WELD01
+2. เลือกเมนู Goto > Production resources/tools ถ้าขั้นตอนนี้ยังไม่มีเครื่องมือ ระบบเปิด dialog สำหรับเครื่องมือชนิดวัสดุให้ทันที [@help-9c02b753]
+3. ใส่ FX-WELD-001, item number และข้อมูลพื้นฐาน กด Continue แล้ว Save
+4. เปิดขั้นตอนเดิมด้วยเมนูเดียวกันอีกครั้ง ต้องเห็น FX-WELD-001 ในรายการเครื่องมือ
+
+ถ้าขึ้น `CF 158` "There is no PRT data for material & in plant &" แปลว่าวัสดุยังไม่มี view นี้ใน plant นั้น ให้ extend ด้วย `MM01` ระบบตรวจได้ด้วยว่าเครื่องมือมีสต็อกพอหรือไม่ เมื่อสั่งตรวจความพร้อมในใบสั่งผลิต [@help-7e02b753] หลังผูกแล้วจะเปลี่ยน Base Unit of Measure กับ Unit of issue ของเครื่องมือไม่ได้ [@help-6c02b753] จึงควรเลือกหน่วยให้ถูกตั้งแต่ตอนสร้าง
+
+ชื่อ `MFHM` เป็นโครงสร้างของจอ ข้อมูลจริงอยู่ในตาราง `CRFH` ซึ่งต่อกับวัสดุผ่าน `CRVM_A` (บทที่ 22)
+
 ## แต่ละช่องใครดูแล และผิดแล้วเกิดอะไร
 
 | ช่อง | Table-Field | เจ้าของข้อมูล | ใครใช้ต่อ | ผิดแล้วเกิดอะไร |
@@ -579,7 +729,50 @@ notes:
 `MARC` มีฟิลด์วางแผนเกือบทั้งหมดในแถวเดียว ค้นด้วย `WERKS` กับ `DISMM` แล้วดูคอลัมน์ `DISPO DISLS BSTRF MINBE EISBE BESKZ SOBSL PLIFZ WEBAZ DZEIT FHORI STRGR MTVFP` ควรตรวจทุกเดือนว่ามีแถวที่ `BESKZ = F` แต่ `PLIFZ = 0` หรือแถวที่ `DISMM = VB` แต่ `MINBE = 0` หรือไม่ ถ้าต้องแก้หลายวัสดุพร้อมกันใช้ `MM17` หรือ BAPI (บทที่ 24) ห้ามเขียนลง `MARC` โดยตรง
 :::
 
-ถ้าต้องกรอกค่าชุดเดียวกันให้หลายสิบวัสดุ ใช้ MRP Profile ช่วยได้ (บทที่ 5) สร้าง profile ที่ `MMD1` และแก้ที่ `MMD2` ส่วน forecast profile ใช้ `MP80` และ `MP81`
+## MRP Profile: กรอกค่าชุดเดียวกันให้หลายวัสดุ
+
+MRP profile คือชุดค่าที่เตรียมไว้ พอใส่รหัส profile ตอนสร้างวัสดุ ระบบจะเติมช่องในกลุ่ม MRP ให้เอง [@help-ca14c453] เหมาะกับของที่ตั้งค่าเหมือนกันหลายสิบตัว เช่น สินค้าซื้อมาขายที่ใช้ `VB` แต่ละช่องใน profile ต้องเลือกว่าเป็นค่าแบบไหน
+
+| แบบ | ตอนสร้างวัสดุ | แก้ที่วัสดุด้วย `MM02` | แก้ค่าใน profile ด้วย `MMD2` |
+|---|---|---|---|
+| Fixed value | ระบบเติมให้ | แก้ไม่ได้ | วัสดุทุกตัวที่ใช้ profile นี้เปลี่ยนตาม |
+| Default value | ระบบเติมให้ แต่เปลี่ยนได้ | แก้ได้ | มีผลกับวัสดุที่สร้างหลังจากนั้น ตัวเดิมไม่เปลี่ยน |
+
+```sapgui
+caption: MMD1 จอเลือกช่องของ profile VBTG สำหรับสินค้าซื้อมาขายที่ใช้ reorder point
+tcode: MMD1
+title: "Create MRP Profile: Selection Screen"
+apptb: [Data screen]
+body:
+  - rows:
+      - [{l: MRP profile, v: VBTG, w: 6, ro: true}, {v: Trading goods reorder point, w: 36, n: 1}]
+  - table:
+      cols: [{h: Field, w: 34}, {h: Fixed value, w: 14}, {h: Default value, w: 14}]
+      rows:
+        - [MRP Type, {cb: true, n: 2}, {cb: false}]
+        - [Lot size (materials planning), {cb: true}, {cb: false}]
+        - [SchedMargin key, {cb: true}, {cb: false}]
+        - [MRP Controller, {cb: false}, {cb: true, n: 3}]
+        - [GR Processing Time, {cb: false}, {cb: true}]
+        - [Reorder Point, {cb: false}, {cb: false, n: 4}]
+status: {k: S, t: ""}
+notes:
+  - "คำอธิบายของ profile ถ้าเว้นว่างจะขึ้น `M3 279` Description missing for MRP profile &"
+  - "ช่องที่ทุกวัสดุต้องเหมือนกันและไม่อยากให้ใครแก้"
+  - "ช่องที่ส่วนใหญ่เหมือนกัน แต่บางวัสดุต้องเปลี่ยน"
+  - "ช่องที่ต่างกันทุกวัสดุ ไม่ต้องติ๊ก ให้กรอกที่วัสดุเอง"
+```
+
+1. เปิด `MMD1` ใส่ชื่อ VBTG ในช่อง MRP profile ถ้ามี profile คล้ายกันอยู่แล้ว ใส่ชื่อนั้นที่ Copy from แล้วกด Selection screen [@help-cd14c453]
+2. ใส่คำอธิบายและติ๊กช่องตามรูป แล้วกด Data screen จอถัดไปมีเฉพาะช่องที่ติ๊กไว้ ค่าสองแบบแสดงคนละสี
+3. ใส่ MRP Type `VB`, Lot size `FX`, SchedMargin key 000, MRP Controller 001 และ GR Processing Time 1 แล้ว Save ระบบขึ้น `M3 275` "MRP profile & created"
+4. ทดลองสร้างวัสดุด้วย `MM01` ใส่ VBTG ในช่อง MRP Profile ของจอ Organizational Levels (บทที่ 5) เมื่อถึง MRP 1 ต้องเห็น `VB` ขึ้นมาแล้วและแก้ไม่ได้ จากนั้นกรอก Reorder Point กับ Fixed lot size ของวัสดุนั้นเอง
+
+ถ้าติ๊ก Fixed lot size แล้ว จะติ๊ก Maximum stock level ใน profile เดียวกันไม่ได้ [@help-cd14c453]
+
+เมื่อแก้ค่าแบบ fixed ด้วย `MMD2` ระบบสร้าง background job ชื่อ PROFILE ไปแก้วัสดุทุกตัวที่ใช้ profile นี้ และบันทึกประวัติการแก้ให้ [@help-d314c453] ก่อนแก้จึงควรเปิด `MMD7` ดูว่ามีวัสดุตัวไหนใช้อยู่บ้าง โดยเลือกตาม plant และ MRP Controller ได้ [@help-d914c453] ถ้าลบ profile ด้วย `MMD6` ระบบแค่เลิกผูก ค่าที่เคยเติมไว้ในวัสดุยังอยู่ [@help-d614c453]
+
+รหัสของ profile เก็บที่ `MARC-DISPR` ถ้าช่อง MRP ช่องไหนแก้ใน `MM02` ไม่ได้ ให้ดูฟิลด์นี้ก่อน ส่วนค่าของกลุ่ม Forecasting มี forecast profile แยกต่างหาก สร้างที่ `MP80` และแก้ที่ `MP81`
 
 ## ข้อความที่เจอบ่อยใน view กลุ่มนี้
 

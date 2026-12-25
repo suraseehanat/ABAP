@@ -258,6 +258,26 @@ notes:
 
 ช่อง SLoc ระบบเสนอให้ได้จาก shipping point, plant และ storage condition ของวัสดุ (`MARA-RAUBE` ในแท็บ Plant data / stor. 1) [@help-961bbf53] ถ้าไม่ได้ตั้งไว้ คนหยิบต้องใส่เอง ส่วนคลังที่ใช้ WM หรือ EWM ไม่ต้องคีย์จำนวนที่หยิบ เพราะระบบคลังส่งมาให้ (บทที่ 21)
 
+### แพ็กลงกล่องใน VL02N
+
+ถ้าบริษัทบันทึกการบรรจุใน SAP ให้แพ็กก่อนกด Post Goods Issue เพราะหลังตัดสต็อกแล้วแก้จำนวนที่แพ็กไม่ได้ [@help-df8cbf53] ทุกกล่องที่แพ็กจะกลายเป็น handling unit หนึ่งหน่วย คือสินค้ากับบรรจุภัณฑ์ที่ระบบนับเป็นของชิ้นเดียว มีเลขของตัวเองไว้ติดฉลากและสแกน [@help-f81ab853] ตัวอย่างนี้ใส่ตู้กล่องละหนึ่งใบ จึงได้สิบหน่วย
+
+1. เปิด `VL02N` ใส่ 80004583 แล้วเลือกเมนู Edit > Pack จอเปลี่ยนเป็น Processing of Handling Units for Outbound Delivery 80004583
+2. ที่แท็บ Pack material ในส่วน All existing HUs (available for packing) ใส่ `PK-CARTON-001` ในช่อง Packaging materials แล้วกด Enter จะได้ handling unit เปล่าหนึ่งแถวพร้อมเลข
+3. ในส่วน Material to be packed เลือกบรรทัด FG-CABINET-001 ใส่ Partial quantity 1 และ Total quantity 10
+4. เลือก handling unit แถวที่เพิ่งสร้าง แล้วเลือกเมนู Edit > Pack > New HU for partial qty of material ระบบสร้างกล่องเพิ่มจนครบสิบใบ และใส่ตู้ให้กล่องละ 1 PC [@help-1f8cbf53]
+5. ตรวจว่ามี handling unit สิบแถว และไม่มีจำนวนเหลือให้แพ็ก แล้วกด Save
+
+เลขบนกล่องเก็บที่ `VEKP-EXIDV` กล่องที่ใช้อยู่ที่ `VEKP-VHILM` ส่วนของข้างในอยู่ใน `VEPO` ซึ่งมีทั้งเลข delivery (`VEPO-VBELN`) วัสดุ และจำนวน (`VEPO-VEMNG`)
+
+จอนี้อ่านค่าจาก material master สามช่อง
+
+- **Packaging material type** ของกล่อง (`MARA-VHART` ตั้งชนิดที่ `VHAR`) กำหนดวิธีให้เลข handling unit และกำหนดว่า delivery จะมีบรรทัดของกล่องเพิ่มหรือไม่ [@help-2f8dbf53] กล่องของตู้ถูกตัดสต็อกไปแล้วตอนผลิต จึงต้องใช้ชนิดที่ไม่เพิ่มบรรทัด ไม่อย่างนั้นจะถูกตัดซ้ำ (บทที่ 12)
+- **Matl Grp Pack.Matls** ของตู้ (`MARA-MAGRV` ตั้งกลุ่มที่ `VEGR`) ใช้ตอนกดดูรายการบรรจุภัณฑ์ที่อนุญาต ถ้าว่าง ระบบแสดงรายการให้เลือกไม่ได้ [@help-428cbf53] คู่ของกลุ่มกับชนิดที่ใช้ด้วยกันได้ตั้งที่ `VHZU`
+- **Allowed pkg weight** ของกล่อง (`MARA-ERGEW`) ถ้าน้ำหนักเกิน 25 KG ระบบใส่ให้เท่าที่ใส่ได้แล้วแจ้งเตือน [@help-df8cbf53]
+
+FG01 ในตัวอย่างไม่ได้บังคับใช้ handling unit จึงตัดสต็อกได้แม้แพ็กไม่ครบ และระบบไม่เทียบจำนวนที่แพ็กกับจำนวนที่ส่ง คลังที่ตั้งเป็น HU-managed ต้องแพ็กให้เท่ากับจำนวนที่ส่งก่อน จึงจะตัดสต็อกได้ [@help-8b9ccf53]
+
 ### Post Goods Issue ทำอะไรบ้าง
 
 - สต็อกใน FG01 ลด 10 PC ด้วย movement type `601`
@@ -443,7 +463,7 @@ edges:
 | ขายจากสต็อก | item category group NORM, strategy group 40 | TAN | `601` | delivery |
 | ผลิตตามสั่ง | strategy group 20 หรือ item category group 0001 | TAN หรือ TAK | `601` จากสต็อกของใบขาย | delivery |
 | Third-party | item category group BANS | TAS | ไม่มี เพราะของไม่ผ่านคลังเรา | จำนวนที่ผู้ขายวางบิลมาแล้ว |
-| คืนของ | ไม่ต้องตั้ง | REN | `651` หรือ `653` รับกลับ | ใบสั่งคืน (order type `RE`) |
+| คืนของ | ไม่ต้องตั้ง | REN | `651` หรือ `653` รับกลับ | ใบคืน (order type `RE`) |
 
 ### ผลิตตามสั่ง (make-to-order)
 
@@ -463,7 +483,7 @@ TAS ในระบบมาตรฐานวางบิลลูกค้า�
 
 ### คืนของ
 
-ลูกค้าคืน 2 PC เปิด `VA01` ด้วย order type `RE` อ้างอิง invoice 90003471 ใส่ Order reason แล้วทำ returns delivery ของที่กลับเข้ามาจะอยู่สถานะไหน ขึ้นกับ movement type ใน schedule line category [@help-1864bd53]
+ลูกค้า 200001 ส่งตู้คืน 2 PC เพราะบุบระหว่างขนส่ง งานนี้มีเอกสารต่อกันสี่ใบ คือใบคืน (returns order), delivery รับคืน (returns delivery), เอกสารวัสดุตอนรับของ และใบลดหนี้ (credit memo) ของที่กลับเข้ามาจะอยู่สถานะไหน ขึ้นกับ movement type ใน schedule line category [@help-1864bd53]
 
 | Movement type | ของไปอยู่สถานะ | ลงบัญชีตอนรับ |
 |---|---|---|
@@ -472,7 +492,80 @@ TAS ในระบบมาตรฐานวางบิลลูกค้า�
 | `655` | Quality inspection | ลงทันที |
 | `657` | Blocked | ลงทันที |
 
-ถ้าเลือกได้ให้ใช้ `651` เพราะของที่ยังไม่ได้ตรวจจะไม่ถูกนับเป็นสต็อกพร้อมขาย รับของแล้วจึงออกใบลดหนี้ด้วย billing type RE ระบบมาตรฐานตั้ง billing block 08 (check credit memo) ให้ใบคืน RE [@help-ad65b653] หัวหน้าขายต้องปลดก่อนที่ `V.23` หรือในใบคืน ถ้าไม่ปลดจะเจอ `VF 064`
+ถ้าเลือกได้ให้ใช้ `651` เพราะของที่ยังไม่ได้ตรวจจะไม่ถูกนับเป็นสต็อกพร้อมขาย ขั้นตอนต่อไปนี้ใช้ `651`
+
+1. เปิด `VA01` ใส่ Order Type `RE` กับ sales area เดิม กดปุ่ม Create with Reference เลือกแท็บ Billing Document ใส่ 90003471 แล้วกด Copy ระบบคัดลอกลูกค้าและวัสดุมาให้ ตรวจว่าราคาเป็น 1,450.00 ตรงกับที่วางบิลไว้ เพราะวิธีคัดลอกราคาขึ้นกับ customizing
+2. แก้จำนวนจาก 10 เป็น 2 PC ใส่ Order reason แล้วกด Save จะได้ใบคืน 60000125 ถ้าลืมแก้จำนวน ใบลดหนี้จะคืนเงินเต็มทั้งใบ
+3. เมื่อของมาถึง เปิด `VL01N` ใส่ shipping point, Selection date และ 60000125 แล้วกด Enter ระบบใช้ delivery type `LR` (returns delivery) [@help-018cbf53] กด Save ได้ delivery รับคืน 84000031 ถ้าของมาไม่ครบ ให้ลดจำนวนใน delivery ให้เท่ากับของที่มาถึง เพราะ delivery ใบนี้แบ่งรับเป็นงวดไม่ได้ [@help-ec5057f7]
+4. เปิด `VL02N` ใส่ 84000031 แล้วโพสต์ด้วยปุ่มเดียวกับตอนส่งของ delivery รับคืนใช้จอของขาส่ง แต่ผลคือรับของเข้า [@help-bbe075c1] ได้เอกสารวัสดุ 4900000975 เปิด `MMBE` จะเห็น 2 PC ในช่อง Returns (`MARD-RETME`) และ Unrestricted ยังไม่เพิ่ม
+5. ตรวจสภาพตู้ แล้วเปิด `MIGO` เลือก Transfer Posting กับ Other ถ้าขายต่อได้ใช้ `453` ย้ายเข้า unrestricted ถ้ายังต้องตรวจต่อใช้ `457` เข้า quality inspection ถ้าเสียใช้ `459` เข้า blocked [@help-1864bd53] ในตัวอย่างตู้ยังขายได้ ใช้ `453` ได้เอกสารวัสดุ 4900000978
+6. หัวหน้าขายตรวจยอดแล้วปลด billing block ที่ `V.23` หรือเปิดใบคืนใน `VA02` แล้วลบค่าในช่อง Billing block ระบบมาตรฐานใส่ 08 (check credit memo) ให้ใบ RE ทุกใบ [@help-ad65b653]
+7. เปิด `VF01` ใส่เลขใบคืน 60000125 แล้วกด Save จะได้ใบลดหนี้ billing type RE เลข 90003488 ถ้าขึ้น `VF 064` แปลว่ายังไม่ได้ปลดในข้อ 6
+8. เปิดใบคืนใน `VA03` แล้วกด Document flow ต้องเห็น delivery รับคืน เอกสารวัสดุ และใบลดหนี้ครบ
+
+```sapgui
+caption: "ใบคืน 2 PC ที่ยังติด billing block จึงรับของได้ แต่ยังออกใบลดหนี้ไม่ได้"
+tcode: VA02
+title: "Change Returns 60000125: Overview"
+menu: [Sales document, Edit, Goto, Extras, Environment, System, Help]
+apptb: [Orders]
+tabs: [Sales, Item overview, Item detail, Ordering party, Procurement, Shipping]
+active: 0
+body:
+  - rows:
+      - [{l: Returns, v: "60000125", w: 11, ro: true}, {l: Net value, v: "2,900.00", w: 13, ro: true, d: THB}]
+      - [{l: Sold-To Party, v: "200001", w: 11, ro: true, d: Bangkok Office Mart}]
+      - [{l: PO Number, v: PO-2026-0118, w: 16}, {l: PO date, v: "14.12.2026", w: 11}]
+      - [{l: Order reason, v: Z01, w: 5, f4: true, d: Damaged in transit, n: 1}, {l: Deliver.Plant, v: "1000", w: 5, f4: true}]
+      - [{l: Delivery block, v: "", w: 4, f4: true}, {l: Billing block, v: "08", w: 4, f4: true, d: Check credit memo, n: 2}]
+  - group: All items
+    body:
+      - table:
+          cols: [{h: Item, w: 5}, {h: Material, w: 16}, {h: Order Quantity, w: 9, r: true}, {h: Un, w: 4}, {h: Description, w: 20}, {h: ItCa, w: 6}, {h: Plnt, w: 6}, {h: Amount, w: 10, r: true}, {h: Net value, w: 11, r: true}]
+          rows:
+            - ["10", FG-CABINET-001, {v: "2", n: 3}, PC, Steel cabinet 2 doors, {v: REN, n: 4}, "1000", "1,450.00", "2,900.00"]
+status: {k: S, t: ""}
+notes:
+  - "สาเหตุที่คืน ใช้แยกยอดคืนในรายงานขาย รหัสในรูปเป็นตัวอย่าง บริษัทกำหนดเอง"
+  - "ลบค่านี้แล้วบันทึกเพื่อปลด หรือปลดทีละหลายใบที่ `V.23`"
+  - "จำนวนที่คืน แก้จาก 10 ที่คัดลอกมาจาก invoice"
+  - "Item category ของการคืน schedule line ที่ต่อจากรหัสนี้เป็นตัวกำหนดว่าใช้ `651` หรือ `653`"
+```
+
+| ขั้น | Debit | Credit |
+|---|---|---|
+| รับคืนด้วย `651` | ไม่มีเอกสารบัญชี | |
+| โอนด้วย `453` จำนวน 2 PC × 1,000.00 | 1130300 สินค้าสำเร็จรูป 2,000.00 | 5200100 ต้นทุนขาย 2,000.00 |
+| ใบลดหนี้ 90003488 | 4100100 รายได้ 2,900.00 และ 2140100 ภาษีขาย 203.00 | 1120100 ลูกหนี้ 3,103.00 |
+
+บัญชีฝั่ง Credit ของ `453` มาจากค่าที่บริษัทตั้งใน `OBYC` ในตัวอย่างตั้งให้ลดต้นทุนขาย ถ้าบริษัทใช้ `653` รายการแถวที่สองจะลงตั้งแต่ตอนรับคืน และไม่มีข้อ 5
+
+## ใบขายหรือ delivery ที่ติดวงเงินเครดิต
+
+ตอนบันทึกใบขาย สร้าง delivery หรือตัดสต็อก ระบบเทียบยอดค้างของลูกค้ารวมกับเอกสารใหม่ กับวงเงินเครดิตที่ฝ่ายการเงินให้ไว้ บริษัทเลือกได้ว่าจะตรวจที่จุดไหนบ้าง ถ้าตั้งให้เตือน เอกสารยังบันทึกได้แต่ติดสถานะเครดิตไว้ ECC เก็บสถานะนี้ที่ `VBUK-CMGST` ส่วน S/4HANA มีช่อง CMGST อยู่ใน `VBAK` และ `LIKP` [@help-7178d086] เอกสารที่ติดมีอาการดังนี้
+
+- จำนวนที่ยืนยันในใบขายกลายเป็น 0 ทั้งที่มีของ [@help-082d39ec]
+- สร้าง delivery ไม่ได้ ขึ้น `VL 060` "Order blocked for delivery as a result of credit check"
+- ถ้าติดที่ delivery จะตัดสต็อกไม่ได้ ขึ้น `V1 183` "Goods issue from delivery not possible due to credit block"
+
+ให้เปิด `VA03` เลือกเมนู Goto > Header > Status ดู Overall credit status ก่อน [@help-ac611d33] ถ้าติดจริง ให้ฝ่ายขายส่งเลขใบขายกับวันที่ลูกค้าขอรับของให้เจ้าหน้าที่เครดิตในฝ่ายการเงินเป็นคนปลด
+
+ใน ECC ปลดตามนี้ [@help-4d6c287e]
+
+1. เปิด `VKM1` (รายการเอกสารที่ติดเครดิต) ใส่ credit control area และ Credit account `200001` แล้วกด Execute ถ้ารู้เลขเอกสารอยู่แล้ว ใช้ `VKM3` สำหรับใบขาย และ `VKM5` สำหรับ delivery
+2. ดูในบรรทัดว่ามูลค่าเอกสารเท่าไร ใช้วงเงินไปกี่เปอร์เซ็นต์ และติดเพราะเรื่องอะไร [@help-d9afc653]
+3. ถ้าลูกค้าเพิ่งจ่ายเงินหรือเพิ่งได้เพิ่มวงเงิน ให้เลือกบรรทัดแล้วสั่งตรวจใหม่ (Recheck) ก่อน ถ้ายังไม่ผ่านแต่ตัดสินใจให้ส่งของ ให้สั่ง Release แล้วบันทึก ถ้าไม่ให้ส่ง สั่ง Reject ผลของแต่ละบรรทัดขึ้นในคอลัมน์ซ้ายของรายการ
+4. กลับไปดูสถานะใน `VA03` ปลดด้วยคนจะเป็น Released (`D`) ตรวจใหม่แล้วผ่านจะเป็น Approved (`A`) [@help-ab7f7d00] แล้วดูจำนวนที่ยืนยันด้วย ถ้ายังเป็น 0 ให้ตรวจ availability ใหม่ใน `VA02` ก่อนทำ delivery
+
+ใน S/4HANA ระบบสร้างบันทึกชื่อ documented credit decision ให้เอกสารที่ติดทุกใบ เจ้าหน้าที่เครดิตทำงานจากบันทึกนี้ [@help-5cd16abf]
+
+1. เปิดแอป Manage Documented Credit Decisions หรือ `UKM_MY_DCDS` ใน SAP GUI แล้วเลือก My Documents with Credit Block
+2. เปิดบันทึกของใบขาย ดูยอดค้างและยอดที่ใช้ตรวจ แล้วกด Recheck ถ้าผ่าน ระบบปลดใบขายและปิดบันทึกให้
+3. ถ้าไม่ผ่าน กด Release หรือ Reject พร้อมใส่เหตุผล
+
+`VKM3` ไม่มีใน S/4HANA แล้ว ส่วน `VKM1` กับ `VKM4` ยังใช้ได้เป็นทางสำรองเมื่อบันทึกมีปัญหา [@help-ab7f7d00]
+
+สิทธิ์ปลดใน ECC คุมด้วย authorization object `V_KNKK_FRE` กับ `V_VBUK_FRE` ซึ่ง S/4HANA ไม่ใช้แล้ว [@help-9b299d8b] S/4HANA กำหนดเป็นวงเงินได้ว่ายอดเกินเท่าไรต้องมีผู้อนุมัติเพิ่ม รวมแล้วเกี่ยวข้องได้สูงสุดสี่คน [@help-9515a775] ฝ่ายขายเองต้องมีสิทธิ์ดูวงเงิน (`F_UKM_SGMT` activity 03) ถ้าไม่มี ระบบตรวจเครดิตไม่ได้และบล็อกใบขายไว้ก่อน [@help-9b299d8b] ถ้าใบขายของผู้ใช้คนเดียวติดทุกใบ ให้ตรวจสิทธิ์นี้ก่อนตามหาวงเงิน
 
 ## ปัญหาที่เจอบ่อย
 
@@ -488,6 +581,7 @@ TAS ในระบบมาตรฐานวางบิลลูกค้า�
 | `VL 248` No schedule lines due for delivery … | `VL01N` | Selection date เร็วไป หรือใบขายยืนยันได้ 0 | เลื่อน Selection date แล้วดูจำนวนที่ยืนยันใน `VBEP-BMENG` |
 | `VL 027` Shipping from shipping point … is not possible | `VL01N` | shipping point ไม่ตรงกับ plant ในใบขาย | ดูแท็บ Shipping ของบรรทัด |
 | `VL 412` Material … does not exist in storage location … | `VL02N` | วัสดุไม่ถูกสร้างใน sloc ที่ใส่ | `MMSC` หรือเปลี่ยน sloc |
+| `VL 060` Order blocked for delivery as a result of credit check | `VL01N` | ใบขายติดวงเงินเครดิต | ให้เจ้าหน้าที่เครดิตตรวจและปลด |
 | `VL 609` Delivery has not yet been put away / picked (completely) | Post Goods Issue | ยังไม่ใส่ Picked qty หรือใส่ไม่ครบ | กรอกให้ครบในแท็บ Picking |
 | `VL 605` The batches are not defined for delivery item … | Post Goods Issue | วัสดุคุม batch แต่ไม่ระบุ batch | ใส่ batch ใน `VL02N` ถ้าหยิบหลาย batch ใช้ batch split |
 | `VF 066` Goods issue has not been posted for the delivery | `VF01` | ยังไม่ตัดสต็อก | กด Post Goods Issue ใน `VL02N` |
@@ -495,7 +589,7 @@ TAS ในระบบมาตรฐานวางบิลลูกค้า�
 | `VF 051` … error in account determination | หลังบันทึก | `MVKE-KTGRM` หรือ `KNVV-KTGRD` ว่าง | เติมใน `VF02` แล้วปล่อยเข้าบัญชี |
 | `VF 305` … Item … has already been completely billed | `VF01` | วางบิลไปแล้ว | เปิด document flow หา invoice ใบเดิม |
 
-ข้อความใน V1, VL และ VF มาจาก repository ของ SAP [@ds-v1; @ds-vl; @ds-vf] ถ้าใบขายสร้าง delivery ไม่ได้โดยไม่มีข้อความชัดเจน ให้ดู log ใน `VL01N` ก่อน แล้วดูว่าหัวใบขายมี Delivery block หรือติดวงเงินเครดิตหรือไม่ ECC ดูใบขายที่ติดเครดิตด้วย `VKM3` ส่วน S/4HANA ไม่มี `VKM3` แล้ว ให้ใช้ Documented Credit Decisions (`UKM_MY_DCDS`) หรือ `VKM1` แทน [@help-ab7f7d00]
+ข้อความใน V1, VL และ VF มาจาก repository ของ SAP [@ds-v1; @ds-vl; @ds-vf] ถ้าใบขายสร้าง delivery ไม่ได้โดยไม่มีข้อความชัดเจน ให้ดู log ใน `VL01N` ก่อน แล้วดูว่าหัวใบขายมี Delivery block หรือติดวงเงินเครดิตหรือไม่ วิธีปลดเครดิตอยู่ในหัวข้อก่อนหน้านี้
 
 ::: check ทดสอบวัสดุใหม่หนึ่งรอบก่อนเปิดขายจริง
 - `VA01` ได้ item category, plant, shipping point และ route ครบโดยไม่พิมพ์เอง

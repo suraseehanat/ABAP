@@ -23,6 +23,8 @@
 | `MLGN`, `MLGT` | วัสดุในแต่ละ warehouse และแต่ละ storage type | Warehouse Management |
 | `T405` | ชุดค่าทวงของที่ใช้ร่วมกันหลายวัสดุ | Purchasing |
 | `QMAT` | ชนิดการตรวจคุณภาพ | Quality Management |
+| `MDMA` | ค่า MRP ของวัสดุในแต่ละ MRP area | ค่าราย MRP area |
+| `MCH1`, `MCHA` | ข้อมูลหลักของแต่ละ batch | ข้อมูลหลักของ batch |
 | MPOP, MPGD, MFHM | โครงสร้างของหน้าจอ เปิดใน SE16N ไม่ได้ (บทที่ 22) | Forecasting, MRP 3, Work Scheduling และ PRT |
 
 ## อ่านตารางอย่างไร
@@ -390,6 +392,27 @@ notes:
 - MRP วางแผนได้แค่ระดับ plant กับ MRP area [@help-3138698309] ฟิลด์ที่ขึ้นต้น `MARD` ในหัวข้อ MRP 4 จึงใช้กับ ECC เท่านั้น (บทที่ 8)
 :::
 
+## ค่าราย MRP area
+
+ถ้าบริษัทเปิดใช้ MRP area (พื้นที่วางแผนที่เล็กกว่า plant เช่น storage location เดียว) วัสดุหนึ่งตัวมีค่า MRP แยกของแต่ละ area ได้ กรอกโดยกดปุ่ม MRP areas ในแท็บ MRP 1 แล้วสร้างข้อมูลของ area นั้น จะคัดลอกค่าจากระดับ plant มาแก้ก็ได้ [@help-6c7ac053] ค่าเก็บใน `MDMA` หนึ่งแถวต่อหนึ่ง area [@ds-mdma] วิธีใช้อยู่ในบทที่ 8
+
+| ช่องบนจอ | ฟิลด์ | ชนิดและความยาว | ความหมาย | ผลหรือค่าที่ใช้ |
+|---|---|---|---|---|
+| MRP area | `MDMA-BERID` | CHAR 10 | รหัสของพื้นที่วางแผน | เป็นคีย์คู่กับเลขวัสดุ ตัว plant เก็บที่ `MDMA-WERKS` |
+| MRP group | `MDMA-DISGR` | CHAR 4 | กลุ่มวัสดุที่ใช้ค่าวางแผนชุดเดียวกัน | ใส่แล้ว MRP ของ area นี้ใช้ค่าส่วนใหญ่จากกลุ่มนี้ [@help-2b98b653] |
+| MRP Type | `MDMA-DISMM` | CHAR 2 | วิธีวางแผนใน area นี้ | ต่างจากของ plant ได้ เช่น plant เป็น PD แต่ area เป็น VB |
+| MRP Controller | `MDMA-DISPO` | CHAR 3 | ผู้วางแผนที่ดูแลวัสดุใน area นี้ | ใช้รหัสชุดเดียวกับระดับ plant |
+| Reorder Point | `MDMA-MINBE` | QUAN 13,3 | จุดสั่งซื้อของ area นี้ | เทียบกับสต็อกใน area นี้เท่านั้น |
+| Lot size | `MDMA-DISLS` | CHAR 2 | วิธีคิดว่าจะเสนอครั้งละเท่าไร | จำนวนต่ำสุด สูงสุด และคงที่ อยู่ที่ `MDMA-BSTMI`, `MDMA-BSTMA`, `MDMA-BSTFE` |
+| Rounding value | `MDMA-BSTRF` | QUAN 13,3 | ปัดจำนวนขึ้นเป็นทวีคูณของค่านี้ | แบบหลายขั้นใช้ Rounding Profile `MDMA-RDPRF` |
+| Maximum stock level | `MDMA-MABST` | QUAN 13,3 | เติมสต็อกให้ถึงระดับนี้ | ใช้เมื่อ Lot size เป็น HB |
+| Special procurement | `MDMA-SOBSL` | CHAR 2 | วิธีจัดหาของมาเข้า area นี้ | เช่น โอนมาจาก plant ค่าที่เกี่ยวกับการแตก BOM เช่น phantom ไม่มีผลที่ระดับนี้ [@help-2b98b653] |
+| Storage loc. for EP | `MDMA-LGFSB` | CHAR 4 | ที่เก็บที่รับของเข้า area นี้ | ต้องเป็น storage location ที่อยู่ใน area นี้ [@help-2b98b653] |
+| Plnd Deliv. Time | `MDMA-PLIFZ` | DEC 3 | เวลาที่ใช้ส่งของมาถึง area นี้ | มีผลเมื่อ `MDMA-PLIFZX` (CHAR 1) เป็น X ถ้าว่าง ระบบไม่ใช้ค่าของ area |
+| Safety Stock | `MDMA-EISBE` | QUAN 13,3 | สต็อกที่กันไว้ใน area นี้ | แยกจาก Safety Stock ของ plant |
+| Coverage profile | `MDMA-RWPRO` | CHAR 3 | กติกาเผื่อสต็อกให้พอใช้กี่วัน | ใช้ profile ชุดเดียวกับระดับ plant |
+| Deletion Indicator | `MDMA-LOEKZ` | CHAR 1 | เครื่องหมายขอลบข้อมูลของ area นี้ | ลบได้ตราบที่ยังไม่มีการลงรายการใน area นั้น [@help-6c7ac053] |
+
 ## Forecasting
 
 ก่อนกรอกแท็บนี้ให้ใส่ Period Indicator ใน MRP 3 ส่วนผล forecast จะเข้าไปใน MRP หรือไม่ ขึ้นกับ MRP Type
@@ -605,6 +628,31 @@ MPOP เป็นโครงสร้างของหน้าจอ [@ds-mpo
 | Planned price (future) | `MBEW-ZPLPR` | CURR 11,2 | ต้นทุนที่คำนวณแล้วและ mark ไว้ รอใช้งวดหน้า | พอ release ระบบย้ายไปช่อง Planned price (current) งวดอยู่ที่ `MBEW-PPRDZ` ปีอยู่ที่ `MBEW-PDATZ` |
 | Planned price (current) | `MBEW-LPLPR` | CURR 11,2 | ต้นทุนที่ release แล้ว ใช้อยู่ตอนนี้ | `CK24` เขียนให้ |
 | Planned price (previous) | `MBEW-VPLPR` | CURR 11,2 | ต้นทุนที่ใช้ก่อนหน้านี้ | ระบบย้ายมาจากช่อง Planned price (current) |
+
+## ข้อมูลหลักของ batch
+
+ช่องกลุ่มนี้ไม่ได้อยู่ใน MM01 แต่ละ batch มีข้อมูลหลักของตัวเอง สร้างให้ตอนรับของหรือสร้างเองที่ `MSC1N` แก้ที่ `MSC2N` และดูที่ `MSC3N` ชื่อช่องในตารางนี้ตรงกับจอ `MSC2N` ในบทที่ 21
+
+ตาราง `MCH1` เก็บหนึ่งแถวต่อวัสดุกับ batch ใช้เมื่อเลข batch ห้ามซ้ำที่ระดับวัสดุหรือทั้ง client ส่วน `MCHA` มี plant เป็นคีย์เพิ่ม ใช้เมื่อเลข batch ห้ามซ้ำแค่ใน plant ชื่อฟิลด์ในสองตารางเหมือนกันเกือบหมด ถ้าบริษัทคุมที่ระดับ plant ให้เปลี่ยนคำหน้าขีดเป็น `MCHA` [@ds-mch1; @ds-mcha]
+
+| ช่องบนจอ | ฟิลด์ | ชนิดและความยาว | ความหมาย | ผลหรือค่าที่ใช้ |
+|---|---|---|---|---|
+| Batch | `MCH1-CHARG` | CHAR 10 | เลข batch | เป็นคีย์คู่กับเลขวัสดุ `MCHA` เพิ่ม `MCHA-WERKS` |
+| Date of Manufacture | `MCH1-HSDAT` | DATS 8 | วันที่ผลิต | ถ้าระบบตรวจวันหมดอายุ ต้องใส่วันผลิตหรือวันหมดอายุตอนรับของ [@help-c763bd53] |
+| SLED/BBD | `MCH1-VFDAT` | DATS 8 | วันหมดอายุ หรือวันที่ควรใช้ก่อน | `MB5M` และการเลือก batch ที่หมดอายุก่อนอ่านค่านี้ |
+| Available from | `MCH1-VERAB` | DATS 8 | วันที่ batch นี้เริ่มใช้ได้ | เว้นว่างได้ |
+| Next Inspection | `MCH1-QNDAT` | DATS 8 | วันที่ต้องตรวจคุณภาพซ้ำ | ใช้กับวัสดุที่ตรวจซ้ำเป็นรอบใน QM |
+| Batch Restricted | `MCH1-ZUSTD` | CHAR 1 | batch นี้ใช้ได้แบบมีข้อจำกัด | X = restricted ยอดของ batch ย้ายไปช่อง restricted-use ทุก storage location |
+| Last status change | `MCH1-ZAEDT` | DATS 8 | วันที่เปลี่ยนสถานะครั้งล่าสุด | ระบบเขียนให้ |
+| Vendor | `MCH1-LIFNR` | CHAR 10 | ผู้ขายที่ส่งล็อตนี้ | ใช้คู่กับ Vendor Batch ตอนไล่ย้อน |
+| Vendor Batch | `MCH1-LICHA` | CHAR 15 | เลขล็อตของผู้ขาย เช่น เลข heat ของเหล็ก | ใช้ไล่กลับไปหาผู้ขายเมื่อของมีปัญหา |
+| Last Goods Receipt | `MCH1-LWEDT` | DATS 8 | วันที่รับของเข้า batch นี้ครั้งล่าสุด | ระบบเขียนให้ |
+| Country of Origin | `MCH1-HERKL` | CHAR 3 | ประเทศที่ผลิต | เลือกจากรายชื่อประเทศใน `T005` |
+| Valuation type | `MCHA-BWTAR` | CHAR 10 | ราคาที่ batch นี้ใช้ เมื่อวัสดุมีหลายราคา | มีเฉพาะใน `MCHA` |
+| Created on | `MCH1-ERSDA` | DATS 8 | วันที่สร้าง batch | คนสร้างอยู่ที่ `MCH1-ERNAM` |
+| Deletion flag | `MCH1-LVORM` | CHAR 1 | เครื่องหมายขอลบของ batch | ใน `MCHA` คือขอลบเฉพาะ plant นั้น |
+
+ยอดคงเหลือของแต่ละ batch ไม่ได้อยู่ในสองตารางนี้ แต่อยู่ที่ `MCHB` ซึ่งแยกตาม storage location (บทที่ 21)
 
 ## ช่องที่ระบบเขียนเอง
 

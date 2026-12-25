@@ -20,3 +20,5 @@ ds-tvms: {title: "ABAP Dictionary: TVMS (Materials: Status in Sales and Distribu
 help-3363506174: {title: "SAP Support Content: Archiving Material Master", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506174.html", via: sap-docs MCP}
 help-3363506570: {title: "SAP Support Content: The role of history tables, period closing example", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506570.html", via: sap-docs MCP}
 help-34db1ac6: {title: "SAP Best Practices: Closing MM Period and Opening New Posting Period (test script)", url: "https://help.sap.com/docs/SAP_S4HANA_BEST_PRACTICES/e6bb56cc6e51c3b42d4cf76e831ab93f/34db1ac6a1494cd691d3decbe42cbb5b.html", via: sap-docs MCP}
+ds-ck_derzk: {title: "ABAP Dictionary: domain CK_DERZK (Procedure for Usage in Product Costing)", url: "https://www.sapdatasheet.org/abap/doma/ck_derzk.html", via: sapdatasheet.org}
+ds-fedia: {title: "ABAP Dictionary: domain FEDIA (Error dialog)", url: "https://www.sapdatasheet.org/abap/doma/fedia.html", via: sapdatasheet.org}

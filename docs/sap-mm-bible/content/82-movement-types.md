@@ -121,7 +121,7 @@ edges:
 - ราคาที่ใช้คือราคาประเมินของ plant ต้นทาง ถ้าคนละ company code ระบบใช้บัญชี company code clearing ด้วย [@help-5213b953] ถ้าปลายทางคุมราคาแบบ S และราคาไม่เท่ากัน ส่วนต่างเข้า AUM (ตัวอย่างในบทที่ 17)
 - 309 ทำได้จาก unrestricted ไป unrestricted และสองวัสดุต้องมี Base Unit เดียวกัน [@help-cb64bd53] ใช้ย้ายของจากรหัสผิดไปรหัสถูก เมื่อแก้ material type หรือ valuation class ของรหัสเดิมไม่ได้
 - ถ้าของหายระหว่างทางของ stock transport order ยอดจะค้างอยู่ใน stock in transit ให้ตัดออกด้วย 557 [@help-8b7b5fe7]
-- plant ปลายทางต้องมี view ครบก่อน เช่น 301 ไป plant 1100 จะติดถ้ายังไม่ได้เปิด Accounting 1 ที่ plant นั้น (บทที่ 13)
+- plant ปลายทางต้องมี view ครบก่อน เช่น 301 ไป plant 1100 จะติดถ้ายังไม่ได้เปิด Accounting 1 ที่ plant นั้น (วิธีเพิ่ม view อยู่ในบทที่ 5)
 
 ```sapgui
 caption: MIGO โอนเหล็ก 240 KG จาก RM01 ไป SF01 ด้วย 311

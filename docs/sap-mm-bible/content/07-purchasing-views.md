@@ -74,7 +74,7 @@ Purchasing Group คือรหัสของผู้ซื้อหนึ่
 
 ใช้ช่องนี้เมื่อต้องการหยุดซื้อแต่ยังต้องเบิกของที่เหลือให้หมด ไม่ต้องตั้งลบวัสดุ ขั้นตอนเลิกใช้วัสดุทั้งหมดอยู่ในบทที่ 15
 
-รหัสแต่ละตัวในตาราง `T141` กำหนดว่างานไหนแค่เตือนและงานไหนห้าม ในเอกสาร SAP รหัส 01 ห้ามจัดซื้อ และ 02 ห้ามงาน inventory management [@help-3415c453] รหัสของบริษัทคุณดูได้ที่ `OMS4` ช่องเดียวกันนี้มีใน view Costing, MRP, Quality Management และ Work Scheduling ด้วย ส่วน X-plant matl status ใน Basic Data มีผลทุก plant และระบบดูสองช่องนี้ร่วมกัน (บทที่ 6)
+รหัสแต่ละตัวในตาราง `T141` กำหนดว่างานไหนแค่เตือนและงานไหนห้าม บริษัทตั้งรหัสเองที่ `OMS4` ในชุดตัวอย่างของบทที่ 15 รหัสที่ห้ามซื้อแต่ยังให้เบิกคือ 04 ส่วนเอกสารของ SAP ยกตัวอย่างด้วยรหัสอีกชุดที่ความหมายไม่เหมือนกัน [@help-3415c453] ก่อนใช้จึงต้องดูรหัสในระบบของคุณเอง ช่องเดียวกันนี้มีใน view Costing, MRP, Quality Management และ Work Scheduling ด้วย ส่วน X-plant matl status ใน Basic Data มีผลทุก plant และระบบดูสองช่องนี้ร่วมกัน (บทที่ 6)
 
 ### Tax indicator
 
@@ -130,6 +130,23 @@ notes:
   - "`MARC-KORDB` ถ้าติ๊ก ต้องทำ source list ก่อนจึงซื้อได้"
 ```
 
+### ค่าทั้งชุดของรหัส 3
+
+รหัส 3 เป็นรหัสตัวอย่างที่หนังสือเล่มนี้ใช้กับเหล็กแผ่น ตารางนี้คือค่าครบทั้งชุดตามที่ตั้งไว้ใน `T405` [@ds-t405] ทีม customizing เป็นคนตั้งชุดค่านี้ (บทที่ 23) รหัสเดียวกันในระบบของคุณจึงอาจให้ค่าต่างออกไป
+
+| ช่องบนจอ | ฟิลด์ | ค่าของรหัส 3 | แปลว่า |
+|---|---|---|---|
+| 1st Reminder/Exped. | `T405-MAHN1` | 3- | ทวงครั้งแรก 3 วันก่อนวันส่งมอบ |
+| 2nd Reminder/Exped. | `T405-MAHN2` | 3 | ทวงครั้งที่สอง 3 วันหลังวันส่งมอบ |
+| 3rd Reminder/Exped. | `T405-MAHN3` | 10 | ทวงครั้งที่สาม 10 วันหลังวันส่งมอบ |
+| Underdel. Tolerance | `T405-UNTTO` | 10.0 | รับขาดได้ถึง 10% โดยไม่มีคำเตือน |
+| Overdeliv. Tolerance | `T405-UEBTO` | 5.0 | รับเกินได้ไม่เกิน 5% |
+| Unltd Overdelivery | `T405-UEBTK` | ไม่ติ๊ก | ใช้ขีด 5% ข้างบน |
+| Min. Del. Qty in % | `T405-WEPRZ` | 80.0 | ใช้ให้คะแนนผู้ขายเท่านั้น |
+| StdValueDelivDateVar | `T405-WELFZ` | 5 | ใช้ให้คะแนนผู้ขายเท่านั้น |
+| Shipping Instr. | `T405-EVERS` | ว่าง | ไม่มีคำสั่งเรื่องขนส่ง |
+| Acknowledgment Reqd | `T405-KZABS` | ติ๊ก | ผู้ขายต้องตอบรับ PO |
+
 ### Reminder 1 ถึง 3
 
 ตัวเลขสามช่องนี้บอกว่าหลังครบกำหนดกี่วันระบบจึงออกจดหมายทวงผู้ขาย ใส่ค่าลบถ้าต้องการเตือนล่วงหน้า ถ้าเป็น PO นับจากวันส่งมอบ ถ้าเป็น RFQ (ใบขอราคา) นับจากวันปิดรับใบเสนอราคา ระบบทวงได้เฉพาะเอกสารที่ส่งให้ผู้ขายไปแล้ว และต้องตั้ง message determination (เงื่อนไขการออกเอกสาร) ไว้ก่อน [@help-107eb653]
@@ -169,7 +186,7 @@ GR Processing Time คือจำนวนวันทำงานตั้ง�
 
 ### Post to inspection stock
 
-ถ้าติ๊กช่องนี้ PO จะเสนอ stock type เป็น quality inspection (`EKPO-INSMK`) ของที่รับเข้ามาจึงอยู่ในสต็อกตรวจสอบ เบิกไปผลิตไม่ได้จนกว่าจะโอนเป็นสต็อกใช้ได้ด้วย movement type 321 ใน `MIGO` วิธีนี้เป็นการกักของแบบง่ายที่ไม่มีใบตรวจให้บันทึกผล ถ้าบริษัทใช้ QM เต็มรูปแบบให้ตั้ง inspection type แทน (บทที่ 10 และ 21) ในแอป Manage Product Master ของ S/4HANA ช่องนี้ถูกซ่อนเมื่อมี inspection type ที่เกี่ยวกับสต็อกเปิดอยู่ [@help-00340476]
+ถ้าติ๊กช่องนี้ PO จะเสนอ stock type เป็น quality inspection (`EKPO-INSMK`) ของที่รับเข้ามาจึงอยู่ในสต็อกตรวจสอบ เบิกไปผลิตไม่ได้จนกว่าจะโอนเป็นสต็อกใช้ได้ด้วย movement type 321 ใน `MIGO` (บทที่ 17) วิธีนี้เป็นการกักของแบบง่ายที่ไม่มีใบตรวจให้บันทึกผล ถ้าบริษัทใช้ QM เต็มรูปแบบให้ตั้ง inspection type แทน (บทที่ 10 และ 21) ในแอป Manage Product Master ของ S/4HANA ช่องนี้ถูกซ่อนเมื่อมี inspection type ที่เกี่ยวกับสต็อกเปิดอยู่ [@help-00340476]
 
 ### Source list และ quota arrangement usage
 
@@ -283,9 +300,47 @@ notes:
 
 Purchasing info record เก็บข้อตกลงซื้อขายที่ต่างกันไปตามผู้ขาย เช่น ราคา จำนวนวันส่ง และรหัสที่ผู้ขายใช้เรียกวัสดุตัวนี้ ข้อมูลทั่วไปเก็บที่ `EINA` (ระดับผู้ขาย + วัสดุ) ส่วนราคาและเงื่อนไขเก็บที่ `EINE` (ระดับ purchasing organization หรือ plant)
 
-Info record มีสี่ชนิด คือ standard (ซื้อปกติ), subcontracting (จ้างทำ), pipeline (จ่ายผ่านท่อหรือสาย เช่น น้ำ ไฟฟ้า) และ consignment (ของผู้ขายที่ฝากไว้ในคลังเรา) [@help-4b7fb653] ถ้าเลือกชนิดผิด PO จะหาราคาไม่เจอ เช่น รายการ PO แบบจ้างทำ (item category L) จะหาเฉพาะ info record แบบ subcontracting
+### จอแรกของ ME11: เลือก Info category ให้ตรงกับวิธีซื้อ
 
-เปิด `ME11` แล้วใส่ Vendor, Material, Purch. Org และ Plant ในจอแรก กด Enter จะพบจอ General Data (หน่วยสั่งซื้อ รหัสของผู้ขาย ประเทศกำเนิด) กด Enter อีกครั้งจะถึงจอ Purch. Organization Data 1 ตามรูป [@help-577fb653]
+Info record มีสี่ชนิด เลือกที่จอแรก วัสดุกับผู้ขายคู่เดียวกันมี info record ได้มากกว่าหนึ่งชนิด เพราะราคาของแต่ละชนิดคือค่าของคนละเรื่อง [@help-4b7fb653]
+
+```sapgui
+caption: ME11 จอแรก ซื้อเหล็กแผ่นมาเป็นของบริษัท จึงเลือก Standard
+tcode: ME11
+title: "Create Info Record: Initial Screen"
+menu: [Info Record, Edit, Goto, Extras, Environment, System, Help]
+body:
+  - rows:
+      - [{l: Vendor, v: "100001", w: 10, f4: true}]
+      - [{l: Material, v: RM-STEEL-001, w: 18, f4: true}]
+      - [{l: Purchasing Org., v: "1000", w: 6, f4: true}, {l: Plant, v: "1000", w: 6, f4: true, n: 1}]
+      - [{l: Info Record, v: "", w: 12, f4: true, n: 2}]
+  - group: Info category
+    rows:
+      - [{rb: true, l: Standard, n: 3}]
+      - [{rb: false, l: Subcontracting}]
+      - [{rb: false, l: Pipeline}]
+      - [{rb: false, l: Consignment}]
+status: {k: S, t: ""}
+notes:
+  - "เว้น plant ว่างได้ ถ้าราคานี้ใช้กับทุก plant ของ purchasing organization"
+  - "เว้นว่างเพื่อให้ระบบออกเลข info record เอง"
+  - "`EINE-ESOKZ` เก็บชนิดที่เลือก"
+```
+
+| Info category | `EINE-ESOKZ` | เลือกเมื่อ | ราคาที่กรอกคือ |
+|---|---|---|---|
+| Standard | 0 | ซื้อวัสดุมาเป็นของบริษัท | ราคาซื้อวัสดุ |
+| Subcontracting | 3 | ส่งชิ้นส่วนให้ผู้รับจ้างทำ รายการ PO ใช้ item category L | ค่าจ้างทำ |
+| Pipeline | P | ใช้ของที่มาตามท่อหรือสาย เช่น น้ำ ไฟฟ้า ต้องมี info record ก่อนจึงบันทึกการใช้ได้ [@help-5762bd53] | ราคาต่อหน่วยที่ใช้ |
+| Consignment | 2 | ผู้ขายฝากของไว้ในคลังเรา รายการ PO ใช้ item category K | ราคาที่จ่ายเมื่อเบิกมาใช้ |
+
+ถ้าเลือกชนิดผิด PO จะหาราคาไม่เจอ เช่น รายการ PO แบบจ้างทำจะหาเฉพาะ info record แบบ Subcontracting
+
+1. เปิด `ME11` กรอกจอแรกตามรูป แล้วกด Enter จะพบจอ General Data (หน่วยสั่งซื้อ รหัสของผู้ขาย ประเทศกำเนิด) [@help-577fb653]
+2. กด Enter อีกครั้งจะถึงจอ Purch. Organization Data 1 กรอกราคา เวลาส่ง และเงื่อนไขตามรูปถัดไป
+3. กด Save
+
 
 ```sapgui
 caption: ME11 จอ Purch. Organization Data 1 ของ RM-STEEL-001 กับผู้ขาย 100001
@@ -325,6 +380,53 @@ notes:
 ระบบเสนอ tolerance กับ purchasing group จาก material master ให้แล้ว [@help-577fb653] คุณต้องพิมพ์ราคา เวลาส่ง และ tax code เอง บันทึกสำเร็จจะขึ้น `06 331` "Purchasing info record & & & & created"
 
 ถ้า PO สั่งต่ำกว่า Minimum PO Qty ระบบเตือน `06 216` "Order quantity below minimum order quantity & & from info record" ส่วน ME59N ปัดจำนวนขึ้นให้ถึงขั้นต่ำได้ถ้าเปิด quantity optimization ไว้ [@help-f87db653]
+
+### ผู้ขายขึ้นราคา: เพิ่มช่วงราคาใหม่ใน ME12
+
+สมมติ Siam Steel Supply แจ้งขึ้นราคาเหล็กจากตันละ 48,000 เป็น 50,000 บาท เริ่ม 01.01.2027 ราคาใน info record เก็บแยกตามช่วงวันที่ [@help-d27fb653] ให้เพิ่มช่วงใหม่ อย่าพิมพ์ทับราคาเดิม ก่อนถึงวันเริ่มจะยังออก PO ด้วยราคาเดิมได้ และดูย้อนหลังได้ว่าราคาเปลี่ยนเมื่อไร
+
+1. เปิด `ME12` กรอกจอแรกเหมือนตอนสร้าง แล้วกด Enter สองครั้งจนถึงจอ Purch. Organization Data 1 [@help-5d7fb653]
+2. กด **Conditions** หรือเลือกเมนู Extras > Conditions ระบบแสดงช่วงวันที่ที่มีอยู่ ให้เลือกสร้างช่วงใหม่จากหน้าต่างนี้ [@help-ea7fb653]
+3. ใส่วันที่เริ่ม วันที่สิ้นสุด และราคาใหม่ตามรูป แล้วกด Save ระบบขึ้น `06 335` "Purchasing info record & & & & changed"
+4. เปิด Conditions อีกครั้งเพื่อตรวจ ต้องเห็นสองช่วงที่ไม่ทับกัน คือ 48,000 ถึง 31.12.2026 และ 50,000 ตั้งแต่ 01.01.2027
+
+```sapgui
+caption: ME12 จอราคาของช่วงใหม่ เริ่มใช้ 01.01.2027
+tcode: ME12
+title: "Change Gross Price Condition (PB00): Condition Supplements"
+menu: [Info Record, Edit, Goto, Extras, Environment, System, Help]
+body:
+  - rows:
+      - [{l: Vendor, v: "100001", w: 10, ro: true, d: Siam Steel Supply}]
+      - [{l: Material, v: RM-STEEL-001, w: 18, ro: true, d: Steel sheet 1.2 mm}]
+      - [{l: Purchasing Org., v: "1000", w: 6, ro: true}, {l: Plant, v: "1000", w: 6, ro: true}]
+  - group: Validity
+    rows:
+      - [{l: Valid From, v: "01.01.2027", w: 12, hot: true, n: 1}, {l: Valid to, v: "31.12.9999", w: 12, n: 2}]
+  - table:
+      cols: [{h: CnTy, w: 6}, {h: Name, w: 18}, {h: Amount, w: 14, r: true}, {h: Unit, w: 6}, {h: per, w: 5, r: true}, {h: UoM, w: 5}]
+      rows:
+        - [{v: PB00, n: 3}, Gross Price, {v: "50,000.00", n: 4}, THB, "1", TO]
+        - ["\u00A0", "", "", "", "", ""]
+status: {k: S, t: ""}
+notes:
+  - "วันแรกที่ใช้ราคาใหม่ เก็บที่ `A017-DATAB` (info record ระดับ plant)"
+  - "วันสุดท้ายของช่วง เก็บที่ `A017-DATBI`"
+  - "PB00 คือราคาตั้งต้น ส่วนลดหรือค่าขนส่งใส่เป็น condition บรรทัดถัดไป"
+  - "ราคาใหม่ต่อ 1 TO เก็บที่ `KONP-KBETR`"
+```
+
+ระบบหาราคาตอนที่สร้างรายการ PO [@help-8676e556] จากนั้นราคาอยู่ใน PO ใบนั้นเอง ราคาใน info record กับราคาใน PO จึงเป็นคนละค่ากัน [@help-4e7fb653]
+
+| PO | ราคาต่อตัน |
+|---|---|
+| ใบที่เปิดไว้แล้ว เช่น 4500001234 | 48,000 เหมือนเดิม แม้จะยังไม่ได้รับของ |
+| ใบใหม่ วันที่ PO เป็น 28.12.2026 กำหนดส่งเดือนมกราคม | 48,000 เมื่อระบบคิดจากวันที่ PO |
+| ใบใหม่ วันที่ PO ตั้งแต่ 01.01.2027 | 50,000 |
+
+- ถ้าผู้ขายคิดราคาตามวันส่งของ ให้ใส่ Pr. Date Cat. (`EINE-MEPRF` กำหนดว่าคิดราคาจากวันไหน) ใน info record เป็น 2 ซึ่งคือวันส่งของ แล้ว PO ที่กำหนดส่งในเดือนมกราคมจะได้ราคาใหม่ [@help-de7fb653; @ds-meprf]
+- ถ้าตกลงกันว่าใบที่ค้างส่งต้องใช้ราคาใหม่ด้วย ให้แก้ราคาในแท็บ Conditions ของรายการใน `ME22N` ก่อนรับของ ถ้ารับของไปแล้ว ส่วนต่างจะถูกปรับตอนตรวจ invoice [@help-db22b853] (บทที่ 16)
+- ถ้าผู้ขายรายเดียวขึ้นราคาหลายวัสดุพร้อมกัน ใช้ `MEKP` ใส่เป็นเปอร์เซ็นต์หรือจำนวนเงินได้ทีเดียว รอบแรกระบบแค่จำลองให้ดู ต้องเอาเครื่องหมายที่ Test run ออกจึงจะบันทึกจริง [@help-0580b653]
 
 ::: tip ให้ PO สร้าง info record ให้
 ใน `ME21N` ถ้าติ๊ก Info Update ที่รายการ PO ระบบสร้างหรือปรับ info record ให้ตอนบันทึก [@help-517fb653] เหมาะกับการซื้อครั้งแรก แต่ info record จะได้ราคาของ PO ใบนั้นไป ถ้าเป็นราคาพิเศษที่ได้ครั้งเดียว อย่าติ๊ก

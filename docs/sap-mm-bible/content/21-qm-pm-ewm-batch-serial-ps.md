@@ -381,7 +381,9 @@ notes:
 | สร้างและยืนยัน | `LT0F`, `LT12` | สร้างจาก inbound delivery ยืนยันด้วย RF หรือจอ |
 | ดูของรายช่องเก็บ (bin) | `LX03`, ตาราง `LQUA` | warehouse monitor `/SCWM/MON` |
 
-ช่องที่ใช้ได้ทุก warehouse ยังมาจาก material master ได้แก่ handling unit type, warehouse product group, warehouse storage condition, handling indicator, serial number profile, quality inspection group และหน่วยที่คลังอยากใช้ [@help-4fc74416] เก็บที่ `MARA-HUTYP`, `MARA-WHMATGR`, `MARA-WHSTC`, `MARA-HNDLCODE`, `MARA-SERIAL`, `MARA-QGRP` ถ้าบริษัทเปิดใช้คู่กับช่องใน `/SCWM/MAT1` ช่องที่ซ้ำกันในจอนั้นจะเปิดดูได้อย่างเดียว ต้องกลับมาแก้ที่ product master [@help-49eecbc2]
+EWM ย้ายของเป็น handling unit คือสินค้ากับบรรจุภัณฑ์ที่ระบบนับเป็นหน่วยเดียวและมีเลขของตัวเองให้สแกน [@help-f81ab853] เช่น พาเลตหนึ่งแผ่นที่วางตู้ไว้สี่ใบ คนขับรถยกสแกนเลขของพาเลตครั้งเดียวก็ย้ายได้ทั้งสี่ใบ ถ้าสร้างตอนแพ็กใบส่งของใน `VL02N` เลขนี้เก็บที่ `VEKP-EXIDV` ขั้นตอนการแพ็กอยู่ในบทที่ 20
+
+ช่องที่ใช้ได้ทุก warehouse ยังมาจาก material master ได้แก่ handling unit type (ชนิดของพาเลตหรือกล่อง), warehouse product group, warehouse storage condition, handling indicator, serial number profile, quality inspection group และหน่วยที่คลังอยากใช้ [@help-4fc74416] เก็บที่ `MARA-HUTYP`, `MARA-WHMATGR`, `MARA-WHSTC`, `MARA-HNDLCODE`, `MARA-SERIAL`, `MARA-QGRP` ถ้าบริษัทเปิดใช้คู่กับช่องใน `/SCWM/MAT1` ช่องที่ซ้ำกันในจอนั้นจะเปิดดูได้อย่างเดียว ต้องกลับมาแก้ที่ product master [@help-49eecbc2]
 
 งานรับของเข้าคลังที่ใช้ EWM มีขั้นตอนดังนี้
 
