@@ -1,0 +1,11 @@
+ds-mara: {title: "ABAP Dictionary: MARA", url: "https://www.sapdatasheet.org/abap/tabl/mara.html", via: sapdatasheet.org}
+ds-marc: {title: "ABAP Dictionary: MARC", url: "https://www.sapdatasheet.org/abap/tabl/marc.html", via: sapdatasheet.org}
+ds-mard: {title: "ABAP Dictionary: MARD", url: "https://www.sapdatasheet.org/abap/tabl/mard.html", via: sapdatasheet.org}
+ds-mvke: {title: "ABAP Dictionary: MVKE", url: "https://www.sapdatasheet.org/abap/tabl/mvke.html", via: sapdatasheet.org}
+ds-mbew: {title: "ABAP Dictionary: MBEW", url: "https://www.sapdatasheet.org/abap/tabl/mbew.html", via: sapdatasheet.org}
+ds-mlgn: {title: "ABAP Dictionary: MLGN", url: "https://www.sapdatasheet.org/abap/tabl/mlgn.html", via: sapdatasheet.org}
+ds-mpop: {title: "ABAP Dictionary: MPOP", url: "https://www.sapdatasheet.org/abap/tabl/mpop.html", via: sapdatasheet.org}
+ds-t405: {title: "ABAP Dictionary: T405", url: "https://www.sapdatasheet.org/abap/tabl/t405.html", via: sapdatasheet.org}
+help-1861bd53: {title: "SAP Help, Inventory Management: Multiple Printout of Goods Receipt/Issue Slips", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/1861bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-b414c453: {title: "SAP Help, Product Master: Maintenance Statuses", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/b414c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-8aecfa1e: {title: "SAP Help, SAP S/4HANA: Extended Material Number in SAP Fiori Apps", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html", via: sap-docs MCP}

@@ -44,7 +44,9 @@ if o.cmd == "search":
     for r in json.loads(call("search", q))["results"]:
         if r["id"].startswith("sap-help") or o.all: print(f"{r['id']}\n  {r['title']} | {r['url'].split('?')[0]}\n  {clean(r['snippet'])[:260]}")
 elif o.cmd == "fetch":
-    d = json.loads(call("fetch", {"id": o.a})); print(d["title"], "|", d["url"].split("?")[0], "\n", d["text"][:o.max])
+    d = json.loads(call("fetch", {"id": o.a}))
+    if "title" not in d: sys.exit("NOT SERVED: " + str(d.get("error") or d)[:300] + " (try the cached guides in .build/help)")
+    print(d["title"], "|", d["url"].split("?")[0], "\n", d["text"][:o.max])
 elif o.cmd == "community":
     for r in json.loads(call("sap_community_search", {"query": o.a, "k": o.k}))["results"][:o.k]: print(f"{r['id']}\n  {r['title']} | {r['url']}\n  {clean(r.get('snippet'))[:700]}")
 else:

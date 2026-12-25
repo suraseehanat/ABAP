@@ -1,0 +1,38 @@
+ds-a304: {title: "ABAP Dictionary: A304", url: "https://www.sapdatasheet.org/abap/tabl/a304.html", via: sapdatasheet.org}
+ds-c001: {title: "ABAP Dictionary: C001", url: "https://www.sapdatasheet.org/abap/tabl/c001.html", via: sapdatasheet.org}
+ds-t184: {title: "ABAP Dictionary: T184", url: "https://www.sapdatasheet.org/abap/tabl/t184.html", via: sapdatasheet.org}
+ds-t184l: {title: "ABAP Dictionary: T184L", url: "https://www.sapdatasheet.org/abap/tabl/t184l.html", via: sapdatasheet.org}
+ds-tvepz: {title: "ABAP Dictionary: TVEPZ", url: "https://www.sapdatasheet.org/abap/tabl/tvepz.html", via: sapdatasheet.org}
+ds-v1: {title: "ABAP Repository: message class V1 (Sales)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
+ds-vf: {title: "ABAP Repository: message class VF (Billing)", url: "https://www.sapdatasheet.org/abap/msag/vf.html", via: sapdatasheet.org}
+ds-vl: {title: "ABAP Repository: message class VL (Shipping)", url: "https://www.sapdatasheet.org/abap/msag/vl.html", via: sapdatasheet.org}
+help-1864bd53: {title: "SAP Help, Entering a Customer Return", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/1864bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-1d6f6bea: {title: "SAP Help, API CDS Views for Purchase Order", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/1d6f6bea1c3b4f049742e15a81ff86a0.html", via: sap-docs MCP}
+help-1e20ba53: {title: "SAP Help, Example for Sales Order Cost with Valuated Sales Order Stock", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/1e20ba538c95b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-2766b653: {title: "SAP Help, Sales: Shipping in Make-to-Order Production", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/2766b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-2dd0c754: {title: "SAP Help, Splitting the Cost of Goods Sold", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/2dd0c7548342b109e10000000a423f68.html", via: sap-docs MCP}
+help-303ebda8: {title: "SAP Help, Sales: Timing of the Availability Check", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/303ebda85db64ae79d4a85b0b3da7c91.html", via: sap-docs MCP}
+help-3923bf53: {title: "SAP Help, Planning with Final Assembly (40)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/eedc1019283a438a8b73fdde490abc4f/3923bf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-3c66b653: {title: "SAP Help, Sales: Working With Sales Order Stock", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/3c66b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-3c7bbb53: {title: "SAP Help, Sales: Controlling the Availability Check", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/3c7bbb53707db44ce10000000a174cb4.html", via: sap-docs MCP}
+help-4424bf53: {title: "SAP Help, Sample Scenario: Strategy 20", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/eedc1019283a438a8b73fdde490abc4f/4424bf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-5d1bbf53: {title: "SAP Help, Shipping Points", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/5d1bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-601bbf53: {title: "SAP Help, Route Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/601bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-6f66b653: {title: "SAP Help, Sales: Third-Party Order Processing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/6f66b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-7269b753: {title: "SAP Help, Sales: Billing Document: Definition", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/7269b753128eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-8466b653: {title: "SAP Help, Sales: Billing Third-Party Orders", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/8466b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-8fd7e5ec: {title: "SAP Help, Loading Groups", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/8fd7e5ec3c984728aadc19f6b9364988.html", via: sap-docs MCP}
+help-961bbf53: {title: "SAP Help, Determining the Picking Location Automatically", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/961bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-9c22bf53: {title: "SAP Help, Table of Planning Strategy Assignments", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/eedc1019283a438a8b73fdde490abc4f/9c22bf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-a270b653: {title: "SAP Help, Sales: Account Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/a270b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-a570b653: {title: "SAP Help, Sales: Analyzing Errors in Account Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/a570b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-bc563053: {title: "SAP Help, Sales: Archiving of Condition Records (SD-MD-CM)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/bc563053b031e947e10000000a441470.html", via: sap-docs MCP}
+help-c864b653: {title: "SAP Help, Sales: Item Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c864b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-cb1fbf53: {title: "SAP Help, Goods Issue", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/cb1fbf53f106b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-cb64b653: {title: "SAP Help, Sales: Schedule Line Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/cb64b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-d18dc953: {title: "SAP Help, Sales: Prerequisites for Automatic Pricing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/d18dc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-d96fb653: {title: "SAP Help, Sales: Billing Document Type", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/d96fb6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-dc89c953: {title: "SAP Help, Sales: Determining Sales Document Item Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/dc89c95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-df89c953: {title: "SAP Help, Sales: Determining Delivery Item Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/df89c95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-e56fb653: {title: "SAP Help, Sales: Billing Quantity", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/e56fb6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-e5cbd853: {title: "SAP Help, Example for Valuated Sales Order Stock Without Product Cost by Sales Order", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/e5cbd8530439414de10000000a174cb4.html", via: sap-docs MCP}

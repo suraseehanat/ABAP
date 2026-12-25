@@ -1,0 +1,12 @@
+ds-m3: {title: "ABAP Repository: message class M3 (Material Master)", url: "https://www.sapdatasheet.org/abap/msag/m3.html", via: sapdatasheet.org}
+ds-mm: {title: "ABAP Repository: message class MM (material master maintenance and Customizing)", url: "https://www.sapdatasheet.org/abap/msag/mm.html", via: sapdatasheet.org}
+ds-mg: {title: "ABAP Repository: message class MG (Batch input: material master)", url: "https://www.sapdatasheet.org/abap/msag/mg.html", via: sapdatasheet.org}
+ds-me: {title: "ABAP Repository: message class ME (Purchasing: General Messages)", url: "https://www.sapdatasheet.org/abap/msag/me.html", via: sapdatasheet.org}
+ds-06: {title: "ABAP Repository: message class 06 (Purchasing Document)", url: "https://www.sapdatasheet.org/abap/msag/06.html", via: sapdatasheet.org}
+ds-m7: {title: "ABAP Repository: message class M7 (Inventory Management and Physical Inventory)", url: "https://www.sapdatasheet.org/abap/msag/m7.html", via: sapdatasheet.org}
+ds-m8: {title: "ABAP Repository: message class M8 (Invoice Verification/Valuation)", url: "https://www.sapdatasheet.org/abap/msag/m8.html", via: sapdatasheet.org}
+ds-v1: {title: "ABAP Repository: message class V1 (Sales Document Processing)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
+ds-vl: {title: "ABAP Repository: message class VL", url: "https://www.sapdatasheet.org/abap/msag/vl.html", via: sapdatasheet.org}
+ds-61: {title: "ABAP Repository: message class 61 (Error Messages for MRP)", url: "https://www.sapdatasheet.org/abap/msag/61.html", via: sapdatasheet.org}
+ds-t030: {title: "ABAP Dictionary: T030 (Standard Accounts Table)", url: "https://www.sapdatasheet.org/abap/tabl/t030.html", via: sapdatasheet.org}
+help-9b97b653: {title: "SAP Help, Material Requirements Planning: Checking the Planning File", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/9b97b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}

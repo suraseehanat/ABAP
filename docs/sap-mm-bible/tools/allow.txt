@@ -1,0 +1,3 @@
+# S/4HANA-only names confirmed in SAP documentation (the ECC repository on sapdatasheet.org does not list them)
+LTMC   # Migration Cockpit, deprecated in favour of the Fiori app Migrate Your Data
+LTMOM  # Migration Object Modeler

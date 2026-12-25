@@ -1,0 +1,743 @@
+# มุมนักพัฒนา: ABAP, BAPI และงานจำนวนมาก
+
+บทนี้เขียนให้คนที่ต้องอ่านวัสดุออกไปทำรายงาน โหลดวัสดุหลายพันตัวเข้าระบบ หรือต่อ interface กับระบบอื่น หลักมีข้อเดียว อ่านจากตารางหรือ CDS view ได้ตามสะดวก แต่เขียนต้องผ่านทางที่ SAP เตรียมไว้เท่านั้น
+
+โค้ดทุกชุดใช้ไวยากรณ์ ABAP 7.40 SP08 ขึ้นไป ค่าในตัวอย่างมาจากบริษัทสมมติของหนังสือเล่มนี้ ราคาและรหัสเป็นตัวอย่างทั้งหมด
+
+## อ่านข้อมูลวัสดุ
+
+### แปลงเลขวัสดุก่อนใช้ทุกครั้ง
+
+เลขที่คนพิมพ์กับเลขใน database ไม่เหมือนกันเมื่อเป็นตัวเลขล้วน SAP GUI แปลงให้เองผ่าน conversion exit MATN1 ของ domain แต่ข้อมูลจาก Excel, RFC หรือ selection ที่ประกอบเองในโปรแกรมไม่มีใครแปลงให้
+
+```abap
+DATA lv_matnr TYPE mara-matnr.
+
+CALL FUNCTION 'CONVERSION_EXIT_MATN1_INPUT'
+  EXPORTING
+    input        = '10000245'
+  IMPORTING
+    output       = lv_matnr
+  EXCEPTIONS
+    length_error = 1
+    OTHERS       = 2.
+IF sy-subrc <> 0.
+  MESSAGE 'เลขวัสดุยาวเกินที่ระบบกำหนด' TYPE 'E'.
+ENDIF.
+```
+
+| ค่าที่รับมา | หลัง INPUT เก็บใน `MARA-MATNR` | หลัง OUTPUT แสดงบนรายงาน |
+|---|---|---|
+| `10000245` | `000000000010000245` | `10000245` |
+| `rm-steel-001` | `RM-STEEL-001` | `RM-STEEL-001` |
+
+ขากลับตอนพิมพ์รายงานหรือส่งไฟล์ให้คนอ่าน ใช้ `CONVERSION_EXIT_MATN1_OUTPUT` อย่าใช้ exit ALPHA หรือ `|{ lv_matnr ALPHA = OUT }|` แทน ALPHA รู้จักแค่เลขศูนย์นำหน้า ไม่รู้จักความยาว template และตัวเลือก lexicographical ที่ตั้งใน `OMSL` (บทที่ 3) โปรแกรมจะถูกในระบบหนึ่งแล้วผิดในอีกระบบ
+
+### คำอธิบาย: LEFT JOIN เสมอ และมีภาษาสำรอง
+
+`MAKT` มีหนึ่งแถวต่อหนึ่งภาษา ถ้าเขียน INNER JOIN กับภาษาที่ login วัสดุที่ยังไม่มีคำแปลไทยจะหายจากรายงานทั้งตัว ผู้ใช้จะบอกว่าสต็อกไม่ครบ ทั้งที่ข้อมูลอยู่ครบ
+
+```abap
+CONSTANTS lc_fallback TYPE makt-spras VALUE 'E'.
+
+SELECT m~matnr, m~mtart, m~matkl, m~meins,
+       coalesce( t~maktx, e~maktx ) AS maktx
+  FROM mara AS m
+  LEFT OUTER JOIN makt AS t ON  t~matnr = m~matnr
+                            AND t~spras = @sy-langu
+  LEFT OUTER JOIN makt AS e ON  e~matnr = m~matnr
+                            AND e~spras = @lc_fallback
+  WHERE m~mtart = 'ROH'
+    AND m~lvorm = @space
+  ORDER BY m~matnr
+  INTO TABLE @DATA(lt_mat).
+```
+
+`coalesce` หยิบภาษาที่ login ก่อน ถ้าไม่มีจึงใช้อังกฤษ เงื่อนไขภาษาต้องอยู่ใน `ON` ถ้าย้ายไปไว้ใน `WHERE` แถวที่ไม่มีคำแปลจะถูกตัดทิ้งเหมือน INNER JOIN ส่วนการค้นด้วยคำอธิบายให้ใช้ `MAKT-MAKTG` ซึ่งเก็บเป็นตัวพิมพ์ใหญ่แล้ว
+
+### ข้อมูล plant กับราคา: MBEW ไม่มี WERKS
+
+`MBEW` ใช้ key เป็น valuation area (`MBEW-BWKEY`) ไม่ใช่ plant บริษัทส่วนใหญ่ตีราคาระดับ plant ค่าจึงเท่ากันพอดี แล้วคนก็เขียน `bwkey = werks` ติดมือ วิธีที่ถูกคือเดินผ่าน `T001W-BWKEY`
+
+```abap
+SELECT c~matnr, c~werks, c~ekgrp, c~dismm, c~dispo,
+       b~bklas, b~vprsv, b~verpr, b~stprs, b~peinh
+  FROM marc AS c
+  INNER JOIN t001w AS w ON w~werks = c~werks
+  LEFT OUTER JOIN mbew AS b ON  b~matnr = c~matnr
+                            AND b~bwkey = w~bwkey
+                            AND b~bwtar = @space
+  WHERE c~werks = '1000'
+    AND c~lvorm = @space
+  ORDER BY c~matnr
+  INTO TABLE @DATA(lt_plant).
+
+LOOP AT lt_plant ASSIGNING FIELD-SYMBOL(<ls_plant>).
+  CHECK <ls_plant>-peinh > 0.          " ไม่มี accounting view
+  DATA(lv_price) = COND #( WHEN <ls_plant>-vprsv = 'S'
+                           THEN <ls_plant>-stprs
+                           ELSE <ls_plant>-verpr ).
+  DATA(lv_per_unit) = CONV decfloat34( lv_price ) / <ls_plant>-peinh.
+ENDLOOP.
+```
+
+สามจุดที่พลาดกันบ่อย
+
+- ไม่ใส่ `bwtar = space` วัสดุที่เปิด split valuation จะได้หลายแถว ยอดในรายงานคูณสองคูณสาม
+- อ่านราคาจากช่องเดียวโดยไม่ดู `MBEW-VPRSV` ราคาจริงอยู่ที่ `MBEW-STPRS` เมื่อเป็น S และ `MBEW-VERPR` เมื่อเป็น V (บทที่ 11)
+- ลืมหาร `MBEW-PEINH` วัสดุราคาถูกที่ตั้งราคาต่อ 1,000 หน่วยจะแพงขึ้นพันเท่า
+
+::: tip อ่านครั้งละหลายวัสดุ
+อย่า `SELECT SINGLE` ในลูปหมื่นรอบ ถ้ามีรายการวัสดุอยู่ใน internal table ใช้ `FOR ALL ENTRIES IN` และเช็กก่อนว่าตารางไม่ว่าง เพราะถ้าว่างระบบจะอ่านทั้ง `MARA`
+:::
+
+### Purchase Order Text และข้อความยาวอื่น
+
+ข้อความยาวไม่ได้อยู่ใน `MARA` ต้องอ่านด้วย `READ_TEXT` text object MATERIAL ใช้ text ID BEST กับ Purchase order text และ GRUN กับ Basic data text [@help-6a317abf] รายการ ID ทั้งหมดอยู่บทที่ 6
+
+```abap
+DATA: lt_lines TYPE STANDARD TABLE OF tline,
+      lv_name  TYPE thead-tdname.
+
+lv_name = 'RM-STEEL-001'.              " รูปแบบภายใน ผ่าน MATN1 แล้ว
+
+CALL FUNCTION 'READ_TEXT'
+  EXPORTING
+    id                      = 'BEST'
+    language                = 'E'
+    name                    = lv_name
+    object                  = 'MATERIAL'
+  TABLES
+    lines                   = lt_lines
+  EXCEPTIONS
+    id                      = 1
+    language                = 2
+    name                    = 3
+    not_found               = 4
+    object                  = 5
+    reference_check         = 6
+    wrong_access_to_archive = 7
+    OTHERS                  = 8.
+IF sy-subrc = 4.
+  CLEAR lt_lines.                      " ไม่มีข้อความ ไม่ใช่ error
+ENDIF.
+```
+
+ต้องใส่ EXCEPTIONS ทุกครั้ง วัสดุส่วนใหญ่ไม่มีข้อความ ถ้าไม่ดัก `not_found` โปรแกรมจะหยุดที่วัสดุตัวแรกที่ไม่มีข้อความ
+
+### แปลงหน่วย
+
+RM-STEEL-001 เก็บสต็อกเป็น KG แต่สั่งซื้อเป็น TO ใช้ `MD_CONVERT_MATERIAL_UNIT` ซึ่งอ่าน `MARM` ของวัสดุและตัวคูณกลางให้เอง
+
+```abap
+DATA lv_kg TYPE ekpo-menge.
+
+CALL FUNCTION 'MD_CONVERT_MATERIAL_UNIT'
+  EXPORTING
+    i_matnr              = 'RM-STEEL-001'
+    i_in_me              = 'TO'
+    i_out_me             = 'KG'
+    i_menge              = 20
+  IMPORTING
+    e_menge              = lv_kg       " 20000.000
+  EXCEPTIONS
+    error_in_application = 1
+    error                = 2
+    OTHERS               = 3.
+```
+
+ช่องหน่วยใน ABAP เป็นรหัสภายใน บนจออังกฤษเห็น PC แต่ใน `MARA-MEINS` เป็น `ST` ค่าที่มาจากไฟล์ต้องผ่าน `CONVERSION_EXIT_CUNIT_INPUT` ก่อน
+
+::: s4 อ่านจาก CDS view แทนตาราง
+ใน S/4HANA SAP จัด `MARA` และ `MARC` เป็น object ที่จะไม่ release ให้ custom code และชี้ให้ใช้ CDS view แทน [@rel-mara] ถ้าจะเขียนใหม่ให้เริ่มจากชุดนี้ [@help-5fbc1f91]
+
+| ตาราง | CDS view |
+|---|---|
+| `MARA` | I_Product |
+| `MAKT` | I_ProductDescription |
+| `MARC` ข้อมูลทั่วไป | I_ProductPlantBasic |
+| `MBEW` | I_ProductValuationBasic |
+| `MARM` | I_ProductUnitsOfMeasure |
+
+```abap
+SELECT p~Product, p~ProductType, p~ProductGroup, p~BaseUnit,
+       t~ProductDescription
+  FROM I_Product AS p
+  LEFT OUTER JOIN I_ProductDescription AS t
+    ON  t~Product  = p~Product
+    AND t~Language = @sy-langu
+  WHERE p~ProductType = 'ROH'
+  INTO TABLE @DATA(lt_product).
+```
+
+I_Product มี access control ผูกกับ authorization object ของ material master คือ M_MATE_MAN, M_MATE_MAR, M_MATE_MAT และ M_MATE_WGR [@help-55511b38] คนที่ไม่มีสิทธิ์จะได้แถวน้อยลงโดยไม่มี error ต่างจาก `SELECT FROM mara` ที่ได้ทุกแถวเสมอ ถ้าตัวเลขสองรายงานไม่ตรงกัน ให้สงสัยข้อนี้ก่อน (บทที่ 25)
+:::
+
+## สร้างและแก้วัสดุด้วย BAPI_MATERIAL_SAVEDATA
+
+BAPI ตัวนี้ทำทั้งสร้าง extend และแก้ ระบบดูเองว่าวัสดุมีอยู่หรือยัง หนึ่งครั้งที่เรียกได้หนึ่งวัสดุ หนึ่ง plant หนึ่ง storage location และหนึ่ง valuation area เพราะพารามิเตอร์พวกนี้เป็น structure ไม่ใช่ตาราง [@ds-bapi_material_savedata]
+
+| พารามิเตอร์ | คู่ X | เทียบกับ view | หมายเหตุ |
+|---|---|---|---|
+| HEADDATA | ไม่มี | Initial Screen และ Select View(s) | เลขวัสดุ, IND_SECTOR, MATL_TYPE และธง view |
+| CLIENTDATA | CLIENTDATAX | Basic Data, บางส่วนของ Purchasing | `MARA` |
+| PLANTDATA | PLANTDATAX | Purchasing, MRP, Work Scheduling, Quality | `MARC` |
+| STORAGELOCATIONDATA | STORAGELOCATIONDATAX | Storage | `MARD` |
+| VALUATIONDATA | VALUATIONDATAX | Accounting, Costing | `MBEW` |
+| SALESDATA | SALESDATAX | Sales | `MVKE` |
+| MATERIALDESCRIPTION | ไม่มี | คำอธิบายทุกภาษา | `MAKT` |
+| UNITSOFMEASURE | UNITSOFMEASUREX | Units of Measure | `MARM` ใส่ Gross Weight ที่นี่ |
+| MATERIALLONGTEXT | ไม่มี | ข้อความยาวทุกชนิด | object, ID, ภาษา, บรรทัด |
+| TAXCLASSIFICATIONS | ไม่มี | ภาษีใน Sales | `MLAN` |
+| EXTENSIONIN | EXTENSIONINX | ฟิลด์ที่บริษัทเพิ่มเอง | ดูหัวข้อ EXTENSIONIN ด้านล่าง |
+| RETURN, RETURNMESSAGES | | ข้อความตอบกลับ | RETURN คือผลรวม อีกตัวคือรายละเอียด |
+
+### โค้ดเต็มสำหรับ RM-STEEL-001
+
+```abap
+REPORT zmm_create_rm_steel.
+
+CONSTANTS: lc_matnr TYPE bapimathead-material VALUE 'RM-STEEL-001',
+           lc_plant TYPE bapi_marc-plant      VALUE '1000'.
+
+DATA: ls_return TYPE bapiret2,
+      lt_msg    TYPE STANDARD TABLE OF bapi_matreturn2.
+
+" 1 หัว: ธง view ที่จะสร้าง
+DATA(ls_head) = VALUE bapimathead(
+  material      = lc_matnr
+  ind_sector    = 'M'
+  matl_type     = 'ROH'
+  basic_view    = 'X'
+  purchase_view = 'X'
+  mrp_view      = 'X'
+  storage_view  = 'X'
+  account_view  = 'X'
+  cost_view     = 'X' ).
+
+" 2 ระดับ client
+DATA(ls_mara) = VALUE bapi_mara(
+  matl_group      = 'RM01'
+  base_uom        = 'KG'   base_uom_iso    = 'KGM'
+  po_unit         = 'TO'   po_unit_iso     = 'TNE'
+  net_weight      = 1
+  unit_of_wt      = 'KG'   unit_of_wt_iso  = 'KGM' ).
+DATA(ls_marax) = VALUE bapi_marax(
+  matl_group      = 'X'
+  base_uom        = 'X'    base_uom_iso    = 'X'
+  po_unit         = 'X'    po_unit_iso     = 'X'
+  net_weight      = 'X'
+  unit_of_wt      = 'X'    unit_of_wt_iso  = 'X' ).
+
+" 3 ระดับ plant: PLANT ในโครงสร้าง X ต้องเป็นรหัส plant ไม่ใช่ 'X'
+DATA(ls_marc) = VALUE bapi_marc(
+  plant      = lc_plant
+  pur_group  = '101'
+  mrp_type   = 'PD'
+  mrp_ctrler = '001'
+  lotsizekey = 'EX'
+  round_val  = 500
+  proc_type  = 'F'
+  plnd_delry = 14
+  gr_pr_time = 1
+  sm_key     = '000'
+  availcheck = '02'
+  period_ind = 'M' ).
+DATA(ls_marcx) = VALUE bapi_marcx(
+  plant      = lc_plant
+  pur_group  = 'X'
+  mrp_type   = 'X'
+  mrp_ctrler = 'X'
+  lotsizekey = 'X'
+  round_val  = 'X'
+  proc_type  = 'X'
+  plnd_delry = 'X'
+  gr_pr_time = 'X'
+  sm_key     = 'X'
+  availcheck = 'X'
+  period_ind = 'X' ).
+
+" 4 storage location: สอง key ใส่ค่าจริงทั้งสองฝั่ง
+DATA(ls_mard)  = VALUE bapi_mard(  plant = lc_plant stge_loc = 'RM01' stge_bin = 'A-01-03' ).
+DATA(ls_mardx) = VALUE bapi_mardx( plant = lc_plant stge_loc = 'RM01' stge_bin = 'X' ).
+
+" 5 บัญชี
+DATA(ls_mbew) = VALUE bapi_mbew(
+  val_area = lc_plant   val_class = '3000'
+  price_ctrl = 'V'      moving_pr = '45.00'   price_unit = 1 ).
+DATA(ls_mbewx) = VALUE bapi_mbewx(
+  val_area = lc_plant   val_class = 'X'
+  price_ctrl = 'X'      moving_pr = 'X'       price_unit = 'X' ).
+
+" 6 คำอธิบาย หน่วย และข้อความ PO
+DATA lt_makt TYPE STANDARD TABLE OF bapi_makt.
+lt_makt = VALUE #(
+  ( langu = 'E' langu_iso = 'EN' matl_desc = 'Steel sheet 1.2 mm' )
+  ( langu = '2' langu_iso = 'TH' matl_desc = 'เหล็กแผ่น 1.2 มม.' ) ).
+
+DATA: lt_marm  TYPE STANDARD TABLE OF bapi_marm,
+      lt_marmx TYPE STANDARD TABLE OF bapi_marmx.
+lt_marm = VALUE #(                     " 1 TO = 1000 KG
+  ( alt_unit = 'KG' alt_unit_iso = 'KGM' numerator = 1    denominatr = 1
+    gross_wt = 1 unit_of_wt = 'KG' unit_of_wt_iso = 'KGM' )
+  ( alt_unit = 'TO' alt_unit_iso = 'TNE' numerator = 1000 denominatr = 1 ) ).
+lt_marmx = VALUE #(
+  ( alt_unit = 'KG' alt_unit_iso = 'KGM' numerator = 'X'  denominatr = 'X'
+    gross_wt = 'X' unit_of_wt = 'X' unit_of_wt_iso = 'X' )
+  ( alt_unit = 'TO' alt_unit_iso = 'TNE' numerator = 'X'  denominatr = 'X' ) ).
+
+DATA lt_text TYPE STANDARD TABLE OF bapi_mltx.
+lt_text = VALUE #(
+  ( applobject = 'MATERIAL' text_name = lc_matnr text_id = 'BEST'
+    langu = 'E' langu_iso = 'EN' format_col = '*'
+    text_line = 'Cold rolled steel sheet, thickness 1.2 mm' ) ).
+
+CALL FUNCTION 'BAPI_MATERIAL_SAVEDATA'
+  EXPORTING
+    headdata             = ls_head
+    clientdata           = ls_mara
+    clientdatax          = ls_marax
+    plantdata            = ls_marc
+    plantdatax           = ls_marcx
+    storagelocationdata  = ls_mard
+    storagelocationdatax = ls_mardx
+    valuationdata        = ls_mbew
+    valuationdatax       = ls_mbewx
+  IMPORTING
+    return               = ls_return
+  TABLES
+    materialdescription  = lt_makt
+    unitsofmeasure       = lt_marm
+    unitsofmeasurex      = lt_marmx
+    materiallongtext     = lt_text
+    returnmessages       = lt_msg.
+
+IF ls_return-type = 'E' OR ls_return-type = 'A'.
+  CALL FUNCTION 'BAPI_TRANSACTION_ROLLBACK'.
+  LOOP AT lt_msg ASSIGNING FIELD-SYMBOL(<ls_msg>) WHERE type CA 'EAW'.
+    WRITE: / <ls_msg>-type, <ls_msg>-id, <ls_msg>-number, <ls_msg>-message,
+             <ls_msg>-parameter, <ls_msg>-row, <ls_msg>-field.
+  ENDLOOP.
+ELSE.
+  CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'
+    EXPORTING
+      wait = 'X'.
+  WRITE: / ls_return-message.
+ENDIF.
+```
+
+รายละเอียดที่ต้องรู้เวลาแก้โค้ดชุดนี้
+
+**โครงสร้าง X คือช่องติ๊กว่าจะแก้ฟิลด์ไหน** ใส่ค่าใน CLIENTDATA แต่ไม่ใส่ 'X' ใน CLIENTDATAX ระบบจะไม่ใช้ค่านั้นและไม่เตือน กลับกัน ถ้าใส่ 'X' แต่ปล่อยค่าว่าง คือสั่งล้างฟิลด์ ส่วนฟิลด์ที่เป็น key เช่น PLANT, STGE_LOC, VAL_AREA และ ALT_UNIT ต้องใส่ค่าเดียวกันทั้งสองฝั่ง ถ้าไม่ตรงได้ `MM 360` "Key fields for use data &1 and checkbox structure &2 are different"
+
+**หน่วยใส่ได้สองแบบ** BASE_UOM รับรหัสภายใน ส่วน BASE_UOM_ISO รับรหัส ISO เช่น KGM, TNE, PCE ถ้าไฟล์ต้นทางให้รหัส ISO มา ใส่ช่อง ISO ช่องเดียวก็ได้ ความผูกกันของสองรหัสอยู่ที่ `T006-ISOCODE` และหนึ่ง ISO อาจผูกกับหลายหน่วย จึงต้องมีตัวหนึ่งที่ติ๊ก primary ใน `CUNI`
+
+**เลขวัสดุยาวเกิน 18 ตัว** ถ้า S/4HANA ของคุณเปิดใช้เลข 40 ตัว ช่อง MATERIAL เดิมจะไม่ถูกใช้ ระบบอ่านจากช่องแบบ MATERIAL_LONG แทน [@help-c7eddd70] เปิด BAPIMATHEAD ใน `SE11` ดูชื่อช่องของ release ที่ใช้จริงก่อนเขียน (บทที่ 3)
+
+**RETURN บอกผล RETURNMESSAGES บอกเหตุ** สำเร็จจะได้ type S พร้อม `MM 356` "The material & has been created or extended" ถ้าพัง RETURN มักบอกกว้าง ๆ ต้องไล่ดูใน RETURNMESSAGES ช่อง PARAMETER, ROW และ FIELD ชี้ว่าผิดที่พารามิเตอร์ไหน แถวไหน ฟิลด์ไหน
+
+**ไม่มี commit ไม่มีวัสดุ** BAPI ไม่ commit ให้เอง ตัวอย่างของ SAP เรียก BAPI_TRANSACTION_COMMIT ต่อท้ายเพื่อปล่อย lock ด้วย [@help-3363506211] ใส่ `wait = 'X'` เมื่อโปรแกรมจะทำงานต่อกับวัสดุตัวเดิม ไม่อย่างนั้นรอบถัดไปจะชน lock ของตัวเอง ได้ `M3 023` "Plant data is locked by the user &" หรือ `MM 112`
+
+**เจอ error แล้ว BAPI จะ rollback เอง** พารามิเตอร์ NO_ROLLBACK_WORK มีไว้ปิดพฤติกรรมนี้ [@ds-bapi_material_savedata] ถ้าโปรแกรมของคุณมีรายการอื่นค้างอยู่ใน LUW เดียวกันก่อนเรียก BAPI งานนั้นจะหายไปด้วย ให้ commit งานก่อนหน้าให้จบ แล้วค่อยเรียก
+
+### ให้ระบบออกเลขให้
+
+Material Type ที่ตั้งเป็น internal numbering ต้องขอเลขก่อน แล้วใส่เลขนั้นใน HEADDATA เอกสาร SAP ระบุ BAPI_STDMATERIAL_GETINTNUMBER สำหรับงานนี้ [@help-6a14c453] ในระบบยังมี BAPI_MATERIAL_GETINTNUMBER ที่พารามิเตอร์เหมือนกัน
+
+```abap
+DATA: ls_ret1 TYPE bapireturn1,
+      lt_num  TYPE STANDARD TABLE OF bapimatinr.
+
+CALL FUNCTION 'BAPI_STDMATERIAL_GETINTNUMBER'
+  EXPORTING
+    material_type    = 'HAWA'
+    industry_sector  = 'M'
+    required_numbers = 1
+  IMPORTING
+    return           = ls_ret1
+  TABLES
+    material_number  = lt_num.
+
+IF ls_ret1-type <> 'E' AND lt_num IS NOT INITIAL.
+  DATA(lv_new_matnr) = lt_num[ 1 ]-material.
+ENDIF.
+```
+
+เลขที่ขอไปแล้วไม่คืน ถ้าสร้างไม่สำเร็จจะเป็นช่องโหว่ในลำดับ ซึ่งไม่มีผลเสีย อย่าเขียนโปรแกรมไล่อุดเลข
+
+### ลองใน SE37 ก่อนเขียนโปรแกรม
+
+เปิด `SE37` ใส่ชื่อ BAPI กด F8 แล้วกรอกค่าลงช่อง ใช้หาว่า customizing บังคับฟิลด์อะไรบ้าง เร็วกว่าแก้โปรแกรมทีละรอบ
+
+```sapgui
+caption: SE37 ทดสอบ BAPI คลิกที่ชื่อ structure เพื่อเปิดหน้ากรอกค่า
+tcode: SE37
+title: "Test Function Module: Initial Screen"
+menu: [Function modules, Edit, Goto, Utilities, System, Help]
+apptb: [{t: Execute, n: 1}, Debugging, {t: Test data directory, n: 2}]
+body:
+  - rows:
+      - [{l: Test for function group, v: 1001UEB, w: 12, ro: true}]
+      - [{l: Function module, v: BAPI_MATERIAL_SAVEDATA, w: 30, ro: true}]
+      - [{cb: true, l: Uppercase/Lowercase, n: 3}]
+      - [{l: RFC target sys, v: "", w: 16, f4: true}]
+  - table:
+      cols: [{h: Import parameters, w: 26}, {h: Value, w: 48}]
+      rows:
+        - {c: [{v: HEADDATA, n: 4}, "RM-STEEL-001 M ROH X  X X  X  X X"], sel: true}
+        - [CLIENTDATA, "RM01 ... KG  KGM TO  TNE"]
+        - [CLIENTDATAX, "X ... X X X X"]
+        - [PLANTDATA, "1000 ... 101 PD 001"]
+        - [PLANTDATAX, "1000 ... X X X"]
+  - table:
+      cols: [{h: Tables, w: 26}, {h: Value, w: 48}]
+      rows:
+        - [MATERIALDESCRIPTION, {v: 2 Entries, n: 5}]
+        - [RETURNMESSAGES, 0 Entries]
+status: {k: S, t: ""}
+notes:
+  - "รันแล้วได้ข้อความกลับมา แต่วัสดุยังไม่ถูกบันทึก เพราะไม่มี commit"
+  - "Save ชุดค่าทดสอบไว้ใช้ซ้ำ"
+  - "ติ๊กไว้ ไม่อย่างนั้นคำอธิบายภาษาอังกฤษจะกลายเป็นตัวพิมพ์ใหญ่ทั้งหมด"
+  - "ค่าเรียงตามลำดับฟิลด์ของ structure คลิกที่ชื่อเพื่อกรอกทีละช่อง"
+  - "ตารางเปิดเป็นหน้ากรอกหลายแถว"
+```
+
+ถ้าต้องการให้บันทึกจริงจาก `SE37` ใช้เมนู Function Module > Test > Test Sequences ใส่สองบรรทัด คือ BAPI_MATERIAL_SAVEDATA แล้วตามด้วย BAPI_TRANSACTION_COMMIT ทั้งคู่จะรันใน session เดียวกัน
+
+```sapgui
+caption: ผลที่ได้เมื่อ PLANTDATAX ไม่ได้ใส่รหัส plant อ่านจากคอลัมน์ Number และ Parameter
+title: "Structure Editor: Display RETURNMESSAGES from Entry 1"
+menu: [Table, Edit, Goto, System, Help]
+apptb: [Column, Entry, Metadata]
+body:
+  - table:
+      cols: [{h: TYPE, w: 5}, {h: ID, w: 4}, {h: NUMBER, w: 7}, {h: MESSAGE, w: 54}]
+      rows:
+        - {c: [E, MM, {v: "360", n: 1}, "Key fields for use data PLANTDATA and checkbox structure PLANTDATAX are different"], sel: true}
+  - group: Entry 1
+    rows:
+      - [{l: PARAMETER, v: PLANTDATA, w: 24, ro: true, n: 2}]
+      - [{l: ROW, v: "0", w: 6, ro: true}]
+      - [{l: FIELD, v: "", w: 24, ro: true}]
+      - [{l: SYSTEM, v: S4DCLNT100, w: 12, ro: true}]
+status: {k: S, t: ""}
+notes:
+  - "เปิด long text ของข้อความได้ที่ `SE91` ด้วย class MM เลข 360"
+  - "พารามิเตอร์ที่ผิด ถ้าเป็นตารางให้ดู ROW ต่อ"
+```
+
+### ความผิดพลาดที่เจอประจำ
+
+| อาการ | สาเหตุ | แก้ |
+|---|---|---|
+| RETURN เป็น S แต่ค่าไม่เปลี่ยน | ลืมใส่ 'X' ในโครงสร้างคู่ หรือช่องนั้นถูกตั้งเป็น display | ตรวจโครงสร้าง X แล้วดู field selection |
+| `MM 366` No data was transferred in parameter &1 | ติ๊กธง view แต่ไม่ส่งข้อมูลของ view นั้น | ส่งข้อมูล หรือเอาธงออก |
+| `MM 364` Duplicate entries for parameter &1 | ภาษาหรือหน่วยซ้ำใน internal table | ลบแถวซ้ำก่อนเรียก |
+| `M3 490` Unit of measure & is not defined; check your entry | ส่ง PC แทน ST หรือรหัส ISO ไม่มีใน T006 | แปลงด้วย CUNIT หรือใช้ช่อง ISO |
+| `MM 356` แต่ใน `MM03` ไม่พบวัสดุ | ไม่ได้ commit หรือ update task ล้ม | ดู `SM13` แล้วแก้โปรแกรม |
+| plant 1000 สำเร็จ plant 1100 ไม่สำเร็จ | เรียกคนละครั้งและ commit แยกกัน | เก็บผลราย plant แล้วโหลดซ้ำเฉพาะที่พัง |
+| ช่องบังคับไม่ตรงกับที่เห็นใน MM01 | ALE และ BAPI ใช้ field selection ของ MAL1 กับ MAL2 | ตั้งค่าที่ `OMS9` หรือส่ง FLAG_ONLINE = 'X' |
+
+แถวสุดท้ายทำให้คนงงมาก ในการโอนผ่าน ALE ระบบใช้ transaction reference ชื่อ MAL1 ตอนสร้างและ MAL2 ตอนแก้ แทน MM01 กับ MM02 ฟิลด์ที่ตั้งเป็นรับค่าไม่ได้จะไม่ถูกโอนและมีคำเตือน [@help-8914c453] พารามิเตอร์ FLAG_ONLINE ของ BAPI มีคำอธิบายว่า "No ALE Field Selection" [@ds-bapi_material_savedata] ใครล็อกช่องใน MM02 ไว้แต่ไม่ได้ล็อกใน MAL2 คน upload จะแก้ช่องนั้นได้
+
+::: check โครงโปรแกรมโหลดที่ทำซ้ำได้
+- หนึ่งแถวผลลัพธ์ต่อหนึ่งวัสดุหนึ่ง plant มีสถานะ เลขข้อความ และข้อความ
+- commit ทีละวัสดุ ไม่ใช่พันตัวต่อครั้ง ตัวที่พังจะไม่ลากตัวอื่นตาม
+- รันซ้ำไฟล์เดิมได้โดยไม่เสีย ตัวที่มีแล้วกลายเป็นการแก้ค่าเดิมเป็นค่าเดิม
+- ถ้ารันหลาย process พร้อมกัน แบ่งตามวัสดุ อย่าให้วัสดุเดียวกันสอง plant อยู่คนละ process เพราะ lock จะชนกัน
+- เก็บ log ที่ `SLG1` ไม่ใช่แค่ WRITE ออกจอ
+:::
+
+### ฟิลด์ที่บริษัทเพิ่มเอง: EXTENSIONIN
+
+ถ้าเพิ่มฟิลด์ใน `MARA` ผ่าน append ต้อง append ฟิลด์ชื่อเดียวกันใน BAPI_TE_MARA และฟิลด์ธงใน BAPI_TE_MARAX ด้วย แล้วส่งผ่าน EXTENSIONIN ช่อง STRUCTURE ใส่ชื่อโครงสร้าง ส่วนข้อมูลจริง 960 ตัวอักษรแบ่งใส่ VALUEPART1 ถึง 4 ช่องละ 240 [@help-4cfed58d] สมมติเพิ่ม ZZORIGIN เก็บแหล่งผลิต
+
+```abap
+DATA: ls_te    TYPE bapi_te_mara,
+      ls_tex   TYPE bapi_te_marax,
+      lt_ext   TYPE STANDARD TABLE OF bapiparex,
+      lt_extx  TYPE STANDARD TABLE OF bapiparexx.
+
+ls_te-material  = 'RM-STEEL-001'.
+ls_te-zzorigin  = 'TH'.
+ls_tex-material = 'RM-STEEL-001'.
+ls_tex-zzorigin = 'X'.
+
+APPEND INITIAL LINE TO lt_ext ASSIGNING FIELD-SYMBOL(<ls_ext>).
+<ls_ext>-structure  = 'BAPI_TE_MARA'.
+<ls_ext>-valuepart1 = ls_te.           " ใช้ได้เมื่อทุกฟิลด์เป็นตัวอักษร
+APPEND INITIAL LINE TO lt_extx ASSIGNING FIELD-SYMBOL(<ls_extx>).
+<ls_extx>-structure  = 'BAPI_TE_MARAX'.
+<ls_extx>-valuepart1 = ls_tex.
+```
+
+ห้ามใส่ฟิลด์ชนิด P, I หรือ F ในโครงสร้าง BAPI_TE เพราะ ABAP แบบ Unicode ไม่ยอมให้ย้ายโครงสร้างที่มีฟิลด์ตัวเลขลงช่องตัวอักษรตรง ๆ ให้ประกาศเป็น CHAR หรือ NUMC แทน ถ้าชื่อโครงสร้างผิดหรือไม่ส่งคู่ X จะได้ `MM 358` "Customer-defined fields for structure &1 have not been transferred"
+
+### MATERIAL_MAINTAIN_DARK
+
+ฟังก์ชันตัวนี้คือเครื่องยนต์จริงที่อยู่ข้างใต้ รับวัสดุหลายตัวต่อครั้งผ่านตาราง AMARA_UEB, AMARC_UEB และพวกเดียวกัน เลือกได้ว่าจะเขียน change document หรือไม่ และทดสอบโดยไม่บันทึกได้ [@ds-material_maintain_dark] IDoc ขาเข้าก็เรียกตัวนี้ [@ds-idoc_input_matmas01] ไม่ใช่ BAPI ที่ SAP สัญญาความเข้ากันได้ ใช้เมื่อต้องการความเร็วจริง ๆ และมีคนดูแลโค้ดหลัง upgrade ถ้าต้องการหลายวัสดุต่อครั้งโดยยังเป็น BAPI ให้ดู BAPI_MATERIAL_SAVEREPLICA ก่อน
+
+::: warn ห้าม UPDATE หรือ INSERT ตาราง material master เอง
+`UPDATE mara SET ...` ข้ามทุกอย่างที่ทำให้ข้อมูลเชื่อถือได้: การตรวจค่า, สถานะ view ใน `MARA-PSTAT` และ `MARC-PSTAT`, planning file entry, change document, change pointer และ lock ผลคือค่าเปลี่ยนแล้วแต่ MRP ไม่รู้ ระบบปลายทางไม่ได้รับ และผู้สอบบัญชีหาไม่เจอว่าใครแก้ ใน S/4HANA ตัวเลขสต็อกและราคาบางช่องไม่ได้อ่านจากตารางนั้นแล้วด้วย แก้ไปก็ไม่มีผล ถ้าข้อมูลเสียหายจนต้องแก้ตารางตรง ให้เปิด case กับ SAP
+:::
+
+## แทรกกฎของบริษัท
+
+### จุดต่อที่มีให้
+
+| ต้องการ | ใช้ | จุดที่เขียนโค้ด |
+|---|---|---|
+| ตรวจค่า หรือเติมค่าใน `MARA` ตอนบันทึก | enhancement MGA00001 | EXIT_SAPLMGMU_001 |
+| ตรวจค่า แบบ BAdI | BADI_MATERIAL_CHECK | method CHECK_DATA |
+| เติมค่าเริ่มต้นตอนสร้าง | BADI_MATERIAL_REF | method CREATE_MATERIAL |
+| กำหนดเลขวัสดุเอง | MGA00002 | EXIT_SAPLMG02_001 (internal), EXIT_SAPLMG02_002 (external) |
+| เปลี่ยนรูปแบบเลขที่แสดง | MGA00003 | EXIT_SAPLOMCV_001, EXIT_SAPLOMCV_002 |
+| เติมหรืออ่าน segment ของ IDoc | MGV00001 | EXIT_SAPLMV01_002 (ออก), EXIT_SAPLMV02_002 (เข้า) |
+| ส่งข้อมูลต่อหลังบันทึก แต่แก้ข้อมูลไม่ได้ | BTE 00001250 | คัดลอกจาก SAMPLE_INTERFACE_00001250 |
+
+รายการ customer exit กับ BTE มาจากคู่มือ Product Master [@help-9414c453; @help-5914c453] ส่วน BAdI ดูจาก repository และหน้า support ของ SAP [@ds-if_ex_badi_material_check; @help-3363506615] เปิดดู exit ด้วย `SMOD` สร้าง project และ activate ด้วย `CMOD` ส่วน BAdI ใช้ `SE18` กับ `SE19`
+
+คำว่า "limited changes" ในเอกสารของ MGA00001 สำคัญมาก เพราะ exit ตัวนี้คืนค่าได้เฉพาะ CMARA กับคำอธิบาย ข้อมูล plant, ราคา และ sales รับเข้ามาให้อ่านอย่างเดียว ใครคาดว่าจะเติม `MARC` จากที่นี่จะเสียเวลาเปล่า ใช้ BADI_MATERIAL_REF ตอนสร้างแทน
+
+### ตัวอย่าง: กฎคำอธิบาย 40 ตัวอักษร
+
+ทีม data governance ตกลงกันว่าคำอธิบายอังกฤษต้องมีเสมอ ยาวอย่างน้อย 10 ตัว ห้ามช่องว่างซ้อน และห้ามเต็ม 40 ตัวพอดี เพราะเกือบทั้งหมดคือข้อความที่ถูกตัดท้ายจาก Excel ใช้กับวัสดุสร้างใหม่ของสามประเภทหลัก
+
+```abap
+METHOD if_ex_badi_material_check~check_data.
+
+  " ตรวจเฉพาะตอนสร้าง วัสดุเก่าที่ผิดกฎจะได้ยังแก้เรื่องอื่นได้
+  CHECK wstat-aktyp = 'H'.
+  CHECK wmara-mtart = 'ROH' OR wmara-mtart = 'HALB' OR wmara-mtart = 'FERT'.
+
+  READ TABLE stext ASSIGNING FIELD-SYMBOL(<ls_en>) WITH KEY spras = 'E'.
+  IF sy-subrc <> 0.
+    MESSAGE e001(zmm) RAISING application_error.   " ต้องมีคำอธิบายอังกฤษ
+  ENDIF.
+
+  DATA(lv_len) = strlen( <ls_en>-maktx ).
+  IF lv_len < 10.
+    MESSAGE e002(zmm) RAISING application_error.   " สั้นเกินไป
+  ELSEIF lv_len = 40.
+    MESSAGE e003(zmm) RAISING application_error.   " น่าจะถูกตัดท้าย
+  ENDIF.
+
+  IF condense( <ls_en>-maktx ) <> <ls_en>-maktx.
+    MESSAGE e004(zmm) RAISING application_error.   " มีช่องว่างซ้อน
+  ENDIF.
+
+ENDMETHOD.
+```
+
+รูปแบบ `MESSAGE ... RAISING application_error` เป็นแบบเดียวกับตัวอย่างในเอกสาร SAP [@help-117a8059] message class ZMM เป็นของบริษัท ต้องสร้างเองใน `SE91`
+
+ข้อควรระวังของโค้ดใน exit
+
+- WSTAT-AKTYP บอกว่าเป็นงานชนิดไหน H คือสร้าง V คือแก้ การ extend วัสดุเดิมด้วย MM01 ให้ลองวาง breakpoint ดูค่าจริงก่อนตัดสินใจว่าจะตรวจหรือไม่
+- จุดนี้ถูกเรียกจาก MM01, MM02, BAPI และงานเบื้องหลังด้วย ห้ามเปิด popup หรือเขียนออกจอ
+- ห้าม COMMIT WORK เพราะจะตัด LUW ของ SAP กลางคัน
+- วัสดุหมื่นตัวเรียก method หมื่นครั้ง อ่านตาราง config ของคุณเข้า memory ครั้งเดียว
+- เปลี่ยนจาก error เป็น warning ใน batch คือไม่มีใครเห็น ถ้ากฎสำคัญให้เป็น error ตั้งแต่แรก
+
+### เพิ่มฟิลด์ของบริษัทใน material master
+
+SAP อธิบายวิธีเพิ่มฟิลด์ในตารางเดิมไว้ใน SAP Note 44410 [@help-7914c453] งานจริงมีเจ็ดชิ้น และชิ้นที่ลืมบ่อยคือสามชิ้นท้าย
+
+1. Append structure บน `MARA` หรือ `MARC` ใน `SE11` ชื่อฟิลด์ขึ้นต้น ZZ
+2. Subscreen ใน function group ที่คัดลอกจาก SAPLMGD1 แล้วแทนใน screen sequence ที่ `OMT3B`
+3. ลงทะเบียนฟิลด์ที่ `OMSR` ซึ่งเขียนลง `T130F-FNAME` ผูกกับ field selection group (`T130F-FGRUP`) และ maintenance status (`T130F-PSTAT`) ถ้าไม่มีแถวนี้ ช่องจะขึ้นแต่ค่าไม่ถูกเก็บหรือเปิดปิดไม่ได้
+4. ติ๊ก change document ใน data element ไม่อย่างนั้นไม่มีประวัติการแก้
+5. Append ใน BAPI_TE_MARA และ BAPI_TE_MARAX ให้โหลดผ่าน BAPI ได้
+6. Segment ใหม่ของ IDoc กับโค้ดใน MGV00001 ถ้าต้องส่งข้ามระบบ [@help-8c14c453]
+7. เพิ่มฟิลด์ใน `BD52` ถ้าการแก้ฟิลด์นี้ต้องทำให้เกิด change pointer
+
+::: s4 เพิ่มฟิลด์ใน S/4HANA
+ผู้ใช้ที่เป็น key user เพิ่มฟิลด์ผ่านแอป Custom Fields ได้ โดยเลือก business context เช่น PRODUCT สำหรับ basic data และ PRODUCT_PLANT สำหรับข้อมูล plant [@help-ecb59556] ฟิลด์จะโผล่ในแอป Manage Product Master Data ถ้าต้องให้เห็นใน MM01 บน SAP GUI ด้วย ให้ทดสอบกับ release ของคุณก่อนตัดสินใจ อย่าทำทั้งสองวิธีกับฟิลด์เดียวกัน
+:::
+
+## เลือกวิธีโหลดให้ถูกงาน
+
+ถามสามข้อ: กี่ตัว ทำครั้งเดียวหรือทำประจำ และข้อมูลต้นทางมาจากไหน
+
+```flow
+caption: เลือกวิธีจากจำนวน ความถี่ และต้นทาง
+nodes:
+  - {id: st, at: [1, 0], t: "มีวัสดุต้องสร้างหรือแก้", s: "มีไฟล์หรือรายการแล้ว", k: start}
+  - {id: q1, at: [1, 1], t: "เกิน 20 ตัว?", k: dec}
+  - {id: man, at: [0, 1], t: "MM01 / MM02", s: "ทำด้วยมือ ใช้ Copy from", k: sap}
+  - {id: q2, at: [1, 2], t: "ทำครั้งเดียว?", k: dec}
+  - {id: q3, at: [2, 2], t: "แก้ของเดิม?", k: dec}
+  - {id: mass, at: [3, 2], t: "MM17 / MASS", s: "แก้ค่าเดียวกันหลายตัว", k: sap}
+  - {id: mig, at: [2, 3], t: "Migration Cockpit", s: "ECC ใช้ LSMW หรือ BAPI", k: sap}
+  - {id: q4, at: [1, 3], t: "ต้นทางเป็น SAP?", k: dec}
+  - {id: idoc, at: [0, 3], t: "ALE / IDoc MATMAS", s: "BD10 และ BD21", k: ext}
+  - {id: api, at: [1, 4], t: "Product API หรือ BAPI", s: "มี log และคนดูแล", k: ext}
+edges:
+  - [st, q1, ""]
+  - [q1, man, ไม่]
+  - [q1, q2, เกิน]
+  - [q2, q3, ใช่]
+  - [q3, mass, ใช่]
+  - [q3, mig, สร้างใหม่]
+  - [q2, q4, ทำประจำ]
+  - [q4, idoc, ใช่]
+  - [q4, api, ไม่]
+```
+
+เส้น 20 ตัวเป็นประสบการณ์ ไม่ใช่กฎของ SAP เกินจากนี้คนเริ่มพิมพ์ผิดจนเวลาแก้มากกว่าเวลาเตรียมไฟล์
+
+| วิธี | เหมาะกับ | จุดอ่อน | ECC | S/4HANA |
+|---|---|---|---|---|
+| `MM17`, `MASS` | แก้ค่าเดียวกันหลายร้อยตัว | ค่าต่างกันรายตัวต้องพิมพ์เองทีละแถว | ใช้ได้ | ใช้ได้ |
+| `LSMW` | โหลดครั้งเดียวจากไฟล์ | recording พังเมื่อจอเปลี่ยน | ใช้ได้ | ไม่แนะนำ |
+| Migration Cockpit | ตั้งต้นระบบใหม่ | ทำได้ตาม template ที่มี | ไม่มี | วิธีหลัก |
+| โปรแกรมที่เรียก BAPI | กฎเฉพาะของบริษัท | ต้องมีคนดูแลโค้ด | ใช้ได้ | ใช้ได้ |
+| RMDATIND (direct input) | โหลดเริ่มต้นจำนวนมาก | รูปแบบไฟล์ตายตัว แก้ยาก | ใช้ได้ | ตรวจตาม release |
+| IDoc MATMAS | ส่งต่อเนื่องระหว่างระบบ | ต้องตั้ง ALE และเฝ้าสถานะ | ใช้ได้ | ใช้ได้ |
+| Product API | ระบบภายนอกที่คุย OData | ทีละวัสดุ งานล้านตัวจะช้า | ไม่มี | ใช้ได้ |
+
+หน้า support ของ SAP เองก็ให้สามทางสำหรับแก้จำนวนมากบน SAP GUI คือ MM17, BAPI_MATERIAL_SAVEDATA และ RMDATIND [@help-3363506518]
+
+### MASS: เลือกฟิลด์เท่าที่จะแก้
+
+ขั้นตอนของ `MM17` อยู่บทที่ 13 `MASS` ใช้จอเดียวกัน แต่มีจอถาม object type ก่อนหนึ่งจอ ใส่ BUS1001 สำหรับ material master แล้วกด Execute ถ้ารู้อยู่แล้วว่าจะแก้ช่องไหน ไปที่แท็บ Fields แล้วเลือกตั้งแต่จอนี้ ตารางผลจะไม่รก และไม่มีช่องอื่นให้เผลอแก้
+
+```sapgui
+caption: MASS แท็บ Fields เลือกเฉพาะช่องที่จะแก้ก่อนกด Execute
+tcode: MASS
+title: "Mass Maintenance: Industry Material Master"
+menu: [Mass Maintenance, Edit, Goto, System, Help]
+apptb: [{t: Execute, n: 3}, Get Variant]
+tabs: [Tables, Fields]
+active: 1
+body:
+  - rows:
+      - [{l: Object Type, v: BUS1001, w: 10, ro: true, d: Material (industry), n: 1}]
+      - [{l: Variant Name, v: Z-LEADTIME-1000, w: 18, f4: true}]
+  - table:
+      cols: [{h: Short Description, w: 34}, {h: Table Name, w: 11}, {h: Field Name, w: 11}]
+      rows:
+        - [MRP Controller, MARC, DISPO]
+        - [Safety Stock, MARC, EISBE]
+        - {c: [{v: Planned Delivery Time in Days, n: 2}, MARC, PLIFZ], sel: true}
+        - {c: [GR Processing Time in Days, MARC, WEBAZ], sel: true}
+        - [Purchasing Group, MARC, EKGRP]
+status: {k: S, t: ""}
+notes:
+  - "object ของ material master สิทธิ์ตรวจที่ B_MASSMAIN ตาม object type นี้"
+  - "เลือกสองช่อง คือ `MARC-PLIFZ` และ `MARC-WEBAZ` หน้าผลลัพธ์จะมีแค่สองคอลัมน์ให้แก้"
+  - "จอต่อไปให้กรองวัสดุ plant และ MRP controller"
+```
+
+ค่าใหม่ที่ต่างกันรายตัว เช่น lead time จากซัพพลายเออร์แต่ละราย ใช้ MASS ไม่คุ้ม ให้เขียนโปรแกรม BAPI อ่านไฟล์แทน
+
+::: s4 LSMW และ LTMC ใน S/4HANA
+`LSMW` ยังมี T-code ให้เรียก แต่ SAP เขียนไว้ว่าไม่แนะนำ และลูกค้ารับผิดชอบเอง รายละเอียดอยู่ใน SAP Note 2287723 [@help-07d1bb36] ตัวเครื่องมือถูกออกแบบมาสำหรับการโอนครั้งเดียว ไม่มีการเฝ้า interface ถาวร [@help-4dafeb6a]
+
+`LTMC` คือ Migration Cockpit รุ่นเก่า ใน release ปัจจุบันใช้โอนข้อมูลไม่ได้แล้ว เหลือไว้ดูโครงการเก่า ตัวที่มาแทนคือแอป Fiori "Migrate Your Data - Migration Cockpit" [@help-8f97f0b4] โหลดได้จาก staging table หรือดึงตรงจากระบบ SAP บางรุ่น และจำลองผลก่อนโหลดจริงได้ [@help-2f0dbe41] ฟิลด์ที่บริษัทเพิ่มเองให้ผูกผ่าน Migration Object Modeler `LTMOM` [@help-93f7d86b]
+
+วัสดุที่โหลดด้วย Migration Cockpit จะเห็นใน change document เป็น MM02 (MIG) [@help-4715c453] ใช้แยกได้ว่าค่าไหนมากับวันขึ้นระบบ
+:::
+
+::: s4 Product API
+ระบบภายนอกควรคุยผ่าน OData API_PRODUCT_SRV ซึ่ง entity หลักคือ A_Product [@help-7a2ad47f] หรือ API_PRODUCT ที่เป็น OData V4 [@help-2affdfde] ตัว V4 ต้องส่ง ETag กลับมาใน If-Match ตอนแก้ ถ้ามีคนอื่นแก้ไปก่อน คำขอจะถูกปฏิเสธแทนที่จะเขียนทับ ใน change document รายการเหล่านี้ขึ้นเป็น MM01 (ODATAV2), MM02 (ODATAV4) และพวกเดียวกัน [@help-4715c453]
+
+BAPI_MATERIAL_SAVEDATA ยังทำงานใน S/4HANA แต่ SAP ไม่ release ให้โค้ดแบบ ABAP Cloud ตัวที่ชี้ให้ใช้แทนคือ business object I_PRODUCTTP_2 ซึ่งเรียกด้วย EML [@rel-bapi_material_savedata] โปรแกรม classic เดิมไม่ต้องรีบเปลี่ยน โปรแกรมใหม่บน S/4HANA ควรคิดเรื่องนี้ตั้งแต่ต้น
+:::
+
+## ส่งวัสดุข้ามระบบด้วย IDoc MATMAS
+
+บริษัทที่มีหลายระบบมักสร้างวัสดุที่ระบบกลาง แล้วกระจายไปปลายทางด้วย ALE message type MATMAS มีสองจังหวะ คือส่งครั้งแรกด้วยมือผ่าน `BD10` และส่งเฉพาะที่เปลี่ยนตามรอบผ่าน `BD21`
+
+```flow
+caption: ทางเดินของ MATMAS จากการกด Save จนถึงระบบปลายทาง
+nodes:
+  - {id: sv, at: [0, 0], t: "Save ใน MM01/MM02", s: "ระบบต้นทาง", k: sap}
+  - {id: cd, at: [1, 0], t: "Change document", s: "CDHDR, CDPOS", k: doc}
+  - {id: cp, at: [2, 0], t: "Change pointer", s: "BDCP2", k: table}
+  - {id: bd21, at: [3, 0], t: "BD21 / RBDMIDOC", s: "job ตามรอบ", k: sap}
+  - {id: bd10, at: [3, 2], t: "BD10", s: "ส่งด้วยมือทั้งก้อน", k: sap}
+  - {id: mi, at: [3, 1], t: "Master IDoc", s: "MATMAS", k: doc}
+  - {id: dm, at: [2, 2], t: "Distribution model", s: "BD64 ใครรับอะไร", k: proc}
+  - {id: ci, at: [2, 1], t: "Communication IDoc", s: "หนึ่งใบต่อหนึ่งปลายทาง", k: doc}
+  - {id: inb, at: [1, 1], t: "ขาเข้าที่ปลายทาง", s: "MATERIAL_MAINTAIN_DARK", k: ext}
+  - {id: ok, at: [0, 1], t: "วัสดุถูกบันทึก", s: "status 53", k: proc}
+  - {id: er, at: [1, 2], t: "status 51", s: "แก้แล้วส่งซ้ำ BD87", k: warn}
+edges:
+  - [sv, cd, ""]
+  - [cd, cp, BD50 BD52]
+  - [cp, bd21, ""]
+  - [bd21, mi, สร้าง]
+  - [bd10, mi, สร้าง]
+  - [mi, ci, ""]
+  - [dm, ci, กรอง]
+  - [ci, inb, tRFC]
+  - [inb, ok, ผ่าน]
+  - [inb, er, ไม่ผ่าน]
+```
+
+ตั้งค่าครั้งแรกตามลำดับนี้
+
+1. `BD61` เปิด change pointer ทั้งระบบ แล้ว `BD50` เปิดเฉพาะ message type MATMAS [@help-bdf1b8a5]
+2. `BD52` ดูว่าฟิลด์ไหนเปลี่ยนแล้วต้องส่ง ตัดฟิลด์ที่ปลายทางไม่ใช้ออก IDoc จะลดลงมาก
+3. `BD64` ระบุว่าส่ง MATMAS จากระบบไหนไปไหน และตั้งตัวกรอง เช่น เฉพาะ plant 1100 ถ้ากรอง segment แม่ออก segment ลูกหายตามไปด้วย [@help-8f14c453]
+4. `WE20` ตั้ง partner profile ทั้งสองฝั่ง
+5. ตั้ง job ของ RBDMIDOC ใส่ message type MATMAS ให้รันเป็นรอบ [@help-b0e6f732] และตั้ง `BD22` ลบ pointer เก่าทุกสัปดาห์ ไม่อย่างนั้นตาราง BDCP2 โตไม่หยุด
+
+```sapgui
+caption: BD10 ส่ง RM-STEEL-001 ไปปลายทางเดียว
+tcode: BD10
+title: Send Material
+menu: [Program, Edit, Goto, System, Help]
+apptb: [{t: Execute, n: 5}, Get Variant]
+body:
+  - rows:
+      - [{l: Material, v: RM-STEEL-001, w: 18, f4: true, n: 1}, {l: to, v: "", w: 18, f4: true, short: true}]
+      - [{l: Class, v: "", w: 18, f4: true}, {l: to, v: "", w: 18, f4: true, short: true}]
+      - [{l: Message Type (Standard), v: MATMAS, w: 14, f4: true, n: 2}]
+      - [{l: Logical System, v: S4DCLNT200, w: 12, f4: true, n: 3}]
+      - [{cb: true, l: Send material in full, n: 4}]
+  - group: Parallel Processing
+    rows:
+      - [{l: Server Group, v: "", w: 20, f4: true}]
+      - [{l: Number of Materials per Process, v: "20", w: 6, short: true}]
+status: {k: S, t: ""}
+notes:
+  - "ใส่หลายค่าได้จากปุ่มลูกศรท้ายช่อง ปล่อยว่างทั้งหมดคือส่งทุกวัสดุในระบบ อย่าทำ"
+  - "ใช้ message type ย่อที่สร้างจาก `BD53` ได้ ถ้าปลายทางต้องการแค่บางฟิลด์"
+  - "ระบุปลายทางเดียวตอนทดสอบ ว่างคือส่งทุกปลายทางใน distribution model"
+  - "ส่งทุก segment ไม่ใช่เฉพาะที่เปลี่ยน"
+  - "ระบบแจ้งจำนวน master IDoc และ communication IDoc ที่สร้าง"
+```
+
+ถ้าได้ master IDoc แต่ communication IDoc เป็นศูนย์ แปลว่า `BD64` ไม่มีเส้นทางให้ message type นี้ หรือตัวกรองตัดออกหมด ไม่ใช่ปัญหาที่วัสดุ
+
+ฝั่งปลายทางตรวจเหมือนกรอกบนจอ รวมถึงช่องบังคับ [@help-8614c453] วัสดุที่ต้นทางผ่านจึงติดที่ปลายทางได้ ถ้าปลายทางไม่มี Purchasing Group 101 หรือบังคับช่องต่างกัน error ทำให้งานของวัสดุนั้นถูกยกเลิกทั้งตัว อ่านข้อความได้จาก application log แล้วส่งซ้ำหลังแก้เหตุ [@help-5c14c453]
+
+| เห็นใน `WE02` | แปลว่า | ทำต่อ |
+|---|---|---|
+| status 03 ฝั่งส่ง | ส่งให้ port แล้ว ยังไม่ได้แปลว่าปลายทางบันทึกสำเร็จ | ดูฝั่งรับ |
+| status 64 ฝั่งรับ | รอประมวลผล | ตรวจ job RBDAPP01 |
+| status 51 ฝั่งรับ | โปรแกรมปลายทางปฏิเสธ | อ่านข้อความ แก้ customizing หรือข้อมูล แล้วส่งซ้ำที่ `BD87` |
+| status 53 ฝั่งรับ | บันทึกแล้ว | ตรวจใน `MM03` |
+
+MATMAS ไม่ได้พาทุกอย่างไปด้วย classification ใช้ CLFMAS ส่วน info record ใช้ INFREC และ source list ใช้ SRCLST ต้องส่งแยก และต้องให้วัสดุไปถึงก่อน [@help-afb1c053] เลขวัสดุปลายทางเหมือนต้นทางเสมอ [@help-6a14c453] ช่วงเลข external ของปลายทางจึงต้องครอบเลขจากต้นทาง
+
+::: s4 DRFOUT กับ pooled output
+S/4HANA มี Data Replication Framework ให้ใช้คู่กับ IDoc ส่งด้วยมือผ่าน `DRFOUT` (ERP 6.0 EhP8 ก็มีถ้าเปิด business function DRF_FOUNDATION) ค่าเริ่มต้นของวัสดุเป็นแบบ pooled คือเขียน change pointer ไว้ก่อน แล้วสร้าง IDoc ภายหลังด้วย BD21 [@help-b0e6f732] เอกสารของ SAP Digital Manufacturing แนะนำ DRFOUT มากกว่า BD10 [@help-5689d9eb]
+:::
+
+::: case โหลด 3,000 ตัว log เขียว แต่ไม่มีอะไรเปลี่ยน
+ไทยแคบิเนตปรับ Safety Stock ของอะไหล่ 3,000 ตัวด้วยโปรแกรม BAPI ในคืนวันเสาร์ log เขียวทั้งหมด เช้าวันจันทร์ MRP เสนอซื้อเท่าเดิมทุกตัว เปิด `MARC-EISBE` ดูพบว่ายังเป็นค่าของปีที่แล้ว
+
+โปรแกรมส่ง SAFETY_STK ใน PLANTDATA ถูกต้อง แต่ PLANTDATAX คัดลอกมาจากโปรแกรมเก่าซึ่งไม่มีช่องนี้ BAPI จึงทำตามที่สั่ง คือไม่แตะ และไม่มีเหตุให้เตือน ทีมแก้สองอย่าง สร้างโครงสร้าง X จากรายชื่อคอลัมน์ในไฟล์แทนการพิมพ์เอง และเพิ่มขั้นตรวจหลังโหลดที่ SELECT ค่าจาก `MARC` กลับมาเทียบกับไฟล์ทุกคอลัมน์
+:::
+
+::: check ก่อนปล่อยงานโหลดขึ้น production
+- รันกับ 10 ตัวใน QAS แล้วเปิด `MM03` เทียบกับไฟล์ทุกช่อง รวมข้อความยาวและหน่วยรอง
+- มี SELECT เทียบกลับหลังโหลด ไม่เชื่อแค่ RETURN ที่เป็น S
+- ลองให้พังโดยตั้งใจ: plant ผิด, หน่วยผิด, วัสดุถูก lock แล้วดูว่า log บอกอะไร
+- รู้ว่า BD21 รอบถัดไปจะส่งวัสดุที่เพิ่งโหลดไปที่ไหนบ้าง และแจ้งปลายทางแล้ว
+- ลงนอกเวลารับจ่ายของคลัง
+:::

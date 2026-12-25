@@ -35,9 +35,11 @@ function table(t) {
     return `<tr class="${on ? 'on' : ''}">${t.sel === false ? '' : '<td class="sel"></td>'}${cells.map((c, j) => `<td${cols[j]?.r ? ' class="num"' : ''}>${cell(c)}</td>`).join('')}</tr>`;
   }).join('')}</tbody></table>`;
 }
+const KEYS = new Set(['group', 'n', 'rows', 'row', 'table', 'tree', 'text', 'cols2', 'body']);
 function body(b) {
   return (b || []).map(x => {
-    if (x.group !== undefined) return `<fieldset class="sg-g"><legend>${esc(x.group)}${mark(x.n)}</legend>${rows(x.rows)}${x.table ? table(x.table) : ''}${x.body ? body(x.body) : ''}</fieldset>`;
+    for (const k of Object.keys(x)) if (!KEYS.has(k)) throw new Error('sapgui: unknown key "' + k + '" in a body block');
+    if (x.group !== undefined) return `<fieldset class="sg-g"><legend>${esc(x.group)}${mark(x.n)}</legend>${rows(x.rows)}${['row', 'cols2', 'table', 'tree', 'text'].filter(k => x[k]).map(k => body([{ [k]: x[k] }])).join('')}${x.body ? body(x.body) : ''}</fieldset>`;
     if (x.cols2) return `<div class="sg-2">${x.cols2.map(c => `<div>${body(c)}</div>`).join('')}</div>`;
     if (x.table) return table(x.table);
     if (x.row) return rows([x.row]);

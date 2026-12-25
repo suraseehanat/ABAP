@@ -15,6 +15,7 @@ function audit() {
       const over = e.getBoundingClientRect().right - Math.min(edge, box);
       if (over > worst + 1) { worst = over; txt = e.textContent.slice(0, 40); }
     }
+    for (const g of w.querySelectorAll('.sg-g')) if (!g.querySelector('.sg-r,.sg-t,.sg-tree,.sg-p,.sg-2')) found.push(`${id}: empty group "${g.textContent.slice(0, 40)}"`);
     if (worst > 2) found.push(`${id}: overflows ${Math.round(worst)}px at "${txt}"`);
     for (const e of w.querySelectorAll('.sg-in')) if (e.scrollWidth > e.clientWidth + 1) found.push(`${id}: value cut "${e.textContent}" (raise w)`);
     w.style.cssText = keep;
@@ -26,17 +27,32 @@ function audit() {
   return found;
 }
 
+// Screenshots run in parallel, each page keeping only its share of the figures so that a big book stays fast.
+async function shoot(browser, url, out, part, parts) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await p.goto(url);
+  await p.evaluate(([i, n]) => {
+    const main = document.querySelector('main'), keep = [...main.querySelectorAll('figure')].filter((_, k) => k % n === i);
+    main.replaceChildren(...keep);
+    document.querySelectorAll('.bar,.skip,.toc').forEach(e => { e.style.visibility = 'hidden'; e.style.position = 'static'; });
+  }, [part, parts]);
+  await p.evaluate(() => document.fonts.ready);
+  for (const h of await p.$$('main figure')) await h.screenshot({ path: path.join(out, (await h.getAttribute('id')) + '.png'), animations: 'disabled' });
+  await p.close();
+}
+
 (async () => {
-  const [, , file, out] = process.argv;
+  const [, , file, out] = process.argv, url = 'file://' + path.resolve(file), parts = 4;
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 900 } });
-  await p.goto('file://' + path.resolve(file));
+  await p.goto(url);
   await p.evaluate(() => document.fonts.ready);
   const bad = await p.evaluate(audit);
+  await p.close();
+  console.log(bad.length ? 'LAYOUT PROBLEMS\n  ' + bad.join('\n  ') : 'layout ok');
   if (out) {
     fs.mkdirSync(out, { recursive: true });
-    for (const h of await p.$$('main figure')) await h.screenshot({ path: path.join(out, (await h.getAttribute('id')) + '.png') });
+    await Promise.all(Array.from({ length: parts }, (_, i) => shoot(b, url, out, i, parts)));
   }
-  console.log(bad.length ? 'LAYOUT PROBLEMS\n  ' + bad.join('\n  ') : 'layout ok');
   await b.close();
   process.exit(bad.length ? 1 : 0);
 })();

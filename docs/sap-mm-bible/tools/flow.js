@@ -32,7 +32,7 @@ module.exports = function flow(s, fig) {
   for (const n of Object.values(ns)) { n.x = 6 + n.at[0] * (colW + gapX); n.y = n.fl.length ? Y[n.at[1]] : Y[n.at[1]] + (rowH[n.at[1]] - n.h) / 2; }
   const id = 'a' + fig.no.replace(/\W/g, '_');
   const P = { r: n => [n.x + n.w, n.y + n.h / 2], l: n => [n.x, n.y + n.h / 2], t: n => [n.x + n.w / 2, n.y], b: n => [n.x + n.w / 2, n.y + n.h] };
-  let eg = '', lg = '';
+  let eg = '', lg = '', x0 = 0, x1 = W;
   for (const [f, t, label, o = {}] of s.edges || []) {
     const a = ns[f], b = ns[t];
     if (!a || !b) throw new Error(`flow: edge ${f}->${t} names an unknown node`);
@@ -47,22 +47,24 @@ module.exports = function flow(s, fig) {
     if (hz(out) && hz(inn)) { const m = out === inn ? (out === 'r' ? Math.max(p[0], q[0]) + 26 : Math.min(p[0], q[0]) - 26) : (inn === 'l' ? q[0] - gapX / 2 : q[0] + gapX / 2); pts = Math.abs(p[1] - q[1]) < 1 ? [p, q] : [p, [m, p[1]], [m, q[1]], q]; }
     else if (!hz(out) && !hz(inn)) { const m = inn === 't' ? q[1] - gapY / 2 : q[1] + gapY / 2; pts = Math.abs(p[0] - q[0]) < 1 ? [p, q] : [p, [p[0], m], [q[0], m], q]; }
     else pts = hz(out) ? [p, [q[0], p[1]], q] : [p, [p[0], q[1]], q];
+    for (const [px] of pts) { x0 = Math.min(x0, px - 8); x1 = Math.max(x1, px + 8); } // loops outside the grid stay visible
     eg += `<polyline points="${pts.map(v => v.map(n => +n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#4b5563" stroke-width="1.5"${o.dash ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#${id})"/>`;
     for (const n of Object.values(ns)) for (let i = 1; i < pts.length; i++) { // an edge may not run through a box
-      const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], g = 3;
+      const [ax, y1] = pts[i - 1], [bx, y2] = pts[i], g = 3;
       if ((n === a && i === 1) || (n === b && i === pts.length - 1)) continue;
-      if (Math.max(x1, x2) > n.x + g && Math.min(x1, x2) < n.x + n.w - g && Math.max(y1, y2) > n.y + g && Math.min(y1, y2) < n.y + n.h - g) { fig.warn?.('edge ' + f + '->' + t + ' runs through box ' + n.id + ' (move a node or set o/i sides)'); break; }
+      if (Math.max(ax, bx) > n.x + g && Math.min(ax, bx) < n.x + n.w - g && Math.max(y1, y2) > n.y + g && Math.min(y1, y2) < n.y + n.h - g) { fig.warn?.('edge ' + f + '->' + t + ' runs through box ' + n.id + ' (move a node or set o/i sides)'); break; }
     }
     if (label) {
       let best = 0, bi = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (d > best) { best = d; bi = i; } }
       const mx = (pts[bi][0] + pts[bi - 1][0]) / 2, my = (pts[bi][1] + pts[bi - 1][1]) / 2, flat = Math.abs(pts[bi][1] - pts[bi - 1][1]) < 1, ls = wrap(label, flat ? Math.max(6, Math.floor((best - 22) / 6.4)) : 18), lw = Math.max(...ls.map(vis)) * 6.4 + 8, lh = ls.length * 13 + 4;
       for (const n of Object.values(ns)) if (mx + lw / 2 > n.x + 6 && mx - lw / 2 < n.x + n.w - 6 && my + lh / 2 > n.y + 5 && my - lh / 2 < n.y + n.h - 5) fig.warn?.('label on ' + f + '->' + t + ' covers box ' + n.id + ' (shorten it or raise gapX/gapY)');
+      x0 = Math.min(x0, mx - lw / 2 - 4); x1 = Math.max(x1, mx + lw / 2 + 4);
       lg += `<rect x="${(mx - lw / 2).toFixed(1)}" y="${(my - lh / 2).toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="3" fill="#fff" fill-opacity=".94"/>` + ls.map((l, i) => `<text x="${mx.toFixed(1)}" y="${(my - lh / 2 + 12 + i * 13).toFixed(1)}" font-size="11" text-anchor="middle" fill="#374151">${esc(l)}</text>`).join('');
     }
   }
   const ng = Object.values(ns).map(n => {
     const [bg, st, fg = '#14110f'] = K[n.k || (n.fl.length ? 'table' : 'proc')] || (() => { throw new Error('flow: unknown k ' + n.k); })();
-    const cx = n.x + n.w / 2; let g = `<rect x="${n.x}" y="${n.y.toFixed(1)}" width="${n.w}" height="${n.h}" rx="${n.k === 'start' ? 20 : n.k === 'dec' ? 14 : 4}" fill="${bg}" stroke="${st}" stroke-width="1.4"/>`;
+    const cx = n.x + n.w / 2; let g = `<rect x="${n.x}" y="${n.y.toFixed(1)}" width="${n.w}" height="${n.h}" rx="${n.k === 'start' ? 20 : n.k === 'dec' ? 14 : 4}" fill="${n.fl.length && fg === '#fff' ? '#fff' : bg}" stroke="${st}" stroke-width="1.4"/>`;
     if (n.fl.length) {
       const hh = 10 + n.tl.length * LH + n.sl.length * 15;
       g += `<path d="M${n.x} ${n.y + hh}V${n.y + 4}a4 4 0 0 1 4-4H${n.x + n.w - 4}a4 4 0 0 1 4 4V${n.y + hh}z" fill="${n.k && n.k !== 'table' ? st : '#14110f'}"/>`;
@@ -76,5 +78,5 @@ module.exports = function flow(s, fig) {
     }
     return g;
   }).join('');
-  return `<figure class="fig fl" id="fig-${fig.no}"><div class="scroll" tabindex="0"><svg viewBox="0 0 ${W} ${H.toFixed(0)}" width="${W}" role="img" aria-label="${esc(s.caption)}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker></defs>${eg}${ng}${lg}</svg></div><figcaption><b>รูปที่ ${fig.no}</b> ${fig.inline(s.caption)}</figcaption></figure>`;
+  return `<figure class="fig fl" id="fig-${fig.no}"><div class="scroll" tabindex="0"><svg viewBox="${Math.floor(x0)} 0 ${Math.ceil(x1 - x0)} ${H.toFixed(0)}" width="${Math.ceil(x1 - x0)}" role="img" aria-label="${esc(s.caption)}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker></defs>${eg}${ng}${lg}</svg></div><figcaption><b>รูปที่ ${fig.no}</b> ${fig.inline(s.caption)}</figcaption></figure>`;
 };
