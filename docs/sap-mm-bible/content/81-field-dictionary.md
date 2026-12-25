@@ -2,7 +2,7 @@
 
 ภาคผนวกนี้มีไว้เปิดหา เรียงตามแท็บใน MM01 ใช้สองทาง คือเห็นช่องบนจอแล้วอยากรู้ว่าเก็บที่ฟิลด์ไหน หรือเห็นชื่อฟิลด์ในรายงานแล้วอยากรู้ว่ามาจากช่องไหน ฉบับอิเล็กทรอนิกส์ให้กดค้นด้วยชื่อฟิลด์ได้เลย
 
-ชนิดและความยาวทุกแถวดึงจาก ABAP Dictionary ของ ECC [@ds-marc; @ds-mara; @ds-mbew; @ds-mvke; @ds-mard] ถ้าระบบของคุณเป็นรุ่นอื่นหรือลง add-on ให้เช็กซ้ำใน `SE11` ตามรูปข้างล่าง ส่วนป้ายบนจออาจสั้นยาวต่างกันตาม release และตามขนาดช่อง
+ชนิดและความยาวทุกแถวดึงจาก ABAP Dictionary ของ ECC [@ds-marc; @ds-mara; @ds-mbew; @ds-mvke; @ds-mard] ถ้าระบบของคุณเป็นรุ่นอื่นหรือลง add-on ให้เช็กซ้ำใน `SE11` ตามรูปข้างล่าง ส่วนป้ายบนจออาจสั้นยาวหรือใช้ตัวใหญ่ตัวเล็กต่างกันตาม release และตามขนาดช่อง
 
 ## อ่านตารางอย่างไร
 
@@ -11,11 +11,12 @@
 | CHAR | ตัวอักษร | ช่องติ๊กคือ CHAR 1 ค่า X คือติ๊ก ว่างคือไม่ติ๊ก |
 | NUMC | ตัวเลขที่เก็บเป็นข้อความ | มีศูนย์นำหน้าเสมอ |
 | DEC | ตัวเลขมีทศนิยม | DEC 3 คือใส่ได้ไม่เกิน 999 |
-| QUAN 13,3 | จำนวน | รวม 13 หลัก เป็นทศนิยม 3 หลัก ปลายเหตุของเลข 0.001 ที่ปัดหาย |
+| QUAN 13,3 | จำนวน | รวม 13 หลัก เป็นทศนิยม 3 หลัก เศษที่เล็กกว่า 0.001 จึงถูกปัดหาย |
 | CURR 11,2 | จำนวนเงิน | ทศนิยมจริงขึ้นกับสกุลเงิน เงินเยนที่อ่านตรงจากตารางจะดูน้อยไป 100 เท่า |
 | UNIT | หน่วยนับ | เก็บรหัสภายใน เช่นจอแสดง PC แต่ในตารางเป็น ST |
 | DATS | วันที่ | เก็บแบบ YYYYMMDD |
-| FLTP, INT | เลขทศนิยมลอย และจำนวนเต็ม | เจอน้อย |
+| LANG | รหัสภาษา | จอแสดง EN แต่ในตารางเก็บตัวเดียวเป็น E |
+| FLTP, INT2 | เลขทศนิยมลอย และจำนวนเต็ม | เจอน้อย |
 
 ```sapgui
 caption: เช็กชนิดและความยาวในระบบของตัวเอง ด้วย SE11 แท็บ Fields
@@ -33,6 +34,7 @@ body:
       sel: false
       cols: [{h: Field, w: 10}, {h: Key, w: 5}, {h: Data element, w: 14}, {h: Data Type, w: 10}, {h: Length, w: 7, r: true}, {h: Decimals, w: 8, r: true}, {h: Short Description, w: 30}]
       rows:
+        - [MANDT, {cb: true}, MANDT, CLNT, "3", "0", Client]
         - [MATNR, {cb: true}, MATNR, CHAR, {v: "18", n: 2}, "0", Material Number]
         - [WERKS, {cb: true}, WERKS_D, CHAR, "4", "0", Plant]
         - [PSTAT, {cb: false}, PSTAT_D, CHAR, "15", "0", Maintenance status]
@@ -51,18 +53,18 @@ notes:
 `MARA-MATNR` ยาว 40 แต่ค่าเริ่มต้นยังทำงานที่ 18 ตัวจนกว่าบริษัทจะเปิดใช้ [@help-8aecfa1e] ฟิลด์จำนวนสต็อกใน `MARD` กับ `MARC` ยังอยู่ชื่อเดิม แต่คำนวณให้ตอนอ่าน (บทที่ 22)
 :::
 
-ช่องที่ขึ้นหลายแท็บ เช่น Plant-sp.matl status หรือ Base Unit of Measure ลงไว้ที่แท็บที่เจ้าของข้อมูลกรอก แก้จากแท็บไหนก็เป็นค่าเดียวกัน ช่องของ add-on และของ retail ไม่ได้ลงไว้
+ช่องที่ขึ้นหลายแท็บ เช่น Plant-sp.matl status หรือ Base Unit of Measure ลงไว้ที่แท็บที่เจ้าของข้อมูลกรอก แก้จากแท็บไหนก็เป็นค่าเดียวกัน ช่องของ add-on และของ retail ไม่ได้ลงไว้ ส่วนค่า classification กับข้อความยาวอยู่ในตารางกลาง ดูบทที่ 22
 
 ## หัวจอและรหัสระดับองค์กร
 
-ช่องกลุ่มนี้กรอกครั้งเดียวตอนเปิด MM01 แล้วกลายเป็นคีย์ของแถวข้อมูล พิมพ์ผิดแก้ไม่ได้ ต้องสร้างแถวใหม่
+ช่องกลุ่มนี้กรอกตอนเปิด MM01 เกือบทั้งหมดกลายเป็นคีย์ของแถวข้อมูล พิมพ์ผิดแก้ไม่ได้ ต้องสร้างแถวใหม่ มีแค่ Industry sector กับ Material Type ที่เป็นฟิลด์ธรรมดาใน `MARA`
 
 | ช่องบนจอ | ฟิลด์ | ชนิด ความยาว | ความหมาย | ผล หรือค่าที่ใช้ |
 |---|---|---|---|---|
 | Material | `MARA-MATNR` | CHAR 18 | เลขวัสดุ คีย์ของทุกตาราง | ปล่อยว่างได้ถ้าใช้เลขรันภายใน (บทที่ 3) |
 | Industry sector | `MARA-MBRSH` | CHAR 1 | กลุ่มอุตสาหกรรม | คุมหน้าตาจอ เปลี่ยนทีหลังไม่ได้ |
 | Material Type | `MARA-MTART` | CHAR 4 | ชนิดวัสดุ | คุม view, การลงปริมาณและมูลค่า, valuation class ที่เลือกได้ เปลี่ยนด้วย `MMAM` |
-| Plant | `MARC-WERKS` | CHAR 4 | โรงงานหรือคลัง | ต้องมีก่อนเปิด view Purchasing, MRP, Storage |
+| Plant | `MARC-WERKS` | CHAR 4 | โรงงานหรือคลัง | บังคับกับ MRP, Work Scheduling, Quality, Accounting, Costing ส่วน view อื่นเว้นได้ แต่ช่องระดับ plant จะไม่ขึ้น |
 | Storage location | `MARD-LGORT` | CHAR 4 | ที่เก็บใน plant | ไม่ใส่ก็สร้าง view ได้ แต่จะไม่มีแถวใน `MARD` |
 | Sales Org. | `MVKE-VKORG` | CHAR 4 | หน่วยงานขาย | คู่กับ Distr. Channel เสมอ |
 | Distr. Channel | `MVKE-VTWEG` | CHAR 2 | ช่องทางขาย | บางระบบใช้ข้อมูลร่วมกันหลายช่องทาง (บทที่ 9) |
@@ -88,7 +90,7 @@ notes:
 | Prod.hierarchy | `MARA-PRDHA` | CHAR 18 | ลำดับชั้นสินค้า | เป็นค่าตั้งต้นให้ช่องเดียวกันใน Sales Org 2 |
 | X-plant matl status | `MARA-MSTAE` | CHAR 2 | สถานะวัสดุทุก plant | ตั้งค่าบล็อกที่ `OMS4` ระบบตรวจทั้งช่องนี้และช่องระดับ plant |
 | Valid from | `MARA-MSTDE` | DATS 8 | วันที่สถานะเริ่มมีผล | ว่างคือมีผลทันที |
-| Assign effect. vals | `MARA-KZEFF` | CHAR 1 | ใช้ค่า effectivity กับ change number | ใช้กับงานวิศวกรรมที่มี change master |
+| Assign effect. vals | `MARA-KZEFF` | CHAR 1 | ใส่ค่า effectivity เองได้ตอนแตก BOM | แทนวันที่ปกติ หรือเลือกเปิดปิด change number ทีละเลข |
 | GenItemCatGroup | `MARA-MTPOS_MARA` | CHAR 4 | item category group กลาง | ค่าตั้งต้นมาจาก Material Type |
 | Authorization Group | `MARA-BEGRU` | CHAR 4 | กลุ่มสิทธิ์ของวัสดุ | ตรวจผ่าน M_MATE_MAT (บทที่ 25) |
 | Gross Weight | `MARA-BRGEW` | QUAN 13,3 | น้ำหนักรวมบรรจุภัณฑ์ | ใช้คำนวณน้ำหนักใบส่งของ |
@@ -107,7 +109,7 @@ notes:
 | ช่องบนจอ | ฟิลด์ | ชนิด ความยาว | ความหมาย | ผล หรือค่าที่ใช้ |
 |---|---|---|---|---|
 | Prod./insp. memo | `MARA-FERTH` | CHAR 18 | เลขเอกสารการผลิตหรือตรวจ | ข้อความอิสระ |
-| Ind. Std Desc. | `MARA-NORMT` | CHAR 18 | รหัสมาตรฐาน เช่น JIS, ISO | ค้นได้ด้วย F4 ของวัสดุ |
+| Ind. Std Desc. | `MARA-NORMT` | CHAR 18 | รหัสมาตรฐาน เช่น JIS, ISO | ข้อมูลอ้างอิง F4 ของวัสดุไม่มีทางค้นด้วยช่องนี้ |
 | Basic material | `MARA-WRKST` | CHAR 48 | วัสดุพื้นฐาน เช่น เหล็ก, PP | ตั้งรายการที่อนุญาตได้ที่ `OMT6` |
 | CAD Indicator | `MARA-CADKZ` | CHAR 1 | สร้างหรือคุมจากระบบ CAD | X = ใช่ |
 | DG indicator profile | `MARA-PROFL` | CHAR 3 | โปรไฟล์สินค้าอันตราย | ใช้กับ EHS และการขนส่ง |
@@ -131,12 +133,12 @@ notes:
 | ช่องบนจอ | ฟิลด์ | ชนิด ความยาว | ความหมาย | ผล หรือค่าที่ใช้ |
 |---|---|---|---|---|
 | Shipping matl type | `MARA-VHART` | CHAR 4 | ชนิดบรรจุภัณฑ์ | คุมว่าใช้แพ็กอะไรได้ |
-| Allowed pkg weight | `MARA-ERGEW` | QUAN 13,3 | น้ำหนักบรรจุสูงสุด | เกินแล้วแพ็กไม่ได้ |
-| Allowed pkg volume | `MARA-ERVOL` | QUAN 13,3 | ปริมาตรบรรจุสูงสุด | เกินแล้วแพ็กไม่ได้ |
+| Allowed pkg weight | `MARA-ERGEW` | QUAN 13,3 | น้ำหนักบรรจุสูงสุด | เกินแล้วแพ็กไม่ได้ หน่วยอยู่ที่ `MARA-ERGEI` |
+| Allowed pkg volume | `MARA-ERVOL` | QUAN 13,3 | ปริมาตรบรรจุสูงสุด | เกินแล้วแพ็กไม่ได้ หน่วยอยู่ที่ `MARA-ERVOE` |
 | Excess wt tolerance | `MARA-GEWTO` | DEC 3,1 | ยอมให้หนักเกินกี่เปอร์เซ็นต์ | ใช้ร่วมกับน้ำหนักบรรจุสูงสุด |
 | Excess volume tol. | `MARA-VOLTO` | DEC 3,1 | ยอมให้ปริมาตรเกินกี่เปอร์เซ็นต์ | ใช้ร่วมกับปริมาตรบรรจุสูงสุด |
-| Filling level | `MARA-FUELG` | DEC 3 | ระดับการเติมตามปริมาตร | เป็นเปอร์เซ็นต์ |
-| Stackability factor | `MARA-STFAK` | INT2 5 | ซ้อนได้กี่ชั้น | ใช้วางแผนขนส่ง |
+| Filling level | `MARA-FUELG` | DEC 3 | บรรจุได้เต็มแค่ไหน เป็นเปอร์เซ็นต์ | ข้อมูลอ้างอิง ระบบไม่เอาไปคำนวณ |
+| Stackability factor | `MARA-STFAK` | INT2 5 | ซ้อนได้กี่ชั้น | ข้อมูลอ้างอิง ระบบไม่เอาไปคำนวณ |
 | Closed | `MARA-KZGVH` | CHAR 1 | กล่องปิด ปริมาตรคงที่ | ไม่ติ๊กคือปริมาตรรวมบวกตามของที่ใส่ |
 
 ## Additional data
@@ -147,16 +149,20 @@ notes:
 |---|---|---|---|---|
 | Language | `MAKT-SPRAS` | LANG 1 | ภาษาของคำอธิบาย | ไม่มีภาษาไหน จอภาษานั้นจะขึ้นชื่อว่าง |
 | Alternative unit (AUn) | `MARM-MEINH` | UNIT 3 | หน่วยทางเลือก | หน่วยฐานมีแถวของตัวเอง 1 ต่อ 1 เสมอ |
-| X | `MARM-UMREN` | DEC 5 | ตัวหาร จำนวนในหน่วยทางเลือก | 1 PAL = 48 EA ใส่ 1 ที่นี่ |
-| Y | `MARM-UMREZ` | DEC 5 | ตัวคูณ จำนวนในหน่วยฐาน | 1 PAL = 48 EA ใส่ 48 ที่นี่ |
+| X | `MARM-UMREN` | DEC 5 | ตัวหาร จำนวนในหน่วยทางเลือก | 1 PAL = 10 PC ใส่ 1 ที่นี่ |
+| Y | `MARM-UMREZ` | DEC 5 | ตัวคูณ จำนวนในหน่วยฐาน | 1 PAL = 10 PC ใส่ 10 ที่นี่ |
 | Length | `MARM-LAENG` | QUAN 13,3 | ความยาวของหน่วยนั้น | ใช้จัดพาเลตและวางของใน EWM |
 | Width | `MARM-BREIT` | QUAN 13,3 | ความกว้างของหน่วยนั้น | คู่กับ Unit of dimension |
 | Height | `MARM-HOEHE` | QUAN 13,3 | ความสูงของหน่วยนั้น | คู่กับ Unit of dimension |
 | Unit of dimension | `MARM-MEABM` | UNIT 3 | หน่วยของความยาว | เช่น MM, CM |
-| Gross weight ของหน่วย | `MARM-BRGEW` | QUAN 13,3 | น้ำหนักของหน่วยทางเลือก | แถวหน่วยฐานตรงกับ `MARA-BRGEW` |
+| Volume ของหน่วย | `MARM-VOLUM` | QUAN 13,3 | ปริมาตรของหน่วยทางเลือก | หน่วยปริมาตรอยู่ที่ `MARM-VOLEH` |
+| Gross weight ของหน่วย | `MARM-BRGEW` | QUAN 13,3 | น้ำหนักของหน่วยทางเลือก | แถวหน่วยฐานตรงกับ `MARA-BRGEW` หน่วยน้ำหนักอยู่ที่ `MARM-GEWEI` |
 | Lower-Level UoM | `MARM-MESUB` | UNIT 3 | หน่วยชั้นถัดลงไปในลำดับการแพ็ก | เช่น PAL ประกอบด้วย CAR |
 | EAN/UPC ของหน่วย | `MEAN-EAN11` | CHAR 18 | บาร์โค้ดหลายตัวต่อหน่วย | ใส่ได้ไม่จำกัดตัว |
 | Main EAN | `MEAN-HPEAN` | CHAR 1 | บาร์โค้ดหลัก | หนึ่งตัวต่อหน่วย ตัวนี้ถูกเก็บใน `MARA` หรือ `MARM` |
+| Total consumption | `MVER-GSV01` | QUAN 13,3 | ยอดใช้รวมของงวด 1 แยกตาม plant | ระบบบวกจากการเบิก มีถึง `MVER-GSV13` |
+| Corr.total consump. | `MVER-MGV01` | QUAN 13,3 | ยอดใช้ที่คนแก้ไว้ งวด 1 | forecast คิดจากช่องนี้ |
+| Unplnd consumption | `MVER-UNV01` | QUAN 13,3 | ยอดเบิกที่ไม่มี reservation งวด 1 | ใช้ดูว่าเบิกนอกแผนมากแค่ไหน |
 
 ## Sales: Sales Org. Data 1
 
@@ -185,7 +191,7 @@ notes:
 | ช่องบนจอ | ฟิลด์ | ชนิด ความยาว | ความหมาย | ผล หรือค่าที่ใช้ |
 |---|---|---|---|---|
 | Matl statistics grp | `MVKE-VERSG` | CHAR 1 | กลุ่มสถิติการขาย | ว่างแล้วรายงาน SIS ไม่เก็บยอด |
-| Volume rebate group | `MVKE-BONUS` | CHAR 2 | กลุ่มคิดส่วนลดสะสม | ใช้ใน rebate agreement |
+| Volume rebate group | `MVKE-BONUS` | CHAR 2 | กลุ่มคิดส่วนลดสะสม | ใช้ใน rebate agreement ของ ECC ส่วน S/4HANA ใช้ condition contract (บทที่ 9) |
 | Commission group | `MVKE-PROVG` | CHAR 2 | กลุ่มค่าคอมมิชชัน | ใช้ในเงื่อนไขราคา |
 | Pricing Ref. Matl | `MVKE-PMATN` | CHAR 18 | ใช้ราคาของวัสดุอื่น | ไม่ต้องตั้งราคาตัวเอง |
 | Material pricing grp | `MVKE-KONDM` | CHAR 2 | กลุ่มราคา | ตั้งส่วนลดทีเดียวทั้งกลุ่ม |
@@ -193,7 +199,7 @@ notes:
 | Item category group | `MVKE-MTPOS` | CHAR 4 | กลุ่มที่ใช้หา item category | NORM = ขายจากสต็อก |
 | Product hierarchy | `MVKE-PRODH` | CHAR 18 | ลำดับชั้นสินค้าฝั่งขาย | ใช้ในราคาและ CO-PA |
 | Material group 1 | `MVKE-MVGR1` | CHAR 3 | กลุ่มอิสระของฝ่ายขาย ช่อง 1 | ช่อง 2 ถึง 5 คือ `MVKE-MVGR2` ถึง `MVKE-MVGR5` |
-| Product attribute 1 | `MVKE-PRAT1` | CHAR 1 | คุณสมบัติสินค้า ช่อง 1 | มีสิบช่อง ช่องสุดท้ายคือ `MVKE-PRATA` |
+| Product attribute 1 | `MVKE-PRAT1` | CHAR 1 | คุณสมบัติสินค้า ช่อง 1 | ใบขายเทียบกับที่ ship-to รับได้ มีสิบช่อง ช่องสุดท้ายคือ `MVKE-PRATA` |
 
 ## Sales: General/Plant และ Foreign Trade
 
@@ -201,13 +207,14 @@ notes:
 |---|---|---|---|---|
 | Trans. Grp | `MARA-TRAGR` | CHAR 4 | กลุ่มขนส่ง | ใช้หาเส้นทาง (route) |
 | LoadingGrp | `MARC-LADGR` | CHAR 4 | กลุ่มการขึ้นของ | ว่างแล้วหา shipping point ไม่เจอ |
-| Setup time (shipping) | `MARC-VRVEZ` | DEC 5,2 | เวลาเตรียมขึ้นของ เป็นวัน | ใช้คำนวณวันส่ง |
+| Replacement part | `MARC-ATPKZ` | CHAR 1 | เป็นอะไหล่ทดแทนไหม | ว่าง ไม่ใช่, A เป็นได้, B เป็นเสมอ ใช้กับ VAT ของชิ้นส่วนเก่าตอนออกใบแจ้งหนี้ |
+| Setup time (shipping) | `MARC-VRVEZ` | DEC 5,2 | เวลาเตรียมขึ้นของ เป็นวัน | ใช้วางแผนกำลังงานฝ่ายจัดส่ง ไม่เลื่อนวันส่งในใบขาย (บทที่ 9) |
 | Processing time (shipping) | `MARC-VBEAZ` | DEC 5,2 | เวลาขึ้นของต่อ base quantity เป็นวัน | ใช้คู่ช่องถัดไป |
-| Base quantity (shipping) | `MARC-VBAMG` | QUAN 13,3 | จำนวนฐานของเวลาข้างบน | ใช้คำนวณวันส่ง |
+| Base quantity (shipping) | `MARC-VBAMG` | QUAN 13,3 | จำนวนฐานของเวลาข้างบน | ใช้คู่ช่องบน |
 | Comm./imp. code no. | `MARC-STAWN` | CHAR 17 | พิกัดศุลกากร | ใน S/4HANA ย้ายไปจัดการฝั่ง international trade (บทที่ 7) |
 | Commodity code unit | `MARC-EXPME` | UNIT 3 | หน่วยที่ใช้ในพิกัด | แสดงตามพิกัดที่เลือก |
 | Export/import group | `MARC-MTVER` | CHAR 4 | กลุ่มวัสดุนำเข้าส่งออก | ใช้หา procedure ใน customizing |
-| CAS number (pharm.) | `MARC-CASNR` | CHAR 15 | เลข CAS ของยาและเคมี | ใช้ในเอกสารส่งออก |
+| CAS number (pharm.) | `MARC-CASNR` | CHAR 15 | เลข CAS ของยาที่ยกเว้นอากร | อ้างรายการของ WHO |
 | PRODCOM no. | `MARC-GPNUM` | CHAR 9 | เลขสถิติการผลิตของสหภาพยุโรป | ไม่ค่อยใช้ในไทย |
 | Control code | `MARC-STEUC` | CHAR 16 | รหัสคุมภาษีของบางประเทศ | เช่นรหัส HSN ของอินเดีย |
 | Country of origin | `MARC-HERKL` | CHAR 3 | ประเทศแหล่งกำเนิด | ใช้กับใบรับรองถิ่นกำเนิด |
@@ -215,10 +222,12 @@ notes:
 | CAP prod. group | `MARC-MOGRU` | CHAR 6 | กลุ่มสินค้าเกษตรของ EU | นอก EU ไม่ใช้ |
 | CAP product list no. | `MARC-MOWNR` | CHAR 12 | เลขรายการสินค้าเกษตรของ EU | นอก EU ไม่ใช้ |
 | Preference status | `MARC-PREFE` | CHAR 1 | ผลตรวจสิทธิ์ภาษีพิเศษ | A ยังไม่ตรวจ, C ได้, D ไม่ได้ |
-| Vendor decl. status | `MARC-PRENE` | CHAR 1 | มีคำรับรองจากผู้ขายไหม | A ยังไม่ตรวจ, B ผ่าน, D ไม่ผ่าน |
+| Vendor decl. status | `MARC-PRENE` | CHAR 1 | มีคำรับรองจากผู้ขายไหม | A ยังไม่ตรวจ, B ผ่าน, C มีคำรับรองระยะยาว, D ไม่ผ่าน |
+| Vendor decl. date | `MARC-PRENG` | DATS 8 | วันหมดอายุคำรับรองของผู้ขาย | กรอกคู่กับช่องบน |
 | Exemption certificate | `MARC-PRENC` | CHAR 1 | สถานะใบยกเว้นของสินค้าควบคุม | A ยื่นขอ, B อนุมัติ, C ไม่อนุมัติ |
-| Exemption cert. no. | `MARC-PRENO` | CHAR 8 | เลขที่ใบยกเว้น | วันออกใบอยู่ที่ `MARC-PREND` |
-| Military goods | `MARC-ITARK` | CHAR 1 | สินค้าทางทหาร | X = ใช่ |
+| Exemption cert. no. | `MARC-PRENO` | CHAR 8 | เลขที่ใบยกเว้น | กรอกคู่กับวันออกใบ |
+| Iss.date of ex.cert. | `MARC-PREND` | DATS 8 | วันออกใบยกเว้น | กรอกคู่กับเลขที่ใบ |
+| Military goods | `MARC-ITARK` | CHAR 1 | สินค้าทางทหาร | X = ใช่ เป็นข้อมูลอ้างอิง |
 
 ## Purchasing
 
@@ -230,10 +239,12 @@ notes:
 | Plant-sp.matl status | `MARC-MMSTA` | CHAR 2 | สถานะวัสดุเฉพาะ plant | บล็อก PO, รับของ, MRP ตามที่ตั้งใน `OMS4` |
 | Valid from | `MARC-MMSTD` | DATS 8 | วันที่สถานะ plant เริ่มมีผล | ว่างคือทันที |
 | Tax ind. f. material | `MLAN-TAXIM` | CHAR 1 | รหัสภาษีซื้อของวัสดุ | ใช้หา tax code ใน PO |
-| Qual.f.FreeGoodsDis. | `MARA-NRFHG` | CHAR 1 | มีของแถมได้ | ใช้กับ discount in kind |
+| Qual.f.FreeGoodsDis. | `MARA-NRFHG` | CHAR 1 | ใช้ส่วนลดแบบของแถมได้ | 1 ทั้งซื้อและขาย, 2 เฉพาะซื้อ, 3 เฉพาะขาย |
 | Material freight grp | `MARC-MFRGR` | CHAR 8 | กลุ่มค่าขนส่ง | ใช้คำนวณค่าขนส่ง |
 | Autom. PO | `MARC-KAUTB` | CHAR 1 | ให้ `ME59N` แปลง PR เป็น PO ได้ | ต้องเปิดที่ผู้ขายด้วย |
 | Batch management | `MARC-XCHPF` | CHAR 1 | คุม batch | ถ้าคุมระดับวัสดุทั้งบริษัท ค่าอยู่ที่ `MARA-XCHPF` |
+| OB Management | `MARC-UCHKZ` | CHAR 1 | เปิด original batch ได้ไหม | 1 = ได้, ว่าง = ไม่ได้ |
+| OB Ref. Material | `MARC-UCMAT` | CHAR 18 | เลขวัสดุที่ใช้เปิด original batch | ว่างคือเปิดใต้เลขเดิม ถ้าใส่ต้องเป็นวัสดุที่ไม่คุมมูลค่า |
 | Purchasing value key | `MARA-EKWSL` | CHAR 4 | ชุดค่าทวงของและ tolerance | ช่อง `T405` ข้างล่างเป็นค่าที่รหัสนี้พามา แก้ใน MM01 ไม่ได้ [@ds-t405] |
 | 1st Rem./Exped. | `T405-MAHN1` | DEC 3 | วันทวงครั้งที่ 1 | ติดลบคือทวงก่อนครบกำหนด |
 | 2nd Reminder/Exped. | `T405-MAHN2` | DEC 3 | วันทวงครั้งที่ 2 | นับจากวันส่งของ |
@@ -265,7 +276,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | ABC Indicator | `MARC-MAABC` | CHAR 1 | ชั้นความสำคัญ A, B, C | ใช้กรองรายงาน ไม่เปลี่ยนผล MRP |
 | MRP Type | `MARC-DISMM` | CHAR 2 | วิธีวางแผน | PD, VB, ND และอื่น ๆ ตั้งที่ `OMDQ` |
 | Reorder Point | `MARC-MINBE` | QUAN 13,3 | จุดสั่งซื้อ | ใช้เมื่อ MRP Type เป็นกลุ่ม reorder point |
-| Planning time fence | `MARC-FXHOR` | NUMC 3 | ช่วงวันที่ MRP ไม่ขยับข้อเสนอ | มีผลกับ MRP Type ที่เปิด firming เช่น P1 |
+| Planning time fence | `MARC-FXHOR` | NUMC 3 | จำนวนวันทำการที่ MRP ไม่ขยับข้อเสนอ | มีผลกับ MRP Type ที่เปิด firming เช่น P1 |
 | Planning cycle | `MARC-LFRHY` | CHAR 3 | วางแผนตามรอบ | ใช้กับ time-phased planning |
 | MRP Controller | `MARC-DISPO` | CHAR 3 | ผู้วางแผน | ตั้งที่ `OMD0` |
 | Lot size | `MARC-DISLS` | CHAR 2 | วิธีคิดจำนวนต่อครั้ง | EX, FX, HB, WB และอื่น ๆ ตั้งที่ `OMI4` |
@@ -276,7 +287,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Ordering costs | `MARC-LOSFX` | CURR 11,2 | ค่าสั่งต่อครั้ง | ใช้ใน lot size แบบหาจุดคุ้ม |
 | Storage costs ind. | `MARC-LAGPR` | CHAR 1 | รหัสต้นทุนเก็บรักษา | ใช้คู่กับช่องบน |
 | Assembly scrap (%) | `MARC-AUSSS` | DEC 5,2 | ของเสียของตัวที่ผลิต | MRP เพิ่มจำนวนผลิตให้ |
-| Takt time | `MARC-TAKZT` | DEC 3 | จังหวะการส่งแต่ละใบเป็นวัน | ใช้เมื่อแตกหลายใบใน lot เดียว |
+| Takt time | `MARC-TAKZT` | DEC 3 | จังหวะการส่งแต่ละใบ เป็นวันทำการ | ใช้เมื่อแตกหลายใบใน lot เดียว |
 | Rounding Profile | `MARC-RDPRF` | CHAR 4 | โปรไฟล์ปัดเศษ | ใช้แทน Rounding value ได้ |
 | Rounding value | `MARC-BSTRF` | QUAN 13,3 | ปัดเป็นทวีคูณ | 500 KG คือสั่งทีละ 500 |
 | Unit of Measure Grp | `MARC-MEGRU` | CHAR 4 | กลุ่มหน่วยสำหรับปัดเศษ | ใช้คู่ Rounding profile |
@@ -316,7 +327,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Period Indicator | `MARC-PERKZ` | CHAR 1 | ช่วงของยอดใช้และ forecast | M เดือน, W สัปดาห์, T วัน, P ตามปฏิทินบัญชี |
 | Fiscal Year Variant | `MARC-PERIV` | CHAR 2 | รูปแบบงวดบัญชี | ใส่เมื่อ Period Indicator เป็น P |
 | Splitting indicator | `MARC-AUFTL` | CHAR 1 | แตก forecast รายเดือนเป็นสัปดาห์หรือวัน | ตั้งใน customizing ต่อ plant |
-| Strategy group | `MARC-STRGR` | CHAR 2 | กลุ่มกลยุทธ์วางแผน | 40 ผลิตตามแผนแล้วให้ sales order หักแผน ตั้งที่ `OPPS` |
+| Strategy group | `MARC-STRGR` | CHAR 2 | กลุ่มกลยุทธ์วางแผน | 40 ผลิตตามแผนแล้วให้ sales order หักแผน ตั้งที่ `OPPT` |
 | Consumption mode | `MARC-VRMOD` | CHAR 1 | หักแผนย้อนหลังหรือไปข้างหน้า | 1 หลัง, 2 หลังแล้วหน้า, 3 หน้า, 4 หน้าแล้วหลัง |
 | Bwd consumption per. | `MARC-VINT1` | NUMC 3 | หักย้อนได้กี่วันทำการ | ใช้คู่ mode 1, 2, 4 |
 | Fwd consumption per. | `MARC-VINT2` | NUMC 3 | หักไปข้างหน้าได้กี่วันทำการ | ใช้คู่ mode 2, 3, 4 |
@@ -335,13 +346,13 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 |---|---|---|---|---|
 | Selection method | `MARC-ALTSL` | CHAR 1 | เลือก BOM อย่างไร | ว่าง ตามจำนวน, 1 วันที่, 2 และ 3 ตาม production version |
 | Component scrap (%) | `MARC-KAUSF` | DEC 5,2 | ของเสียเมื่อเป็นชิ้นส่วน | MRP เพิ่มความต้องการของตัวนี้ |
-| Requirements group | `MARC-KZBED` | CHAR 1 | ตัวชี้การรวมความต้องการ | ค่าที่เลือกได้ให้กด F1 ในระบบ บริษัทส่วนใหญ่เว้นว่าง |
+| Requirements group | `MARC-KZBED` | CHAR 1 | รวมความต้องการจาก BOM เป็นยอดรายวันบนจอ MRP | T = รวมวันละบรรทัด, ว่าง = แยกทุกรายการ, 0 ใช้กับ repetitive manufacturing |
 | Individual/coll. | `MARC-SBDKZ` | CHAR 1 | วางแผนแยกตามงานหรือรวม | 1 แยก, 2 รวม, ว่าง ได้ทั้งคู่ |
 | MRP dep.requirements | `MARC-AHDIS` | CHAR 1 | ความต้องการจาก BOM มีผลไหม | 1 = ไม่เอามาวางแผน |
 | Version indicator | `MARC-VERKZ` | CHAR 1 | มี production version แล้ว | ระบบติ๊กให้ตอนสร้าง version |
 | Discontin. ind. | `MARC-KZAUS` | CHAR 1 | กำลังเลิกใช้ | 1 ตัวเดี่ยวหรือขนาน, 3 เลิกตามตัวอื่น |
-| Eff.-out date | `MARC-AUSDT` | DATS 8 | วันเลิกใช้ | หลังวันนี้ความต้องการวิ่งไปตัวแทน |
-| Follow-up matl. | `MARC-NFMAT` | CHAR 18 | วัสดุที่มาแทน | ต้องมี plant เดียวกัน |
+| Eff.-out date | `MARC-AUSDT` | DATS 8 | วันที่เริ่มใช้สต็อกเก่าให้หมด | พอสต็อกหมด ความต้องการจาก BOM ที่เหลือย้ายไปวัสดุที่มาแทน |
+| Follow-up matl. | `MARC-NFMAT` | CHAR 18 | วัสดุที่มาแทน | หน่วยฐานต้องตรงกัน และทั้งสองตัวต้องวางแผนด้วย MRP |
 | Repetitive Mfg | `MARC-SAUFT` | CHAR 1 | ผลิตแบบต่อเนื่อง | ใช้คู่ REM Profile |
 | REM Profile | `MARC-SFEPR` | CHAR 4 | โปรไฟล์ repetitive manufacturing | คุมการยืนยันและ backflush |
 | Action control | `MARC-MDACH` | CHAR 2 | ลำดับงานที่ทำกับ planned order | ตั้งใน customizing |
@@ -349,6 +360,13 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Spec.proc.type SLoc | `MARD-LSOBS` | CHAR 2 | วิธีเติมของที่เก็บนี้ | ใช้คู่ค่า 2 ของช่องบน |
 | Reorder Point ของ SLoc | `MARD-LMINB` | QUAN 13,3 | จุดเติมของที่เก็บนี้ | ใช้คู่ค่า 2 |
 | Replenishment qty | `MARD-LBSTF` | QUAN 13,3 | จำนวนเติมต่อครั้งของที่เก็บนี้ | ใช้คู่ค่า 2 |
+| Fair share rule | `MARC-DPLFS` | CHAR 2 | ของไม่พอแล้วแบ่งให้คลังปลายทางอย่างไร | A ตามสัดส่วนที่ขอ, B ให้ถึงเป้าเป็นเปอร์เซ็นต์เท่ากัน ใช้กับ DRP |
+| Push distribution | `MARC-DPLPU` | CHAR 1 | ของเหลือแล้วดันออกไปปลายทางไหม | ว่าง pull, P pull/push, X push ใช้กับ DRP |
+| Deployment horizon | `MARC-DPLHO` | DEC 3 | แบ่งของที่จะมีภายในกี่วัน | ของที่ผลิตหลังช่วงนี้ไม่เอามาแบ่ง |
+
+::: s4 สองเรื่องที่ต่างใน S/4HANA
+MRP ต้องมี production version ที่ใช้ได้จึงจะเลือก BOM ได้ [@help-3138697806] จึงไม่ดูค่าในช่อง Selection method แล้ว และวางแผนแค่ระดับ plant กับ MRP area [@help-3138698309] ช่องที่ขึ้นต้น `MARD` ในตารางข้างบนจึงใช้กับ ECC เท่านั้น (บทที่ 8)
+:::
 
 ## Forecasting
 
@@ -359,7 +377,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Forecast model | `MPOP-PRMOD` | CHAR 1 | แบบจำลอง | D คงที่, T แนวโน้ม, S ฤดูกาล, X แนวโน้มกับฤดูกาล, G ค่าเฉลี่ยเคลื่อนที่, J ให้ระบบเลือก |
 | Last forecast | `MPOP-PRDAT` | DATS 8 | วันที่พยากรณ์ล่าสุด | ระบบเขียน |
 | RefMatl. consumption | `MARC-VRBMT` | CHAR 18 | ยืมประวัติการใช้ของวัสดุอื่น | ใช้กับวัสดุใหม่ |
-| RefPlant consumption | `MARC-VRBWK` | CHAR 4 | plant ของวัสดุอ้างอิง | กรอกคู่กับช่องบน |
+| RefPlant consumption | `MARC-VRBWK` | CHAR 4 | plant ของวัสดุอ้างอิง | ว่างคือ plant เดียวกัน |
 | Date to | `MARC-VRBDT` | DATS 8 | ยืมประวัติถึงวันไหน | หลังวันนี้ใช้ของตัวเอง |
 | Multiplier | `MARC-VRBFK` | DEC 4,2 | คูณประวัติที่ยืมมา | 0.50 คือเอาครึ่งเดียว |
 | Hist. periods | `MPOP-PERAN` | DEC 3 | ใช้ประวัติกี่งวด | มากไปแล้วตามของจริงไม่ทัน |
@@ -370,15 +388,16 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Initialization | `MPOP-KZINI` | CHAR 1 | ตั้งค่าเริ่มต้นโดยใคร | X ระบบ, M เอง |
 | Tracking limit | `MPOP-SIGGR` | DEC 5,3 | เกินเท่าไรให้เตือน | เตือนว่าแบบจำลองไม่เข้ากับของจริงแล้ว |
 | Reset automatically | `MARC-AUTRU` | CHAR 1 | ให้ปรับแบบจำลองใหม่เมื่อเกิน limit | X = ปรับเอง |
+| Correction factors | `MARC-KZKFK` | CHAR 1 | คูณตัวปรับรายงวดเข้าไปในผล forecast | X = ใช้ตัวปรับที่ตั้งใน customizing |
 | Model selection | `MPOP-MODAW` | CHAR 1 | ให้ระบบหาอะไร | T แนวโน้ม, S ฤดูกาล, A ทั้งคู่ |
 | Selection procedure | `MPOP-MODAV` | CHAR 1 | วิธีเลือกแบบจำลอง | 1 significance test, 2 ลองทุกแบบแล้วเทียบ |
 | Param. optimization | `MPOP-KZPAR` | CHAR 1 | ให้ระบบหาค่า alpha, beta | X = หา ใช้เวลารันนานขึ้น |
 | Optimization level | `MPOP-OPGRA` | CHAR 1 | ละเอียดแค่ไหน | F ละเอียด, M กลาง, G หยาบ |
 | Weighting group | `MPOP-GEWGR` | CHAR 2 | ชุดน้ำหนักของแต่ละงวด | ใช้กับแบบ W |
-| Alpha factor | `MPOP-ALPHA` | DEC 3,2 | ปรับค่าพื้นไวแค่ไหน | สูงคือไวต่อเดือนล่าสุด |
-| Beta factor | `MPOP-BETA1` | DEC 3,2 | ปรับแนวโน้ม | ใช้กับ T และ X |
-| Gamma factor | `MPOP-GAMMA` | DEC 3,2 | ปรับดัชนีฤดูกาล | ใช้กับ S และ X |
-| Delta factor | `MPOP-DELTA` | DEC 3,2 | ปรับค่า MAD | มีผลกับ tracking limit |
+| Alpha factor | `MPOP-ALPHA` | DEC 3,2 | ปรับค่าพื้นไวแค่ไหน | สูงคือไวต่อเดือนล่าสุด ว่างใช้ 0.20 |
+| Beta factor | `MPOP-BETA1` | DEC 3,2 | ปรับแนวโน้ม | ใช้กับ T และ X ว่างใช้ 0.10 |
+| Gamma factor | `MPOP-GAMMA` | DEC 3,2 | ปรับดัชนีฤดูกาล | ใช้กับ S และ X ว่างใช้ 0.30 |
+| Delta factor | `MPOP-DELTA` | DEC 3,2 | ปรับค่า MAD | มีผลกับ tracking limit ว่างใช้ 0.30 |
 
 ## Work Scheduling และ PRT
 
@@ -394,11 +413,15 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Interoperation | `MARC-TRANZ` | DEC 5,2 | เวลารอระหว่างขั้น เป็นวัน | ใช้คู่ช่องบน |
 | Processing time | `MARC-BEARZ` | DEC 5,2 | เวลาทำต่อ base quantity เป็นวัน | ใช้คู่ Base quantity |
 | Base quantity | `MARC-BASMG` | QUAN 13,3 | จำนวนฐานของเวลาข้างบน | กรอกคู่กับ processing time เสมอ |
-| Matl Grouping | `MARC-MATGR` | CHAR 20 | กลุ่มสำหรับตารางเปลี่ยนรุ่น | ใช้ลดเวลาตั้งเครื่องต่อเนื่อง |
+| Matl Grouping | `MARC-MATGR` | CHAR 20 | กลุ่มวัสดุที่ตั้งเครื่องเหมือนกัน | ใช้ในตาราง transition matrix ที่บอกเวลาเปลี่ยนรุ่น |
 | Overall profile | `MARC-OCMPF` | CHAR 6 | โปรไฟล์จัดการการแก้ order | ใช้กับ order change management |
 | Task list usage (PRT) | `MFHM-PLANV` | CHAR 3 | ใช้เครื่องมือนี้ใน task list แบบไหน | เฉพาะวัสดุ FHMI ในตารางจริงดูที่ `CRFH` |
 | Control key (PRT) | `MFHM-STEUF` | CHAR 4 | คุมว่าเครื่องมือเข้าการคำนวณขั้นไหน | เฉพาะวัสดุ FHMI |
 | Grouping key 1 (PRT) | `MFHM-FGRU1` | CHAR 4 | กลุ่มเครื่องมือ | ใช้ค้นหา |
+| Load records (PRT) | `MFHM-KZKBL` | CHAR 1 | เขียนความต้องการเครื่องมือตอน scheduling | X = เขียน |
+| Quantity formula (PRT) | `MFHM-MGFORM` | CHAR 6 | สูตรหาจำนวนเครื่องมือ | ไหลไปที่ routing และใบสั่งผลิต |
+| Usage value formula (PRT) | `MFHM-EWFORM` | CHAR 6 | สูตรหาปริมาณการใช้เครื่องมือ | ไหลไปที่ routing และใบสั่งผลิต |
+| Standard text key (PRT) | `MFHM-KTSCH` | CHAR 7 | ข้อความมาตรฐานของเครื่องมือ | เช่นวิธีใช้หรือข้อควรระวัง |
 
 ## Plant data / Storage 1
 
@@ -423,7 +446,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Total shelf life | `MARA-MHDHB` | DEC 4 | อายุทั้งหมดนับจากวันผลิต | ใช้คำนวณวันหมดอายุ |
 | Period Ind. for SLED | `MARA-IPRKZ` | CHAR 1 | หน่วยของอายุ | ว่าง วัน, 1 สัปดาห์, 2 เดือน, 3 ปี |
 | Rounding rule SLED | `MARA-RDMHD` | CHAR 1 | ปัดวันหมดอายุ | - ต้นงวด, + ปลายงวด, ว่าง ไม่ปัด |
-| Storage percentage | `MARA-MHDLP` | DEC 3 | เหลืออายุกี่เปอร์เซ็นต์จึงโอนข้าม plant ได้ | ใช้ใน stock transfer |
+| Storage percentage | `MARA-MHDLP` | DEC 3 | ร้อยละของอายุขั้นต่ำที่ต้องเหลือก่อนส่งไป plant อื่น | คิดจากช่อง Min. Rem. Shelf Life ใช้ตอนคลังกลางส่งสาขา |
 | Expiration Date (ชนิด) | `MARA-SLED_BBD` | CHAR 1 | วันที่ที่ป้อนเป็นแบบไหน | B วันสิ้นอายุ, E shelf life expiration date |
 
 ## Plant data / Storage 2
@@ -447,24 +470,45 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Capacity usage | `MLGN-MKAPV` | DEC 11,3 | ใช้ความจุของ bin เท่าไร | ใช้เมื่อเปิดตรวจความจุ |
 | Unit of cap. usage | `MLGN-BEZME` | UNIT 3 | หน่วยของช่องบน | กรอกคู่กัน |
 | Proposed UoM | `MLGN-VOMEM` | CHAR 1 | หน่วยที่เสนอในคลัง | เช่นหน่วยเบิกหรือหน่วยสั่ง |
-| Picking storage type | `MLGN-PLKPT` | CHAR 3 | storage type ที่หยิบ | ใช้วางแผนการหยิบ |
-| Stock removal | `MLGN-LTKZA` | CHAR 3 | กลยุทธ์หยิบออก | ตัวชี้ลำดับ storage type ตอนออก |
-| Stock placement | `MLGN-LTKZE` | CHAR 3 | กลยุทธ์เก็บเข้า | ตัวชี้ลำดับ storage type ตอนเข้า |
+| Picking storage type | `MLGN-PLKPT` | CHAR 3 | storage type ที่หยิบ | ใช้วางแผนกำลังงานคลัง ไม่มีผลกับ transfer order |
+| Stock removal | `MLGN-LTKZA` | CHAR 3 | ตัวชี้การหยิบออก | กำหนดว่าไปหยิบที่ storage type ไหนก่อนหลัง |
+| Stock placement | `MLGN-LTKZE` | CHAR 3 | ตัวชี้การเก็บเข้า | กำหนดว่าเอาไปวางที่ storage type ไหนก่อนหลัง |
 | Storage Section Ind. | `MLGN-LGBKZ` | CHAR 3 | โซนใน storage type | เช่นของเร็ว ของช้า |
 | Bulk storage | `MLGN-BLOCK` | CHAR 2 | วิธีกองพื้น | ใช้กับ bulk storage |
-| Special movement | `MLGN-BSSKZ` | CHAR 1 | แยกเส้นทางพิเศษใน WM | ใช้กับ movement type ของ WM |
-| Message to IM | `MLGN-KZMBF` | CHAR 1 | แจ้ง IM เมื่อย้ายใน WM | ใช้คู่ช่องบน |
+| Special movement | `MLGN-BSSKZ` | CHAR 1 | แยกเส้นทางพิเศษใน WM | WM เลือก movement type และ interim storage type อีกชุดให้ |
+| Message to IM | `MLGN-KZMBF` | CHAR 1 | ส่งข้อมูล WM กลับให้ IM ทันที | ใช้เมื่อ WM แยกอยู่อีกระบบ (decentralized) |
 | 2-step picking | `MLGN-L2SKR` | CHAR 1 | หยิบสองขั้น | 2 = ใช้, ว่าง = ไม่ใช้ |
 | Allow addn to stock | `MLGN-KZZUL` | CHAR 1 | เติมใน bin ที่มีของแล้วได้ | X = ได้ |
-| LE quantity 1 | `MLGN-LHMG1` | QUAN 13,3 | จำนวนต่อพาเลต ชุดที่ 1 | มีสามชุดถึง `MLGN-LHMG3` |
+| LE quantity 1 | `MLGN-LHMG1` | QUAN 13,3 | จำนวนต่อพาเลต ชุดที่ 1 | มีสามชุดถึง `MLGN-LHMG3` หน่วยอยู่ที่ `MLGN-LHME1` |
 | SUT 1 | `MLGN-LETY1` | CHAR 3 | ชนิดพาเลตของชุดที่ 1 | คู่กับช่องบน |
 | Storage Bin (WM) | `MLGT-LGPLA` | CHAR 10 | bin ประจำ | ใช้กับ fixed bin |
 | Picking Area (WM) | `MLGT-KOBER` | CHAR 3 | พื้นที่หยิบ | แบ่งงานในรอบหยิบ |
-| Maximum bin quantity | `MLGT-LPMAX` | QUAN 13,3 | เต็ม bin เท่านี้ | ใช้คำนวณเติม |
+| Maximum bin quantity | `MLGT-LPMAX` | QUAN 13,3 | เต็ม bin เท่านี้ | ใช้ตรวจความจุ bin และคำนวณเติม |
 | Minimum bin quantity | `MLGT-LPMIN` | QUAN 13,3 | ต่ำกว่านี้ให้เติม | ใช้กับ replenishment |
 | Control quantity | `MLGT-MAMNG` | QUAN 13,3 | เกินเท่านี้ไปหยิบอีก storage type | ใช้กับกลยุทธ์ large/small |
 | Replenishment qty (WM) | `MLGT-NSMNG` | QUAN 13,3 | เติมครั้งละเท่าไร | เท่ากับหนึ่งพาเลตโดยทั่วไป |
-| Rounding qty | `MLGT-RDMNG` | QUAN 13,3 | ปัดจำนวนหยิบลง | ใช้กับหยิบตามจำนวนเต็ม |
+| Rounding qty | `MLGT-RDMNG` | QUAN 13,3 | ปัดจำนวนหยิบลง | ใช้กับกลยุทธ์ large/small |
+
+## WM Execution และ WM Packaging
+
+สองแท็บนี้เห็นใน S/4HANA ใช้กับ EWM เก็บใน MARA ทั้งหมด ค่าเดียวจึงใช้ทุก warehouse [@help-6d2e8142; @help-4fc74416] ค่าที่ต่างกันราย warehouse อยู่ใน `/SCWM/MAT1` (บทที่ 21)
+
+| ช่องบนจอ | ฟิลด์ | ชนิด ความยาว | ความหมาย | ผล หรือค่าที่ใช้ |
+|---|---|---|---|---|
+| WH Material Group | `MARA-WHMATGR` | CHAR 4 | กลุ่มวัสดุในมุมของคลัง | ใช้ตั้งกติกาวางและหยิบ คนละช่องกับ Material Group |
+| WH Storage Condition | `MARA-WHSTC` | CHAR 2 | เงื่อนไขการเก็บของ EWM | คนละช่องกับ `MARA-RAUBE` |
+| Handling Indicator | `MARA-HNDLCODE` | CHAR 4 | วิธีจับของในคลัง | เช่นของแตกง่ายที่ต้องเก็บโซนเฉพาะ |
+| Serial No. Profile | `MARA-SERIAL` | CHAR 4 | โปรไฟล์ serial ของ EWM | ฝั่ง IM ใช้ `MARC-SERNP` |
+| Quality Inspec. Grp | `MARA-QGRP` | CHAR 4 | กลุ่มการตรวจของ EWM | ใช้หากติกาการตรวจในคลัง |
+| Quarant. Per. | `MARA-QQTIME` | QUAN 3 | ต้องกักของไว้นานเท่าไร | หน่วยเวลาอยู่ที่ `MARA-QQTIMEUOM` |
+| Rel. for HS | `MARA-HAZMAT` | CHAR 1 | มีข้อมูลสารอันตราย | X = ระบบไปอ่านข้อมูลสารอันตรายก่อนเลือกที่เก็บ |
+| Pilferable | `MARA-PILFERABLE` | CHAR 1 | ของที่ถูกหยิบฉวยง่าย | X = ควรเก็บในโซนที่ล็อกได้ |
+| Standard HU Type | `MARA-HUTYP_DFLT` | CHAR 4 | ชนิด handling unit ตั้งต้น | ใช้กับ HU ที่ใส่ของคละกันและไม่มี packing instruction |
+| Handling Unit Type | `MARA-HUTYP` | CHAR 4 | ชนิด handling unit ของวัสดุบรรจุภัณฑ์ | EWM ใช้แทน storage unit type ของ WM |
+| Varb. Tare Weight | `MARA-TARE_VAR` | CHAR 1 | น้ำหนักภาชนะไม่คงที่ | X = น้ำหนักรวมเปลี่ยน ระบบปรับที่น้ำหนักภาชนะ |
+| Maximum Capacity | `MARA-MAXC` | DEC 15,3 | ความจุสูงสุดของบรรจุภัณฑ์ | ใช้ตรวจตอนแพ็ก |
+| Overcapacity Toler. | `MARA-MAXC_TOL` | DEC 3,1 | ยอมให้เกินความจุกี่เปอร์เซ็นต์ | บวกเพิ่มจากช่องบน |
+| Max. Pack. Length | `MARA-MAXL` | QUAN 15,3 | แพ็กได้ยาวสุดเท่าไร | กว้าง `MARA-MAXB` สูง `MARA-MAXH` หน่วย `MARA-MAXDIM_UOM` |
 
 ## Quality Management
 
@@ -475,12 +519,13 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Active (insp. type) | `QMAT-AKTIV` | CHAR 1 | ชนิดการตรวจนี้ใช้งาน | ไม่ติ๊กคือไม่เกิด inspection lot |
 | Post to insp. stock (QM) | `QMAT-INSMK` | CHAR 1 | รับเข้าเป็น quality inspection | ถ้าใช้ QM ให้ตั้งที่นี่ ไม่ใช่ที่แท็บ Purchasing |
 | QM material auth. | `MARC-QMATA` | CHAR 6 | กลุ่มสิทธิ์งาน QM | ตรวจสิทธิ์รายวัสดุ |
-| Documentation reqd | `MARC-KZDKZ` | CHAR 1 | ต้องบันทึกเอกสารการตรวจ | X = ต้อง |
-| Inspection interval | `MARC-PRFRQ` | DEC 5 | ตรวจซ้ำทุกกี่วัน | ใช้กับ batch ที่เก็บนาน |
+| Documentation reqd | `MARC-KZDKZ` | CHAR 1 | เก็บประวัติการแก้ผลตรวจ | X = แก้ inspection lot หรือ usage decision แล้วมี change document |
+| Inspection interval | `MARC-PRFRQ` | DEC 5 | ตรวจซ้ำทุกกี่วัน | ระบบใส่วันตรวจครั้งถัดไปให้ตอนสร้าง batch |
 | QM procurement active | `MARA-QMPUR` | CHAR 1 | คุมการซื้อด้วย QM ทุก plant | เปิดแล้วต้องกรอก QM Control Key |
 | QM Control Key | `MARC-SSQSS` | CHAR 8 | เงื่อนไข QM ตอนซื้อ | เช่นต้องมี release หรือ certificate |
 | Certificate type | `MARC-QZGTP` | CHAR 4 | ชนิดใบรับรองที่ต้องได้ | ถามตอนรับของ |
-| Target QM system | `MARC-QSSYS` | CHAR 4 | ระบบคุณภาพที่ผู้ขายต้องมี | เช่น ISO 9001 |
+| Target QM system | `MARC-QSSYS` | CHAR 4 | ระบบคุณภาพที่ผู้ขายต้องมี | ผู้ขายไม่ถึงเกณฑ์ เปิด PO ไม่ได้ ส่วน RFQ แค่เตือน |
+| Catalog Profile | `MARA-RBNRM` | CHAR 9 | ชุดรหัสของเสียที่ให้เลือก | ระบบเสนอชุดนี้ตอนเปิด quality notification ของวัสดุ [@help-256db653] |
 
 ## Accounting 1 และ 2
 
@@ -496,6 +541,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Price Unit | `MBEW-PEINH` | DEC 5 | ราคาต่อกี่หน่วย | ใส่ 1000 แทน 1 ราคาต่างพันเท่า |
 | Moving price | `MBEW-VERPR` | CURR 11,2 | ราคาเฉลี่ย | V ใช้ตีมูลค่า, S ใช้เทียบเฉย ๆ |
 | Standard price | `MBEW-STPRS` | CURR 11,2 | ราคามาตรฐาน | S ใช้ตีมูลค่า เปลี่ยนด้วย `MR21` หรือ `CK24` |
+| Current period | `MBEW-LFMON` | NUMC 2 | งวดปัจจุบันของแถวมูลค่า | อ่านอย่างเดียว ปีอยู่ที่ `MBEW-LFGJA` |
 | Total Stock | `MBEW-LBKUM` | QUAN 13,3 | จำนวนที่คุมมูลค่า | อ่านอย่างเดียว |
 | Total Value | `MBEW-SALK3` | CURR 13,2 | มูลค่ารวม | อ่านอย่างเดียว |
 | Price determ. | `MBEW-MLAST` | CHAR 1 | วิธีหาราคาใน material ledger | 2 ตามรายการ, 3 single/multilevel |
@@ -506,7 +552,8 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Last price change | `MBEW-LAEPR` | DATS 8 | วันที่เปลี่ยนราคาล่าสุด | ระบบเขียน |
 | Tax price 1 | `MBEW-BWPRS` | CURR 11,2 | ราคาตามกฎหมายภาษี ระดับ 1 | ระดับ 2 `MBEW-BWPS1` ระดับ 3 `MBEW-VJBWS` |
 | Commercial price 1 | `MBEW-BWPRH` | CURR 11,2 | ราคาตามหลักบัญชี ระดับ 1 | ระดับ 2 `MBEW-BWPH1` ระดับ 3 `MBEW-VJBWH` |
-| Devaluation ind. | `MBEW-ABWKZ` | NUMC 2 | รหัสลดค่าของเคลื่อนไหวช้า | ใช้กับ `MRN1`, `MRN2` |
+| Price unit (Accounting 2) | `MBEW-BWPEI` | DEC 5 | ราคาภาษีและราคาบัญชีต่อกี่หน่วย | แยกจาก `MBEW-PEINH` |
+| Devaluation ind. | `MBEW-ABWKZ` | NUMC 2 | ตัวนับของเคลื่อนไหวช้า | `MRN2` บวก 1 ทุกครั้งที่ยังช้า ล้างเป็น 0 เมื่อกลับมาเร็ว |
 | LIFO/FIFO-relevant | `MBEW-XLIFO` | CHAR 1 | เข้าการตีราคาแบบ LIFO/FIFO | X = เข้า |
 | LIFO pool | `MBEW-MYPOL` | CHAR 4 | กลุ่มที่ตีราคาร่วมกัน | ใช้กับ LIFO |
 
@@ -515,7 +562,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | ช่องบนจอ | ฟิลด์ | ชนิด ความยาว | ความหมาย | ผล หรือค่าที่ใช้ |
 |---|---|---|---|---|
 | Do Not Cost | `MARC-NCOST` | CHAR 1 | ห้ามคิดต้นทุน | X = `CK11N` ข้ามตัวนี้ |
-| With Qty Structure | `MBEW-EKALR` | CHAR 1 | คิดต้นทุนจาก BOM และ routing | ติ๊กไว้สำหรับของที่ผลิตเอง |
+| With Qty Structure | `MBEW-EKALR` | CHAR 1 | คิดต้นทุนจาก BOM และ routing | ติ๊กถ้าปกติคิดด้วยวิธีนี้ รวมถึงวัตถุดิบ จะรันเร็วขึ้น |
 | Material origin | `MBEW-HKMAT` | CHAR 1 | เก็บเลขวัสดุในรายการ CO | ติ๊กแล้วดูต้นทุนรายวัสดุใน order ได้ |
 | Origin group | `MBEW-HRKFT` | CHAR 4 | แบ่ง cost element ย่อย | ใช้คิด overhead ต่างอัตรา |
 | Overhead Group | `MBEW-KOSGR` | CHAR 10 | กลุ่ม overhead | ใช้กับ costing sheet |
@@ -531,6 +578,7 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Fixed price | `MARC-FXPRU` | CHAR 1 | co-product ตีราคาคงที่ | X = คงที่ |
 | Planned price 1 | `MBEW-ZPLP1` | CURR 11,2 | ราคาแผนที่คนกรอก ช่อง 1 | ช่อง 2 และ 3 คือ `MBEW-ZPLP2`, `MBEW-ZPLP3` |
 | Planned price date 1 | `MBEW-ZPLD1` | DATS 8 | วันที่ราคาแผน 1 เริ่มใช้ | ช่อง 2 และ 3 คือ `MBEW-ZPLD2`, `MBEW-ZPLD3` |
+| Future planned price | `MBEW-ZPLPR` | CURR 11,2 | ผลจาก cost estimate ที่ mark แล้ว | พอ release จะย้ายไปช่องล่าง งวดอยู่ที่ `MBEW-PPRDZ` ปีที่ `MBEW-PDATZ` |
 | Planned price (current) | `MBEW-LPLPR` | CURR 11,2 | ผลจาก cost estimate ที่ release แล้ว | `CK24` เขียนให้ |
 | Planned price (previous) | `MBEW-VPLPR` | CURR 11,2 | ราคาแผนงวดก่อน | ระบบย้ายมาให้ |
 
@@ -551,6 +599,9 @@ MRP 1 ถึง MRP 4 เก็บใน MARC เกือบทั้งหม�
 | Unrestricted | `MARD-LABST` | QUAN 13,3 | สต็อกใช้ได้ | S/4HANA คำนวณให้ตอนอ่าน (บทที่ 22) |
 | In quality insp. | `MARD-INSME` | QUAN 13,3 | สต็อกรอตรวจ | หน่วยฐานเสมอ |
 | Blocked | `MARD-SPEME` | QUAN 13,3 | สต็อกกันไว้ | หน่วยฐานเสมอ |
+| Restricted-Use Stock | `MARD-EINME` | QUAN 13,3 | สต็อกของ batch ที่ติดสถานะ restricted | ปกติ MRP นับเป็นของใช้ได้ |
+| Returns | `MARD-RETME` | QUAN 13,3 | ของที่ลูกค้าคืน รอตรวจ | ยังไม่คุมมูลค่า |
+| Stock in transfer (SLoc) | `MARD-UMLME` | QUAN 13,3 | ของระหว่างโอนข้ามที่เก็บใน plant เดียวกัน | นับไว้ที่ฝั่งรับ |
 | Stock in transfer | `MARC-UMLMC` | QUAN 13,3 | ของระหว่างโอนข้าม plant | อยู่ระดับ plant ไม่มี storage location |
 | Stock in transit | `MARC-TRAME` | QUAN 13,3 | ของระหว่างทางจาก STO | อยู่ระดับ plant |
 | Current period (stock) | `MARD-LFMON` | NUMC 2 | งวดของแถวสต็อก | ปีอยู่ที่ `MARD-LFGJA` |

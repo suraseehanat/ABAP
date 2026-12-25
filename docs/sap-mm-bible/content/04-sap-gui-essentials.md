@@ -136,7 +136,7 @@ notes:
 | ข้อความ | แปลว่า | ทำอย่างไร |
 |---|---|---|
 | `M3 020` Material & is locked by the user & | วัสดุทั้งตัวถูกจับ | รอ หรือขอให้เจ้าของล็อกออก |
-| `M3 023` Plant data is locked by the user & | มีคนแก้ข้อมูลระดับ plant เช่น MRP | view ที่ไม่แตะข้อมูลของ plant นี้มักเปิดได้ ลองเลือกเฉพาะ view นั้น |
+| `M3 897` The plant data of the material & is locked by the user & (ฝั่งโพสต์สต็อกใช้ `M3 023` ความหมายเดียวกัน) | มีคนแก้ข้อมูลระดับ plant เช่น MRP | view ที่ไม่แตะข้อมูลของ plant นี้มักเปิดได้ ลองเลือกเฉพาะ view นั้น |
 | `M3 024` Valuation data for material & is locked by the user & | บัญชีเปิดแก้ค้างไว้ หรือมีคนโพสต์สต็อกอยู่ คลังเจอข้อความนี้ตอนโพสต์ `MIGO` ด้วย | รอสั้น ๆ แล้วลองใหม่ |
 | `M3 026` Sales data for material & is locked by the user & | ฝ่ายขายกำลังแก้ `MVKE` | แก้ view อื่นก่อน |
 
