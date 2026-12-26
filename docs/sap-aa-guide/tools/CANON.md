@@ -135,15 +135,24 @@ G/L ตัวอย่างที่เพิ่ม: 1610100 เครื่อ
 
 | ตาราง | เก็บอะไร | ช่องหลัก |
 |---|---|---|
-| `ams_item` | ของจริงหนึ่งชิ้นต่อหนึ่งแถว | item_id, parent_item_id, tag_no, name, serial_no, status, plant, location, room, holder_no, received_on, ready_on, warranty_end, tax_kind |
+| `ams_item` | ของจริงหนึ่งชิ้นต่อหนึ่งแถว | item_id, parent_item_id, tag_no, name, category (ประเภทเครื่องที่ AMS ใช้เอง ไม่ใช่ asset class), serial_no, status, plant, location, room, holder_no, received_on, ready_on (ว่างจนกว่าจะส่งมอบ), warranty_end, tax_kind, no_sap_reason (รอบัญชี, ของเช่า, ลงเป็นค่าใช้จ่าย ใช้เมื่อยังไม่มีเลข SAP) |
 | `ams_sap_link` | ของชิ้นนี้ใช้เลข SAP ไหน ในช่วงไหน | item_id, company_code, asset_no, sub_no, valid_from, valid_to, reason |
-| `ams_sap_asset` | สำเนาข้อมูลที่อ่านจาก SAP แก้ใน AMS ไม่ได้ | key: company_code, asset_no, sub_no, area, value_type (posted หรือ plan), value_date · asset_class, description, cost_center, quantity, first_acq_date, deactivation_date, completeness, dep_key, life_years, life_periods, dep_start, apc, nbv, read_at (เล่มนี้รวมไว้ตารางเดียวให้อ่านง่าย ตอนสร้างจริงแยกหัวกับมูลค่าเป็นสองตารางได้) |
+| `ams_sap_asset` | สำเนาข้อมูลที่อ่านจาก SAP แก้ใน AMS ไม่ได้ | key: company_code, asset_no, sub_no, area, value_type (posted หรือ plan), value_date · asset_class, description, cost_center, plant, location, room, holder_no, tag_no, serial_no (หกช่องนี้คือสิ่งที่ SAP บอก ไว้เทียบกับ `ams_item`), quantity, first_acq_date, deactivation_date, completeness, dep_key, life_years, life_periods, dep_start, apc, nbv, read_at (เล่มนี้รวมไว้ตารางเดียวให้อ่านง่าย ตอนสร้างจริงแยกหัวกับมูลค่าเป็นสองตารางได้) |
 | `ams_move` | ประวัติย้ายและส่งมอบ | move_id, item_id, from/to plant location room holder, moved_on, recorded_at, request_no |
-| `ams_request` | คำขอที่ต้องมีคนอนุมัติ | request_no, type, item_id, status, company_code, fiscal_year, sap_doc_no, prev_item_status |
-| `ams_file` | รูปและเอกสารแนบ | file_id, item_id, kind, taken_on, doc_no, doc_date |
-| `ams_count_round`, `ams_count_line` | รอบตรวจนับ และผลรายชิ้น | round_no, plant, status · item_id, result, found_location, counted_by, counted_at |
+| `ams_request` | คำขอที่ต้องมีคนอนุมัติ | request_no, type, status, reason, requested_by, approved_by, approved_on, effective_on, company_code, fiscal_year, sap_doc_no |
+| `ams_request_item` | ชิ้นในคำขอ คำขอหนึ่งใบมีได้หลายชิ้น | request_no, item_id, prev_item_status |
+| `ams_file` | รูปและเอกสารแนบ | file_id, item_id, request_no, line_id (แถวนับ), kind, taken_on, doc_no, doc_date |
+| `ams_count_round`, `ams_count_area`, `ams_count_expected`, `ams_count_line` | รอบตรวจนับ พื้นที่ของรอบ รายการที่ล็อกไว้ และผลรายชิ้น | round_no, plant, status · round_no, location, counter, finished_at, signed_by · round_no, item_id, location, room, holder_no, item_status · line_id, round_no, item_id (ว่างได้), result, found_location, counted_by, counted_at, received_at, recount_of |
 | `ams_outbox` | รายการที่ต้องส่งไป SAP | message_id, kind, payload, status, tries, sap_msg_id, sap_msg_no, last_error |
 | `ams_sync_log` | ผลการอ่านจาก SAP แต่ละรอบ | run_id, started_at, mode, read_count, changed_count, error |
+| `ams_sap_event` | สิ่งที่เปลี่ยนใน SAP ที่รอบอ่านพบครั้งแรก ใช้แสดงประวัติ | event_id, company_code, asset_no, sub_no, kind (มีมูลค่า, ราคาทุนเปลี่ยน, ตัดออก, กลับรายการตัดออก, ที่ตั้งเปลี่ยน), event_date, amount, run_id |
+| `ams_period` | งวดที่บัญชียืนยันแล้ว ยอดของงวดแยกตาม asset class | company_code, area, fiscal_year, period, asset_class, dep_amount, confirmed_by, confirmed_at, published_at |
+| `ams_freeze` | ช่วงที่งดส่งรายการเข้า SAP | freeze_id, company_code, reason, starts_at, released_at, released_by |
+| `ams_company` | ค่าตั้งต่อ company code | company_code, main_area, last_closed_year, started_on |
+| `ams_tag`, `ams_tag_print` | เลขป้ายทุกเลขที่เคยออก และการพิมพ์แต่ละใบ | tag_no, reserved_for, reserved_by, reserved_at, closed_on, closed_reason · tag_no, copy_no, reason, printed_by, printed_at |
+| `ams_conflict` | ช่องที่สองระบบไม่ตรงกันและรอคนตัดสิน | conflict_id, item_id, field, ams_value, sap_value, found_at, status (รอดูของ, รอตัดสิน, ปิดแล้ว), decision, decided_by |
+| `ams_recon_line` | ผลกระทบยอดรายเดือน | ดูบทที่ 23 |
+| `ams_equi_link` | เลข equipment ของชิ้น เฉพาะบริษัทที่ใช้ PM | item_id, equipment_no, valid_from, valid_to |
 | `ams_ref_plant`, `ams_ref_location`, `ams_ref_cost_center` | สำเนารหัสจาก SAP เลือกได้อย่างเดียว | plant · plant + location · controlling area + cost center + วันสิ้นสุด |
 | `ams_room` | ห้องและจุดย่อยที่ AMS ตั้งเอง | plant, location, room (ไม่เกิน 8 ตัว) |
 
@@ -171,26 +180,32 @@ G/L ตัวอย่างที่เพิ่ม: 1610100 เครื่อ
 - item_id: M-000014 เครื่องอัดลม · M-000015 รถลากพาเลท · M-000020 ห้องพ่นสี (ถึงโรงงาน 02.03.2027) · M-000021 เตาอบสี (16.04.2027) · M-000047 UPS
 - `ams_sap_link` ของ M-000047: 200015-0 ตั้งแต่ 10.01.2027 ถึง 19.01.2027 แล้ว 320017-0 ตั้งแต่ 20.01.2027 · ของ M-000020 กับ M-000021: 400005-0 ตั้งแต่วันที่ของถึง ถึง 14.06.2027 แล้ว 200020-0 / 200021-0 ตั้งแต่ 15.06.2027
 - การโอนตัดค่าเสื่อมที่ต้นงวด (มกราคม 2027 ทั้งเดือนเป็นของ 320017-0) ส่วนการตัดออกใช้กติกาครึ่งหลังของเดือน
-- เลขป้ายจองตอนสร้างทะเบียน (`ANLA-INVNR`) พิมพ์และติดตอนรับของ แถวใน `ams_item` เกิดตอนนั้น เลขที่เลิกใช้แล้วไม่ใช้ซ้ำ
-- `ams_sap_asset`: value_type กับ value_date เป็นส่วนของ key เก็บแถวสิ้นปีไว้คู่กับแถวปัจจุบัน · รวมยอดต่อเลข SAP เท่านั้น ห้ามรวมต่อชิ้น · `ams_request` เก็บ company_code กับ fiscal_year คู่กับ sap_doc_no และเก็บสถานะก่อนตัดออกไว้คืนเมื่อกลับรายการ
+- เลขป้ายจองตอนสร้างทะเบียน (`ANLA-INVNR`) หรือจองตอนรับของถ้าของมาก่อนทะเบียน พิมพ์และติดตอนรับของ แถวใน `ams_item` เกิดตอนนั้น เลขที่เลิกใช้แล้วไม่ใช้ซ้ำ ป้ายหายหรือไหม้พิมพ์เลขเดิมซ้ำ
+- `ams_sap_asset`: value_type กับ value_date เป็นส่วนของ key เก็บแถวสิ้นปีไว้คู่กับแถวปัจจุบัน · รวมยอดต่อเลข SAP เท่านั้น ห้ามรวมต่อชิ้น · `ams_request` เก็บ company_code กับ fiscal_year คู่กับ sap_doc_no ส่วน `ams_request_item` เก็บสถานะก่อนตัดออกไว้คืนเมื่อกลับรายการ · ตัดออกแล้วปิดแถวใน `ams_sap_link` ด้วย valid_to = วันตัดออก กลับรายการแล้วล้างวันนี้
 - อนุมัติคำขอตัดออก → ชิ้นเป็น รอตัดออก · ใส่เลขเอกสาร SAP แล้ว → ตัดออกแล้ว · SAP กลับรายการ → คำขอกลับไป รอบัญชี หรือ ยกเลิก และชิ้นกลับไปสถานะเดิม · เก้าอี้ที่หายปิดใน AMS เอง เพราะ Deactivation on ของ 500003-0 ยังว่าง
 - asset class เก็บในตารางแบบเติมศูนย์ 8 ตัว เช่น 00002000
 - เลขหลัก (main asset number) ใช้คู่กับ เลขย่อย เมื่อต้องแยกสองช่อง นอกนั้นใช้ เลขสินทรัพย์
 - `ams_sap_link` นับวันสิ้นสุดรวมด้วย แถวเก่าจบหนึ่งวันก่อนแถวใหม่ valid_to ว่างคือยังใช้อยู่ · M-000012 → 200012-0 ตั้งแต่ 09.12.2026 · M-000013 → 200012-1 ตั้งแต่ 10.03.2027 · M-000101 ถึง M-000150 → 500003-0 ตั้งแต่ 01.01.2026
 - จับคู่ทะเบียนใหม่จาก SAP กับของจริงด้วยเลขป้าย ถ้าว่างหรือไม่ตรง เข้ารายการให้คนจับคู่ ไม่สร้างชิ้นให้เอง · ช่องเลขป้ายของ 500003-0 ใน SAP ว่าง ป้าย 50 ใบอยู่ใน AMS เท่านั้น
 - 31.12.2026: 11 ทะเบียน = 60 ชิ้น (10 ชิ้นเดี่ยวรวมอาคาร กับเก้าอี้ 50)
-- คำขอย้ายที่กับส่งมอบไม่ผ่านสถานะ รอบัญชี เสร็จเมื่อปลายทางยืนยัน แม้ SAP ยังไม่รับข้อความ · ย้ายข้าม plant เป็นคำขอประเภท เปลี่ยน cost center เสมอ บัญชีเปลี่ยน plant กับ cost center พร้อมกัน AMS ไม่ส่ง plant เอง
+- คำขอย้ายที่กับส่งมอบไม่ผ่านสถานะ รอบัญชี เสร็จเมื่อปลายทางยืนยัน แม้ SAP ยังไม่รับข้อความ · ย้ายข้าม plant เป็นคำขอประเภท เปลี่ยน cost center เสมอ บัญชีเปลี่ยน plant กับ cost center พร้อมกัน AMS ไม่ส่ง plant location หรือ room ของการย้ายแบบนี้เอง
 - RQ-2027-0009 ส่งมอบโน้ตบุ๊ก M-000045 วันที่ 01.02.2027 · RQ-2027-0015 ขอ 11.02 อนุมัติ 12.02 ย้ายและยืนยัน 15.02.2027 · M-000012 กับ M-000013 นับวันที่ 25.11.2027
 - ห้ามส่ง Shutdown, Shift factor หรือข้อมูล depreciation area ผ่าน `BAPI_FIXEDASSET_CHANGE` และห้ามผูกสถานะ ส่งซ่อม กับ Shutdown เพราะค่าเสื่อมเปลี่ยน
-- Key LINS ของบริษัทตัวอย่างใช้ period control 01 / 06 / 02 / 02 · รถยนต์นั่งใช้ key TH04 ใน area 15 (ฐานไม่เกิน 1,000,000): ปี 2027 = 197,808.22 สุทธิ 1,302,191.78 · 200013-0 area 15 ปี 2027 = 91,002.74 · class 5000 area 15 อายุ 5 ปี
+- Key LINS ของบริษัทตัวอย่างใช้ period control 01 / 06 / 02 / 01 (ซื้อ / ซื้อเพิ่มปีหลัง / ตัดออก / โอน) method Z03 ที่ลอกจาก 003 · รถยนต์นั่งใช้ key TH04 ใน area 15 (ฐานไม่เกิน 1,000,000): ปี 2027 = 197,808.22 สุทธิ 1,302,191.78 · 200013-0 area 15 ปี 2027 = 91,002.74 · class 5000 area 15 อายุ 5 ปี
 - item_id รถยนต์นั่ง M-000030 · ใบกำกับภาษี EA-7001-0018 · tax code U1 คือภาษีซื้อที่ขอคืนไม่ได้
 - Accounting principle ตัวอย่าง TFRS, ledger 0L · ถ้ามีมาตรฐานที่สองในตัวอย่างสมมติ ใช้ area 31, IFRS, ledger group N1 (บทที่ 4 เท่านั้น)
 - ข้อมูลเพิ่มของ 200012-0 ในบทที่ 6: Evaluation group 1 = A, Investment reason 10, Asset super number LINE-WELD, Manufacturer SW Weldtech, Type SW-35KVA, Country JP
 - ชุดข้อมูลขั้นต่ำก่อนเข้า AMS ตรวจสองด่าน ด่านนำเข้า กับ ด่านเปิดใช้ ผล ผ่าน / เตือน / ค้าง (บทที่ 6)
 - เครื่องเชื่อมไม่มีวันตัดออกในเล่มนี้ แค่หมดอายุใช้งาน 30.11.2031 · แขนกลหมดอายุ 02.2032
-- หน้าเครื่องใน AMS มีแท็บ ข้อมูลเครื่อง, ประวัติ, รูปและเอกสาร
+- จอตัวอย่างของ AMS: แถบหัวจอใส่ชื่อหน้า (หน้าเครื่องใช้คำว่า หน้าเครื่อง) ไม่ใช่คำว่า AMS เฉย ๆ · หน้าเครื่องมีสี่แท็บทุกบท ข้อมูลเครื่อง, มูลค่า, ประวัติ, รูปและเอกสาร (แท็บ มูลค่า เห็นเฉพาะคนที่มีสิทธิ์) · ปุ่มค้นหาใช้คำว่า ค้นหา
 - สิทธิ์เห็นมูลค่า: ผู้ถือครองกับจอนับไม่เห็นยอดเงิน area ภาษีเห็นเฉพาะบัญชีสินทรัพย์
 - คำที่เพิ่ม: งบดุล (balance sheet)
+- สถานะ ยังไม่มีเลข SAP คือชิ้นที่ไม่มีแถวเปิดใน `ams_sap_link` ใช้คู่กับสถานะทางบัญชีในบทที่ 2 · เช้า 10.03.2027 แขนกลอยู่ในสถานะนี้
+- รอบอ่านรายวันอัปเดตข้อมูลทะเบียน ราคาทุน และแถวแผน ส่วนแถวที่ลงบัญชีแล้วเปลี่ยนหลังบัญชียืนยันงวดเท่านั้น (`ams_period`)
+- AMS เริ่มใช้ด้วยข้อมูล 31.12.2026 ช่วงงดส่งวันที่ 28.12.2026 จึงเป็นตัวอย่างกติกา ใช้จริงครั้งแรกปลายปี 2027 · คิวตัวอย่าง 14.01.2027: TC-VH-0004 ที่ตั้ง OFFICE 05.01.2027 (ส่งแล้ว), TC-IT-0017 ห้อง B-201 14.01.2027 (รอส่ง), TC-MC-0007 ห้อง P-01 31.12.2026 คีย์ช้า (รอส่ง)
+- เลขเอกสารของบริษัทตัวอย่างวิ่งต่อข้ามปี ไม่เริ่มใหม่
+- คำขอส่งมอบ RQ-2027-0027 เสร็จเมื่อเซ็นรับเหมือนคำขอส่งมอบอื่น ไม่มีเลขเอกสาร SAP ส่วนการโอนออกจากงานระหว่างก่อสร้างตามด้วยรายการ "ready_on มีแล้วแต่ยังผูกกับงานระหว่างก่อสร้าง" ของบัญชี
+- ปิดเลขเอกสารตัดออกจากการนับ: เก้าอี้ 5 ตัวใช้คำขอตัดออกหนึ่งใบ ห้าชิ้น
 
 ### ข้อเท็จจริงที่ต้องพูดตรงกันทุกบท
 

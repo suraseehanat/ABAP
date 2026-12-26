@@ -1,0 +1,15 @@
+ds-aanli: {title: "ABAP Dictionary: search help AANLI (Inventory number)", url: "https://www.sapdatasheet.org/abap/shlp/aanli.html", via: sapdatasheet.org}
+ds-aist: {title: "ABAP Repository: message class AIST", url: "https://www.sapdatasheet.org/abap/msag/aist.html", via: sapdatasheet.org}
+ds-doma-invnr_anla: {title: "ABAP Dictionary: domain INVNR_ANLA", url: "https://www.sapdatasheet.org/abap/doma/invnr_anla.html", via: sapdatasheet.org}
+ds-invnr_anla: {title: "ABAP Dictionary: INVNR_ANLA (Inventory number)", url: "https://www.sapdatasheet.org/abap/dtel/invnr_anla.html", via: sapdatasheet.org}
+ds-s_alr_87010137: {title: "ABAP Repository: transaction S_ALR_87010137 (Bar Codes)", url: "https://www.sapdatasheet.org/abap/tran/s_alr_87010137.html", via: sapdatasheet.org}
+help-183ede53: {title: "SAP Help, Asset Accounting: The Logical Database ADA", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/183ede531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-23d0b651: {title: "SAP Help, Asset Accounting: Customer Enhancements (Customer Exits)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/23d0b65146f8e75ee10000000a445394.html", via: help.sap.com}
+help-4e674dcb: {title: "SAP Help, SAP Printing Guide: Traditional Bar Code Printing for Smart Forms and SAPscript", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/290ce8983cbc4848a9d7b6f5e77491b9/4e674dcb4e5b70a3e10000000a42189b.html", via: help.sap.com}
+help-4eae8f96: {title: "SAP Help, SAP Printing Guide: Predefined Bar Codes", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/290ce8983cbc4848a9d7b6f5e77491b9/4eae8f9640fd2043e10000000a421937.html", via: help.sap.com}
+help-6840de53: {title: "SAP Help, Asset Accounting: Field Transfer", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/6840de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-b5c7b053: {title: "SAP Help, Asset Accounting: Intracompany Asset Transfer", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/b5c7b053b08cd444e10000000a44538d.html", via: help.sap.com}
+help-d126b153: {title: "SAP Help, Asset Accounting: Asset Transfer", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/d126b153c7372009e10000000a441470.html", via: help.sap.com}
+help-d93dde53: {title: "SAP Help, Asset Accounting: Matchcode", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/d93dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-de3fde53: {title: "SAP Help, Asset Accounting: Physical Inventory", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/de3fde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-df3dde53: {title: "SAP Help, Asset Accounting: Validation and substitution", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/df3dde531ed3424de10000000a174cb4.html", via: help.sap.com}

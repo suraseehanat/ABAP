@@ -1,6 +1,8 @@
 ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
+ds-aapo-184: {title: "ABAP Repository: message AAPO 184, long text", url: "https://www.sapdatasheet.org/abap/msag/aapo-184.html", via: sapdatasheet.org}
 ds-aibdt: {title: "ABAP Dictionary: AIBDT (Acq. orig. asset on)", url: "https://www.sapdatasheet.org/abap/dtel/aibdt.html", via: sapdatasheet.org}
 ds-aibn1: {title: "ABAP Dictionary: AIBN1 (Original asset)", url: "https://www.sapdatasheet.org/abap/dtel/aibn1.html", via: sapdatasheet.org}
+ds-aist-001: {title: "ABAP Repository: message AIST 001, long text", url: "https://www.sapdatasheet.org/abap/msag/aist-001.html", via: sapdatasheet.org}
 ds-aist: {title: "ABAP Repository: message class AIST", url: "https://www.sapdatasheet.org/abap/msag/aist.html", via: sapdatasheet.org}
 ds-am_kfzkz: {title: "ABAP Dictionary: AM_KFZKZ (License plate number)", url: "https://www.sapdatasheet.org/abap/dtel/am_kfzkz.html", via: sapdatasheet.org}
 ds-am_land1: {title: "ABAP Dictionary: AM_LAND1 (Country of origin)", url: "https://www.sapdatasheet.org/abap/dtel/am_land1.html", via: sapdatasheet.org}
@@ -54,6 +56,7 @@ help-cb3dde53: {title: "SAP Help, Asset Accounting: Screen Layout, Maintenance L
 help-d13dde53: {title: "SAP Help, Asset Accounting: Master Data Maintenance with Asset Views", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/d13dde531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-dc3dde53: {title: "SAP Help, Asset Accounting: Document Management", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/dc3dde531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-df3dde53: {title: "SAP Help, Asset Accounting: Validation and substitution", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/df3dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}
 sup-3361878095: {title: "SAP Support Content, Year-End Closing in Asset Accounting (NEW)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878095.html", via: help.sap.com}
 sup-3361878295: {title: "SAP Support Content, Logical Field Group Assignment in Validation and Substitution Rules", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878295.html", via: help.sap.com}
 sup-3361878905: {title: "SAP Support Content, Change log of asset master data", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878905.html", via: help.sap.com}

@@ -1,6 +1,7 @@
 ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
 ds-anlc: {title: "ABAP Dictionary: ANLC", url: "https://www.sapdatasheet.org/abap/tabl/anlc.html", via: sapdatasheet.org}
 ds-ay: {title: "ABAP Repository: message class AY", url: "https://www.sapdatasheet.org/abap/msag/ay.html", via: sapdatasheet.org}
+ds-bapi1022_dep_areas: {title: "ABAP Dictionary: BAPI1022_DEP_AREAS_PID", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_dep_areas_pid.html", via: sapdatasheet.org}
 ds-bapi1022_values: {title: "ABAP Dictionary: BAPI1022_VALUES", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_values.html", via: sapdatasheet.org}
 ds-getlist: {title: "ABAP Repository: BAPI_FIXEDASSET_GETLIST", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_getlist.html", via: sapdatasheet.org}
 ds-t093: {title: "ABAP Dictionary: T093", url: "https://www.sapdatasheet.org/abap/tabl/t093.html", via: sapdatasheet.org}

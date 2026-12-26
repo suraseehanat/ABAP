@@ -1,0 +1,14 @@
+ds-bapi1022_feglg011: {title: "ABAP Dictionary: BAPI1022_FEGLG011 (Inventory)", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_feglg011.html", via: sapdatasheet.org}
+ds-inken: {title: "ABAP Dictionary: INKEN (Inventory indicator)", url: "https://www.sapdatasheet.org/abap/dtel/inken.html", via: sapdatasheet.org}
+ds-invzu_anla: {title: "ABAP Dictionary: INVZU_ANLA (Supplementary inventory specifications)", url: "https://www.sapdatasheet.org/abap/dtel/invzu_anla.html", via: sapdatasheet.org}
+ds-ivdat_anla: {title: "ABAP Dictionary: IVDAT_ANLA (Last inventory date)", url: "https://www.sapdatasheet.org/abap/dtel/ivdat_anla.html", via: sapdatasheet.org}
+ds-s_alr_87011979: {title: "ABAP Repository: transaction S_ALR_87011979", url: "https://www.sapdatasheet.org/abap/tran/s_alr_87011979.html", via: sapdatasheet.org}
+ds-s_alr_87011980: {title: "ABAP Repository: transaction S_ALR_87011980", url: "https://www.sapdatasheet.org/abap/tran/s_alr_87011980.html", via: sapdatasheet.org}
+help-183ede53: {title: "SAP Help, Asset Accounting: The Logical Database ADA", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/183ede531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-1b3ede53: {title: "SAP Help, Asset Accounting: General Functions of Standard Reports", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/1b3ede531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-383ede53: {title: "SAP Help, Asset Accounting: Asset Lists", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/383ede531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-465fde92: {title: "SAP Help, Inventory Management: Manage Physical Inventory Count", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/465fde923715498eb21f2efeb080ddbc.html", via: help.sap.com}
+help-8f40de53: {title: "SAP Help, Asset Accounting: Inventory Interface for Non-SAP Systems", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/8f40de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-de3fde53: {title: "SAP Help, Asset Accounting: Physical Inventory", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/de3fde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-dfaed011: {title: "SAP Help, BI Content: Inventory List", url: "https://help.sap.com/docs/BI_CONTENT_757/a8bf810ad0e94bb4a6527e93881dab18/dfaed0110a5f493580db5ac3ff7514ad.html", via: help.sap.com}
+help-e13fde53: {title: "SAP Help, Asset Accounting: Generating the Inventory List", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/e13fde531ed3424de10000000a174cb4.html", via: help.sap.com}

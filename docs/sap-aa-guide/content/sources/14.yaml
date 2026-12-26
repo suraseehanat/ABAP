@@ -22,7 +22,9 @@ help-b79c4b51: {title: "SAP Help, Asset Accounting: Quantity Treatment", url: "h
 help-d183d053: {title: "SAP Help, Thailand: Memo Value", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7340a09096454b7abf4379f926a21567/d183d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
 help-e48ee221: {title: "SAP Help, Asset Accounting: BAPIs", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/e48ee221c5324c5db6dce45d794a258e.html", via: help.sap.com}
 help-e4bdeaa8: {title: "SAP Best Practices, Asset Accounting (J62) test script: Post Retirement (Integrated AR) with Customer", url: "https://help.sap.com/docs/SAP_S4HANA_CLOUD_BEST_PRACTICES/aeae901f5fcc5edbdbc6f0dab4fc0137/e4bdeaa8bb6446bb80ee84a118621b8a.html", via: help.sap.com}
+help-e7b2d953: {title: "SAP Help, Asset Accounting: Posting Subsequent Revenue/Costs", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/e7b2d953292a424de10000000a174cb4.html", via: help.sap.com}
 simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}
 sup-3361878399: {title: "SAP Support Content, Basics of Asset Accounting - Asset Transfer Partial (Intercompany)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878399.html", via: help.sap.com}
 sup-3361878513: {title: "SAP Support Content, Basics of Asset Accounting - Asset Retirement", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878513.html", via: help.sap.com}
+sup-3361878710: {title: "SAP Support Content, Worklist Release and Troubleshooting", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878710.html", via: help.sap.com}
 sup-3361880531: {title: "SAP Support Content, Mass processing in Asset Accounting", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361880531.html", via: help.sap.com}

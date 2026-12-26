@@ -1,5 +1,8 @@
 ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
+ds-aapo-123: {title: "ABAP Repository: message AAPO 123", url: "https://www.sapdatasheet.org/abap/msag/aapo-123.html", via: sapdatasheet.org}
+ds-aapo-140: {title: "ABAP Repository: message AAPO 140", url: "https://www.sapdatasheet.org/abap/msag/aapo-140.html", via: sapdatasheet.org}
 ds-aapo: {title: "ABAP Repository: message class AAPO", url: "https://www.sapdatasheet.org/abap/msag/aapo.html", via: sapdatasheet.org}
+ds-amoc-001: {title: "ABAP Repository: message AMOC 001", url: "https://www.sapdatasheet.org/abap/msag/amoc-001.html", via: sapdatasheet.org}
 ds-amoc: {title: "ABAP Repository: message class AMOC", url: "https://www.sapdatasheet.org/abap/msag/amoc.html", via: sapdatasheet.org}
 ds-ay: {title: "ABAP Repository: message class AY", url: "https://www.sapdatasheet.org/abap/msag/ay.html", via: sapdatasheet.org}
 help-1fcac753: {title: "SAP Help, Asset Accounting: Transfer Variant", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/1fcac7531dc61d4be10000000a174cb4.html", via: help.sap.com}
@@ -27,5 +30,6 @@ help-d126b153: {title: "SAP Help, Asset Accounting: Asset Transfer", url: "https
 help-d63dde53: {title: "SAP Help, Asset Accounting: Time-Dependent Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/d63dde531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-e800b453: {title: "SAP Help, Asset Accounting: Manual Intercompany Asset Transfer", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/e800b4530707ca11e10000000a44176d.html", via: help.sap.com}
 help-e97a6067: {title: "SAP Help, Organizational Changes: Asset Accounting and Organizational Changes", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/8fbeed5f2046489696a50ac7fd76f9c6/e97a606756ea48deb7cb8e83623b460d.html", via: help.sap.com}
+simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}
 sup-3361878536: {title: "SAP Support Content, Basics of Asset Accounting, Asset Transfer (Intercompany)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878536.html", via: help.sap.com}
 sup-3361878539: {title: "SAP Support Content, Basics of Asset Accounting, Asset Transfer", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878539.html", via: help.sap.com}

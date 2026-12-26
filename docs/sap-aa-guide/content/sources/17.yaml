@@ -1,6 +1,7 @@
 ds-ab: {title: "ABAP Repository: message class AB", url: "https://www.sapdatasheet.org/abap/msag/ab.html", via: sapdatasheet.org}
 ds-au: {title: "ABAP Repository: message class AU", url: "https://www.sapdatasheet.org/abap/msag/au.html", via: sapdatasheet.org}
 ds-s_alr_87011966: {title: "ABAP Repository: transaction S_ALR_87011966", url: "https://www.sapdatasheet.org/abap/tran/s_alr_87011966.html", via: sapdatasheet.org}
+ds-s_alr_87012022: {title: "ABAP Repository: transaction S_ALR_87012022", url: "https://www.sapdatasheet.org/abap/tran/s_alr_87012022.html", via: sapdatasheet.org}
 ds-s_alr_87012041: {title: "ABAP Repository: transaction S_ALR_87012041", url: "https://www.sapdatasheet.org/abap/tran/s_alr_87012041.html", via: sapdatasheet.org}
 ds-xgbaf: {title: "ABAP Dictionary: data element XGBAF", url: "https://www.sapdatasheet.org/abap/dtel/xgbaf.html", via: sapdatasheet.org}
 help-153ede53: {title: "SAP Help, Asset Accounting: Reporting", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/153ede531ed3424de10000000a174cb4.html", via: help.sap.com}
@@ -24,7 +25,6 @@ help-84b65331: {title: "SAP Help, Thailand: Configuration for Asset Accounting R
 help-8827d753: {title: "SAP Help, Asset Accounting: Asset History Sheet", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/8827d7531a4d414de10000000a174cb4.html", via: help.sap.com}
 help-91ebad8f: {title: "SAP Help, CDS Views: Asset History Sheet", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/91ebad8f1aef45cd9ce37bdf03479680.html", via: help.sap.com}
 help-b299ba51: {title: "SAP Help, Asset Accounting: Tools", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/b299ba51609e8b73e10000000a44538d.html", via: help.sap.com}
-help-b868c253: {title: "SAP Help, Asset Accounting: Cost Accounting", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/b868c2531bb9b44ce10000000a174cb4.html", via: help.sap.com}
 help-e891095c: {title: "SAP Help, What's New for Functional Localizations: Deprecated Report: Asset Depreciation List", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/83fb257602634259bf40b22d80c1f563/e891095c23ee41e09db79cef42ab0c32.html", via: help.sap.com}
 sap46c-ahs: {title: "SAP Library 4.6C, Financial Accounting: Displaying the Asset History Sheet", url: "https://help.sap.com/SAPHelp_46c/helpdata/EN/6e/1214a29f0411d189b80000e829fbbd/content.htm", via: help.sap.com}
 simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}

@@ -1,4 +1,6 @@
 ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
+ds-aw-350: {title: "ABAP Repository: message AW 350, long text", url: "https://www.sapdatasheet.org/abap/msag/aw-350.html", via: sapdatasheet.org}
+ds-aw-624: {title: "ABAP Repository: message AW 624, long text", url: "https://www.sapdatasheet.org/abap/msag/aw-624.html", via: sapdatasheet.org}
 ds-aw: {title: "ABAP Repository: message class AW", url: "https://www.sapdatasheet.org/abap/msag/aw.html", via: sapdatasheet.org}
 help-16d44e52: {title: "SAP Help, Asset Accounting: Acquisition", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/16d44e52ecbacc71e10000000a44176d.html", via: help.sap.com}
 help-20a64a36: {title: "SAP Help, S/4HANA Cloud test script BFH: Define Distribution Rules for Assets Under Construction", url: "https://help.sap.com/docs/SAP_S4HANA_CLOUD_BEST_PRACTICES/5f801c642ff4b234217695da2108edc6/20a64a3621cf4971a8c49217763a8900.html", via: help.sap.com}
@@ -14,7 +16,6 @@ help-66e07051: {title: "SAP Help, Asset Accounting: Reversing Documents", url: "
 help-682aba53: {title: "SAP Help, Asset Accounting: Assets under Construction", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/682aba538c95b54ce10000000a174cb4.html", via: help.sap.com}
 help-6840de53: {title: "SAP Help, Asset Accounting: Field Transfer", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/6840de531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-68ecd353: {title: "SAP Help, Financial Operations: Posting Keys and Special G/L Indicators", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3cb1182b4a184bdd93f8d62e3f1f0741/68ecd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
-help-8ca1c653: {title: "SAP Help, Investment Management: Down Payments", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/a6bcb3e6679b4a31a9441939ec9430db/8ca1c6535e601e4be10000000a174cb4.html", via: help.sap.com}
 help-94403cef: {title: "SAP Help, S/4HANA Cloud Asset Accounting: Depreciation Keys", url: "https://help.sap.com/docs/SAP_S4HANA_CLOUD/dadf2b025941436d9b47ace8afca6281/94403cef4de8467e855d05a6f7ccae54.html", via: help.sap.com}
 help-9736dd51: {title: "SAP Help, Asset Accounting: Dates in Asset Accounting", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/9736dd51e2193946e10000000a44538d.html", via: help.sap.com}
 help-9becd353: {title: "SAP Help, Financial Operations: Special G/L Accounts for Down Payments", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3cb1182b4a184bdd93f8d62e3f1f0741/9becd353ca9f4408e10000000a174cb4.html", via: help.sap.com}

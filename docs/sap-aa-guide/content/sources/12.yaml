@@ -21,6 +21,7 @@ help-a90a6652: {title: "SAP Help, Asset Accounting: Write-Ups", url: "https://he
 help-ac406952: {title: "SAP Help, Asset Accounting: Posting Write-Ups", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/ac406952141bea5fe10000000a423f68.html", via: help.sap.com}
 help-e48ee221: {title: "SAP Help, Asset Accounting: BAPIs", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/e48ee221c5324c5db6dce45d794a258e.html", via: help.sap.com}
 sap46c-ab08: {title: "SAP Library 4.6C, Financial Accounting: Reversing the Asset Posting", url: "https://help.sap.com/SAPHelp_46c/helpdata/EN/6e/1214e89f0411d189b80000e829fbbd/content.htm", via: help.sap.com}
+sap46c-abnan: {title: "SAP Library 4.6C, Financial Accounting: Posting the Post-Capitalization", url: "https://help.sap.com/SAPHelp_46c/helpdata/EN/6e/1214959f0411d189b80000e829fbbd/content.htm", via: help.sap.com}
 simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}
 sup-3361878095: {title: "SAP Support Content, Year-End Closing in Asset Accounting (NEW)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878095.html", via: help.sap.com}
 sup-3361878366: {title: "SAP Support Content, Basics Postings", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878366.html", via: help.sap.com}
