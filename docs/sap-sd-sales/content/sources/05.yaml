@@ -44,3 +44,4 @@ help-9dbdba53: {title: "SAP Help, Delivery Management: Transportation and Delive
 help-c5004759: {title: "SAP Help, Advanced Available-to-Promise: Review Availability Check Result", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f132c385e0234fe68ae9ff35b2da178c/c5004759c06f478fb2b0f8840229f60f.html", via: help.sap.com}
 ds-tvta: {title: "ABAP Dictionary: TVTA (sales areas)", url: "https://www.sapdatasheet.org/abap/tabl/tvta.html", via: sapdatasheet.org}
 help-b0998b9d: {title: "SAP Help, Central Finance: Add Existing Fields to AVL Data Scope", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/26c2d5e366bc44c1a98f2a9212a0c49d/b0998b9ddbf04aa3a988c7dbea8358c4.html", via: help.sap.com}
+ds-rvsperau: {title: "ABAP Repository: program RVSPERAU (V.14, sales orders blocked for delivery)", url: "https://www.sapdatasheet.org/abap/prog/rvsperau.html", via: sapdatasheet.org}
