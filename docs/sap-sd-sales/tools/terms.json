@@ -1,5 +1,8 @@
 {
 "msg": {
+"S# 077": "You are not authorized to use transaction &",
+"S# 343": "Transaction & does not exist",
+"S# 348": "Transaction &1 is locked (in transaction SM01)",
 "UKM_CHECK 001": "Credit limit &1 &2 exceeded by &3 &4",
 "V1 001": "Consider the minimum quantity for item &1: &2 &3",
 "V1 002": "Consider delivery unit &2 &3 in item &1",
