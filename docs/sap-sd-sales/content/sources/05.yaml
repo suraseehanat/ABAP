@@ -29,3 +29,11 @@ help-7164b653: {title: "SAP Help, Sales: Changing the Sold-to Party", url: "http
 help-0e65b653: {title: "SAP Help, Sales: Rejecting Items in a Sales Document", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/0e65b65334e6b54ce10000000a174cb4.html", via: help.sap.com}
 help-e964b653: {title: "SAP Help, Sales: Deleting Sales Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/e964b65334e6b54ce10000000a174cb4.html", via: help.sap.com}
 help-0b65b653: {title: "SAP Help, Sales: Deleting Items in a Sales Document", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/0b65b65334e6b54ce10000000a174cb4.html", via: help.sap.com}
+help-03a7c653: {title: "SAP Help, Sales: Sales Documents Blocked for Delivery", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/03a7c6535e601e4be10000000a174cb4.html", via: help.sap.com}
+help-d78dc953: {title: "SAP Help, Sales: Header and Item Conditions", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/d78dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-4dfcb953: {title: "SAP Help, Sales: Cost", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/4dfcb953495bb44ce10000000a174cb4.html", via: help.sap.com}
+help-4d6c287e: {title: "SAP Help, Credit Management (ECC): Reviewing and Releasing Blocked Documents", url: "https://help.sap.com/docs/SAP_ERP/3eb91abaa20c4dc696ab706d9d50cb74/4d6c287efc6d44b4e10000000a42189e.html", via: help.sap.com}
+help-36e57c29: {title: "SAP Help, ERP: Sales and Distribution, Optimization of Lists", url: "https://help.sap.com/docs/SAP_ERP/930f133a36a843318dc3347afe00a9d6/36e57c29becb4b9cbebddaed7e087a5a.html", via: help.sap.com}
+ds-revfp: {title: "ABAP Dictionary: data element REVFP (rule for transferring the results of the availability check)", url: "https://www.sapdatasheet.org/abap/dtel/revfp.html", via: sapdatasheet.org}
+ds-prbst: {title: "ABAP Dictionary: domain PRBST (check purchase order number)", url: "https://www.sapdatasheet.org/abap/doma/prbst.html", via: sapdatasheet.org}
+ds-tvak: {title: "ABAP Dictionary: TVAK (sales document types)", url: "https://www.sapdatasheet.org/abap/tabl/tvak.html", via: sapdatasheet.org}

@@ -21,7 +21,7 @@ cover:
   title: "Create Standard Order: Overview"
   body:
     - rows:
-        - [{l: "Sold-to party", v: "200001", w: 10, d: "Bangkok Office Mart"}]
-        - [{l: "PO number", v: "BOM-26-1187", w: 20}]
+        - [{l: "Sold-to party", v: "200002", w: 10, d: "Thonburi Workspace Supply"}]
+        - [{l: "PO number", v: "TWS-26-1187", w: 20}]
         - [{l: "Requested deliv.date", v: "18.12.2026", w: 11}]
   status: {k: S, t: "Standard Order 12367 has been saved"}
