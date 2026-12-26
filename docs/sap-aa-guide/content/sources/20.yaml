@@ -1,0 +1,23 @@
+ds-aapm: {title: "ABAP Repository: Message Class AAPM (Integration PM with FI-AA)", url: "https://www.sapdatasheet.org/abap/msag/aapm.html", via: sapdatasheet.org}
+ds-aapm-030: {title: "ABAP Repository: message AAPM 030, long text", url: "https://www.sapdatasheet.org/abap/msag/aapm-030.html", via: sapdatasheet.org}
+ds-aapm_act_change_aa: {title: "ABAP Dictionary: data element AAPM_ACT_CHANGE_AA", url: "https://www.sapdatasheet.org/abap/dtel/aapm_act_change_aa.html", via: sapdatasheet.org}
+ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/abap/tabl/anla.html", via: sapdatasheet.org}
+ds-anlb: {title: "ABAP Dictionary: ANLB", url: "https://www.sapdatasheet.org/abap/tabl/anlb.html", via: sapdatasheet.org}
+ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
+ds-bapi_equi_change: {title: "ABAP Repository: function module BAPI_EQUI_CHANGE", url: "https://www.sapdatasheet.org/abap/func/bapi_equi_change.html", via: sapdatasheet.org}
+ds-equz: {title: "ABAP Dictionary: EQUZ (Equipment time segment)", url: "https://www.sapdatasheet.org/abap/tabl/equz.html", via: sapdatasheet.org}
+ds-iloa: {title: "ABAP Dictionary: ILOA (PM Object Location and Account Assignment)", url: "https://www.sapdatasheet.org/abap/tabl/iloa.html", via: sapdatasheet.org}
+ds-orfa_anlkasse_eqtyp: {title: "ABAP Repository: IMG activity Specify Conditions for Synchronization of Master Data", url: "https://www.sapdatasheet.org/abap/cus0/orfa_anlkasse_eqtyp.html", via: sapdatasheet.org}
+ds-orfa_feld_zuordnung: {title: "ABAP Repository: IMG activity Assign Master Data Fields of Assets and Equipment", url: "https://www.sapdatasheet.org/abap/cus0/orfa_feld_zuordnung.html", via: sapdatasheet.org}
+ds-saapm1: {title: "ABAP Dictionary: SAAPM1 (Asset Accounting fields for synchronization)", url: "https://www.sapdatasheet.org/abap/tabl/saapm1.html", via: sapdatasheet.org}
+ds-saapm2: {title: "ABAP Dictionary: SAAPM2 (Plant Maintenance fields for synchronization)", url: "https://www.sapdatasheet.org/abap/tabl/saapm2.html", via: sapdatasheet.org}
+help-13d40bd3: {title: "SAP Help, APIs for Maintenance Management: Equipment (API_EQUIPMENT)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/9a02a02d849d4b38a7320d94a71d2a22/13d40bd35fc74d289e81fc284a928448.html", via: help.sap.com}
+help-2606ae51: {title: "SAP Help, Asset Accounting: Changes to Master Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/2606ae516cdc1e49e10000000a445394.html", via: help.sap.com}
+help-5279bb53: {title: "SAP Help, Technical Objects: Horizontal Data Transfer", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e98c7c41bbe8439e90daa5c114a7573b/5279bb53707db44ce10000000a174cb4.html", via: help.sap.com}
+help-75e9ecd8: {title: "SAP Help, APIs for Maintenance Management: Equipment (A_Equipment)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/9a02a02d849d4b38a7320d94a71d2a22/75e9ecd8ebcb4ab582c365beddbb2c76.html", via: help.sap.com}
+help-c120bd53: {title: "SAP Help, Asset Accounting: Technical Structures for Plant Maintenance Purposes", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/c120bd53d34ab64ce10000000a174cb4.html", via: help.sap.com}
+help-c1d5b853: {title: "SAP Help, Technical Objects: Equipment", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e98c7c41bbe8439e90daa5c114a7573b/c1d5b853dcfcb44ce10000000a174cb4.html", via: help.sap.com}
+help-e678bb53: {title: "SAP Help, Technical Objects: Activating/Deactivating Equipment", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e98c7c41bbe8439e90daa5c114a7573b/e678bb53707db44ce10000000a174cb4.html", via: help.sap.com}
+help-ec78bb53: {title: "SAP Help, Technical Objects: Displaying Usage Times", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e98c7c41bbe8439e90daa5c114a7573b/ec78bb53707db44ce10000000a174cb4.html", via: help.sap.com}
+help-fcd1c353: {title: "SAP Help, Equipment and Tools Management: Assigning Equipment to an Asset", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/d8a0a3e61bc4435aab60b86ccc43da1f/fcd1c353b677b44ce10000000a174cb4.html", via: help.sap.com}
+sup-3361878829: {title: "SAP Support Content, Synchronize Asset Accounting and Equipment which created individually", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878829.html", via: help.sap.com}

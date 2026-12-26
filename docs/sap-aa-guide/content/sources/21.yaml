@@ -1,0 +1,35 @@
+abap-conversion-p: {title: "ABAP Keyword Documentation: Conversion Rules for Type p", url: "https://help.sap.com/docs/abap-cloud/abap-keywords-standard-abap/ABENCONVERSION_TYPE_P.html", via: help.sap.com}
+abap-service-binding: {title: "ABAP Keyword Documentation: CDS Service Bindings", url: "https://help.sap.com/docs/abap-cloud/abap-keywords-standard-abap/ABENCDS_SERVICE_BINDINGS.html", via: help.sap.com}
+ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/abap/tabl/anla.html", via: sapdatasheet.org}
+ds-anla_write_document: {title: "ABAP Repository: ANLA_WRITE_DOCUMENT (change document object ANLA)", url: "https://www.sapdatasheet.org/abap/func/anla_write_document.html", via: sapdatasheet.org}
+ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
+ds-bapi1022: {title: "ABAP Repository: message class BAPI1022", url: "https://www.sapdatasheet.org/abap/msag/bapi1022.html", via: sapdatasheet.org}
+ds-bapi1022_requestedtablesx: {title: "ABAP Dictionary: BAPI1022_REQUESTEDTABLESX", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_requestedtablesx.html", via: sapdatasheet.org}
+ds-bapi1022_selectioncriteria: {title: "ABAP Dictionary: BAPI1022_SELECTIONCRITERIA", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_selectioncriteria.html", via: sapdatasheet.org}
+ds-bapi1022_values: {title: "ABAP Dictionary: BAPI1022_VALUES", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_values.html", via: sapdatasheet.org}
+ds-bapiret2: {title: "ABAP Dictionary: BAPIRET2", url: "https://www.sapdatasheet.org/abap/tabl/bapiret2.html", via: sapdatasheet.org}
+ds-changedocument_read_headers: {title: "ABAP Repository: CHANGEDOCUMENT_READ_HEADERS", url: "https://www.sapdatasheet.org/abap/func/changedocument_read_headers.html", via: sapdatasheet.org}
+ds-getdetail: {title: "ABAP Repository: BAPI_FIXEDASSET_GETDETAIL", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_getdetail.html", via: sapdatasheet.org}
+ds-getlist: {title: "ABAP Repository: BAPI_FIXEDASSET_GETLIST", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_getlist.html", via: sapdatasheet.org}
+gh-cloudification: {title: "SAP on GitHub, ABAP Cloudification Repository: release state of ABAP objects", url: "https://github.com/SAP/abap-atc-cr-cv-s4hc", via: github.com}
+gh-node-rfc: {title: "SAP on GitHub, node-rfc (no longer maintained)", url: "https://github.com/SAP/node-rfc", via: github.com}
+gh-pyrfc: {title: "SAP on GitHub, PyRFC (no longer maintained)", url: "https://github.com/SAP/PyRFC", via: github.com}
+help-0a482b80: {title: "SAP Help, CDS Views: Asset Balances Cube (Deprecated) (I_FixedAssetValueCube)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/0a482b8045534d7b9abfdba7a2996a48.html", via: help.sap.com}
+help-1debe357: {title: "SAP Help, CDS Views: G/L Account Line Item (I_GLAccountLineItem)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/1debe35757c11070e10000000a44147b.html", via: help.sap.com}
+help-303a7d75: {title: "SAP Help, Connectivity: Standalone Connectors", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/753088fc00704d0a80e7fbd6803c8adb/303a7d753f99454c89d51d00122f91d2.html", via: help.sap.com}
+help-44efe341: {title: "SAP Help, CDS Views: Fixed Asset (Ledger-Dependent Data) (I_FixedAssetForLedger)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/44efe34110434928a026101e0a19026a.html", via: help.sap.com}
+help-47dce957: {title: "SAP Help, CDS Views: Journal Entry Item (I_JournalEntryItem)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/47dce95760521070e10000000a44147b.html", via: help.sap.com}
+help-4d4cddfb: {title: "SAP Help, SAP ERP: BAPI data structures, Actions in the ABAP Dictionary", url: "https://help.sap.com/docs/SAP_ERP/67ae2d27aed945b7bd0ad1d2185ec217/4d4cddfb49f2348be10000000a42189e.html", via: help.sap.com}
+help-4f729251: {title: "SAP Help, Asset Accounting: Deactivation - Deletion - Blocking", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/4f729251d8462c0ae10000000a445394.html", via: help.sap.com}
+help-560ade3e: {title: "SAP Help, S/4HANA: APIs for Asset Accounting (with UPA Only)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3ce94f5ed9674681a75bd84dd8d2b207/560ade3edf964466b10cc918c50cfa8e.html", via: help.sap.com}
+help-6e5f307c: {title: "SAP Help, CDS views: Fixed Asset (Time-Dependent Data), I_FixedAssetAssgmt", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/6e5f307c0b5b4f4c964d1929c0dd1b3f.html", via: help.sap.com}
+help-866606db: {title: "SAP Help, CDS Views: Fixed Asset (I_FixedAsset)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/866606dbfcd744df90852d9281d12f70.html", via: help.sap.com}
+help-8f40de53: {title: "SAP Help, Asset Accounting: Inventory Interface for Non-SAP Systems", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/8f40de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-91ebad8f: {title: "SAP Help, CDS Views: Asset History Sheet", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/91ebad8f1aef45cd9ce37bdf03479680.html", via: help.sap.com}
+help-9720c073: {title: "SAP Help, CDS Views: Fixed Asset Valuation (Ledger-Dependent Data)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/9720c07390e443838d1858178df3ce3c.html", via: help.sap.com}
+help-98a0b7ae: {title: "SAP Help, CDS Views: Journal Entry Item Browser (C_JournalEntryItemBrowser)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/98a0b7ae68b14856acad8228201f77d7.html", via: help.sap.com}
+help-b6fe6846: {title: "SAP Help, CDS Views: Stability Contract for System-Internal Use (C1)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/b6fe6846e9c7488e8c7e6d4289918fe3.html", via: help.sap.com}
+help-f5d11edc: {title: "SAP Help, CDS Views: Stability Contract for Remote API Use (C2)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/f5d11edc58194da4b87febfe6fa84a43.html", via: help.sap.com}
+help-f5f3eabd: {title: "SAP Help, CDS Views: Asset Balances Cube (I_AssetBalanceCube)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/f5f3eabd175a4bc69d7e786d6434959d.html", via: help.sap.com}
+sap-api-policy: {title: "SAP API Policy, version 4.2026a (PDF)", url: "https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf", via: help.sap.com}
+simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}
