@@ -11,7 +11,15 @@ hint: "AS01, ค่าเสื่อม, Inventory number"
 menu: [Edit, Goto, System, Help]     # เมนูของจอ sapgui ที่ไม่ได้ใส่ menu: เอง
 system: "S4D (1) 100"                # มุมขวาล่างของจอ sapgui
 user: "AAUSER01"                     # ผู้ใช้ตัวอย่าง
-parts: []                            # เติมเมื่อผู้ใช้ตกลงสารบัญแล้ว
+parts:
+  - {start: "01", title: "เห็นทั้งเส้นก่อน", sub: "ภาค A"}
+  - {start: "03", title: "โครงสร้างและทะเบียน", sub: "ภาค B"}
+  - {start: "08", title: "ค่าเสื่อมราคา", sub: "ภาค C"}
+  - {start: "10", title: "รายการระหว่างอายุใช้งาน", sub: "ภาค D"}
+  - {start: "15", title: "ปิดงวดและรายงาน", sub: "ภาค E"}
+  - {start: "18", title: "คุมของจริงและออกแบบ AMS", sub: "ภาค F"}
+  - {start: "25", title: "หน้าจอ Fiori", sub: "ภาค G"}
+  - {start: "80", title: "ภาคผนวก", sub: "ค้นเร็ว"}
 cover:                               # จอบนปก เขียนแบบเดียวกับบล็อก sapgui แต่ไม่มี caption
   tcode: "AW01N"
   title: "Asset Explorer"

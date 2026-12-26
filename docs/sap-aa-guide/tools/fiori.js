@@ -75,7 +75,7 @@ const body = (b, plain) => (b || []).map(x => {
   return plain ? head + (inner ? `<div class="fi-pl">${inner}</div>` : '') : head + (inner ? card(inner) : '');
 }).join('');
 const dialog = (d, cls = '') => { keys(d, ['title', 'body', 'buttons', 'n'], 'dialog'); return `<div class="fi-dlg ${cls}"><div class="fi-dt">${esc(d.title)}${mark(d.n)}</div><div class="fi-db">${body(d.body, true)}</div>${d.buttons ? `<div class="fi-df">${d.buttons.map(btn).join('')}</div>` : ''}</div>`; };
-const TOP = ['id', 'caption', 'app', 'appN', 'homeN', 'findN', 'bellN', 'userN', 'spaces', 'space', 'spaceN', 'header', 'variant', 'filters', 'filterActions', 'tabs', 'active', 'tabN', 'body', 'dialog', 'popover', 'footer', 'notes'];
+const TOP = ['mock', 'phone', 'id', 'caption', 'app', 'appN', 'homeN', 'findN', 'bellN', 'userN', 'spaces', 'space', 'spaceN', 'header', 'variant', 'filters', 'filterActions', 'tabs', 'active', 'tabN', 'body', 'dialog', 'popover', 'footer', 'notes'];
 
 module.exports = function fiori(s, fig) {
   if (!s) throw new Error('empty block'); keys(s, TOP, 'fiori'); if (!s.caption) throw new Error('caption required'); if (!s.app && !s.dialog) throw new Error('app or dialog required');
@@ -87,5 +87,5 @@ ${h || s.filters || s.variant ? `<div class="fi-oh">${s.variant ? `<div class="f
   const used = [...win.matchAll(/<b class="sg-n">(\d+)<\/b>/g)].map(m => +m[1]), n = (s.notes || []).length;
   for (let i = 1; i <= Math.max(n, ...used, 0); i++) { const k = used.filter(x => x === i).length; if (k !== 1 || i > n) fig.warn(`number ${i} is drawn ${k} time(s) and there are ${n} notes`); }
   const notes = n ? `<ol class="sg-notes">${s.notes.map(x => `<li>${fig.inline(x)}</li>`).join('')}</ol>` : '';
-  return `<figure class="fig sg fi" id="fig-${fig.no}"><div class="scroll" tabindex="0" role="group" aria-label="${esc('หน้าจอ Fiori จำลอง: ' + (s.app || s.dialog.title))}">${win}</div><figcaption><b>รูปที่ ${fig.no}</b> ${fig.inline(s.caption)} <span class="sim">หน้าจอจำลอง</span></figcaption>${notes}</figure>`;
+  return `<figure class="fig sg fi${s.mock ? ' mk' : ''}${s.phone ? ' ph' : ''}" id="fig-${fig.no}"><div class="scroll" tabindex="0" role="group" aria-label="${esc((s.mock ? 'ตัวอย่างหน้าจอ AMS: ' : 'หน้าจอ Fiori จำลอง: ') + (s.app || s.dialog.title))}">${win}</div><figcaption><b>รูปที่ ${fig.no}</b> ${fig.inline(s.caption)} <span class="sim">${s.mock ? 'ตัวอย่างหน้าจอ AMS ไม่ใช่จอ SAP' : 'หน้าจอจำลอง'}</span></figcaption>${notes}</figure>`;
 };

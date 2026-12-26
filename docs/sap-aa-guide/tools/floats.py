@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """floats.py OUTDIR [rounds]: find figures that leave a white gap on paper and let them move behind the next 1 to 4 blocks (print only).
-   Tries one change per chapter and round, keeps it when the chapter gets fewer gaps, and writes floats.json for build.js. Run again after larger edits."""
+   Tries one change per chapter and round, keeps it when the chapter gets fewer gaps, and writes floats.json for build.js. Run again after larger edits.
+   A figure never passes a paragraph that points back at it (จอนี้, รูปนี้, ข้างบน, ด้านบน): reword that paragraph if the gap matters."""
 import concurrent.futures as cf, glob, json, os, re, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image
-H = os.path.dirname(os.path.abspath(__file__)); OUT, ROUNDS = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 12
+if len(sys.argv) < 2: sys.exit(__doc__)
+if os.path.basename(os.path.abspath(sys.argv[1])) == "dist": sys.exit("OUTDIR gets draft files: use a temporary folder, not dist")
+H = os.path.dirname(os.path.abspath(__file__)); OUT, ROUNDS = os.path.abspath(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 12
 KEEP = os.path.join(H, "floats.json"); os.makedirs(OUT, exist_ok=True); TRY = os.path.join(OUT, "floats-try.json")
 def fill(pdf, n):
     def part(r):
@@ -42,4 +45,4 @@ for r in range(ROUNDS):
     order = sorted(t, key=lambda f: (f.split("-")[0], int(f.split("-")[1]))); d2, s2, g2, n2 = measure({f: t[f] for f in order}); win = []
     for c, (f, k) in ch.items():
         if d2.get(f, 0) == k and s2.get(c, 9) < score[c] - .01: best[f] = k; score[c] = s2[c]; gaps[c] = g2[c]; win.append(f"{f}:{k}")
-    json.dump({f: best[f] for f in sorted(best, key=lambda f: (f.split("-")[0].zfill(2), int(f.split("-")[1])))}, open(KEEP, "w"), indent=0); print(r + 1, "tried", len(ch), "kept", " ".join(win), "score", round(sum(score.values()), 2), flush=True)
+    json.dump({f: best[f] for f in sorted(best, key=lambda f: (f.split("-")[0].zfill(2), int(f.split("-")[1])))}, open(KEEP, "w"), indent=0); print(r + 1, "tried", len(ch), "kept", " ".join(win) or "none", "score", round(sum(score.values()), 2), flush=True)
