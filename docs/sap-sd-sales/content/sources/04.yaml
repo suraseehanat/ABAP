@@ -35,3 +35,4 @@ help-eac49356: {title: "SAP Help, Sales: Manage Sales Quotations", url: "https:/
 help-54cd72be: {title: "SAP Help, Sales: Sales Quotation Is Close to Expiring", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/54cd72be18c64683af462c4fc0d55662.html", via: help.sap.com}
 ds-tvak: {title: "ABAP Dictionary: TVAK (sales document types)", url: "https://www.sapdatasheet.org/abap/tabl/tvak.html", via: sapdatasheet.org}
 ds-hnwag: {title: "ABAP Dictionary: domain HNWAG (switch for messages about quotations)", url: "https://www.sapdatasheet.org/abap/doma/hnwag.html", via: sapdatasheet.org}
+help-6265b653: {title: "SAP Help, Sales: Creating Release Orders for Quantity Contracts", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/6265b65334e6b54ce10000000a174cb4.html", via: help.sap.com}
