@@ -18,7 +18,7 @@ for f in files:
         for t, x in re.findall(r"`([A-Z][A-Z0-9_]{2,15})-([A-Z][A-Z0-9_]{1,15})`", l): fld.setdefault((t, x), []).append(w)
         # every other code in backticks: T-codes (QA32, F-28, S_ALR_87012357), tables, BAPIs. Nothing is left out silently.
         for t in re.findall(r"`(?:/n)?([A-Z][A-Z0-9_]{2,29}|[A-Z]{1,2}[-.][A-Z0-9]{1,3})`", l): tc.setdefault(t, []).append(w)
-        for c, m, q, cell in re.findall(r"`([A-Z0-9+#]{1,4}) (\d{3})`(?:\s*[\"“]([^\"”]+)[\"”]|\s+([^|`\n]+?)\s*\|)?", l): ms.setdefault((c, m), []).append((w, q or cell))   # any message class, text in quotes or in a table cell
+        for c, m, q, cell in re.findall(r"`([A-Z0-9+#][A-Z0-9+#_]{0,19}) (\d{3})`(?:\s*[\"“]([^\"”]+)[\"”]|\s+([^|`\n]+?)\s*\|)?", l): ms.setdefault((c, m), []).append((w, q or cell))   # any message class, text in quotes or in a table cell
 bad, unk, soft = [], [], []
 with cf.ThreadPoolExecutor(6) as ex:
     get = lambda f, ks: dict(zip(ks, ex.map(lambda k: sapds.tried(f, k), ks)))

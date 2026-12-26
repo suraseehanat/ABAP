@@ -10,7 +10,7 @@ ALLOW = sapds.allow()   # names reviewed by hand: skip, table, tcode, or an S/4H
 for f in glob.glob(H + "/../content/[0-9]*.md"): codes |= set(re.findall(r"`(?:/n)?([A-Z]{1,2}[-.][A-Z0-9]{1,3})`", open(f, encoding="utf-8").read()))   # F-28, F.13, V.23, MC.9
 codes = {c for c in codes if ALLOW.get(c, ("",))[0] != "skip"}
 out = {"tcode": {}, "table": {}, "msg": {}}
-msgs = {c for c in codes if re.fullmatch(r"[A-Z0-9#+]{1,4} \d{3}", c)}; rest = sorted(c for c in codes - msgs if " " not in c and not c.isdigit())
+msgs = {c for c in codes if re.fullmatch(r"[A-Z0-9#+][A-Z0-9#+_]{0,19} \d{3}", c)}; rest = sorted(c for c in codes - msgs if " " not in c and not c.isdigit())
 missed = set()
 def title(kind, c):
     t = sapds.tried(lambda: sapds.page(kind, c)[0])

@@ -49,8 +49,8 @@ let inHead = false;
 md.renderer.rules.code_inline = (t, i, o, env, self) => {
   const c = t[i].content.trim().replace(/^\/n/, '');
   if (terms.tcode[c] || terms.msg[c] || terms.table[c] || /^[A-Z][A-Z0-9_]{2,15}-[A-Z][A-Z0-9_]{1,15}$/.test(c)) mention(c, inHead ? 50 : 1);
-  if (/^[A-Z0-9+#]{1,4} \d{3}$/.test(c) && !terms.msg[c]) problems.push(`${ch.file}: message ${c} is not in terms.json (wrong number, or run make_terms.py)`);
-  return `<code${c.length <= 30 && (!/\s/.test(c) || /^[A-Z0-9+#]{1,4} \d{3}$/.test(c)) ? ' class="nw"' : ''}${self.renderAttrs(t[i])}>${esc(t[i].content)}</code>`;
+  if (/^[A-Z0-9+#][A-Z0-9+#_]{0,19} \d{3}$/.test(c) && !terms.msg[c]) problems.push(`${ch.file}: message ${c} is not in terms.json (wrong number, or run make_terms.py)`);
+  return `<code${c.length <= 30 && (!/\s/.test(c) || /^[A-Z0-9+#][A-Z0-9+#_]{0,19} \d{3}$/.test(c)) ? ' class="nw"' : ''}${self.renderAttrs(t[i])}>${esc(t[i].content)}</code>`;
 };
 const INDEX = {
   messages: [terms.msg, 'ข้อความ', 'ข้อความจากระบบ'], tcodes: [terms.tcode, 'T-code', 'ชื่อในระบบ'], tables: [terms.table, 'ตาราง', 'ชื่อในระบบ'], fields: [null, 'ฟิลด์', ''],
