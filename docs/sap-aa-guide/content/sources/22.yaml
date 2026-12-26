@@ -34,4 +34,5 @@ help-927ac87dr: {title: "SAP Help, NetWeaver 7.50, User and Role Administration:
 help-943ede53: {title: "SAP Help, S/4HANA Finance 1605: Asset Views", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/943ede531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-c69fb751: {title: "SAP Help, S/4HANA Finance 1605: Standard Authorization Functions", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/c69fb7512f0de44fe10000000a44176d.html", via: help.sap.com}
 help-e48ee221: {title: "SAP Help, S/4HANA Finance 1605: BAPIs", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/e48ee221c5324c5db6dce45d794a258e.html", via: help.sap.com}
+help-e75af552: {title: "SAP Help, SAP ERP 6.0 EHP8: Asset Subnumber (0ASSET), authorization check on A_S_ANLKL", url: "https://help.sap.com/docs/SAP_ERP/44d76b07aa8e45899a2e83923c3d11ba/e75af55264fc475198adc376ce65085c.html?version=6.18.latest", via: help.sap.com}
 sup-3361878905: {title: "SAP Support Content, Change log of asset master data", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878905.html", via: help.sap.com}

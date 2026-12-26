@@ -12,7 +12,6 @@ help-663abe51: {title: "SAP Help, S/4HANA Finance 1605: Post-Capitalization (Wri
 help-66e07051: {title: "SAP Help, S/4HANA Finance 1605: Reversing Documents", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/66e07051280e1f66e10000000a441470.html", via: help.sap.com}
 help-7e3fde53: {title: "SAP Help, S/4HANA Finance 1605: Manual Planning of Depreciation", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/7e3fde531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-850fd253: {title: "SAP Help, S/4HANA Finance 1605: Depreciation Types", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/850fd25320cd4608e10000000a174cb4.html", via: help.sap.com}
-help-8865d153: {title: "SAP Help, S/4HANA Finance 1605: Period Control Method", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/8865d153c9684608e10000000a174cb4.html", via: help.sap.com}
 help-9736dd51: {title: "SAP Help, S/4HANA Finance 1605: Dates in Asset Accounting", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/9736dd51e2193946e10000000a44538d.html", via: help.sap.com}
 help-a580d153: {title: "SAP Help, Financial Accounting: Document Reversal (1605)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a580d1538cdf4608e10000000a174cb4.html", via: help.sap.com}
 help-a59b8d53: {title: "SAP Help, Simple Finance 1.0: New Asset Accounting: Ledger Approach and Accounts Approach", url: "https://help.sap.com/saphelp_sfin100/helpdata/en/a5/9b8d5389a7f37ae10000000a44176d/content.htm", via: help.sap.com}
@@ -24,4 +23,5 @@ sap46c-ab08: {title: "SAP Library 4.6C, Financial Accounting: Reversing the Asse
 sap46c-abnan: {title: "SAP Library 4.6C, Financial Accounting: Posting the Post-Capitalization", url: "https://help.sap.com/SAPHelp_46c/helpdata/EN/6e/1214959f0411d189b80000e829fbbd/content.htm", via: help.sap.com}
 sup-3361878095: {title: "SAP Support Content, Year-End Closing in Asset Accounting (NEW)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878095.html", via: help.sap.com}
 sup-3361878366: {title: "SAP Support Content, Basics Postings", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878366.html", via: help.sap.com}
+sup-3361878713: {title: "SAP Support Content, Period control introduction (t-code: AFAMP)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878713.html", via: help.sap.com}
 sup-3361878938: {title: "SAP Support Content, Analysis of Error message AA632", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878938.html", via: help.sap.com}

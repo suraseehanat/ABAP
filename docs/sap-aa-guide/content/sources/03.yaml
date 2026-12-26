@@ -4,6 +4,7 @@ ds-adatu: {title: "ABAP Dictionary: data element ADATU", url: "https://www.sapda
 ds-aist: {title: "ABAP Repository: message class AIST", url: "https://www.sapdatasheet.org/abap/msag/aist.html", via: sapdatasheet.org}
 ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
 ds-ay: {title: "ABAP Repository: message class AY", url: "https://www.sapdatasheet.org/abap/msag/ay.html", via: sapdatasheet.org}
+ds-cc_getlist1: {title: "ABAP Repository: BAPI_COSTCENTER_GETLIST1", url: "https://www.sapdatasheet.org/abap/func/bapi_costcenter_getlist1.html", via: sapdatasheet.org}
 ds-ki: {title: "ABAP Repository: message class KI", url: "https://www.sapdatasheet.org/abap/msag/ki.html", via: sapdatasheet.org}
 ds-kostlv: {title: "ABAP Dictionary: data element KOSTLV", url: "https://www.sapdatasheet.org/abap/dtel/kostlv.html", via: sapdatasheet.org}
 ds-oias: {title: "ABAP Repository: transaction OIAS", url: "https://www.sapdatasheet.org/abap/tran/oias.html", via: sapdatasheet.org}

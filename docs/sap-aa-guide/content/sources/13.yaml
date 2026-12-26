@@ -12,6 +12,7 @@ help-3140de53: {title: "SAP Help, S/4HANA Finance 1605: Changing Assignment to A
 help-37659251: {title: "SAP Help, S/4HANA Finance 1605: Changing Time-Dependent Data", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/37659251d8462c0ae10000000a445394.html", via: help.sap.com}
 help-4ac4b253: {title: "SAP Help, S/4HANA Finance 1605: Automatic Intercompany Asset Transfer", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/4ac4b253596d2109e10000000a441470.html", via: help.sap.com}
 help-4f729251: {title: "SAP Help, S/4HANA Finance 1605: Deactivation - Deletion - Blocking", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/4f729251d8462c0ae10000000a445394.html", via: help.sap.com}
+help-56781bd9: {title: "SAP Help, General Ledger: Reorganization of Fixed Assets (1605)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/56781bd9564b4b3198781e8b702a3552.html", via: help.sap.com}
 help-5d1fb453: {title: "SAP Help, S/4HANA Finance 1605: Posting Automatic Intercompany Asset Transfer", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/5d1fb45329e55c37e10000000a44176d.html", via: help.sap.com}
 help-66e07051: {title: "SAP Help, S/4HANA Finance 1605: Reversing Documents", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/66e07051280e1f66e10000000a441470.html", via: help.sap.com}
 help-6840de53: {title: "SAP Help, S/4HANA Finance 1605: Field Transfer", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/6840de531ed3424de10000000a174cb4.html", via: help.sap.com}
@@ -30,6 +31,5 @@ help-c83dde53: {title: "SAP Help, S/4HANA Finance 1605: Number assignment", url:
 help-d126b153: {title: "SAP Help, S/4HANA Finance 1605: Asset Transfer", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/d126b153c7372009e10000000a441470.html", via: help.sap.com}
 help-d63dde53: {title: "SAP Help, S/4HANA Finance 1605: Time-Dependent Data", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/d63dde531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-e800b453: {title: "SAP Help, S/4HANA Finance 1605: Manual Intercompany Asset Transfer", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/e800b4530707ca11e10000000a44176d.html", via: help.sap.com}
-simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}
 sup-3361878536: {title: "SAP Support Content, Basics of Asset Accounting, Asset Transfer (Intercompany)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878536.html", via: help.sap.com}
 sup-3361878539: {title: "SAP Support Content, Basics of Asset Accounting, Asset Transfer", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878539.html", via: help.sap.com}

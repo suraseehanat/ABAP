@@ -86,15 +86,15 @@ AMS ไม่ได้อ่าน `ACDOCA` เอง บริการขอ�
 
 | ช่องใน SAP | คืออะไร | บริการใช้อย่างไร | เก็บที่ `ams_sap_asset` |
 |---|---|---|---|
-| `ACDOCA-RLDNR` | Ledger | กรองเฉพาะ 0L | ไม่เก็บ |
+| `ACDOCA-RLDNR` | Ledger | กรองตัวเดียว ในตัวอย่างคือ 0L | ไม่เก็บ |
 | `ACDOCA-RBUKRS` | Company code | กรองหนึ่งบริษัท | company_code |
 | `ACDOCA-GJAHR` `ACDOCA-POPER` | ปีบัญชีกับงวด | ปีเดียว งวด 000 ถึงงวดที่ขอ | value_date เป็นวันสิ้นงวดที่ขอ |
 | `ACDOCA-AFABE` | Depreciation area | กรอง 01 | area |
 | `ACDOCA-ANLN1` `ACDOCA-ANLN2` | เลขหลักกับเลขย่อย | หนึ่งแถวต่อทะเบียน ข้ามบรรทัดที่ไม่มีเลข | asset_no, sub_no |
-| `ACDOCA-RACCT` | เลขบัญชี G/L | กรองเฉพาะบัญชีในงบดุล รายชื่ออยู่ใน `T095-KTANSW` `T095B-KTNAFB` `T095B-KTSAFB` และ `T095B-KTAAFB` | ไม่เก็บ |
-| `ACDOCA-HSL` | ยอดในสกุลเงินของบริษัท | รวมเฉพาะบัญชีราคาทุนได้ apc รวมทุกบัญชีในงบดุลได้ nbv | apc, nbv |
+| `ACDOCA-RACCT` | เลขบัญชี G/L | กรองเฉพาะบัญชีราคาทุน ค่าเสื่อมสะสม และค่าเผื่อด้อยค่า รายชื่ออยู่ใน `T095-KTANSW` `T095B-KTNAFB` `T095B-KTSAFB` และ `T095B-KTAAFB` | ไม่เก็บ |
+| `ACDOCA-HSL` | ยอดในสกุลเงินของบริษัท | รวมเฉพาะบัญชีราคาทุนได้ apc รวมทุกบัญชีที่กรองไว้ได้ nbv | apc, nbv |
 | `ACDOCA-RHCUR` | สกุลเงินของ HSL | ส่งมาในคำตอบ | ไม่เก็บ เว้นแต่มีหลายสกุลเงิน |
-| `ACDOCA-SLALITTYPE` | ชนิดของบรรทัด | รวม 07205, 07206 และ 07207 ของงวดเดียว | period_dep |
+| `ACDOCA-SLALITTYPE` | ชนิดของบรรทัด | รวม 07205, 07206 และ 07207 ของงวดเดียว ในบัญชีชุดเดียวกับข้างบน แล้วกลับเครื่องหมาย | period_dep |
 
 ทุกแถวใส่ value_type เป็น posted ส่วน area 15 ไม่มีใน `ACDOCA` ถ้าต้องใช้ยอดที่ลงแล้วระหว่างปี ให้ทีม ABAP อ่านจาก `ANLC` ตามสูตรในภาคผนวก A
 
@@ -141,7 +141,7 @@ AMS ไม่ได้อ่าน `ACDOCA` เอง บริการขอ�
 | TIMEDEPENDENTDATA / SHIFT_FACT | `ANLZ-MSFAK` DEC 3,2 | ค่าเสื่อมส่วนที่ผันแปรตามกะถูกคูณด้วยค่านี้ ถ้า area นั้นตั้งส่วนนี้ไว้ [@help-6d3dde53] | ให้บัญชีแก้ใน `AS02` (8) |
 | DEPRECIATIONAREAS ทั้งตาราง | `ANLB-AFASL` `ANLB-NDJAR` `ANLB-NDPER` `ANLB-AFABG` และช่องอื่นของ `ANLB` | แผนค่าเสื่อมเปลี่ยน | ให้บัญชีแก้หลังมีผู้อนุมัติ (8) |
 | TIMEDEPENDENTDATA / COSTCENTER | `ANLZ-KOSTL` CHAR 10 | อาจเกิดเอกสารโอนเอง ขึ้นกับการตั้งค่า [@help-2606ae51] | คำขอ เปลี่ยน cost center (13) |
-| TIMEDEPENDENTDATA / BUS_AREA, PROFIT_CTR, SEGMENT | `ANLZ-GSBER` CHAR 4 `ANLZ-PRCTR` `ANLZ-SEGMENT` CHAR 10 | Business area เหมือนแถว cost center ส่วน profit center กับ segment ใน 1605 ให้ย้ายผ่านแผนปรับองค์กร (reorganization plan) [@help-2606ae51] | คำขอ เปลี่ยน cost center (13) |
+| TIMEDEPENDENTDATA / BUS_AREA, PROFIT_CTR, SEGMENT | `ANLZ-GSBER` CHAR 4 `ANLZ-PRCTR` `ANLZ-SEGMENT` CHAR 10 | เหมือนแถว cost center และบางบริษัทตั้งให้ profit center กับ segment เปลี่ยนได้ผ่านแผนปรับองค์กร (reorganization plan) เท่านั้น [@help-94f13167] | คำขอ เปลี่ยน cost center (13) |
 | TIMEDEPENDENTDATA / PLANT | `ANLZ-WERKS` CHAR 4 | ที่ตั้งเดิมไม่มีใน plant ใหม่ และ cost center ยังเป็นของเดิม | คำขอ เปลี่ยน cost center แล้วบัญชีแก้ plant ที่ตั้ง และห้องคราวเดียว การย้ายแบบนี้ AMS จึงไม่ส่งที่ตั้งกับห้องด้วย (13) |
 | INVENTORY / INCLUDE_IN_LIST | `ANLA-INKEN` CHAR 1 | ค่าว่างพร้อม X อาจล้างเครื่องหมาย แล้วของหายจากรายการตรวจนับของ SAP | ไม่ใส่ X ที่ช่องนี้ (19) |
 | GENERALDATA / ASSETCLASS | `ANLA-ANLKL` CHAR 8 | เปลี่ยน class ทำได้ทางเดียว คือโอนไปทะเบียนใบใหม่ [@help-2606ae51] | แจ้งบัญชี (13) |

@@ -352,7 +352,7 @@ PM ใน S/4HANA Finance 1605 ยังเป็นของ ERP 6.0 EHP8 ต�
 - อ่านด้วย `BAPI_EQUI_GETDETAIL` เลขสินทรัพย์ที่ผูกไว้อยู่ที่ช่อง ASSET_NO กับ SUB_NUMBER [@ds-bapi_equi_getdetail; @ds-bapi_itob]
 - แก้ด้วย `BAPI_EQUI_CHANGE` ใส่ที่ตั้งใน MAINTLOC ห้องใน MAINTROOM และ serial number ใน MANSERNO ของกลุ่ม DATA_GENERAL แล้วใส่ X ที่ช่องเดียวกันใน DATA_GENERALX [@ds-bapi_equi_change; @ds-bapi_itob] จากนั้น commit เองเหมือน BAPI ของสินทรัพย์ (บทที่ 22)
 - วันที่ย้ายใส่ใน VALID_DATE ถ้าไม่ใส่ระบบใช้วันนี้ [@ds-bapi_equi_change] ให้ลองวันที่ย้อนหลังในระบบทดสอบ
-- OData ชื่อ API_EQUIPMENT ที่เจอในเว็บเป็นของรุ่นใหม่กว่า [@help-13d40bd3] เอกสารของ 1605 ไม่มี
+- OData ชื่อ API_EQUIPMENT ที่เจอในเว็บมีเอกสารตั้งแต่รุ่น 2020 [@help-13d40bd3] เอกสารของ 1605 ไม่มี
 :::
 
 ::: dev หาช่องที่ SAP ถูกแก้ ก่อนทับสำเนา

@@ -8,8 +8,8 @@ LTMOM         # Migration Object Modeler
 SCC1N         # Transport copies within one system, replaces SCC1 in S/4HANA
 RM01 skip     # storage location ตัวอย่าง ชื่อไปตรงกับ T-code
 FAAT_PLAN_VALUES table  # Planned Depreciation and Revaluations (S/4HANA)
-FAA_CMP       # Settings and Status of Asset Accounting for Company Codes (S/4HANA)
-FAA_CLOSE_FISC_YEARS  # Close fiscal years for several company codes (S/4HANA)
+FAA_CMP       # Settings and Status of Asset Accounting for Company Codes (from S/4HANA 1909)
+FAA_CLOSE_FISC_YEARS  # Close fiscal years for several company codes (from S/4HANA 2020)
 ABLDT         # Post transfer values for legacy assets (S/4HANA)
 IVFIDISPLAY skip  # user parameter: show MM and FI document number after posting an invoice (SAP Help 7c71b653)
 FAA_DEPRECIATION_POST skip  # program behind AFAB (S/4HANA)
@@ -18,8 +18,8 @@ FAAT_DOC_IT table  # Statistical Line Items in Asset Accounting (S/4HANA)
 AFAB tcode  # Post depreciation
 AFBP tcode  # Create depreciation posting log
 ABUB tcode  # Transfer between areas
-S_P00_07000077 tcode  # Thailand: Asset Depreciation List (deprecated since 2025 FPS02)
-S_P00_07000078 tcode  # Thailand: Asset Disposal List (deprecated since 2025 FPS02)
+S_P00_07000077 tcode  # Thailand: Asset Depreciation List
+S_P00_07000078 tcode  # Thailand: Asset Disposal List
 ABLDT_OI  # Transfer open items of assets under construction for legacy assets (S/4HANA)
 FAAT_YDDA table  # Year-Dependent Attributes for Depreciation (S/4HANA)
 FAAV_ANLC table  # Compatibility view for ANLC (S/4HANA)

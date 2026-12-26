@@ -6,6 +6,7 @@ ds-getlist: {title: "ABAP Repository: BAPI_FIXEDASSET_GETLIST", url: "https://ww
 ds-t093b: {title: "ABAP Dictionary: T093B", url: "https://www.sapdatasheet.org/abap/tabl/t093b.html", via: sapdatasheet.org}
 ds-t093c: {title: "ABAP Dictionary: T093C", url: "https://www.sapdatasheet.org/abap/tabl/t093c.html", via: sapdatasheet.org}
 help-1a065652: {title: "SAP Help, S/4HANA Finance 1605: Balance Carryforward", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/1a065652ebc3735fe10000000a441470.html", via: help.sap.com}
+help-2d9cc054: {title: "SAP Help, S/4HANA Finance 1605: Additional Manual Customizing Settings", url: "https://help.sap.com/doc/d7bf6052e7d1ea5fe10000000a423f68/3.6/en-US/2d9cc0543db59d03e10000000a44176d.html", via: help.sap.com}
 help-3440de53: {title: "SAP Help, S/4HANA Finance 1605: Processing Incomplete Assets", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/3440de531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-572cab82: {title: "SAP Best Practices, S/4HANA: Confirm Run of Balance Carry Forward for Current Fiscal Year", url: "https://help.sap.com/docs/SAP_S4HANA_BEST_PRACTICES/b990dfce7adb478f1cd316c4670025a0/572cab82214142e78c096695fb82c995.html", via: help.sap.com}
 help-603fde53: {title: "SAP Help, S/4HANA Finance 1605: Posting Subsequent Acquisitions", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/603fde531ed3424de10000000a174cb4.html", via: help.sap.com}

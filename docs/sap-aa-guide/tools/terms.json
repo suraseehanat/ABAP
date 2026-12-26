@@ -176,6 +176,7 @@
 "AB08": "Reverse Line Items",
 "ABAA": "Unplanned depreciation",
 "ABAAL": "Unplanned depreciation",
+"ABAKN": "Last Retirement on Group Asset",
 "ABAO": "Asset Sale Without Customer",
 "ABAOL": "Asset Sale Without Customer",
 "ABAON": "Asset Sale Without Customer",
@@ -227,6 +228,7 @@
 "AFAB": "Post depreciation",
 "AFABN": "Post Depreciation",
 "AFAMA": "View Maint. for Deprec. Key Method",
+"AFAMP": "View Maint. Period Control Method",
 "AFAR": "Recalculate Depreciation",
 "AFBP": "Create depreciation posting log",
 "AIAB": "AuC Assignment of Dist. Rule",
@@ -268,8 +270,8 @@
 "F-90": "Acquisition from purchase w. vendor",
 "F-91": "Asset Acquis. Posted w/Clearing Acct",
 "F-92": "Asset Retire. frm Sale w/ Customer",
-"FAA_CLOSE_FISC_YEARS": "Close fiscal years for several company codes (S/4HANA)",
-"FAA_CMP": "Settings and Status of Asset Accounting for Company Codes (S/4HANA)",
+"FAA_CLOSE_FISC_YEARS": "Close fiscal years for several company codes (from S/4HANA 2020)",
+"FAA_CMP": "Settings and Status of Asset Accounting for Company Codes (from S/4HANA 1909)",
 "FAGLB03": "Display Balances",
 "FAGLGVTR": "G/L: Balance Carried Forward",
 "FAGLL03": "G/L Account Line Items (New)",
@@ -334,7 +336,7 @@
 "S_ALR_87012058": "List of Origins of Asset Charges",
 "S_ALR_87012936": "Depreciation Simulation",
 "S_ALR_87101171": "Audit",
-"S_P00_07000077": "Thailand: Asset Depreciation List (deprecated since 2025 FPS02)",
-"S_P00_07000078": "Thailand: Asset Disposal List (deprecated since 2025 FPS02)"
+"S_P00_07000077": "Thailand: Asset Depreciation List",
+"S_P00_07000078": "Thailand: Asset Disposal List"
 }
 }
