@@ -54,7 +54,7 @@ const status = (s, sys) => {
   if (s && s.t && !m) throw new Error('sapgui: status.k must be S/W/E/I');
   return `<div class="sg-st"><span class="sg-msg ${m ? m[0] : ''}">${m ? `<i>${m[1]}</i>${esc(s.t)}${mark(s.n)}` : ''}</span><span class="sg-sys">${esc(sys || 'S4D (1) 100')}</span><span class="sg-sys">INS</span></div>`;
 };
-const dialog = d => `<div class="sg-dlg"><div class="sg-dt"><span>${esc(d.title)}</span><i>×</i></div><div class="sg-db">${body(d.body)}</div>${d.buttons ? `<div class="sg-dfoot">${d.buttons.map(b => { const o = typeof b === 'string' ? { t: b } : b; return `<span class="sg-btn">${o.ok ? I.ok : ''}${o.cancel ? I.cancel : ''}${esc(o.t)}${mark(o.n)}</span>`; }).join('')}</div>` : ''}</div>`;
+const dialog = d => `<div class="sg-dlg"><div class="sg-dt"><span>${esc(d.title)}</span><i>×</i></div><div class="sg-db">${d.tabs ? `<div class="sg-tabs">${d.tabs.map((t, i) => `<span class="${i === (d.active || 0) ? 'on' : ''}">${esc(t)}</span>`).join('')}<span class="more">◂ ▸ ▾</span></div><div class="sg-pane">${body(d.body)}</div>` : body(d.body)}</div>${d.buttons ? `<div class="sg-dfoot">${d.buttons.map(b => { const o = typeof b === 'string' ? { t: b } : b; return `<span class="sg-btn">${o.ok ? I.ok : ''}${o.cancel ? I.cancel : ''}${esc(o.t)}${mark(o.n)}</span>`; }).join('')}</div>` : ''}</div>`;
 
 module.exports = function sapgui(s, fig) {
   if (!s || (!s.title && !s.dialog)) throw new Error('sapgui: title or dialog required');
