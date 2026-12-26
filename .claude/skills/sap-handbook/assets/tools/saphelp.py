@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Read SAP Help Portal pages straight from help.sap.com. Use it when sapdocs.py answers NOT SERVED.
+"""Read SAP Help Portal pages straight from help.sap.com. This is the reader to prefer: a URL names one
+page of one product, while sapdocs.py fetch looks a page up by its number and may return the SAP ERP copy.
 
   saphelp.py page URL [URL ...]     text of one or more pages (URL as sapdocs.py search prints it)
   saphelp.py toc URL [regex]        table of contents of the guide a page belongs to, with the URL of every page
   saphelp.py guide URL [regex]      cache every page of that guide whose title matches, for grep
 
-Every page read is kept in .build/help/<loio>.txt (a private research cache: never commit or republish it).
+Every page read is kept in .build/help/<page>@<product>.txt (a private research cache: never commit or republish it).
 check_facts.py compares the cited sources with that folder.
 """
 import concurrent.futures as cf, html, json, os, re, sys, time, urllib.request
@@ -31,14 +32,16 @@ def text(h):
     h = re.sub(r"(?s)<(script|style).*?</\1>", "", h); h = re.sub(r"</t[dh]>\s*<t[dh][^>]*>", " | ", h); h = re.sub(r"<(p|li|tr|h\d|div|br|dt|dd)[^>]*>", "\n", h)
     return re.sub(r"\n\s*\n+", "\n", html.unescape(re.sub(r"<[^>]+>", " ", h)).replace("\xa0", " ")).strip()
 
-def keep(loio, title, url, body):
+def cached(product, topic): return os.path.join(OUT, f"{topic}@{product}.txt")   # the ERP and the S/4HANA copy of a page share a number
+
+def keep(product, topic, title, url, body):
     """remember a page that was read, so that a citation can be traced to it"""
-    f = os.path.join(OUT, f"{loio}.txt"); s = f"{title} | {url}\n{body}\n"
+    f = cached(product, topic); s = f"{title} | {url}\n{body}\n"
     open(f, "w", encoding="utf-8").write(s); return s
 
 def pull(d, product, guide, topic, title=""):
     b = get(f"pagecontent?deliverable_id={d['id']}&buildNo={d['buildNo']}&file_path={topic}.html")
-    return keep(topic, (b.get("currentPage") or {}).get("t") or title or topic, f"https://help.sap.com/docs/{product}/{guide}/{topic}.html", text(b.get("body", "")))
+    return keep(product, topic, (b.get("currentPage") or {}).get("t") or title or topic, f"https://help.sap.com/docs/{product}/{guide}/{topic}.html", text(b.get("body", "")))
 
 def toc(url):
     product, guide, topic = parts(url); d = deliverable(product, guide, topic)
@@ -56,7 +59,7 @@ if __name__ == "__main__":
     if cmd == "page":
         bad = 0
         for u in sys.argv[2:]:
-            p = parts(u); f = os.path.join(OUT, p[2] + ".txt")
+            p = parts(u); f = cached(p[0], p[2])
             try: print(open(f, encoding="utf-8").read() if os.path.exists(f) else pull(deliverable(*p), *p))
             except Exception as e: bad = 1; print(f"NOT READ: {u} ({e!r})"[:300])
         sys.exit(bad)
@@ -65,7 +68,7 @@ if __name__ == "__main__":
     if cmd == "toc":
         for u, t, i in pages: print(f"{'  ' * i}{t}  https://help.sap.com/docs/{product}/{guide}/{u}.html")
         sys.exit()
-    todo, end, miss = [p for p in pages if not os.path.exists(os.path.join(OUT, p[0] + ".txt"))], time.time() + float(os.environ.get("HELP_LIMIT", 60)), []
+    todo, end, miss = [p for p in pages if not os.path.exists(cached(product, p[0]))], time.time() + float(os.environ.get("HELP_LIMIT", 60)), []
     def one(p):
         try:
             if time.time() > end: raise TimeoutError

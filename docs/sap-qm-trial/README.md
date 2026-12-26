@@ -5,7 +5,7 @@
 - `content/01-incoming-inspection.md` ตัวบท
 - `content/sources/01.yaml` แหล่งอ้างอิง
 - `tools/CANON.md` ข้อมูลตัวอย่างที่ห้ามเปลี่ยน
-- `tools/` สำเนาเครื่องมือของคู่มือ MM พร้อมจุดที่แก้ด้านล่าง
+- `tools/` เครื่องมือชุดเดียวกับ Skill `sap-handbook` แก้ที่ `.claude/skills/sap-handbook/assets/tools/` แล้วคัดลอกมาด้วย `new_book.py --tools`
 
 ## สร้างไฟล์
 
@@ -15,7 +15,7 @@ cd docs/sap-qm-trial/tools && npm ci && node build.js
 
 ได้ HTML และ PDF ใน `docs/sap-qm-trial/dist` ตรวจข้อเท็จจริงด้วย `python3 check_facts.py 01` และตรวจหน้าตาด้วย `node check_layout.js ../dist/index.html`
 
-## สิ่งที่ต้องแก้ในเครื่องมือเมื่อใช้กับโมดูลอื่น
+## สิ่งที่บททดลองนี้ทำให้ต้องแก้ในเครื่องมือของเล่ม MM
 
 | ไฟล์ | เดิม | แก้เป็น |
 |---|---|---|

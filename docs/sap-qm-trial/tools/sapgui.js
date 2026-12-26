@@ -12,7 +12,7 @@ const I = {
   help: ic('<circle cx="8" cy="8" r="6.2" fill="#e9eff6"/><path d="M6.3 6.4c0-2.3 3.5-2.2 3.4 0 0 1.4-1.7 1.4-1.7 2.8M8 11.4v.1"/>', '#2f5f93'),
 };
 const MSG = { S: ['ok', '✓'], W: ['wa', '!'], E: ['er', '✕'], I: ['in', 'i'] };
-const DEFAULT_MENU = ['Material', 'Edit', 'Goto', 'Environment', 'System', 'Help'];
+const DEFAULT_MENU = ['Edit', 'Goto', 'System', 'Help'];   // book.yaml can set its own with menu:
 const mark = n => n ? `<b class="sg-n">${esc(n)}</b>` : '';
 
 function field(f) {
@@ -59,12 +59,15 @@ const dialog = d => `<div class="sg-dlg"><div class="sg-dt"><span>${esc(d.title)
 module.exports = function sapgui(s, fig) {
   if (!s || (!s.title && !s.dialog)) throw new Error('sapgui: title or dialog required');
   const win = s.title ? `<div class="sg-win">
-<div class="sg-menu">${(s.menu || DEFAULT_MENU).map(m => `<span>${esc(m)}</span>`).join('')}</div>
+<div class="sg-menu">${(s.menu || fig.menu || DEFAULT_MENU).map(m => `<span>${esc(m)}</span>`).join('')}</div>
 <div class="sg-std">${I.ok}<span class="sg-cmd">${esc(s.tcode || '')}</span>${mark(s.tcodeN)}<i class="sep"></i>${I.save}${mark(s.saveN)}${I.back}${I.exit}${I.cancel}<i class="sep"></i>${I.print}${I.find}<i class="sep"></i>${I.help}</div>
 <div class="sg-title">${esc(s.title)}</div>
 ${s.apptb ? `<div class="sg-app">${s.apptb.map(b => { const o = typeof b === 'string' ? { t: b } : b; return `<span>${esc(o.t)}${mark(o.n)}</span>`; }).join('')}</div>` : ''}
 <div class="sg-body">${s.tabs ? `<div class="sg-tabs">${s.tabs.map((t, i) => `<span class="${i === (s.active || 0) ? 'on' : ''}">${esc(t)}</span>`).join('')}<span class="more">◂ ▸ ▾</span></div>` : ''}<div class="${s.tabs ? 'sg-pane' : 'sg-plain'}">${body(s.body)}</div>${s.dialog ? `<div class="sg-over">${dialog(s.dialog)}</div>` : ''}</div>
-${status(s.status, s.sys)}</div>` : `<div class="sg-solo">${dialog(s.dialog)}</div>`;
+${status(s.status, s.sys || fig.sys)}</div>` : `<div class="sg-solo">${dialog(s.dialog)}</div>`;
+  const got = [...win.matchAll(/<b class="sg-n">([^<]*)<\/b>/g)].map(m => m[1]), want = (s.notes || []).map((_, i) => String(i + 1));   // every number on the screen needs its note, and the other way round
+  for (const n of want) if (!got.includes(n)) fig.warn?.(`note ${n} has no number on the screen (add n: ${n})`);
+  for (const n of new Set(got)) if (!want.includes(n)) fig.warn?.(`number ${n} on the screen has no note`);
   const notes = s.notes ? `<ol class="sg-notes">${s.notes.map(n => `<li>${fig.inline(n)}</li>`).join('')}</ol>` : '';
   return `<figure class="fig sg" id="fig-${fig.no}"><div class="scroll" tabindex="0" role="group" aria-label="${esc('หน้าจอจำลอง: ' + (s.title || s.dialog.title))}">${win}</div><figcaption><b>รูปที่ ${fig.no}</b> ${fig.inline(s.caption || s.title || s.dialog.title)} <span class="sim">หน้าจอจำลอง</span></figcaption>${notes}</figure>`;
 };

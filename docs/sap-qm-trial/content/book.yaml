@@ -5,10 +5,15 @@ short: บททดลอง SAP QM ตรวจรับสินค้า
 search: Trial chapter in Thai on SAP QM incoming inspection with QA32, QE51N and QA11.
 edition: ฉบับทดลอง ธันวาคม 2026 · อ้างอิง SAP ECC 6.0 และ SAP S/4HANA (on-premise)
 file: SAP-QM-Trial-Chapter-TH
+hint: QA32, valuation, blocked
+menu: [Edit, Goto, System, Help]
+system: "S4D (1) 100"
+user: QMUSER01
 parts: []
 cover:
   tcode: QA11
   title: Record Usage Decision
+  menu: [Inspection Lot, Edit, Goto, Extras, System, Help]
   body:
     - rows:
         - [{l: Inspection Lot, v: "10000000123", w: 13}]

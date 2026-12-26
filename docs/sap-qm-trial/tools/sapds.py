@@ -10,6 +10,16 @@ CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".build", "ds")
 DOWN = False
 class Unreachable(Exception): pass
 
+def allow():
+    """allow.txt: {NAME: (kind, note)}. One name a line, 'NAME [skip|table|tcode]  # note':
+       skip = not an SAP code (a sample storage location, say); table / tcode = which one is meant when the name is both;
+       no kind = a T-code confirmed in SAP documentation that the ECC repository does not list. The note is its text in the index."""
+    out, f = {}, os.path.join(os.path.dirname(os.path.abspath(__file__)), "allow.txt")
+    for l in open(f, encoding="utf-8") if os.path.exists(f) else []:
+        k, _, note = l.partition("#"); k = k.split()
+        if k: out[k[0]] = (k[1] if len(k) > 1 else "", note.strip())
+    return out
+
 def tried(f, *a):
     """f(*a), or the Unreachable error itself, so one lost page does not end a whole check"""
     try: return f(*a)

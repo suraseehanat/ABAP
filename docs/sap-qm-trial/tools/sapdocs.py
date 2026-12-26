@@ -7,6 +7,7 @@
   sapdocs.py object TYPE NAME                       release state / successor (TABL MARA, FUNC BAPI_..)
 """
 import argparse, json, re, sys, urllib.request
+import saphelp
 URL = "https://mcp-sap-docs.marianzeis.de/mcp"
 sid, n = None, 0
 
@@ -27,8 +28,9 @@ def rpc(method, params=None, notify=False):
         if l.startswith("data:") and json.loads(l[5:]).get("id") == msg["id"]: return json.loads(l[5:])
 
 def call(tool, args):
-    rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "mcp-client", "version": "1.0"}})
-    rpc("notifications/initialized", notify=True)
+    if not sid:   # a second initialize in one session is refused
+        rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "mcp-client", "version": "1.0"}})
+        rpc("notifications/initialized", notify=True)
     r = rpc("tools/call", {"name": tool, "arguments": args})
     if "error" in r: sys.exit("ERROR " + json.dumps(r["error"]))
     return "\n".join(c.get("text", "") for c in r["result"]["content"])
@@ -41,13 +43,22 @@ o = p.parse_args()
 if o.cmd == "search":
     q = {"query": o.a, "k": o.k, "includeSamples": False}
     if not o.all: q["product"] = "SAP_ERP" if o.ecc else "SAP_S4HANA_ON-PREMISE"
-    for r in json.loads(call("search", q))["results"]:
+    got = json.loads(call("search", q))
+    if not got["results"]: sys.exit(got.get("error") or "nothing found")
+    for r in got["results"]:
         if r["id"].startswith("sap-help") or o.all: print(f"{r['id']}\n  {r['title']} | {r['url'].split('?')[0]}\n  {clean(r['snippet'])[:260]}")
 elif o.cmd == "fetch":
     d = json.loads(call("fetch", {"id": o.a}))
-    if "title" not in d: sys.exit("NOT SERVED: " + str(d.get("error") or d)[:300] + " (try the cached guides in .build/help)")
+    if "title" not in d: sys.exit("NOT SERVED: " + str(d.get("error") or d)[:200] + "\nread it from the portal instead: saphelp.py page <the URL that search printed>")
+    m = re.search(r"/docs/([^/]+)/[^/]+/([0-9a-f]{32})(?:\.html)?$", d["url"].split("?")[0])
+    if m: saphelp.keep(m.group(1), m.group(2), d["title"], d["url"].split("?")[0], d["text"])
+    if m and m.group(1) != ("SAP_ERP" if o.ecc else "SAP_S4HANA_ON-PREMISE"): print(f"NOTE: this is the {m.group(1)} copy, not the one you asked for. Read the exact page with saphelp.py page URL")
     print(d["title"], "|", d["url"].split("?")[0], "\n", d["text"][:o.max])
 elif o.cmd == "community":
-    for r in json.loads(call("sap_community_search", {"query": o.a, "k": o.k}))["results"][:o.k]: print(f"{r['id']}\n  {r['title']} | {r['url']}\n  {clean(r.get('snippet'))[:700]}")
+    for kudos in (1, 0):   # posts that someone liked first, any post when there are none
+        got = json.loads(call("sap_community_search", {"query": o.a, "k": o.k, "minKudos": kudos}))
+        if got["results"]: break
+    else: sys.exit(got.get("error") or "no posts found")
+    for r in got["results"][:o.k]: print(f"{r['id']}\n  {r['title']} | {r['url']}\n  {clean(r.get('snippet'))[:700]}")
 else:
     print(call("sap_get_object_details", {"object_type": o.a.upper(), "object_name": o.b.upper(), "system_type": "private_cloud"})[:1800])

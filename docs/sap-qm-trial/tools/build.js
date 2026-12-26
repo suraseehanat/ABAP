@@ -10,6 +10,7 @@ const book = yaml.load(fs.readFileSync(path.join(CONTENT, 'book.yaml'), 'utf8'))
 const srcDir = path.join(CONTENT, 'sources'), sources = {};   // sources/NN.yaml, one file per chapter, merged by key
 for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir).filter(f => f.endsWith('.yaml')) : []) Object.assign(sources, yaml.load(fs.readFileSync(path.join(srcDir, f), 'utf8')) || {});
 const cited = [], problems = [];
+if (/@@|TODO/.test(JSON.stringify(book))) problems.push('book.yaml still has TODO values');
 let ch = null, figN = 0, secN = 0;
 const BOX = { tip: 'เคล็ดลับ', warn: 'ระวัง', note: 'หมายเหตุ', s4: 'S/4HANA ต่างจาก ECC', case: 'กรณีตัวอย่าง', check: 'เช็กลิสต์', dev: 'มุม ABAP' };
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false }).use(attrsP);
@@ -31,7 +32,7 @@ const figName = {}, figLinks = h => h.replace(/<a href="#fig:([\w-]+)">.*?<\/a>/
 md.renderer.rules.fence = (t, i) => {
   const lang = t[i].info.trim().split(/\s+/)[0], src = t[i].content;
   if (FIG[lang]) {
-    const line = (t[i].map?.[0] ?? 0) + 1, fig = { no: `${ch.no}-${++figN}`, inline, warn: m => problems.push(`${ch.file}:${line}: ${lang} ${m}`) };
+    const line = (t[i].map?.[0] ?? 0) + 1, fig = { no: `${ch.no}-${++figN}`, inline, menu: book.menu, sys: book.system, user: book.user, warn: m => problems.push(`${ch.file}:${line}: ${lang} ${m}`) };
     try { return FIG[lang](yaml.load(src), fig); }
     catch (e) { problems.push(`${ch.file}:${(t[i].map?.[0] ?? 0) + 1}: ${lang} ${e.message.split('\n')[0]}`); return `<pre class="err">${esc(e.message)}</pre>`; }
   }
@@ -103,10 +104,11 @@ const cssStr = s => '"' + s.replace(/["\\]/g, '') + '"';
 const pageCss = () => heads.filter(h => h.lv === 1).map(h => `@page ${h.id}{@bottom-left{content:${cssStr((h.no && h.no !== '0' ? (/\d/.test(h.no) ? 'บทที่ ' : 'ภาคผนวก ') + h.no + '  ' : '') + h.text)}}}`).join('\n');
 const css = fs.readFileSync(path.join(__dirname, 'book.css'), 'utf8').replace('"@@FOOTER@@"', () => cssStr(book.footer || book.short)), js = fs.readFileSync(path.join(__dirname, 'book.js'), 'utf8');
 const toc = pages => `<nav class="toc" id="toc" aria-label="สารบัญ"><h2 class="th">สารบัญ</h2>${heads.map(h => h.lv === 0 ? `<p class="tp"><a href="#${h.id}">${esc(h.text)}</a></p>` : `<a class="t${h.lv}" href="#${h.id}"><span class="tn">${esc(h.no)}</span><span class="tt">${nb(h.text)}</span>${pages ? `<span class="pg">${pages[h.id] ?? ''}</span>` : ''}</a>`).join('')}</nav>`;
-const cover = () => { ch = { file: 'book.yaml', no: '0' }; return `<header class="cover"><div class="ct"><p class="k">${esc(book.kicker)}</p><h1>${esc(book.title)}</h1><p class="s">${nb(book.subtitle)}</p></div><div class="cv">${sapgui({ ...book.cover, caption: '-' }, { no: '0-0', inline }).replace(/<figcaption>.*?<\/figcaption>/s, '')}</div><p class="cf">${esc(book.edition)}</p></header>`; };
+const cover = () => { ch = { file: 'book.yaml', no: '0' }; return `<header class="cover"><div class="ct"><p class="k">${esc(book.kicker)}</p><h1>${esc(book.title)}</h1><p class="s">${nb(book.subtitle)}</p></div><div class="cv">${sapgui({ ...book.cover, caption: '-' }, { no: '0-0', inline, menu: book.menu, sys: book.system }).replace(/<figcaption>.*?<\/figcaption>/s, '')}</div><p class="cf">${esc(book.edition)}</p></header>`; };
 // paper: keep the link but print only host and last path part
 const shortLinks = h => h.replace(/(<a class="full" href="[^"]*">)https?:\/\/(?:www\.)?([^/<]+)\/[^<]*\/([^/<]+)<\/a>/g, '$1$2/…/$3</a>');
-const page = (print, pages) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(book.short)}</title><meta name="claude:search" content="${esc(book.search)}"><style>${fonts}\n${css}${print ? pageCss() : ''}</style></head><body class="${print ? 'print' : 'web'}">${cover()}${print ? '' : '<div class="bar"><button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">สารบัญ</button><input id="q" type="search" placeholder="ค้นหาในเล่ม เช่น MRP type, MBEW, ปิดงวด" aria-label="ค้นหาในเล่ม"><output id="hits"></output></div>'}<div class="wrap">${toc(pages)}<main>${print ? shortLinks(html) : html}</main></div>${print ? '' : `<script>${js}</script>`}</body></html>`;
+const HINT = esc('ค้นหาในเล่ม' + (book.hint ? ' เช่น ' + book.hint : ''));   // book.yaml hint: three words a reader would search for
+const page = (print, pages) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(book.short)}</title><meta name="claude:search" content="${esc(book.search)}"><style>${fonts}\n${css}${print ? pageCss() : ''}</style></head><body class="${print ? 'print' : 'web'}">${cover()}${print ? '' : '<div class="bar"><button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">สารบัญ</button><input id="q" type="search" placeholder="' + HINT + '" aria-label="ค้นหาในเล่ม"><output id="hits"></output></div>'}<div class="wrap">${toc(pages)}<main>${print ? shortLinks(html) : html}</main></div>${print ? '' : `<script>${js}</script>`}</body></html>`;
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), page(false));
 (async () => {

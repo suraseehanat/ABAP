@@ -6,7 +6,7 @@
 
 A folder that already has chapters is never overwritten without --tools.
 """
-import os, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 args = [a for a in sys.argv[1:] if a != "--tools"]
 if len(args) != 1 or args[0].startswith("-"): sys.exit(__doc__)
@@ -24,6 +24,11 @@ if not only:
     open(os.path.join(tools, "terms.json"), "w").write('{"msg": {}, "table": {}, "tcode": {}}\n')
     open(os.path.join(dest, ".gitignore"), "w").write("dist/\n")
 print(("refreshed the tools in " if only else "new book in ") + dest)
+if only:   # a book from before the skill: its scripts had these values built in for MM
+    y, a = open(os.path.join(content, "book.yaml"), encoding="utf-8").read(), os.path.join(tools, "allow.txt")
+    old = [k for k in ("menu", "system", "user", "hint") if not re.search(rf"^{k}:", y, re.M)]
+    if old: print(f"  add to content/book.yaml, or the look of the screens changes: {', '.join(old)} (see assets/book/book.yaml in the skill)")
+    if not re.search(r"^\S+ +(skip|table|tcode)\b", open(a, encoding="utf-8").read() if os.path.exists(a) else "", re.M): print("  allow.txt has no reviewed kinds yet: compare it with assets/book/allow.txt in the skill, then run make_terms.py and look at the diff of terms.json")
 
 def ok(*cmd):
     try: return subprocess.run(cmd, capture_output=True, cwd=tools).returncode == 0

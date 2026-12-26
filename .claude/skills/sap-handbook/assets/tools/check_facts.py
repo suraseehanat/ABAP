@@ -47,8 +47,10 @@ print("MESSAGE TEXT DIFFERS (shortened on purpose, or wrong number?)"); [print("
 print("CONTRADICTED"); [print("  " + b) for b in bad]
 print("NOT IN ECC REPOSITORY (typing error, S/4HANA-only or a sample value? put reviewed names in allow.txt)"); [print("  " + u) for u in unk]
 print("NOT CHECKED (site unreachable, run again)"); [print("  " + m) for m in missed]
-# a citation says "I read this page": list the ones this machine has no copy of
-B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".build"); have = {f[:-4] for f in os.listdir(os.path.join(B, "help"))} if os.path.isdir(os.path.join(B, "help")) else set()
-keys = sorted({k for f in files for k in re.findall(r"@(help-[0-9a-f]{8})", open(f, encoding="utf-8").read())})
-print("CITED BUT NOT OPENED HERE (open them with sapdocs.py fetch or saphelp.py page, or drop the citation)"); print("  " + " ".join(k for k in keys if not any(h.startswith(k[5:]) for h in have)))
+# a citation says "I read this page": list the ones this machine has no copy of, in the product the source names
+B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".build", "help"); have = set(os.listdir(B)) if os.path.isdir(B) else set(); src = {}
+for f in glob.glob(D + "/sources/*.yaml"):
+    for k, product, topic in re.findall(r"^(help-[\w]+):.*?help\.sap\.com/docs/([^/]+)/[^/]+/([0-9a-f]+)", open(f, encoding="utf-8").read(), re.M): src[k] = f"{topic}@{product}.txt"
+keys = sorted({k for f in files for k in re.findall(r"@(help-\w+)", open(f, encoding="utf-8").read())})
+print("CITED BUT NOT OPENED HERE (open them with saphelp.py page, or drop the citation)"); print("  " + " ".join(k for k in keys if src.get(k) not in have))
 sys.exit(1 if bad else 2 if missed else 0)
