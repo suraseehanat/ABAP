@@ -4,7 +4,7 @@ subtitle: "จาก PO ลูกค้า จนถึงใบขายที�
 kicker: "สำหรับพนักงานฝ่ายขายที่คีย์ใบขายบน SAP GUI"
 short: "คู่มือ SAP SD งานขาย"
 search: "Thai handbook on SAP SD for sales staff who enter orders in SAP GUI: VA01 sales orders, availability check, pricing, incomplete and blocked orders."
-edition: "ฉบับตัวอย่าง ธันวาคม 2026 · อ้างอิง SAP ECC 6.0 และ SAP S/4HANA (on-premise)"
+edition: "ฉบับธันวาคม 2026 · อ้างอิง SAP ECC 6.0 และ SAP S/4HANA (on-premise)"
 file: "SAP-SD-Sales-Handbook-TH"
 footer: "คู่มือ SAP SD งานขาย"
 hint: "VA01, incomplete, V1 382"
@@ -16,6 +16,7 @@ parts:
   - {start: "04", title: "ภาค 2 รับออเดอร์", sub: "ตั้งแต่ใบเสนอราคาจนใบขายพร้อมส่ง"}
   - {start: "11", title: "ภาค 3 ส่งของและวางบิล", sub: "ตามงานหลังใบขายออกจากมือฝ่ายขาย"}
   - {start: "13", title: "ภาค 4 เมื่อมีปัญหา", sub: "รับคืน ลดหนี้ และงานที่ต้องไล่ทุกวัน"}
+  - {start: "80", title: "ภาคผนวก", sub: "หาจอจากงานที่จะทำ หาข้อความจากอาการ และความหมายของคำบนจอ"}
 cover:
   tcode: "VA01"
   title: "Create Standard Order: Overview"
