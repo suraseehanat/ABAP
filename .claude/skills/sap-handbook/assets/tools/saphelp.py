@@ -15,7 +15,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".build", "help")
 def get(u):
     for i in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request("https://help.sap.com/http.svc/" + u, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r: return json.load(r)["data"]
+            with urllib.request.urlopen(urllib.request.Request("https://help.sap.com/http.svc/" + urllib.parse.quote(u, safe="/?&=%"), headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r: return json.load(r)["data"]
         except (OSError, ValueError, KeyError):
             if i == 2: raise
             time.sleep(1 + 2 * i)
