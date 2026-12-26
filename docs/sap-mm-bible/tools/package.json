@@ -1,0 +1,19 @@
+{
+  "name": "sap-mm-bible-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Build tooling for the SAP MM Material Master handbook (Markdown + SAP GUI mock DSL -> HTML/PDF)",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans-thai": "^5.3.1",
+    "@fontsource/sarabun": "^5.3.1",
+    "js-yaml": "^5.6.1",
+    "markdown-it": "^15.2.1",
+    "markdown-it-attrs": "^5.0.1",
+    "markdown-it-container": "^4.0.0",
+    "mermaid": "^13.0.0"
+  }
+}

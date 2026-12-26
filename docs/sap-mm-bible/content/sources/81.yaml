@@ -1,0 +1,22 @@
+ds-mara: {title: "ABAP Dictionary: MARA", url: "https://www.sapdatasheet.org/abap/tabl/mara.html", via: sapdatasheet.org}
+ds-marc: {title: "ABAP Dictionary: MARC", url: "https://www.sapdatasheet.org/abap/tabl/marc.html", via: sapdatasheet.org}
+ds-mard: {title: "ABAP Dictionary: MARD", url: "https://www.sapdatasheet.org/abap/tabl/mard.html", via: sapdatasheet.org}
+ds-mvke: {title: "ABAP Dictionary: MVKE", url: "https://www.sapdatasheet.org/abap/tabl/mvke.html", via: sapdatasheet.org}
+ds-mbew: {title: "ABAP Dictionary: MBEW", url: "https://www.sapdatasheet.org/abap/tabl/mbew.html", via: sapdatasheet.org}
+ds-mlgn: {title: "ABAP Dictionary: MLGN", url: "https://www.sapdatasheet.org/abap/tabl/mlgn.html", via: sapdatasheet.org}
+ds-mpop: {title: "ABAP Dictionary: MPOP", url: "https://www.sapdatasheet.org/abap/tabl/mpop.html", via: sapdatasheet.org}
+ds-t405: {title: "ABAP Dictionary: T405", url: "https://www.sapdatasheet.org/abap/tabl/t405.html", via: sapdatasheet.org}
+help-1861bd53: {title: "SAP Help, Inventory Management: Multiple Printout of Goods Receipt/Issue Slips", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/1861bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-b414c453: {title: "SAP Help, Product Master: Maintenance Statuses", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/b414c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-8aecfa1e: {title: "SAP Help, SAP S/4HANA: Extended Material Number in SAP Fiori Apps", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html", via: sap-docs MCP}
+help-3138697806: {title: "SAP Help, Support Content: Problems with BOM explosion on MRP (exception message 52, exception message 53, performance...)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/mrp/3138697806.html", via: sap-docs MCP}
+help-3138698309: {title: "SAP Help, Support Content: S/4 HANA Material Requirements Planning - What has changed", url: "https://help.sap.com/docs/SUPPORT_CONTENT/erpman/3138698309.html", via: sap-docs MCP}
+help-6d2e8142: {title: "SAP Help, SAP S/4HANA Migration Cockpit: Product - extend existing record by new org levels", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3b02846881f24f85825d0b8415991e4d/6d2e81424c194eecb21f9dacdfd53f25.html", via: sap-docs MCP}
+help-4fc74416: {title: "SAP Help, Extended Warehouse Management: Warehouse Product", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/9832125c23154a179bfa1784cdc9577a/4fc7441636fe1b10e10000000a42189d.html", via: sap-docs MCP}
+help-256db653: {title: "SAP Help, Quality Notifications: Catalog Profile", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/256db6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+ds-mdma: {title: "ABAP Dictionary: MDMA", url: "https://www.sapdatasheet.org/abap/tabl/mdma.html", via: sapdatasheet.org}
+ds-mch1: {title: "ABAP Dictionary: MCH1", url: "https://www.sapdatasheet.org/abap/tabl/mch1.html", via: sapdatasheet.org}
+ds-mcha: {title: "ABAP Dictionary: MCHA", url: "https://www.sapdatasheet.org/abap/tabl/mcha.html", via: sapdatasheet.org}
+help-6c7ac053: {title: "SAP Help, Material Requirements Planning: MRP Area Segments in the Material Master", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/6c7ac053f89eb64ce10000000a174cb4.html", via: sap-docs MCP}
+help-2b98b653: {title: "SAP Help, Material Requirements Planning: Material Requirements Planning with MRP Areas", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/2b98b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-c763bd53: {title: "SAP Help, Inventory Management: Expiration Date Check for Materials Handled in Batches", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/c763bd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
