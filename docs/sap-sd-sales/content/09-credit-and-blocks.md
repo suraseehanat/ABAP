@@ -278,7 +278,7 @@ notes:
 | ใบขายที่ยังไม่ส่ง (Sales value) | 155,150.00 | 201,695.00 |
 | ยอดที่ใช้วงเงินไปแล้ว | 170,665.00 | 201,695.00 |
 
-ปกติเมื่อปลด block ที่มีผลกับการจองของ ระบบเช็กของให้ใหม่เอง [@help-6ed813de] ถ้าจำนวนที่ยืนยันยังเป็น 0 ให้เปิด `VA02` สั่งเช็กของใหม่ทั้งใบแล้ว Save ใน ECC เปิดหัวใบที่ Goto > Header ก่อน แล้วเลือก Sales document > Check availability [@help-1048b953] ส่วน S/4HANA เลือก Edit > Check Document Availability [@help-6ed813de]
+ปกติเมื่อปลด block ที่มีผลกับการจองของ ระบบเช็กของให้ใหม่เอง [@help-6ed813de] ถ้าจำนวนที่ยืนยันยังเป็น 0 ให้สั่งเช็กของใหม่ทั้งใบ เปิดใบใน `VA02` ไปที่ Goto > Header > Sales แล้วเลือก Sales document > Check availability [@help-1048b953] ดูจำนวนที่ยืนยันก่อน แล้วค่อย Save ถ้าใช้ S/4HANA ดูชื่อเมนูในกล่องท้ายบท
 
 เช็กแล้วยังเป็น 0 หรือได้ไม่ครบ น่าจะเป็นเพราะของไม่พอแล้ว ไปต่อที่บทที่ 8 ถ้าได้ครบแต่ไม่ใช่วันเดิม ให้แจ้งลูกค้าตามวันที่ยืนยันรอบนี้
 
@@ -357,6 +357,7 @@ Delivery block บางรหัสล้างจำนวนที่ยื�
 | `VF 064` Document & is blocked for billing | มี billing block | ฝ่ายขายหรือบัญชี |
 
 ::: s4 จุดที่ S/4HANA ต่างไป
+- สั่งเช็กของใหม่ทั้งใบที่ Edit > Check Document Availability [@help-6ed813de]
 - ดูวงเงินที่ `UKM_BP` แทน `FD33` เลือก role SAP Credit Management แล้วเปิดแท็บ Credit Segment Data [@help-faa59d15] ซึ่งแยกวงเงินตาม credit segment (หน่วยคุมเครดิตของ S/4HANA ในตัวอย่างใช้ 1000) [@help-a3237928]
 - ทุกครั้งที่ Save ใบขาย ระบบเช็กเครดิต แม้แก้แค่ข้อความ [@help-ab7f7d00] ใบที่ปล่อยแล้วได้รับยกเว้นในวันที่ปล่อย นานกว่านั้นขึ้นกับที่บริษัทตั้ง [@help-6c9a2345] ถ้าลูกค้ายังเกินวงเงินอยู่ แก้นิดเดียวแล้ว Save ก็อาจติดใหม่
 - ใบที่ติดเครดิตจะมีบันทึกชื่อ documented credit decision เกิดขึ้นเอง ทีมเครดิตเปิดจากแอป Manage Documented Credit Decisions แล้วกด Recheck, Release หรือ Reject [@help-5cd16abf; @help-b427561c] `VKM1` กับ `VKM4` เหลือไว้เป็นทางสำรอง [@help-ab7f7d00] ในบันทึกอาจเห็นข้อความ `UKM_CHECK 001` "Credit limit &1 &2 exceeded by &3 &4" แปลว่าเกินวงเงิน พร้อมยอดที่เกิน [@ds-ukm_check]
