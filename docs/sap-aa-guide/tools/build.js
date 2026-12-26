@@ -12,7 +12,7 @@ for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir).filter(f => f.end
 const cited = [], problems = [];
 if (/@@|TODO/.test(JSON.stringify(book))) problems.push('book.yaml still has TODO values');
 let ch = null, figN = 0, secN = 0;
-const BOX = { tip: 'เคล็ดลับ', warn: 'ระวัง', note: 'หมายเหตุ', s4: 'S/4HANA ต่างจาก ECC', case: 'กรณีตัวอย่าง', check: 'เช็กลิสต์', dev: 'มุม ABAP' };
+const BOX = { tip: 'เคล็ดลับ', warn: 'ระวัง', note: 'หมายเหตุ', s4: 'S/4HANA ต่างจาก ECC', later: 'รุ่นใหม่กว่า 1605', case: 'กรณีตัวอย่าง', check: 'เช็กลิสต์', dev: 'มุม ABAP' };
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false }).use(attrsP);
 for (const [k, def] of Object.entries(BOX)) md.use(containerP, k, { render: (t, i) => t[i].nesting === 1 ? `<aside class="box ${k}"><p class="bt">${md.renderInline(t[i].info.trim().slice(k.length).trim() || def)}</p>\n` : '</aside>\n' });
 // [@key] citations -> numbered links into the bibliography

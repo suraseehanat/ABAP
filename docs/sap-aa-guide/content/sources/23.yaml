@@ -1,5 +1,5 @@
 ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
-help-45540357: {title: "SAP Help, Asset Accounting: Example 1: Transfer at End of Fiscal Year", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/4554035773b15632e10000000a441470.html", via: help.sap.com}
+help-45540357: {title: "SAP Help, S/4HANA Finance 1605: Example 1: Transfer at End of Fiscal Year", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/4554035773b15632e10000000a441470.html", via: help.sap.com}
 help-6b5e5986: {title: "SAP Help, Data Migration: Fixed asset (incl. balances and transactions)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/d3a3eb7caa1842858bf0372e17ad3909/6b5e59864fe846529f841fe5b599b930.html", via: help.sap.com}
 help-6cd9ff1c: {title: "SAP Best Practices for SAP S/4HANA Cloud: Post Transfer Values for Legacy Asset", url: "https://help.sap.com/docs/SAP_S4HANA_CLOUD_BEST_PRACTICES/aeae901f5fcc5edbdbc6f0dab4fc0137/6cd9ff1c1fe74dd6a08c22f176424806.html", via: help.sap.com}
 help-7a40de53: {title: "SAP Help, Asset Accounting: Legacy Data Transfer Using Microsoft Excel", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/7a40de531ed3424de10000000a174cb4.html", via: help.sap.com}
