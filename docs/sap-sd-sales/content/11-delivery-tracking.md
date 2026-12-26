@@ -214,7 +214,7 @@ notes:
 | สาเหตุ | ข้อความที่คลังอาจเจอ | เราดูเองและทำต่ออย่างไร |
 |---|---|---|
 | คลังเลือกวันที่ไม่ถึงรอบของเรา | `VL 248` No schedule lines due for delivery up to the selected date | ถ้าคลังเลือกถึงแค่ 22.12 รอบที่ของต้องพร้อม 23.12 จะไม่ขึ้น ขอให้รันใหม่โดยเลือกวันที่ให้ถึง |
-| มี delivery block คือรหัสที่กันไม่ให้ส่งของ | ที่รอบส่งเป็น `VL 035` Item & schedule line & is blocked for delivery: & ที่หัวใบเป็น `VL 048` Sales order is blocked for delivery: & | ดูช่อง Delivery block ให้ครบสามที่ คือแท็บ Sales (หัวใบ) แท็บ Shipping (รายการ) และแท็บ Schedule Lines (รอบส่ง) แล้วถามคนที่ใส่ไว้ (บทที่ 9) |
+| มี delivery block คือรหัสที่กันไม่ให้ส่งของ | ที่รอบส่งเป็น `VL 035` Item & schedule line & is blocked for delivery: & ที่หัวใบเป็น `VL 048` Sales order is blocked for delivery: & | ดูช่อง Delivery block ให้ครบสามที่ คือแท็บ Sales (หัวใบ บางระบบอยู่แท็บ Shipping) ตารางในแท็บ Shipping ของจอ Overview (รายการ) และแท็บ Schedule Lines (รอบส่ง) แล้วถามคนที่ใส่ไว้ (บทที่ 9) |
 | ติดเครดิต | `VL 060` Order blocked for delivery as a result of credit check | หาใบนี้ใน `VA14L` แล้วส่งให้ทีมเครดิต (บทที่ 9) |
 | ข้อมูลไม่ครบ | ที่รายการเป็น `VL 030` Item & is incomplete - maintain sales order ที่ใบขายเป็น `VL 096` Order is incomplete - maintain the order | เปิด Edit > Incompletion log ใน `VA02` แล้วเติม (บทที่ 5) |
 | ไม่มีจำนวนที่ยืนยัน | อาจเป็น `VL 013` No schedule line to be delivered was found for item & | ดู Confirmed quantity ในแท็บ Schedule Lines ถ้าเป็น 0 สร้างใบส่งของไม่ได้ [@help-02b8bd53] เครดิตกับ delivery block บางรหัสล้างจำนวนนี้เป็น 0 ได้ (บทที่ 9) ถ้าไม่ติดสองอย่างนั้น ขอวันใหม่จากฝ่ายวางแผน (บทที่ 8) |

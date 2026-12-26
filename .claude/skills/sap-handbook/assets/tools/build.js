@@ -63,7 +63,7 @@ function index(kind, home) {   // sections of the appendix the index stands in a
   if (!INDEX[kind]) throw new Error('index: unknown kind ' + kind);
   const [names, h1, h2] = INDEX[kind], own = names ? Object.keys(names) : Object.keys(refs).filter(k => k.includes('-'));
   const rows = own.filter(k => refs[k]).sort((a, b) => a < b ? -1 : 1).map(k => {
-    const every = Object.entries(refs[k]).map(([id, r]) => ({ id, ...r })), away = every.filter(r => !String(r.no).startsWith(home + '.')), all = away.length ? away : every, top = Math.max(...all.map(r => r.n));
+    const every = Object.entries(refs[k]).map(([id, r]) => ({ id, ...r })), away = every.filter(r => String(r.no).split('.')[0] !== home), all = away.length ? away : every, top = Math.max(...all.map(r => r.n));
     const keep = new Set([...all].sort((a, b) => b.n - a.n).slice(0, 7));   // the seven sections that say most about it, in book order
     const at = all.filter(r => keep.has(r)).map(r => `<a href="#${r.id}">${r.n === top && all.length > 1 && top > 1 ? `<b>${r.no}</b>` : r.no}</a>`).join(', ');
     return names ? `<tr><td><code>${esc(k)}</code></td><td>${esc(names[k])}</td><td class="ix">${at}</td></tr>` : `<li><code>${esc(k)}</code> <span class="ix">${at}</span></li>`;

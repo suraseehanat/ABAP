@@ -48,7 +48,7 @@ notes:
 | ออกใบแจ้งหนี้ในชื่อใคร ใครเป็นคนจ่าย | Goto > Header > Partners |
 | ได้ราคาเท่าไร มีส่วนลดอะไร | เลือกรายการ แล้ว Goto > Item > Conditions |
 | ส่งวันไหน กี่ตู้ | เลือกรายการ แล้ว Goto > Item > Schedule lines |
-| ใบนี้ส่งครบหรือวางบิลครบหรือยัง | Goto > Header > Status หรือปุ่ม Status Overview |
+| ใบนี้ส่งครบหรือวางบิลครบหรือยัง | ปุ่ม Display Document Flow ดูบรรทัด goods issue กับ Invoice ให้ครบทุกรอบส่ง (บทที่ 1) |
 
 ในตารางรายการ ลากหัวคอลัมน์มาเรียงใหม่ได้ [@help-b364b653-ecc] ลองเลื่อน Plant มาไว้ใกล้ Order quantity จะเห็นทันทีเมื่อระบบเลือกคลังผิด ปุ่มที่มุมขวาบนของตารางใช้เก็บการเรียงนี้ไว้เป็นของตัวเอง [@help-fbac5f42]
 
@@ -173,7 +173,7 @@ dialog:
         - [{l: Sales Organization, v: "1000", w: 6, f4: true, n: 2}]
         - [{l: Sold-to party, v: "", w: 12, f4: true}]
     - table:
-        cols: [{h: Purchase order no., w: 20}, {h: SOrg., w: 6}, {h: Sold-to pt, w: 11}, {h: Created By, w: 11}, {h: SaTy, w: 6}, {h: Document, w: 10}]
+        cols: [{h: Purchase order no., w: 20}, {h: SOrg., w: 6}, {h: Sold-to pt, w: 11}, {h: Created By, w: 11}, {h: SaTy, w: 6}, {h: Sales Doc., w: 11}]
         rows:
           - [RIW-2026-077, "1000", "200003", SDUSER01, OR, "12375"]
           - {c: [RIW-2026-079, "1000", "200003", SDUSER01, OR, "12382"], sel: true}
@@ -230,9 +230,9 @@ body:
       - [{l: Layout, v: 1SAP, w: 12, f4: true, d: Orders - Items, n: 4}]
 sys: "S4D (3) 100"
 notes:
-  - "ใส่ลูกค้า สินค้า หรือเลข PO อย่างน้อยหนึ่งช่อง รายงานบางตัวไม่ยอมให้เว้นว่างทั้งสามช่อง [@help-5ea7c653]"
+  - "ใส่ลูกค้า สินค้า หรือเลข PO ถ้าเว้นว่างทั้งสามช่อง บางรายงานไม่ยอมให้รัน [@help-5ea7c653] บางระบบให้มาแค่ใบที่ยังเปิด (บทที่ 14)"
   - "ช่วงวันที่ของใบขาย เก็บที่ `VBAK-AUDAT` ระบบเสนอช่วงเดือนที่ผ่านมาให้ก่อน [@help-5ea7c653] แก้ให้ตรงช่วงที่อยากได้"
-  - "Open sales orders คือใบที่ยังส่งไม่ครบ [@help-5ea7c653] ใช้ตามงานค้าง ถ้าจะหายอดสั่งให้เลือก All orders"
+  - "Open sales orders คือใบที่ยังมีรายการรอส่ง [@help-5ea7c653] ใช้ตามงานค้าง ใบที่คลังออกใบส่งของครบแล้วแต่รถยังไม่ออกอาจไม่ขึ้น (บทที่ 11) ถ้าจะหายอดสั่งให้เลือก All orders"
   - "1SAP แสดงหนึ่งบรรทัดต่อรายการ 0SAP หนึ่งบรรทัดต่อใบ 3SAP หนึ่งบรรทัดต่อรอบส่ง [@help-a71304b1]"
 ```
 
@@ -271,6 +271,7 @@ notes:
 |---|---|
 | ยอดรวม | เลือกหัวคอลัมน์ Net Value แล้ว Edit > Calculate > Total [@help-4d6207d4] |
 | เฉพาะตู้ ไม่เอาของแถม | Edit > Set Filter เลือกคอลัมน์ Material แล้วใส่ FG-CABINET-001 [@help-4d62fea2] |
+| เรียงบรรทัด เช่น ตามวันที่ | เลือกหัวคอลัมน์ คลิกขวา แล้วเลือก Sort in Ascending Order คือน้อยไปมาก [@help-4d621969] |
 | เพิ่ม ซ่อน หรือสลับคอลัมน์ | Settings > Layout > Change แล้วย้ายชื่อระหว่าง Available Columns กับ Column Selection [@help-4d62030a] |
 | เปิดใบขายจากบรรทัดนั้น | วางเคอร์เซอร์ที่บรรทัด แล้ว Environment > Display Document [@help-7ba7c653] |
 
@@ -361,7 +362,7 @@ T-code ที่ใช้ทุกวันเก็บไว้ใน Favorites
 | ข้อความ | แปลว่า | ทำอย่างไร |
 |---|---|---|
 | `V1 081` Consider the subsequent documents | ใบนี้มีใบส่งของหรือใบแจ้งหนี้ตามมาแล้ว มักเจอตอนเปิดแก้ใน `VA02` อาจขึ้นเป็นกล่องกลางจอหรือขึ้นที่แถบล่าง | ไปต่อได้ แต่เปิดดูเอกสารพวกนั้นก่อนแก้ (บทที่ 6) |
-| `VL 045` The sales order & is currently being processed by user & | ความหมายเดียวกับ `V1 042` แต่ขึ้นที่ฝั่งใบส่งของ | ถ้าคลังโทรมาบอกว่าติดชื่อเรา ออกจาก `VA02` แล้วให้เขาลองใหม่ |
+| `VL 045` The sales order &1 is currently being processed by user &2 | ความหมายเดียวกับ `V1 042` แต่ขึ้นที่ฝั่งใบส่งของ | ถ้าคลังโทรมาบอกว่าติดชื่อเรา ออกจาก `VA02` แล้วให้เขาลองใหม่ |
 | `V1 302` SD document & is not in the database or has been archived | ไม่มีเลขนี้ หรือเป็นใบเก่าที่ย้ายออกจากระบบแล้ว | ดูว่าพิมพ์ครบทุกหลักไหม แล้วค้นจากเลข PO |
 | `V1 095` The document entered is not a sales document | เลขที่ใส่ไม่ใช่เลขใบขาย | ลูกค้าอาจให้เลขใบส่งของหรือใบแจ้งหนี้มา ลองที่ `VL03N` หรือ `VF03` |
 | `V1 515` No authorization for maintaining sales documents in & & & | ไม่มีสิทธิ์สร้างหรือแก้ใบของ sales area นี้ | เปิด `/nSU53` ทันที แล้วส่งภาพจอให้ทีมระบบ |

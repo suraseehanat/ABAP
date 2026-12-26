@@ -264,7 +264,7 @@ Nonthaburi Home Office ไม่มีส่วนลดประจำ ตู�
 | `V1 040` Customer &1 has delivery block: &2 | ลูกค้าถูก block ไม่ให้ส่งของ | บอกลูกค้าว่ายังไม่ยืนยันวันส่ง แล้วถามคนที่ใส่ block |
 | `VP 210` Ship-to party & not defined for sales area & & & | รหัสที่ส่งของยังไม่เปิดใน sales area นี้ | ขอทีม master data เปิดรหัสที่ส่งของเพิ่ม |
 | `VP 208` For payer & company master record is missing for company & | ผู้จ่ายเงินยังไม่มีข้อมูลฝั่งบัญชี | แจ้งบัญชีให้เปิดก่อนถึงวันวางบิล |
-| `V1 149` Order receipt/delivery not allowed; credit data not maintained | ลูกค้ายังไม่มีข้อมูลวงเงินเครดิต (ข้อความของระบบเครดิตใน ECC) | ส่งเรื่องให้ทีมเครดิต (บทที่ 9) |
+| `V1 149` Order receipt/delivery not allowed; credit data not maintained | ลูกค้ายังไม่มีข้อมูลวงเงินเครดิต (ข้อความของระบบเครดิตใน ECC) | ส่งเรื่องให้ทีมเครดิต ข้อมูลที่ต้องส่งอยู่ในหัวข้อถัดไป |
 | `V1 001` Consider the minimum quantity for item &1: &2 &3 | สั่งต่ำกว่าขั้นต่ำของสินค้า | ถามลูกค้าว่าเพิ่มจำนวนได้ไหม ถ้าไม่ได้ ถามหัวหน้าฝ่ายขายก่อนรับ |
 | `V1 002` Consider delivery unit &2 &3 in item &1 | จำนวนที่สั่งแบ่งส่งตามหน่วยส่งไม่ลงตัว | ปรับจำนวนกับลูกค้า ตู้เหล็กส่งทีละ 5 |
 | `V1 028` Material &1 has status: &2 | สินค้ามีรหัสสถานะ เช่น กำลังเลิกขาย | ถามทีม master data ว่ารหัสนี้แปลว่าอะไร แล้วถามหัวหน้าฝ่ายขายว่าเสนอรุ่นไหนแทน ข้อความเดียวกันมีเลข 020 กับ 029 ด้วย |

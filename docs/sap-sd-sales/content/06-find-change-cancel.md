@@ -54,7 +54,7 @@ body:
       - [{l: Billing document, v: "", w: 12, f4: true}]
       - [{l: WBS element, v: "", w: 24, f4: true}]
 dialog:
-  title: "Sales document according to customer PO number (1): 2 Entries found"
+  title: "Sales document according to customer PO number (1)   2 Entries found"
   body:
     - rows:
         - [{l: Purchase order no., v: "TWS-26-1187*", w: 24, n: 3}]
