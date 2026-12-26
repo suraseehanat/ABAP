@@ -193,7 +193,7 @@ CDS view อ่านจากนอกระบบตรง ๆ ไม่ได
 | I_FixedAssetValueCube | มูลค่าในรุ่น 1909 เลิกใช้ตั้งแต่รุ่น 2020 | 21 |
 | I_GLAccountLineItem | รายการบัญชี รวมยอดยกมาต้นปี | 21 |
 | I_JournalEntryItem | รายการบัญชี ไม่มียอดยกมาต้นปี | 21 |
-| C_JournalEntryItemBrowser | รายการเอกสารที่บอกได้ว่าใบไหนถูกกลับรายการแล้ว | 21, 12 |
+| C_JournalEntryItemBrowser | รายการเอกสารที่บอกได้ว่าใบไหนถูกกลับรายการแล้ว | 21 |
 | C_AssetHistorySheet | ความเคลื่อนไหวของราคาทุนและค่าเสื่อมทั้งปี | 17, 21 |
 | I_Location | รหัสที่ตั้งกับชื่อ | 3 |
 | API_COSTCENTER_SRV, API_PLANT_SRV | รหัส cost center และ plant | 3 |
