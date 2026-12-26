@@ -347,8 +347,12 @@ Plant ไม่อยู่ในเจ็ดช่องนี้ ถ้าไ�
 ผูก equipment กับชิ้น ไม่ใช่กับเลขสินทรัพย์ เพราะเครื่องที่โอนไปทะเบียนใบใหม่ยังเป็น equipment เดิม แล้วให้รอบอ่านเทียบ `ILOA-ANLNR` กับเลขที่เปิดอยู่ใน `ams_sap_link` ถ้ายังชี้ไปเลขเก่า ให้ฝ่ายซ่อมบำรุงแก้
 
 ::: dev อ่านและเขียน equipment
-- OData มาตรฐานชื่อ API_EQUIPMENT ให้ระบบภายนอกอ่าน สร้าง และแก้ได้ [@help-13d40bd3] ช่องที่ใช้คือ Equipment, MaintenancePlant, AssetLocation, AssetRoom, ManufacturerSerialNumber, MasterFixedAsset (เลขหลัก) และ FixedAsset (เลขย่อย) [@help-75e9ecd8]
-- ถ้าต้องลงวันที่ย้ายย้อนหลัง ให้ลอง VALID_DATE ของ `BAPI_EQUI_CHANGE` ซึ่งตั้งต้นเป็นวันนี้ [@ds-bapi_equi_change]
+PM ใน S/4HANA Finance 1605 ยังเป็นของ ERP 6.0 EHP8 ตัวเชื่อมจึงใช้ BAPI
+
+- อ่านด้วย `BAPI_EQUI_GETDETAIL` เลขสินทรัพย์ที่ผูกไว้อยู่ที่ช่อง ASSET_NO กับ SUB_NUMBER [@ds-bapi_equi_getdetail; @ds-bapi_itob]
+- แก้ด้วย `BAPI_EQUI_CHANGE` ใส่ที่ตั้งใน MAINTLOC ห้องใน MAINTROOM และ serial number ใน MANSERNO ของกลุ่ม DATA_GENERAL แล้วใส่ X ที่ช่องเดียวกันใน DATA_GENERALX [@ds-bapi_equi_change; @ds-bapi_itob] จากนั้น commit เองเหมือน BAPI ของสินทรัพย์ (บทที่ 22)
+- วันที่ย้ายใส่ใน VALID_DATE ถ้าไม่ใส่ระบบใช้วันนี้ [@ds-bapi_equi_change] ให้ลองวันที่ย้อนหลังในระบบทดสอบ
+- OData ชื่อ API_EQUIPMENT ที่เจอในเว็บเป็นของรุ่นใหม่กว่า [@help-13d40bd3] เอกสารของ 1605 ไม่มี
 :::
 
 ::: dev หาช่องที่ SAP ถูกแก้ ก่อนทับสำเนา

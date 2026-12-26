@@ -3,6 +3,8 @@ ds-anlb: {title: "ABAP Dictionary: ANLB", url: "https://www.sapdatasheet.org/aba
 ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
 ds-bapi-change: {title: "ABAP Repository: BAPI_FIXEDASSET_CHANGE", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_change.html", via: sapdatasheet.org}
 ds-bapi1022_values: {title: "ABAP Dictionary: BAPI1022_VALUES", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_values.html", via: sapdatasheet.org}
+ds-bapi_equi_change: {title: "ABAP Repository: function module BAPI_EQUI_CHANGE", url: "https://www.sapdatasheet.org/abap/func/bapi_equi_change.html", via: sapdatasheet.org}
+ds-bapi_itob: {title: "ABAP Dictionary: BAPI_ITOB (general data of technical objects)", url: "https://www.sapdatasheet.org/abap/tabl/bapi_itob.html", via: sapdatasheet.org}
 ds-bapiret2: {title: "ABAP Dictionary: BAPIRET2", url: "https://www.sapdatasheet.org/abap/tabl/bapiret2.html", via: sapdatasheet.org}
 ds-doma-aneqs: {title: "ABAP Dictionary: domain ANEQS", url: "https://www.sapdatasheet.org/abap/doma/aneqs.html", via: sapdatasheet.org}
 ds-doma-anln1: {title: "ABAP Dictionary: domain ANLN1 (Main asset number)", url: "https://www.sapdatasheet.org/abap/doma/anln1.html", via: sapdatasheet.org}
@@ -19,7 +21,10 @@ ds-feglg003x: {title: "ABAP Dictionary: BAPI1022_FEGLG003X, Time-dependent data,
 ds-feglg011: {title: "ABAP Dictionary: BAPI1022_FEGLG011, Inventory", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_feglg011.html", via: sapdatasheet.org}
 ds-feglg011x: {title: "ABAP Dictionary: BAPI1022_FEGLG011X, Inventory, change flags", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_feglg011x.html", via: sapdatasheet.org}
 ds-getlist: {title: "ABAP Repository: BAPI_FIXEDASSET_GETLIST", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_getlist.html", via: sapdatasheet.org}
-help-2606ae51: {title: "SAP Help, Asset Accounting: Changes to Master Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/2606ae516cdc1e49e10000000a445394.html", via: help.sap.com}
+help-2606ae51: {title: "SAP Help, S/4HANA Finance 1605: Changes to Master Data", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/2606ae516cdc1e49e10000000a445394.html", via: help.sap.com}
+help-4f0ffc57: {title: "SAP Help, S/4HANA Finance 1605: Reconcile Documents and Balances Before the Data Transfer", url: "https://help.sap.com/doc/57c2fc57bde70f70e10000000a44147b/3.6/en-US/4f0ffc575891bc12e10000000a4450e5.html", via: help.sap.com}
+help-642c8a53: {title: "SAP Help, DataSource 0FI_AA_12: Posted Depreciation (adjusted for Simple Finance 1503 and higher)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/642c8a535af43d58e10000000a174cb4.html", via: help.sap.com}
 help-6d3dde53: {title: "SAP Help, S/4HANA Finance 1605: Depreciation for Multiple-Shift Operation and Shutdown", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/6d3dde531ed3424de10000000a174cb4.html", via: help.sap.com}
-help-75e9ecd8: {title: "SAP Help, APIs for Maintenance Management: Equipment (A_Equipment)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/9a02a02d849d4b38a7320d94a71d2a22/75e9ecd8ebcb4ab582c365beddbb2c76.html", via: help.sap.com}
-help-f5f3eabd: {title: "SAP Help, CDS Views: Asset Balances Cube (I_AssetBalanceCube)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/f5f3eabd175a4bc69d7e786d6434959d.html", via: help.sap.com}
+help-b4c46652: {title: "SAP Help, S/4HANA Finance 1605: Asset Explorer", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/b4c466520b1f755fe10000000a441470.html", via: help.sap.com}
+help-cefbe154: {title: "SAP Help, S/4HANA Finance 1605: FI-AA (New): Effects on Existing Data", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/cefbe15459e0713be10000000a44176d.html", via: help.sap.com}
+sup-3361382699: {title: "SAP Support Content, DataSources 0FI_ACDOCA_10 and 0FI_ACDOCA_20: SELECT on ACDOCA", url: "https://help.sap.com/docs/SUPPORT_CONTENT/bwdabc/3361382699.html", via: help.sap.com}

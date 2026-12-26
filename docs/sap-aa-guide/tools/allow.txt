@@ -23,4 +23,5 @@ S_P00_07000078 tcode  # Thailand: Asset Disposal List (deprecated since 2025 FPS
 ABLDT_OI  # Transfer open items of assets under construction for legacy assets (S/4HANA)
 FAAT_YDDA table  # Year-Dependent Attributes for Depreciation (S/4HANA)
 FAAV_ANLC table  # Compatibility view for ANLC (S/4HANA)
+FAAV_ANEP table  # Compatibility view for ANEP (S/4HANA)
 FAAV_ANLC_ORI table  # View on the original table ANLC (S/4HANA)

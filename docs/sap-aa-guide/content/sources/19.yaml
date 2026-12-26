@@ -1,4 +1,4 @@
-ds-bapi1022_feglg011: {title: "ABAP Dictionary: BAPI1022_FEGLG011 (Inventory)", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_feglg011.html", via: sapdatasheet.org}
+ds-feglg011: {title: "ABAP Dictionary: BAPI1022_FEGLG011, Inventory", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_feglg011.html", via: sapdatasheet.org}
 ds-inken: {title: "ABAP Dictionary: INKEN (Inventory indicator)", url: "https://www.sapdatasheet.org/abap/dtel/inken.html", via: sapdatasheet.org}
 ds-invzu_anla: {title: "ABAP Dictionary: INVZU_ANLA (Supplementary inventory specifications)", url: "https://www.sapdatasheet.org/abap/dtel/invzu_anla.html", via: sapdatasheet.org}
 ds-ivdat_anla: {title: "ABAP Dictionary: IVDAT_ANLA (Last inventory date)", url: "https://www.sapdatasheet.org/abap/dtel/ivdat_anla.html", via: sapdatasheet.org}
@@ -12,3 +12,4 @@ help-8f40de53: {title: "SAP Help, S/4HANA Finance 1605: Inventory Interface for 
 help-de3fde53: {title: "SAP Help, S/4HANA Finance 1605: Physical Inventory", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/de3fde531ed3424de10000000a174cb4.html", via: help.sap.com}
 help-dfaed011: {title: "SAP Help, BI Content: Inventory List", url: "https://help.sap.com/docs/BI_CONTENT_757/a8bf810ad0e94bb4a6527e93881dab18/dfaed0110a5f493580db5ac3ff7514ad.html", via: help.sap.com}
 help-e13fde53: {title: "SAP Help, S/4HANA Finance 1605: Generating the Inventory List", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/e13fde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-e335d755: {title: "SAP Help, SAP Fiori for S/4HANA Finance 1605: Asset Accountant", url: "https://help.sap.com/docs/SAP_S4HANA_FINANCE/0fc4f335190447c2992391835eb508cd/e335d755951eb106e10000000a44147b.html?version=3.6", via: help.sap.com}

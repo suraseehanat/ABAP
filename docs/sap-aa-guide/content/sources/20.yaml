@@ -5,6 +5,8 @@ ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/aba
 ds-anlb: {title: "ABAP Dictionary: ANLB", url: "https://www.sapdatasheet.org/abap/tabl/anlb.html", via: sapdatasheet.org}
 ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
 ds-bapi_equi_change: {title: "ABAP Repository: function module BAPI_EQUI_CHANGE", url: "https://www.sapdatasheet.org/abap/func/bapi_equi_change.html", via: sapdatasheet.org}
+ds-bapi_equi_getdetail: {title: "ABAP Repository: function module BAPI_EQUI_GETDETAIL", url: "https://www.sapdatasheet.org/abap/func/bapi_equi_getdetail.html", via: sapdatasheet.org}
+ds-bapi_itob: {title: "ABAP Dictionary: BAPI_ITOB (general data of technical objects)", url: "https://www.sapdatasheet.org/abap/tabl/bapi_itob.html", via: sapdatasheet.org}
 ds-doma-gernr: {title: "ABAP Dictionary: domain GERNR (Equipment serial number)", url: "https://www.sapdatasheet.org/abap/doma/gernr.html", via: sapdatasheet.org}
 ds-equz: {title: "ABAP Dictionary: EQUZ (Equipment time segment)", url: "https://www.sapdatasheet.org/abap/tabl/equz.html", via: sapdatasheet.org}
 ds-iloa: {title: "ABAP Dictionary: ILOA (PM Object Location and Account Assignment)", url: "https://www.sapdatasheet.org/abap/tabl/iloa.html", via: sapdatasheet.org}
@@ -13,9 +15,8 @@ ds-orfa_feld_zuordnung: {title: "ABAP Repository: IMG activity Assign Master Dat
 ds-saapm1: {title: "ABAP Dictionary: SAAPM1 (Asset Accounting fields for synchronization)", url: "https://www.sapdatasheet.org/abap/tabl/saapm1.html", via: sapdatasheet.org}
 ds-saapm2: {title: "ABAP Dictionary: SAAPM2 (Plant Maintenance fields for synchronization)", url: "https://www.sapdatasheet.org/abap/tabl/saapm2.html", via: sapdatasheet.org}
 help-13d40bd3: {title: "SAP Help, APIs for Maintenance Management: Equipment (API_EQUIPMENT)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/9a02a02d849d4b38a7320d94a71d2a22/13d40bd35fc74d289e81fc284a928448.html", via: help.sap.com}
-help-2606ae51: {title: "SAP Help, Asset Accounting: Changes to Master Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/2606ae516cdc1e49e10000000a445394.html", via: help.sap.com}
+help-2606ae51: {title: "SAP Help, S/4HANA Finance 1605: Changes to Master Data", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/2606ae516cdc1e49e10000000a445394.html", via: help.sap.com}
 help-5279bb53: {title: "SAP Help, Technical Objects: Horizontal Data Transfer (1605)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/5279bb53707db44ce10000000a174cb4.html", via: help.sap.com}
-help-75e9ecd8: {title: "SAP Help, APIs for Maintenance Management: Equipment (A_Equipment)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/9a02a02d849d4b38a7320d94a71d2a22/75e9ecd8ebcb4ab582c365beddbb2c76.html", via: help.sap.com}
 help-c120bd53: {title: "SAP Help, S/4HANA Finance 1605: Technical Structures for Plant Maintenance Purposes", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/c120bd53d34ab64ce10000000a174cb4.html", via: help.sap.com}
 help-c1d5b853: {title: "SAP Help, Technical Objects: Equipment (1605)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/c1d5b853dcfcb44ce10000000a174cb4.html", via: help.sap.com}
 help-e678bb53: {title: "SAP Help, Technical Objects: Activating/Deactivating Equipment (1605)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/e678bb53707db44ce10000000a174cb4.html", via: help.sap.com}

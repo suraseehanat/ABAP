@@ -1,10 +1,10 @@
 # สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
 title: "คู่มือ SAP Asset Accounting"
-subtitle: "บัญชีสินทรัพย์ถาวรบน SAP S/4HANA ตลอดอายุของเครื่องจักร พร้อมจุดที่ระบบ AMS ต้องต่อเข้า"
+subtitle: "บัญชีสินทรัพย์ถาวรบน SAP S/4HANA Finance 1605 ตลอดอายุของเครื่องจักร พร้อมจุดที่ระบบ AMS ต้องต่อเข้า"
 kicker: "สำหรับ system analyst และนักพัฒนาที่จะออกแบบระบบ Asset Management System (AMS)"
 short: "คู่มือ SAP Asset Accounting"
-search: "Thai-language handbook for SAP Asset Accounting (FI-AA) on SAP S/4HANA: asset master, acquisition, depreciation, physical inventory and retirement, with simulated SAP GUI screens. It also marks which data belongs to SAP and which to a separate asset management system."
-edition: "ฉบับแรก ธันวาคม 2026 · อ้างอิง SAP S/4HANA (on-premise) และจุดที่ต่างจาก SAP ECC 6.0"
+search: "Thai-language handbook for SAP Asset Accounting (FI-AA) on SAP S/4HANA Finance 1605: asset master, acquisition, depreciation, physical inventory and retirement, with simulated SAP GUI screens. It also marks which data belongs to SAP and which to a separate asset management system."
+edition: "ฉบับแรก ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605 และจุดที่ต่างจาก SAP ECC 6.0"
 file: "SAP-Asset-Accounting-Guide-TH"            # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
 footer: "คู่มือ SAP Asset Accounting"
 hint: "AS01, ค่าเสื่อม, Inventory number"

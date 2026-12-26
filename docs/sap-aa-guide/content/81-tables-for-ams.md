@@ -6,7 +6,7 @@
 
 ## ชนิดข้อมูลของสองระบบ
 
-ชนิดกับความยาวฝั่ง SAP มาจาก ABAP Dictionary ระดับ ECC [@ds-anla; @ds-anlz; @ds-anlb] ให้ทีม ABAP เทียบกับระบบของคุณก่อนสร้างตาราง ฝั่ง AMS ใช้ชนิดของ PostgreSQL
+หน้านี้เขียนตาม S/4HANA Finance 1605 ชนิดกับความยาวฝั่ง SAP มาจาก ABAP Dictionary ระดับ ECC [@ds-anla; @ds-anlz; @ds-anlb] ซึ่งตารางทะเบียนใน 1605 ยังเป็นชุดเดิม [@help-cefbe154] ให้ทีม ABAP เทียบกับระบบของคุณก่อนสร้างตาราง ฝั่ง AMS ใช้ชนิดของ PostgreSQL
 
 | ใน SAP | คืออะไร | เก็บใน AMS เป็น |
 |---|---|---|
@@ -69,7 +69,7 @@
 | อยากรู้ | ต้นทางใน SAP | ได้มาทางไหน | เก็บที่ |
 |---|---|---|---|
 | ทะเบียนกรอกครบไหม | `ANLA-ANEQS` NUMC 1 | บริการของทีม ABAP (21) | `ams_sap_asset` completeness |
-| ยอดที่ลงแล้วถึงงวด | `ACDOCA` ส่วน area ที่ไม่ลง G/L อยู่ `FAAT_DOC_IT` ให้ทีม ABAP เลือก view เอง เช่น I_AssetBalanceCube | บริการของทีม ABAP หลังบัญชียืนยันงวด (15, 21) | `ams_sap_asset` แถว posted ช่อง apc, nbv, period_dep |
+| ยอดที่ลงแล้วถึงงวด | `ACDOCA` ส่วน area ที่ไม่ลง G/L อยู่ `FAAT_DOC_IT` | บริการของทีม ABAP หลังบัญชียืนยันงวด (15, 21) ดูช่องที่ใช้ในหัวข้อถัดไป | `ams_sap_asset` แถว posted ช่อง apc, nbv, period_dep |
 | รายการเอกสารของเครื่อง | เอกสารบัญชี | บริการของทีม ABAP อ่านสดตอนเปิดจอ (12, 21) | ไม่เก็บ |
 | ใครแก้ช่องไหนใน SAP | `CDHDR-USERNAME` `CDHDR-UDATE` `CDPOS-FNAME` | คนเปิด `S_ALR_87012037` หรือบริการของทีม ABAP (7, 21) | ไม่เก็บ |
 | รหัส plant ชื่อ และบริษัทที่ใช้ | `T001W-WERKS` CHAR 4 `T001W-NAME1` CHAR 30 แล้วไป `T001K-BUKRS` CHAR 4 ผ่าน `T001W-BWKEY` | บริการอ่านรหัส ทุกเช้า (3) | `ams_ref_plant` |
@@ -80,14 +80,33 @@
 | Invoice มาแล้วหรือยัง | `EKKN-ANLN1` `EKKN-ANLN2` แล้วไป `EKBE-VGABE` `EKBE-SHKZG` `EKBE-MENGE` | บริการของทีม ABAP รุ่นแรกตัดออกได้ (10) | ไม่เก็บ |
 | Equipment ผูกกับเลขสินทรัพย์ไหน | `ILOA-ANLNR` CHAR 12 `ILOA-ANLUN` CHAR 4 ต่อกับ `EQUI-EQUNR` CHAR 18 ผ่าน `EQUZ-ILOAN` ของช่วงที่คลุมวันนี้ (`EQUZ-DATAB` `EQUZ-DATBI`) | บริการของทีม ABAP เฉพาะบริษัทที่ใช้ PM (20) | เลข equipment อยู่ `ams_equi_link` |
 
+### ยอดที่ลงแล้ว จาก ACDOCA
+
+AMS ไม่ได้อ่าน `ACDOCA` เอง บริการของทีม ABAP รวมยอดแล้วคืนเป็นชื่อช่องของ AMS (21) ใช้ตารางนี้ตกลงกันว่าช่องไหนใช้กรอง ช่องไหนใช้รวม ชื่อช่องมาจากเอกสารของ SAP [@help-642c8a53; @sup-3361382699; @help-4f0ffc57] ส่วนชนิดกับความยาวให้ดูใน `SE11`
+
+| ช่องใน SAP | คืออะไร | บริการใช้อย่างไร | เก็บที่ `ams_sap_asset` |
+|---|---|---|---|
+| `ACDOCA-RLDNR` | Ledger | กรองเฉพาะ 0L | ไม่เก็บ |
+| `ACDOCA-RBUKRS` | Company code | กรองหนึ่งบริษัท | company_code |
+| `ACDOCA-GJAHR` `ACDOCA-POPER` | ปีบัญชีกับงวด | ปีเดียว งวด 000 ถึงงวดที่ขอ | value_date เป็นวันสิ้นงวดที่ขอ |
+| `ACDOCA-AFABE` | Depreciation area | กรอง 01 | area |
+| `ACDOCA-ANLN1` `ACDOCA-ANLN2` | เลขหลักกับเลขย่อย | หนึ่งแถวต่อทะเบียน ข้ามบรรทัดที่ไม่มีเลข | asset_no, sub_no |
+| `ACDOCA-RACCT` | เลขบัญชี G/L | กรองเฉพาะบัญชีในงบดุล รายชื่ออยู่ใน `T095-KTANSW` `T095B-KTNAFB` `T095B-KTSAFB` และ `T095B-KTAAFB` | ไม่เก็บ |
+| `ACDOCA-HSL` | ยอดในสกุลเงินของบริษัท | รวมเฉพาะบัญชีราคาทุนได้ apc รวมทุกบัญชีในงบดุลได้ nbv | apc, nbv |
+| `ACDOCA-RHCUR` | สกุลเงินของ HSL | ส่งมาในคำตอบ | ไม่เก็บ เว้นแต่มีหลายสกุลเงิน |
+| `ACDOCA-SLALITTYPE` | ชนิดของบรรทัด | รวม 07205, 07206 และ 07207 ของงวดเดียว | period_dep |
+
+ทุกแถวใส่ value_type เป็น posted ส่วน area 15 ไม่มีใน `ACDOCA` ถ้าต้องใช้ยอดที่ลงแล้วระหว่างปี ให้ทีม ABAP อ่านจาก `ANLC` ตามสูตรในภาคผนวก A
+
 ## ช่องที่ AMS ส่งเข้า SAP
 
-ส่งด้วย `BAPI_FIXEDASSET_CHANGE` ผ่านฟังก์ชันครอบของทีม ABAP (22) ได้เจ็ดช่อง กับวันเริ่มของช่วงอีกหนึ่ง ทะเบียนที่จะแก้ระบุด้วย COMPANYCODE, ASSET และ SUBNUMBER ซึ่งมาจาก company_code, asset_no และ sub_no ใน `ams_outbox`
+ส่งด้วย `BAPI_FIXEDASSET_CHANGE` ผ่านฟังก์ชันครอบของทีม ABAP (22) ได้เจ็ดช่อง กับวันเริ่มของช่วงอีกหนึ่ง
 
 ทุกช่องที่แก้ต้องใส่ X ที่ช่องชื่อเดียวกันในโครงสร้างคู่ คือ TIMEDEPENDENTDATAX, GENERALDATAX และ INVENTORYX [@ds-bapi-change; @ds-feglg003x; @ds-feglg001x; @ds-feglg011x]
 
 | ช่องใน SAP | ใส่ค่าใน | ค่ามาจาก | ส่งเมื่อ |
 |---|---|---|---|
+| `ANLA-BUKRS` `ANLA-ANLN1` `ANLA-ANLN2` | COMPANYCODE, ASSET, SUBNUMBER | `ams_outbox` company_code, asset_no, sub_no | ทุกครั้ง ใช้บอกว่าแก้ทะเบียนใบไหน สามช่องนี้ไม่มี X |
 | `ANLZ-ADATU` DATS 8 | TIMEDEPENDENTDATA / FROM_DATE | `ams_outbox` effective_on | ทุกครั้งที่ส่งสามช่องถัดไป |
 | `ANLZ-STORT` CHAR 10 | TIMEDEPENDENTDATA / LOCATION | `ams_move` to_location | ปลายทางยืนยันรับแล้ว และอยู่ plant เดิม (7) |
 | `ANLZ-RAUMN` CHAR 8 | TIMEDEPENDENTDATA / ROOM | `ams_move` to_room | พร้อมที่ตั้งเสมอ ที่ตั้งใหม่ไม่มีห้องก็ส่งค่าว่างพร้อม X (22) |
@@ -109,7 +128,7 @@
 | MESSAGE | CHAR 220 | last_error |
 
 ::: note ถ้าบริษัทใช้ PM
-ที่ตั้ง ห้อง และ serial number ส่งไปที่ equipment ได้อีกสามช่องผ่าน API_EQUIPMENT ชื่อ AssetLocation, AssetRoom และ ManufacturerSerialNumber [@help-75e9ecd8] เก็บที่ `ILOA-STORT` CHAR 10, `ILOA-MSGRP` CHAR 8 และ `EQUI-SERGE` CHAR 30 เป็นคนละรายการกับของทะเบียนสินทรัพย์ (20, 22)
+ที่ตั้ง ห้อง และ serial number ส่งไปที่ equipment ได้อีกสามช่องผ่าน `BAPI_EQUI_CHANGE` ช่อง MAINTLOC, MAINTROOM และ MANSERNO [@ds-bapi_equi_change; @ds-bapi_itob] ซึ่งเก็บที่ `ILOA-STORT` CHAR 10, `ILOA-MSGRP` CHAR 8 และ `EQUI-SERGE` CHAR 30 เป็นคนละรายการกับของทะเบียนสินทรัพย์ (20, 22)
 :::
 
 ## ช่องที่ AMS ห้ามส่ง
@@ -122,7 +141,7 @@
 | TIMEDEPENDENTDATA / SHIFT_FACT | `ANLZ-MSFAK` DEC 3,2 | ค่าเสื่อมส่วนที่ผันแปรตามกะถูกคูณด้วยค่านี้ ถ้า area นั้นตั้งส่วนนี้ไว้ [@help-6d3dde53] | ให้บัญชีแก้ใน `AS02` (8) |
 | DEPRECIATIONAREAS ทั้งตาราง | `ANLB-AFASL` `ANLB-NDJAR` `ANLB-NDPER` `ANLB-AFABG` และช่องอื่นของ `ANLB` | แผนค่าเสื่อมเปลี่ยน | ให้บัญชีแก้หลังมีผู้อนุมัติ (8) |
 | TIMEDEPENDENTDATA / COSTCENTER | `ANLZ-KOSTL` CHAR 10 | อาจเกิดเอกสารโอนเอง ขึ้นกับการตั้งค่า [@help-2606ae51] | คำขอ เปลี่ยน cost center (13) |
-| TIMEDEPENDENTDATA / BUS_AREA, PROFIT_CTR, SEGMENT | `ANLZ-GSBER` CHAR 4 `ANLZ-PRCTR` `ANLZ-SEGMENT` CHAR 10 | เหมือนแถว cost center | คำขอ เปลี่ยน cost center (13) |
+| TIMEDEPENDENTDATA / BUS_AREA, PROFIT_CTR, SEGMENT | `ANLZ-GSBER` CHAR 4 `ANLZ-PRCTR` `ANLZ-SEGMENT` CHAR 10 | Business area เหมือนแถว cost center ส่วน profit center กับ segment ใน 1605 ให้ย้ายผ่านแผนปรับองค์กร (reorganization plan) [@help-2606ae51] | คำขอ เปลี่ยน cost center (13) |
 | TIMEDEPENDENTDATA / PLANT | `ANLZ-WERKS` CHAR 4 | ที่ตั้งเดิมไม่มีใน plant ใหม่ และ cost center ยังเป็นของเดิม | คำขอ เปลี่ยน cost center แล้วบัญชีแก้ plant ที่ตั้ง และห้องคราวเดียว การย้ายแบบนี้ AMS จึงไม่ส่งที่ตั้งกับห้องด้วย (13) |
 | INVENTORY / INCLUDE_IN_LIST | `ANLA-INKEN` CHAR 1 | ค่าว่างพร้อม X อาจล้างเครื่องหมาย แล้วของหายจากรายการตรวจนับของ SAP | ไม่ใส่ X ที่ช่องนี้ (19) |
 | GENERALDATA / ASSETCLASS | `ANLA-ANLKL` CHAR 8 | เปลี่ยน class ทำได้ทางเดียว คือโอนไปทะเบียนใบใหม่ [@help-2606ae51] | แจ้งบัญชี (13) |
@@ -633,7 +652,7 @@ Class กับ depreciation key ในตารางนี้เป็นค�
 | 01 บัญชี | posted | 31.12.2026 | 1,180,000.00 | year_end หลังปิดปี 2026 |
 | 15 ภาษี | posted | 31.12.2026 | 1,184,876.71 | year_end หลังปิดปี 2026 |
 
-ใน SAP สองชนิดนี้แยกด้วย key figure group คือ ABS_POSTED กับ ABS_DEF ของ Asset Balances [@help-f5f3eabd] และ AHS กับ AHS_PLAN ของ Asset History Sheet (17) แถวของ area 15 เห็นเฉพาะบัญชีสินทรัพย์ (24)
+ใน SAP สองชนิดนี้อยู่คนละแท็บของ `AW01N` คือ Posted values กับ Planned values [@help-b4c46652] ส่วนรายงาน `AR01` กับ `AR02` เลือกด้วยช่อง Depreciation posted (17) แถวของ area 15 เห็นเฉพาะบัญชีสินทรัพย์ (24)
 
 ### สถานะทางบัญชีที่ AMS คิดเอง
 
