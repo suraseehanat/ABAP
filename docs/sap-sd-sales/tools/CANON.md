@@ -183,7 +183,7 @@ PR00 ของ FG-CABINET-001 ช่องทาง 10: 1,450.00 ถึง 31.12
 - แถวใน Document Flow (ย่อหน้าด้วย U+00A0 ทีละ 4 ตัว): "Standard Order 12367", "Outbound Delivery 80004579", "GD goods issue:delvy 4900000957", "Invoice 90003466", "Accounting document 90003466" · สถานะ Open, Being processed, Completed (complete ในแถวตัดสต็อก), Not cleared, Cleared · Completed ของใบขายขึ้นตั้งแต่คลังสร้างใบส่งของครบจำนวน ไม่ใช่ตอนรถออก ต้องดูแถว goods issue [help-5a1bbf53] · Completed ของใบส่งของคือวางบิลแล้ว
 - แถวอื่นใน Document Flow: "Rush Order 12389", "Quantity Contract 40000017 / 10", "Quotation 20000041 / 10", "Invoice cancellation 90003475"
 - วันที่ 24.12.2026: เช้าใบส่งของ 80004596 หยิบครบแต่ยังไม่ตัดสต็อก บ่ายตัดสต็อก รถออก แล้ววางบิล 90003479 · บริษัทตัวอย่างไม่ใช้ proof of delivery
-- จอใบส่งของ: แท็บ Item Overview (Planned GI, Actual GI date), แท็บ Status Overview (Picking status, Goods movement stat.) สถานะ A ยังไม่เริ่ม, B บางส่วน (เฉพาะการหยิบ), C ครบ
+- จอใบส่งของ: แท็บ Item Overview (Planned GI, Actual GI date), แท็บ Status Overview (Picking status, Goods movement stat.) สถานะ A ยังไม่เริ่ม, B บางส่วน (เฉพาะการหยิบ), C ครบ · จอเลือกของ `VL06O` ใช้ Pland Gds Mvmnt Date (วันที่ตัดสต็อกตามแผน `LIKP-WADAT`) ส่วน Goods issue date เป็นชื่อช่องในใบขาย (`VBEP-WADAT`)
 - จอใบแจ้งหนี้: "Invoice 90003466 (F2) Display: Overview of Billing Items" · Posting Status C ลงบัญชีแล้ว, B หาบัญชีไม่เจอ, A ถูกพักไว้, E ถูกยกเลิกก่อนลงบัญชี · ใบยกเลิก = cancellation document (S1) · ล้างหนี้ = clearing · ใช้คำว่า ลงบัญชี
 - ดูวันที่ของต้องพร้อมในใบขาย: แท็บ Schedule Lines ของรายการ แล้ว Edit > Detail Shipping [help-9dbdba53]
 - ชื่อหน่วยงานบนจอ: Sales Organization 1000 Thai Cabinet Sales, Distribution Channel 10 Wholesale, Plant 1000 Rayong Plant, 1100 Bangna Distribution Center

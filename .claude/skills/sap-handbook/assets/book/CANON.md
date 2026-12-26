@@ -23,7 +23,8 @@
 | Purchasing org. / group | 1000 / 101 |
 | Sales org. / distr. channel / division | 1000 / 10 / 00 |
 | Vendor / customer | 100001 Siam Steel Supply / 200001 Bangkok Office Mart (ราคาเต็ม ไม่มีส่วนลด) |
-| ลูกค้าอื่น (เพิ่มโดยเล่ม SD) | 200002 Thonburi Workspace Supply ส่วนลด K007 5% · 200003 Ratchada Interior Works ที่ส่งของแห่งที่สอง 200013 · 200004 Nonthaburi Home Office ลูกค้าใหม่ข้อมูลไม่ครบ · 200900 One-time Customer เงินสด |
+| ลูกค้าอื่น (เพิ่มโดยเล่ม SD) | 200002 Thonburi Workspace Supply ส่วนลด K007 5% · 200003 Ratchada Interior Works ที่ส่งของแห่งที่สอง 200013 Ratchada Interior - Bangna Site · 200004 Nonthaburi Home Office ลูกค้าใหม่ข้อมูลไม่ครบ · 200900 One-time Customer เงินสด จ่ายทันที |
+| เครดิตและเงื่อนไขชำระเงิน (เพิ่มโดยเล่ม SD) | N030 คือ 30 วันนับจากวันที่ใบแจ้งหนี้ ใช้กับ 200001, 200002, 200003 (200004 ได้ N030 เมื่อ 22.12.2026) · วงเงินเครดิต 200001 200,000.00 · 200002 150,000.00 · 200003 500,000.00 · credit control area และ credit segment 1000 |
 | ส่งของ | plant 1000 shipping point 1000 route R00010 เตรียมของ 1 วัน เดินทาง 2 วัน · plant 1100 shipping point 1100 route R00020 เตรียมของ 1 วัน เดินทาง 1 วัน (นับวันปฏิทิน) |
 | Work center / cost center | WELD01 เชื่อมโครง, ASSY01 ประกอบตู้ / 1010 ฝ่ายผลิต |
 
@@ -57,7 +58,7 @@ BOM: ตู้ 1 PC = โครง 1 + กุญแจ 1 + กล่อง 1 · 
 
 เลขอื่นที่เล่ม MM ใช้แล้ว: PR 10000245 · PO 4500001198, 4500001215, 4500001260, 4500001290 · material document 4900000102, 4900000321, 4900000334, 4900000340, 4900000912, 4900000948, 4900000955, 4900000961, 4900000972, 4900000975, 4900000978, 5000000812, 5000005702 · production order 1000780, 1000794 · sales order 12358 · returns 60000125 · delivery 80004567, 80004583, 84000031 · billing 90003456, 90003471, 90003488 · invoice 5105601251
 
-เลขที่เล่ม SD ใช้แล้ว (รายละเอียดอยู่ใน `docs/sap-sd-sales/tools/CANON.md`): quotation 20000041 · contract 40000017 · sales order 12367, 12368, 12369, 12375, 12382, 12385, 12388, 12389, 12391, 12394 · credit memo request 60000128 · debit memo request 70000011 · delivery 80004579, 80004587, 80004588, 80004596 · material document 4900000957, 4900000963, 4900000964, 4900000966 · billing 90003466, 90003473, 90003474, 90003475, 90003476, 90003479, 90003490, 90003492 · production order 1000801
+เลขที่เล่ม SD ใช้แล้ว (รายละเอียดอยู่ใน `docs/sap-sd-sales/tools/CANON.md`): quotation 20000041 · contract 40000017 · sales order 12367, 12368, 12369, 12375, 12382, 12385, 12388, 12389, 12391, 12394 · credit memo request 60000128 · debit memo request 70000011 · delivery 80004579, 80004587, 80004588, 80004596 · material document 4900000957, 4900000963, 4900000964, 4900000966 · billing 90003466, 90003473, 90003474, 90003475, 90003476, 90003479, 90003490, 90003492 · production order 1000801 · PO ลูกค้า TWS-26-1187 (12367, 12368), RIW-2026-077 (12375), RIW-2026-079 (12382), RIW-2026-082 (12385), RIW-2026-085 (12389), RIW-2026-088 (12394), PO-2026-0131 (12391), NHO-26-004 (12369) · คำขอราคา RIW-RFQ-031 (20000041) · เอกสารสัญญาของลูกค้า RIW-FA-2027 (40000017) · order reason Z02 Discount not given · ผู้ใช้ SDUSER01, SDUSER02
 
 ## เลขบัญชี G/L ตัวอย่าง
 
