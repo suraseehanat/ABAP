@@ -33,10 +33,14 @@ md.renderer.rules.fence = (t, i) => {
   const lang = t[i].info.trim().split(/\s+/)[0], src = t[i].content;
   if (FIG[lang]) {
     const line = (t[i].map?.[0] ?? 0) + 1, fig = { no: `${ch.no}-${++figN}`, inline, menu: book.menu, sys: book.system, user: book.user, warn: m => problems.push(`${ch.file}:${line}: ${lang} ${m}`) };
-    try { return FIG[lang](yaml.load(src), fig); }
+    try {
+      const y = yaml.load(src), t = lang === 'sapgui' && String(y?.tcode || '').replace(/^\/[no]/, '');
+      if (t && terms.tcode[t]) mention(t, 3);   // the section that shows the screen says more than one that names it in passing
+      return FIG[lang](y, fig);
+    }
     catch (e) { problems.push(`${ch.file}:${(t[i].map?.[0] ?? 0) + 1}: ${lang} ${e.message.split('\n')[0]}`); return `<pre class="err">${esc(e.message)}</pre>`; }
   }
-  if (lang === 'index') return `<!--index:${src.trim()}-->`;   // filled in when all chapters are rendered
+  if (lang === 'index') return `<!--index:${src.trim()}:${ch.no}-->`;   // filled in when all chapters are rendered
   return `<pre class="code"><code>${esc(src)}</code></pre>`;
 };
 md.renderer.rules.table_open = () => '<div class="scroll tb"><table>\n';
@@ -49,17 +53,17 @@ let inHead = false;
 md.renderer.rules.code_inline = (t, i, o, env, self) => {
   const c = t[i].content.trim().replace(/^\/n/, '');
   if (terms.tcode[c] || terms.msg[c] || terms.table[c] || /^[A-Z][A-Z0-9_]{2,15}-[A-Z][A-Z0-9_]{1,15}$/.test(c)) mention(c, inHead ? 50 : 1);
-  if (/^[A-Z0-9+#]{1,4} \d{3}$/.test(c) && !terms.msg[c]) problems.push(`${ch.file}: message ${c} is not in terms.json (wrong number, or run make_terms.py)`);
-  return `<code${c.length <= 30 && (!/\s/.test(c) || /^[A-Z0-9+#]{1,4} \d{3}$/.test(c)) ? ' class="nw"' : ''}${self.renderAttrs(t[i])}>${esc(t[i].content)}</code>`;
+  if (/^[A-Z0-9+#][A-Z0-9+#_]{0,19} \d{3}$/.test(c) && !terms.msg[c]) problems.push(`${ch.file}: message ${c} is not in terms.json (wrong number, or run make_terms.py)`);
+  return `<code${c.length <= 30 && (!/\s/.test(c) || /^[A-Z0-9+#][A-Z0-9+#_]{0,19} \d{3}$/.test(c)) ? ' class="nw"' : ''}${self.renderAttrs(t[i])}>${esc(t[i].content)}</code>`;
 };
 const INDEX = {
   messages: [terms.msg, 'ข้อความ', 'ข้อความจากระบบ'], tcodes: [terms.tcode, 'T-code', 'ชื่อในระบบ'], tables: [terms.table, 'ตาราง', 'ชื่อในระบบ'], fields: [null, 'ฟิลด์', ''],
 };
-function index(kind) {
+function index(kind, home) {   // sections of the appendix the index stands in are left out: they only point back at the reader
   if (!INDEX[kind]) throw new Error('index: unknown kind ' + kind);
   const [names, h1, h2] = INDEX[kind], own = names ? Object.keys(names) : Object.keys(refs).filter(k => k.includes('-'));
   const rows = own.filter(k => refs[k]).sort((a, b) => a < b ? -1 : 1).map(k => {
-    const all = Object.entries(refs[k]).map(([id, r]) => ({ id, ...r })), top = Math.max(...all.map(r => r.n));
+    const every = Object.entries(refs[k]).map(([id, r]) => ({ id, ...r })), away = every.filter(r => String(r.no).split('.')[0] !== home), all = away.length ? away : every, top = Math.max(...all.map(r => r.n));
     const keep = new Set([...all].sort((a, b) => b.n - a.n).slice(0, 7));   // the seven sections that say most about it, in book order
     const at = all.filter(r => keep.has(r)).map(r => `<a href="#${r.id}">${r.n === top && all.length > 1 && top > 1 ? `<b>${r.no}</b>` : r.no}</a>`).join(', ');
     return names ? `<tr><td><code>${esc(k)}</code></td><td>${esc(names[k])}</td><td class="ix">${at}</td></tr>` : `<li><code>${esc(k)}</code> <span class="ix">${at}</span></li>`;
@@ -91,7 +95,7 @@ for (const f of files) {
   if (part && part !== lastPart) { lastPart = part; heads.push({ lv: 0, id: `p-${part.start}`, text: part.title }); html += `<section class="part" id="p-${part.start}"><p>${esc(part.title)}</p><span>${esc(part.sub || '')}</span></section>`; }
   html += `<section class="ch" id="${ch.id}" style="page:${ch.id}">${md.render(raw)}</section>\n`;
 }
-html = figLinks(html.replace(/<!--index:(\w+)-->/g, (_, k) => index(k)));
+html = figLinks(html.replace(/<!--index:(\w+):(\w+)-->/g, (_, k, home) => index(k, home)));
 if (cited.length) {
   heads.push({ lv: 1, id: 'sources', text: 'แหล่งอ้างอิง', no: '' });
   html += `<section class="ch" id="sources" style="page:sources"><h1><span class="cn">ท้ายเล่ม</span>แหล่งอ้างอิง</h1><ol class="src">${cited.map(k => `<li id="src-${k}">${esc(sources[k].title)}${sources[k].via ? ` <em>(${esc(sources[k].via)})</em>` : ''}${sources[k].url ? `<br><a class="full" href="${esc(sources[k].url)}">${esc(sources[k].url)}</a>` : ''}</li>`).join('')}</ol></section>`;

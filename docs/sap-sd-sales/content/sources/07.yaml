@@ -1,0 +1,36 @@
+help-0d8dc953: {title: "SAP Help, Sales: Validity", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/0d8dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-4a244e63: {title: "SAP Help, Sales: Example of an Access Sequence", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/4a244e6340e245ae8cbb258c1f21f124.html", via: help.sap.com}
+help-9e8dc953: {title: "SAP Help, Sales: Release Procedures", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/9e8dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-2b8dc953: {title: "SAP Help, Sales: Copying Condition Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/2b8dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-348dc953: {title: "SAP Help, Sales: Change Documents for Condition Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/348dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-e86fb653: {title: "SAP Help, Sales: Pricing (in Billing)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/e86fb6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+ds-prdatv: {title: "ABAP Dictionary: domain PRDATV (proposal for pricing date)", url: "https://www.sapdatasheet.org/abap/doma/prdatv.html", via: sapdatasheet.org}
+ds-tvak: {title: "ABAP Dictionary: TVAK (sales document types)", url: "https://www.sapdatasheet.org/abap/tabl/tvak.html", via: sapdatasheet.org}
+help-1b8bc053: {title: "SAP Help, Sales: Free Goods in Sales and Distribution Processing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/1b8bc053f89eb64ce10000000a174cb4.html", via: help.sap.com}
+help-d48dc953: {title: "SAP Help, Sales: Pricing Screens in Sales Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/d48dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-d78dc953: {title: "SAP Help, Sales: Header and Item Conditions", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/d78dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-23abb853: {title: "SAP Help, Sales: Manual Pricing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/23abb853dcfcb44ce10000000a174cb4.html", via: help.sap.com}
+help-718dc953: {title: "SAP Help, Sales: Condition Exclusion", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/718dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-748ac953: {title: "SAP Help, Sales: Assignment of Multiple Campaigns/Trade Promotions", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/748ac95360267214e10000000a174cb4.html", via: help.sap.com}
+help-c3f68353: {title: "SAP Help, Sales: Pricing Analysis", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c3f683533035ff4fe10000000a44176d.html", via: help.sap.com}
+ds-ve: {title: "ABAP Repository: message class VE (condition analysis)", url: "https://www.sapdatasheet.org/abap/msag/ve.html", via: sapdatasheet.org}
+ds-v1: {title: "ABAP Repository: message class V1 (sales document processing)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
+ds-v4: {title: "ABAP Repository: message class V4 (sales messages)", url: "https://www.sapdatasheet.org/abap/msag/v4.html", via: sapdatasheet.org}
+ds-vk: {title: "ABAP Repository: message class VK (condition maintenance)", url: "https://www.sapdatasheet.org/abap/msag/vk.html", via: sapdatasheet.org}
+help-b18dc953: {title: "SAP Help, Sales: Condition Types", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/b18dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-dc8dc953: {title: "SAP Help, Sales: Distribution Between Header and Items", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/dc8dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-1a8dc953: {title: "SAP Help, Sales: Upper and Lower Limits", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/1a8dc95360267214e10000000a174cb4.html", via: help.sap.com}
+ds-knprs: {title: "ABAP Dictionary: domain KNPRS (pricing type)", url: "https://www.sapdatasheet.org/abap/doma/knprs.html", via: sapdatasheet.org}
+help-048dc953: {title: "SAP Help, Sales: Implementing a New Pricing Procedure", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/048dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-0e1db853: {title: "SAP Help, Sales: List of Sales and Distribution Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/0e1db853dcfcb44ce10000000a174cb4.html", via: help.sap.com}
+help-d6afc653-ecc: {title: "SAP Help, SD Basic Functions (ECC): Customer Expected Price", url: "https://help.sap.com/docs/SAP_ERP/04ed152d92884a6da49c778a13aecb21/d6afc6535e601e4be10000000a174cb4-389.html", via: help.sap.com}
+help-6e8dc953: {title: "SAP Help, Sales: Processing Lists of Orders With Price Discrepancies", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/6e8dc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-c864b653: {title: "SAP Help, Sales: Item Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c864b65334e6b54ce10000000a174cb4.html", via: help.sap.com}
+ds-tvcpa: {title: "ABAP Dictionary: TVCPA (copying control for sales documents)", url: "https://www.sapdatasheet.org/abap/tabl/tvcpa.html", via: sapdatasheet.org}
+help-4918b953: {title: "SAP Help, Sales: Free Goods", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/4918b9537cceb44ce10000000a174cb4.html", via: help.sap.com}
+help-188bc053: {title: "SAP Help, Sales: Maintaining Free Goods", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/188bc053f89eb64ce10000000a174cb4.html", via: help.sap.com}
+help-5f8bc953: {title: "SAP Help, Sales: Maintaining Free Goods Master Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5f8bc95360267214e10000000a174cb4.html", via: help.sap.com}
+help-fb64b653: {title: "SAP Help, Sales: Creating Sales Orders With Free Goods Items", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/fb64b65334e6b54ce10000000a174cb4.html", via: help.sap.com}
+help-bbf7b6ce: {title: "SAP Help, Pricing Condition Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c9b5e9de6e674fb99fff88d72c352291/bbf7b6cedee345d2bb8319557871553c.html", via: help.sap.com}
+help-b0998b9d: {title: "SAP Help, Central Finance: Add Existing Fields to AVL Data Scope", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/26c2d5e366bc44c1a98f2a9212a0c49d/b0998b9ddbf04aa3a988c7dbea8358c4.html", via: help.sap.com}
+help-4ed7c600: {title: "SAP Help, Sales Rebate Processing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/4c6c3c99e6e94a92a626f424add61cba/4ed7c600b7004b89b80390c3490fc26e.html", via: help.sap.com}
