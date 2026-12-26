@@ -15,3 +15,12 @@ IVFIDISPLAY skip  # user parameter: show MM and FI document number after posting
 FAA_DEPRECIATION_POST skip  # program behind AFAB (S/4HANA)
 FAGLGVTR_PROT  # Balance Carryforward - Result Lists (S/4HANA)
 FAAT_DOC_IT table  # Statistical Line Items in Asset Accounting (S/4HANA)
+AFAB tcode  # Post depreciation
+AFBP tcode  # Create depreciation posting log
+ABUB tcode  # Transfer between areas
+S_P00_07000077 tcode  # Thailand: Asset Depreciation List (deprecated since 2025 FPS02)
+S_P00_07000078 tcode  # Thailand: Asset Disposal List (deprecated since 2025 FPS02)
+ABLDT_OI  # Transfer open items of assets under construction for legacy assets (S/4HANA)
+FAAT_YDDA table  # Year-Dependent Attributes for Depreciation (S/4HANA)
+FAAV_ANLC table  # Compatibility view for ANLC (S/4HANA)
+FAAV_ANLC_ORI table  # View on the original table ANLC (S/4HANA)

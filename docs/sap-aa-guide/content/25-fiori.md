@@ -98,12 +98,16 @@ tabs: [All, Incomplete, In Process, {t: Capitalized, n: 2}, Retired]
 active: 3
 body:
   - table:
-      title: "Assets (2)"
+      title: "Assets (6)"
       actions: [{icon: gear, n: 3}]
       nav: true
       cols: [{h: Asset, w: 14}, {h: Subnumber, w: 11}, {h: Description, w: 34}, {h: Asset Class, w: 20}, {h: Cost Center, w: 14}]
       rows:
+        - [{v: "200005", link: true}, "0", MIG welding set, Machinery (2000), "1010"]
+        - [{v: "200006", link: true}, "0", Drill press, Machinery (2000), "1010"]
         - [{v: "200007", link: true}, "0", Hydraulic press 60 T, Machinery (2000), "1010"]
+        - [{v: "200008", link: true}, "0", Shearing machine 3 m, Machinery (2000), "1010"]
+        - [{v: "200009", link: true}, "0", Press brake 100 T, Machinery (2000), "1010"]
         - {c: [{v: "200012", link: true, n: 4}, "0", Spot welding machine 35 kVA, Machinery (2000), "1010"], n: 5}
 notes:
   - "ใส่เลขถ้ารู้อยู่แล้ว ตัวกรองสี่ช่องนี้มาจากเอกสารของ SAP [@help-c2da182f; @help-16680d56]"
@@ -295,11 +299,11 @@ notes:
 | ดูมูลค่า ค่าเสื่อม เอกสารบัญชี หรือส่งยอดออก Excel | Manage Fixed Assets, Asset Balances, Asset History Sheet | แสดงยอดหลักแบบอ่านอย่างเดียวตามบทที่ 2 รายละเอียดให้กดปุ่ม "เปิดใน SAP" |
 | สร้างทะเบียน ลง invoice ลงค่าเสื่อม | จอในขั้นที่ 1, 2 และ 4 | ไม่ทำ บัญชีทำใน SAP |
 | ย้ายที่ เปลี่ยนผู้ถือครอง ตัดออก | `AS02` กับจอลงบัญชีเดิม | เก็บใบส่งมอบ คำขอ และการอนุมัติ แล้วส่งต่อตามตารางเจ้าของข้อมูลในบทที่ 2 |
-| ดูว่าใครแก้ทะเบียน | รายงาน `S_ALR_87012037` [@help-1e00df15] | เก็บเฉพาะประวัติฝั่ง AMS |
+| ดูว่าใครแก้ทะเบียน | รายงาน `S_ALR_87012037` [@help-1e00df15] | เก็บประวัติฝั่ง AMS กับค่าที่รอบอ่านเจอว่าเปลี่ยน (บทที่ 21) ส่วนชื่อคนแก้ใน SAP ดูจากรายงานนี้ |
 | แนบใบรับมอบ | Manage Fixed Assets แนบไฟล์ได้ | เก็บที่ AMS ที่เดียว ถามบัญชีก่อนว่าแนบใน SAP อยู่แล้วไหม |
-| เก็บวันหมดรับประกัน | เพิ่มช่องเองได้ แต่ระบบไม่ตรวจค่าให้ [@help-2f91017b] | เก็บที่ AMS และเตือนก่อนหมด |
+| เก็บวันหมดประกันของเครื่อง | เพิ่มช่องเองได้ แต่ระบบไม่ตรวจค่าให้ [@help-2f91017b] | เก็บที่ AMS และเตือนก่อนหมด |
 | เดินนับ สแกนป้าย ปิดรอบนับ | ไม่มีฟังก์ชันเฉพาะ [@help-8f40de53] | งานหลักของ AMS |
-| ใช้บนโทรศัพท์ | Asset Transactions กับ Depreciation Lists เลิกรองรับตั้งแต่รุ่น 2023 [@help-c24de321] | ออกแบบจอเล็กก่อน |
+| ใช้บนโทรศัพท์ | Asset Transactions กับ Depreciation Lists เลิกรองรับตั้งแต่รุ่น 2023 [@help-c24de321] | ทำจอของคนหน้างานกับจออนุมัติให้ใช้บนโทรศัพท์ (รายชื่อจออยู่บทที่ 24) |
 
 ### ปุ่ม "เปิดใน SAP" ในหน้าจอ AMS
 

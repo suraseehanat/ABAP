@@ -5,6 +5,7 @@ ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/aba
 ds-anlb: {title: "ABAP Dictionary: ANLB", url: "https://www.sapdatasheet.org/abap/tabl/anlb.html", via: sapdatasheet.org}
 ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
 ds-bapi_equi_change: {title: "ABAP Repository: function module BAPI_EQUI_CHANGE", url: "https://www.sapdatasheet.org/abap/func/bapi_equi_change.html", via: sapdatasheet.org}
+ds-doma-gernr: {title: "ABAP Dictionary: domain GERNR (Equipment serial number)", url: "https://www.sapdatasheet.org/abap/doma/gernr.html", via: sapdatasheet.org}
 ds-equz: {title: "ABAP Dictionary: EQUZ (Equipment time segment)", url: "https://www.sapdatasheet.org/abap/tabl/equz.html", via: sapdatasheet.org}
 ds-iloa: {title: "ABAP Dictionary: ILOA (PM Object Location and Account Assignment)", url: "https://www.sapdatasheet.org/abap/tabl/iloa.html", via: sapdatasheet.org}
 ds-orfa_anlkasse_eqtyp: {title: "ABAP Repository: IMG activity Specify Conditions for Synchronization of Master Data", url: "https://www.sapdatasheet.org/abap/cus0/orfa_anlkasse_eqtyp.html", via: sapdatasheet.org}
