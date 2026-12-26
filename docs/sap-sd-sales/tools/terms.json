@@ -1,0 +1,29 @@
+{
+"msg": {
+"V1 019": "No goods accepted on &1. The next possible date is: &2",
+"V1 150": "Static credit check: credit limit exceeded &1 &2",
+"V1 151": "Static credit check: credit limit exceeded (data cannot be saved) &1 &2",
+"V1 311": "&1 &2 has been saved",
+"V1 382": "Material &1 is not defined for sales org.&2, distr.chan.&3, language &4",
+"V1 801": "Pricing error: Mandatory condition & is missing",
+"V4 115": "Purchase order number in document number: & already exists",
+"VP 197": "Sold-to party & not maintained for sales area & & &"
+},
+"table": {
+"KONV": "Conditions (Transaction Data)"
+},
+"tcode": {
+"V.02": "List of Incomplete Sales Orders",
+"V.14": "Sales Orders Blocked for Delivery",
+"V.15": "Display Backorders",
+"VA01": "Create Sales Order",
+"VA02": "Change Sales Order",
+"VA03": "Display Sales Order",
+"VA05": "List of Sales Orders",
+"VK11": "Create Condition",
+"VK13": "Display Condition",
+"VKM1": "Blocked SD Documents",
+"VKM3": "Sales Documents",
+"VKM4": "SD Documents"
+}
+}

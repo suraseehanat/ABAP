@@ -1,0 +1,27 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "คู่มือ SAP SD งานขาย"
+subtitle: "จาก PO ลูกค้า จนถึงใบขายที่คลังส่งของได้และบัญชีวางบิลได้"
+kicker: "สำหรับพนักงานฝ่ายขายที่คีย์ใบขายบน SAP GUI"
+short: "คู่มือ SAP SD งานขาย"
+search: "Thai handbook on SAP SD for sales staff who enter orders in SAP GUI: VA01 sales orders, availability check, pricing, incomplete and blocked orders."
+edition: "ฉบับตัวอย่าง ธันวาคม 2026 · อ้างอิง SAP ECC 6.0 และ SAP S/4HANA (on-premise)"
+file: "SAP-SD-Sales-Handbook-TH"
+footer: "คู่มือ SAP SD งานขาย"
+hint: "VA01, incomplete, V1 382"
+menu: [Edit, Goto, Environment, System, Help]
+system: "S4D (1) 100"
+user: "SDUSER01"
+parts:
+  - {start: "01", title: "ภาค 1 ปูพื้น", sub: "ใบขายผ่านมือใครบ้าง และต้องมีข้อมูลอะไรพร้อม"}
+  - {start: "04", title: "ภาค 2 รับออเดอร์", sub: "ตั้งแต่ใบเสนอราคาจนใบขายพร้อมส่ง"}
+  - {start: "11", title: "ภาค 3 ส่งของและวางบิล", sub: "ตามงานหลังใบขายออกจากมือฝ่ายขาย"}
+  - {start: "13", title: "ภาค 4 เมื่อมีปัญหา", sub: "รับคืน ลดหนี้ และงานที่ต้องไล่ทุกวัน"}
+cover:
+  tcode: "VA01"
+  title: "Create Standard Order: Overview"
+  body:
+    - rows:
+        - [{l: "Sold-to party", v: "200001", w: 10, d: "Bangkok Office Mart"}]
+        - [{l: "PO number", v: "BOM-26-1187", w: 20}]
+        - [{l: "Requested deliv.date", v: "18.12.2026", w: 11}]
+  status: {k: S, t: "Standard Order 12367 has been saved"}
