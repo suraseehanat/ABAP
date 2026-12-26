@@ -32,3 +32,4 @@ help-3e71b653: {title: "SAP Help, Sales: Billing Relevance", url: "https://help.
 help-199070fb: {title: "SAP Help, Sales: Lean Customer Returns Processing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/199070fbb7084b69a95e3d8b1ac16f35.html", via: help.sap.com}
 help-e39b7fc4-ecc: {title: "SAP Help, Sales (ECC): Returns Order (Advanced Returns Management)", url: "https://help.sap.com/docs/SAP_ERP/78e0627c34ef43879d72718e21ea517b/e39b7fc41e21465498820a32fe158821.html", via: help.sap.com}
 ds-statv: {title: "ABAP Dictionary: domain STATV (document status)", url: "https://www.sapdatasheet.org/abap/doma/statv.html", via: sapdatasheet.org}
+help-2a70b653: {title: "SAP Help, Sales: Canceling Billing Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/2a70b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
