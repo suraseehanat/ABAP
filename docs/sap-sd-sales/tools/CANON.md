@@ -125,9 +125,9 @@ PO date ของใบขายที่ลูกค้า 200003 สั่ง 
 | เลข | ประเภท | วันที่ | อ้างจาก | ลูกค้า | ยอดรวม VAT | ครบกำหนด · เรื่อง |
 |---|---|---|---|---|---|---|
 | 90003466 | F2 | 16.12.2026 | 80004579 | 200002 | 29,478.50 | 15.01.2027 |
-| 90003471 | F2 | 18.12.2026 | 80004583 | 200001 | 15,515.00 | 17.01.2027 · ลูกค้าโอนก่อนกำหนด 22.12.2026 (บทที่ 9) |
+| 90003471 | F2 | 18.12.2026 | 80004583 | 200001 | 15,515.00 | 17.01.2027 · ลูกค้าโอนและบัญชีล้างหนี้ 22.12.2026 (บทที่ 9) |
 | 90003473 | BV | 21.12.2026 | 12388 | 200900 | 1,926.00 | จ่ายเงินสดแล้ว |
-| 90003474 | F2 | 21.12.2026 | 80004588 | 200003 | 7,757.50 | ชื่อที่อยู่ผู้รับใบแจ้งหนี้ผิด เพราะตอนคีย์ใบขาย 12389 มีคนพิมพ์ทับเป็นที่อยู่หน้างานบางนา ยกเลิกในบทที่ 12 |
+| 90003474 | F2 | 21.12.2026 | 80004588 | 200003 | 7,757.50 | ชื่อที่อยู่ผู้รับใบแจ้งหนี้ผิด เพราะตอนคีย์ใบขาย 12389 มีคนพิมพ์ทับเป็นที่อยู่หน้างานบางนา (ถ้าไม่ถูกยกเลิกจะครบกำหนด 20.01.2027) ยกเลิกในบทที่ 12 |
 | 90003475 | S1 | 22.12.2026 | 90003474 | 200003 | 7,757.50- | ใบยกเลิก |
 | 90003476 | F2 | 22.12.2026 | 80004588 | 200003 | 7,757.50 | 21.01.2027 · ใบที่ออกใหม่ |
 | 90003479 | F2 | 24.12.2026 | 80004596 | 200002 | 14,739.25 | 23.01.2027 |
@@ -174,6 +174,10 @@ PR00 ของ FG-CABINET-001 ช่องทาง 10: 1,450.00 ถึง 31.12
 - แถวบนจอ Conditions: Price (PR00), Customer discount (K007), Net value, Output tax (MWST), Total, Cost (VPRS), Profit margin · คอลัมน์ CnTy, Name, Rate, Unit, Condition value
 - ชื่อจอ: "Create Standard Order: Overview", "Change Standard Order 12382: Overview", "Display Standard Order 12367: Overview", "Outbound Delivery 80004579 Display: Overview", "Document Flow" (คอลัมน์ Document, On, Status)
 - แถวใน Document Flow (ย่อหน้าด้วย U+00A0 ทีละ 4 ตัว): "Standard Order 12367", "Outbound Delivery 80004579", "GD goods issue:delvy 4900000957", "Invoice 90003466", "Accounting document 90003466" · สถานะ Open, Being processed, Completed (complete ในแถวตัดสต็อก), Not cleared, Cleared · Completed ของใบขายขึ้นตั้งแต่คลังสร้างใบส่งของครบจำนวน ไม่ใช่ตอนรถออก ต้องดูแถว goods issue [help-5a1bbf53] · Completed ของใบส่งของคือวางบิลแล้ว
+- แถวอื่นใน Document Flow: "Rush Order 12389", "Quantity Contract 40000017 / 10", "Quotation 20000041 / 10", "Invoice cancellation 90003475"
+- วันที่ 24.12.2026: เช้าใบส่งของ 80004596 หยิบครบแต่ยังไม่ตัดสต็อก บ่ายตัดสต็อก รถออก แล้ววางบิล 90003479 · บริษัทตัวอย่างไม่ใช้ proof of delivery
+- จอใบส่งของ: แท็บ Item Overview (Planned GI, Actual GI date), แท็บ Status Overview (Picking status, Goods movement stat.) สถานะ A ยังไม่เริ่ม, B บางส่วน (เฉพาะการหยิบ), C ครบ
+- จอใบแจ้งหนี้: "Invoice 90003466 (F2) Display: Overview of Billing Items" · Posting Status C ลงบัญชีแล้ว, B หาบัญชีไม่เจอ, A ถูกพักไว้, E ถูกยกเลิกก่อนลงบัญชี · ใบยกเลิก = cancellation document (S1) · ล้างหนี้ = clearing · ใช้คำว่า ลงบัญชี
 - ดูวันที่ของต้องพร้อมในใบขาย: แท็บ Schedule Lines ของรายการ แล้ว Edit > Detail Shipping [help-9dbdba53]
 - ชื่อหน่วยงานบนจอ: Sales Organization 1000 Thai Cabinet Sales, Distribution Channel 10 Wholesale, Plant 1000 Rayong Plant, 1100 Bangna Distribution Center
 - ใบขาย = sales order · ใบเสนอราคา = quotation · สัญญาซื้อระยะยาว = quantity contract · ใบขายที่เบิกจากสัญญา = release order · ใบส่งของ = outbound delivery · ตัดสต็อก = post goods issue · ใบแจ้งหนี้ = invoice / billing document · คำขอลดหนี้ = credit memo request · ใบลดหนี้ = credit memo · คำขอเพิ่มหนี้ = debit memo request · ใบเพิ่มหนี้ = debit memo · ใบคืน = returns order · ใบรับคืน = returns delivery
