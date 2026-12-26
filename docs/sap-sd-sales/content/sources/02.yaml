@@ -31,7 +31,7 @@ help-4a92b853-ecc: {title: "SAP Help, Sales (ECC): Changing Sales Orders", url: 
 help-fbac5f42: {title: "SAP Help, SAP S/4HANA: Adjusting Table Controls", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2b28ffa716c24348903f8ffbfeb81df8/fbac5f4261ae11d295b10000e82de14a.html", via: help.sap.com}
 help-240fd553: {title: "SAP Help, SAP S/4HANA: Maintaining Variants", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/240fd553088f4308e10000000a174cb4.html", via: help.sap.com}
 ds-v1: {title: "ABAP Repository: message class V1 (sales document processing)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
-ds-vl: {title: "ABAP Repository: message class VL (delivery processing)", url: "https://www.sapdatasheet.org/abap/msag/vl.html", via: sapdatasheet.org}
+ds-vl: {title: "ABAP Repository: message class VL (shipping)", url: "https://www.sapdatasheet.org/abap/msag/vl.html", via: sapdatasheet.org}
 ds-vkorg: {title: "ABAP Dictionary: data element VKORG (sales organization, parameter ID VKO)", url: "https://www.sapdatasheet.org/abap/dtel/vkorg.html", via: sapdatasheet.org}
 ds-vtweg: {title: "ABAP Dictionary: data element VTWEG (distribution channel, parameter ID VTW)", url: "https://www.sapdatasheet.org/abap/dtel/vtweg.html", via: sapdatasheet.org}
 ds-spart: {title: "ABAP Dictionary: data element SPART (division, parameter ID SPA)", url: "https://www.sapdatasheet.org/abap/dtel/spart.html", via: sapdatasheet.org}

@@ -23,7 +23,7 @@ message class ที่ใช้เริ่มค้นได้: MM `M3 M7 06 
 
 เอกสาร SAP มักเล่าขั้นตอนแต่ไม่บอกชื่อช่องครบ หาต่อได้จาก repository ตัวอย่างของ `QA16`
 
-1. `sapds.py tran QA16` บอกชื่อโปรแกรม `RQEVAI10` และชื่อเต็ม ใช้เป็นชื่อจอ
+1. `sapds.py tran QA16` บอกชื่อโปรแกรม `RQEVAI10` และชื่อเต็ม ใช้เป็นชื่อจอ ส่วนโปรแกรมที่มีหลายจอ เช่น `SAPMV60A` ของ `VF03` ให้ดูแถว GUI title จาก `sapds.py prog`
 2. หน้า SAP Help บอกว่าจอมีเงื่อนไขอะไร และมีปุ่มอะไร
 3. `sapds.py tabl QALS [คำ]` บอก data element ของแต่ละฟิลด์ แล้ว `sapds.py dtel QVCODE` บอกป้ายที่ขึ้นบนจอ (บรรทัด Short, Medium, Long)
 4. `sapds.py doma QMGBUCH` บอกค่าที่เลือกได้พร้อมชื่ออังกฤษ
