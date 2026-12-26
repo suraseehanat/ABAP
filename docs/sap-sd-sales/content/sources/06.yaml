@@ -28,3 +28,4 @@ ds-tvag: {title: "ABAP Dictionary: TVAG (sales documents: rejection reasons)", u
 ds-kowrr: {title: "ABAP Dictionary: domain KOWRR (statistical values)", url: "https://www.sapdatasheet.org/abap/doma/kowrr.html", via: sapdatasheet.org}
 ds-na_vsztp: {title: "ABAP Dictionary: domain NA_VSZTP (processing time of output)", url: "https://www.sapdatasheet.org/abap/doma/na_vsztp.html", via: sapdatasheet.org}
 ds-v1: {title: "ABAP Repository: message class V1 (sales document processing)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
+help-4efdb753-ecc: {title: "SAP Help, Sales (ECC): Printing Output Manually for a Sales Document", url: "https://help.sap.com/docs/SAP_ERP/78e0627c34ef43879d72718e21ea517b/4efdb753128eb44ce10000000a174cb4.html", via: help.sap.com}
