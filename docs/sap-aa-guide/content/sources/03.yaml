@@ -1,0 +1,32 @@
+ds-00: {title: "ABAP Repository: message class 00", url: "https://www.sapdatasheet.org/abap/msag/00.html", via: sapdatasheet.org}
+ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
+ds-adatu: {title: "ABAP Dictionary: data element ADATU", url: "https://www.sapdatasheet.org/abap/dtel/adatu.html", via: sapdatasheet.org}
+ds-aist: {title: "ABAP Repository: message class AIST", url: "https://www.sapdatasheet.org/abap/msag/aist.html", via: sapdatasheet.org}
+ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
+ds-ay: {title: "ABAP Repository: message class AY", url: "https://www.sapdatasheet.org/abap/msag/ay.html", via: sapdatasheet.org}
+ds-ki: {title: "ABAP Repository: message class KI", url: "https://www.sapdatasheet.org/abap/msag/ki.html", via: sapdatasheet.org}
+ds-kostlv: {title: "ABAP Dictionary: data element KOSTLV", url: "https://www.sapdatasheet.org/abap/dtel/kostlv.html", via: sapdatasheet.org}
+ds-oias: {title: "ABAP Repository: transaction OIAS", url: "https://www.sapdatasheet.org/abap/tran/oias.html", via: sapdatasheet.org}
+ds-raumnr: {title: "ABAP Dictionary: data element RAUMNR", url: "https://www.sapdatasheet.org/abap/dtel/raumnr.html", via: sapdatasheet.org}
+ds-stort: {title: "ABAP Dictionary: data element STORT", url: "https://www.sapdatasheet.org/abap/dtel/stort.html", via: sapdatasheet.org}
+ds-stort_t499s: {title: "ABAP Dictionary: data element STORT_T499S", url: "https://www.sapdatasheet.org/abap/dtel/stort_t499s.html", via: sapdatasheet.org}
+help-2606ae51: {title: "SAP Help, Asset Accounting: Changes to Master Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/2606ae516cdc1e49e10000000a445394.html", via: help.sap.com}
+help-37659251: {title: "SAP Help, Asset Accounting: Changing Time-Dependent Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/37659251d8462c0ae10000000a445394.html", via: help.sap.com}
+help-3a27d153: {title: "SAP Help, Financial Accounting: Company Code", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/8fbeed5f2046489696a50ac7fd76f9c6/3a27d153c9684608e10000000a174cb4.html", via: help.sap.com}
+help-3bf14052: {title: "SAP Help, Asset Accounting: Chart of Depreciation", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/3bf14052d869f470e10000000a423f68.html", via: help.sap.com}
+help-620091cd: {title: "SAP Help, CDS views: Location, I_Location", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/620091cd0db944188651e5235216beaf.html", via: help.sap.com}
+help-6840de53: {title: "SAP Help, Asset Accounting: Field Transfer", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/6840de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-6e5f307c: {title: "SAP Help, CDS views: Fixed Asset (Time-Dependent Data), I_FixedAssetAssgmt", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/6e5f307c0b5b4f4c964d1929c0dd1b3f.html", via: help.sap.com}
+help-790ad553: {title: "SAP Help, Controlling: Time Dependency of Master Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/790ad553088f4308e10000000a174cb4.html", via: help.sap.com}
+help-8b1e4152: {title: "SAP Help, Asset Accounting: Assignment to Segments", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/8b1e4152ab9c3707e10000000a441470.html", via: help.sap.com}
+help-9965a647: {title: "SAP Help, S/4HANA: OData Services for Import of Master Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/48f4b4785b8e45938ac44a67be8032d9/9965a647179a4e5a95e081f3e93c89b4.html", via: help.sap.com}
+help-9f53c253: {title: "SAP Help, General Ledger Accounting: Chart of Accounts", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/651d8af3ea974ad1a4d74449122c620e/9f53c2531bb9b44ce10000000a174cb4.html", via: help.sap.com}
+help-b13cde53: {title: "SAP Help, Asset Accounting: Assignment to Business Area", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/b13cde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-b43cde53: {title: "SAP Help, Asset Accounting: Assignment to Plant/Location/Address", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/b43cde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-b73cde53: {title: "SAP Help, Asset Accounting: Assignment to Cost Center and Profit Center", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/b73cde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-bdd3897c: {title: "SAP Help, Cost Center API: Read Cost Center", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/b3438d89db5040508a3873ad6c6e55bc/bdd3897c500f4952a90ab72284a57161.html", via: help.sap.com}
+help-c83dde53: {title: "SAP Help, Asset Accounting: Number assignment", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/c83dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-d63dde53: {title: "SAP Help, Asset Accounting: Time-Dependent Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/d63dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-d78ad053: {title: "SAP Help, Asset Accounting: Workflow Customizing: FI-AA Notification when Cost Center Locked", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/d78ad0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-eb3cde53: {title: "SAP Help, Asset Accounting: Cost of Sales Accounting", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/eb3cde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-f8404152: {title: "SAP Help, Asset Accounting: Assignment of Company Code", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/f840415255b63607e10000000a441470.html", via: help.sap.com}

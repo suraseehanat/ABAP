@@ -1,0 +1,23 @@
+ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
+ds-au: {title: "ABAP Repository: message class AU", url: "https://www.sapdatasheet.org/abap/msag/au.html", via: sapdatasheet.org}
+ds-ay: {title: "ABAP Repository: message class AY", url: "https://www.sapdatasheet.org/abap/msag/ay.html", via: sapdatasheet.org}
+ds-getlist: {title: "ABAP Repository: BAPI_FIXEDASSET_GETLIST", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_getlist.html", via: sapdatasheet.org}
+ds-t093b: {title: "ABAP Dictionary: T093B", url: "https://www.sapdatasheet.org/abap/tabl/t093b.html", via: sapdatasheet.org}
+ds-t093c: {title: "ABAP Dictionary: T093C", url: "https://www.sapdatasheet.org/abap/tabl/t093c.html", via: sapdatasheet.org}
+help-0d3e3f65: {title: "SAP Best Practices, S/4HANA Cloud Public Edition: Year-End Closing", url: "https://help.sap.com/docs/SAP_S4HANA_CLOUD_BEST_PRACTICES/aeae901f5fcc5edbdbc6f0dab4fc0137/0d3e3f658ce243c08d5a0a75ff29874b.html", via: help.sap.com}
+help-290e97c2: {title: "SAP Help, Asset Accounting: Fiscal Year Change in Asset Accounting: FAQ", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/290e97c27ba3416cb7254cabe4d5dec4.html", via: help.sap.com}
+help-3440de53: {title: "SAP Help, Asset Accounting: Processing Incomplete Assets", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/3440de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-49c2d553: {title: "SAP Help, Asset Accounting: Balance Carryforward", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/49c2d553088f4308e10000000a174cb4.html", via: help.sap.com}
+help-543880e2: {title: "SAP Best Practices, S/4HANA Cloud Private Edition: Confirm Takeover Date Information", url: "https://help.sap.com/docs/SAP_S4HANA_BEST_PRACTICES/3bbfd9aead6d2ccb4977febc2f602781/543880e25ddf49ae916b9d82e68bde52.html", via: help.sap.com}
+help-572cab82: {title: "SAP Best Practices, S/4HANA: Confirm Run of Balance Carry Forward for Current Fiscal Year", url: "https://help.sap.com/docs/SAP_S4HANA_BEST_PRACTICES/b990dfce7adb478f1cd316c4670025a0/572cab82214142e78c096695fb82c995.html", via: help.sap.com}
+help-5fd5c7f5: {title: "SAP Best Practices, S/4HANA Cloud Public Edition: Year-End Closing Asset Accounting (Cross-Company Code and Ledgers)", url: "https://help.sap.com/docs/SAP_S4HANA_CLOUD_BEST_PRACTICES/aeae901f5fcc5edbdbc6f0dab4fc0137/5fd5c7f5675c4a1aa9891537c88eabbc.html", via: help.sap.com}
+help-657d2863: {title: "SAP Best Practices, S/4HANA Cloud Public Edition: Undo Year-End Closing", url: "https://help.sap.com/docs/SAP_S4HANA_CLOUD_BEST_PRACTICES/aeae901f5fcc5edbdbc6f0dab4fc0137/657d2863f1f6427a83cffa6a2ad12681.html", via: help.sap.com}
+help-9736dd51: {title: "SAP Help, Asset Accounting: Dates in Asset Accounting", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/9736dd51e2193946e10000000a44538d.html", via: help.sap.com}
+help-9d9ebe53: {title: "SAP Help, Asset Accounting: Execute Year-End Closing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/9d9ebe532789b44ce10000000a174cb4.html", via: help.sap.com}
+help-b299ba51: {title: "SAP Help, Asset Accounting: Tools", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/b299ba51609e8b73e10000000a44538d.html", via: help.sap.com}
+help-be4fd753: {title: "SAP Help, General Ledger Accounting: Opening and Closing Posting Periods", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/651d8af3ea974ad1a4d74449122c620e/be4fd7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-e93fde53: {title: "SAP Help, Asset Accounting: Year-End Closing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/e93fde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-f13fde53: {title: "SAP Help, Asset Accounting: Handling Errors with Year-End Closing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/f13fde531ed3424de10000000a174cb4.html", via: help.sap.com}
+simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}
+sup-3361878095: {title: "SAP Support Content, Year-End Closing in Asset Accounting (NEW)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878095.html", via: help.sap.com}
+sup-3361879077: {title: "SAP Support Content, Asset Fiscal Year Change", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879077.html", via: help.sap.com}
