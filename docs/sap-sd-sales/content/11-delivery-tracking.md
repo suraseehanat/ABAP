@@ -232,7 +232,7 @@ notes:
 วันไหนลูกค้ารอของหลายราย เปิดทีละใบไม่ทัน `VL06O` รวมใบส่งของที่สถานะต่างกันไว้ในรายการเดียว [@help-0850bb53]
 
 1. พิมพ์ `/oVL06O` แล้วเลือก List outbound deliveries
-2. ใส่จุดส่งของที่ Shipping Point และช่วงวันที่รถควรออกที่ Goods Issue Date
+2. ใส่จุดส่งของที่ Shipping Point และช่วงวันที่รถควรออกที่ Pland Gds Mvmnt Date (วันที่ตัดสต็อกตามแผน)
 3. ใส่ A ที่ Total gds mvt stat. เพื่อเอาเฉพาะใบที่ยังไม่ตัดสต็อก [@help-9cb0bf53-ecc]
 4. กด Execute ถ้าไม่มีบรรทัดขึ้นเลย อย่าเพิ่งสรุปว่าออกหมดแล้ว อาจใส่จุดส่งของหรือช่วงวันที่ผิด หรือคลังยังไม่ได้สร้างใบส่งของ
 
@@ -250,7 +250,7 @@ body:
       - [{l: Shipping Point, v: "1000", w: 5, f4: true, n: 1}]
   - group: Time data
     rows:
-      - [{l: Goods Issue Date, v: 14.12.2026, w: 11, f4: true}, {l: to, v: 24.12.2026, w: 11, f4: true, short: true, n: 2}]
+      - [{l: Pland Gds Mvmnt Date, v: 14.12.2026, w: 11, f4: true}, {l: to, v: 24.12.2026, w: 11, f4: true, short: true, n: 2}]
   - group: StatusOutb. Deliveries
     rows:
       - [{l: Overall pick.status, v: "", w: 3, f4: true}]
@@ -333,7 +333,7 @@ notes:
 |---|---|---|
 | `V1 489` Item &1 cannot be deleted because of subsequent document &2 | รายการในใบขายมีเอกสารต่อแล้ว ลบไม่ได้ | โทรหาคลังก่อน แล้วลดจำนวนแทนการลบ |
 | `V4 083` Item &1: Order quantity smaller than delivery quantity: &2 &3 | จำนวนที่สั่งน้อยกว่าจำนวนที่ส่ง | ให้คลังลดในใบส่งของก่อน แล้วค่อยแก้ใบขาย |
-| `VL 121` Goods issue has already been posted for this delivery | ตัดสต็อกไปแล้ว | ถามคลังว่ารถออกหรือยัง แล้วทำตามตารางแรกของหัวข้อนี้ |
+| `VL 121` Goods issue has already been posted for this delivery | ตัดสต็อกไปแล้ว | ถามคลังว่ารถออกหรือยัง แล้วทำตามตารางแรกใต้หัวข้อ "ลูกค้าขอเปลี่ยนตอนมีใบส่งของแล้ว" |
 | `VL 624` Goods movemt for delivery & cannot be canceled for the following reasons: | กลับรายการตัดสต็อกไม่ได้ เหตุผลอยู่ในบรรทัดถัดไป | ขอให้คลังอ่านบรรทัดถัดไป ถ้าติดที่ใบแจ้งหนี้ ให้บัญชีดู (บทที่ 12) |
 
 ## คลังส่งได้ไม่ครบ
@@ -354,7 +354,7 @@ Thonburi Workspace Supply รับแบ่งส่ง 5 ตู้ที่เ
 
 ::: s4 จุดที่ S/4HANA ต่างไป
 - แอป Track Sales Orders (บทที่ 1) เหมาะกับฝ่ายขายที่สุด เพราะค้นจากเลข PO ลูกค้าแล้วเห็นว่าส่งและวางบิลหรือยัง [@help-6d40c601]
-- `VL03N` กับ `VL06O` ยังใช้ได้ ถ้าบริษัทเปิดจอแบบเว็บที่เรียกว่า Fiori สองจอนี้ชื่อ Display Outbound Delivery [@help-7904a384] กับ My Outbound Delivery Monitor [@help-efb68109]
+- `VL03N` กับ `VL06O` ยังใช้ได้ แต่ช่อง Total gds mvt stat. ใน `VL06O` อาจชื่อ Goods Movement Sts. [@help-7e1bbf53] ใส่ A เหมือนเดิม ถ้าบริษัทเปิดจอแบบเว็บที่เรียกว่า Fiori สองจอนี้ชื่อ Display Outbound Delivery [@help-7904a384] กับ My Outbound Delivery Monitor [@help-efb68109]
 - สถานะในใบส่งของเก็บที่ `LIPS` (รายการ) กับ `LIKP` (ทั้งใบ) แทน `VBUP` กับ `VBUK`
 :::
 
