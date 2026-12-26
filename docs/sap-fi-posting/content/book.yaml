@@ -1,0 +1,30 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "คู่มือ SAP FI งานลงบัญชี"
+subtitle: "ตั้งหนี้ จ่ายเงิน และเคลียร์รายการค้าง บน SAP S/4HANA Finance 1605"
+kicker: "สำหรับพนักงานบัญชีที่ลงเอกสารและไล่รายการค้างบน SAP GUI"
+short: "คู่มือ SAP FI งานลงบัญชี"
+search: "Thai handbook on posting in SAP Financial Accounting (S/4HANA Finance 1605): vendor invoices in FB60, outgoing payments, withholding tax, deferred input VAT and clearing of open items, with simulated SAP GUI screens."
+edition: "บทตัวอย่าง ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605"
+file: "SAP-FI-Posting-Handbook-TH"
+footer: "คู่มือ SAP FI งานลงบัญชี"
+hint: "FB60, F-53, F-44"
+menu: [Document, Edit, Goto, System, Help]
+system: "S4D (1) 100"
+user: "FIUSER01"
+parts:
+  - {start: "01", title: "ภาค 1 ปูพื้น", sub: "เอกสารบัญชีหนึ่งใบมีอะไร และอะไรต้องพร้อมก่อน post"}
+  - {start: "04", title: "ภาค 2 ตั้งหนี้", sub: "จากใบแจ้งหนี้จนเป็นยอดค้างจ่ายที่ถูกต้อง"}
+  - {start: "10", title: "ภาค 3 จ่ายและรับเงิน", sub: "จ่ายผู้ขายหลายใบ และรับชำระจากลูกค้า"}
+  - {start: "12", title: "ภาค 4 เคลียร์", sub: "จับคู่รายการค้าง และแก้เมื่อจับคู่ผิด"}
+  - {start: "15", title: "ภาค 5 ปิดเดือน", sub: "ค้างรับค้างจ่าย และกระทบยอด"}
+  - {start: "80", title: "ภาคผนวก", sub: "ค้นเร็ว"}
+cover:
+  tcode: "FB60"
+  title: "Enter Vendor Invoice: Company Code 1000"
+  body:
+    - rows:
+        - [{l: "Vendor", v: "100020", w: 10, d: "Rayong Building Care"}]
+        - [{l: "Invoice date", v: "01.12.2026", w: 11}]
+        - [{l: "Reference", v: "RBC-6912-031", w: 16}]
+        - [{l: "Amount", v: "21,400.00", w: 14, d: "THB"}]
+  status: {k: S, t: "Document 1900000438 was posted in company code 1000"}
