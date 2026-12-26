@@ -1,0 +1,20 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "TODO ชื่อเล่ม เช่น คู่มือ SAP SD งานขาย"
+subtitle: "TODO บอกขอบเขตในหนึ่งบรรทัด"
+kicker: "TODO เล่มนี้เขียนให้ใคร"
+short: "TODO ชื่อสั้น ใช้เป็นชื่อแท็บของ browser"
+search: "TODO one or two English sentences that say what the handbook covers"
+edition: "TODO ฉบับเดือนปี · อ้างอิง SAP ECC 6.0 และ SAP S/4HANA (on-premise)"
+file: "TODO-File-Name-TH"            # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
+footer: "TODO ชื่อเล่มท้ายหน้าสารบัญใน PDF"
+hint: "TODO คำที่คนอ่านน่าจะค้น สองสามคำ เช่น VA01, credit block"
+menu: [Edit, Goto, System, Help]     # เมนูของจอ sapgui ที่ไม่ได้ใส่ menu: เอง
+system: "S4D (1) 100"                # มุมขวาล่างของจอ sapgui
+user: "TODO"                         # ผู้ใช้ตัวอย่าง เช่น SDUSER01 สองตัวแรกขึ้นมุมขวาบนของจอ Fiori
+parts: []                            # เช่น - {start: "01", title: "ภาค 1 ปูพื้น", sub: "คำอธิบายหนึ่งบรรทัด"}
+cover:                               # จอบนปก เขียนแบบเดียวกับบล็อก sapgui แต่ไม่มี caption
+  tcode: "TODO"
+  title: "TODO"
+  body:
+    - rows:
+        - [{l: "TODO", v: "", w: 14}]
