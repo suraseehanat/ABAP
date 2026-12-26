@@ -3,7 +3,7 @@
    check_facts.py [03 07 ...]    Exit 1 when something is contradicted, 2 when something could not be checked.
    Names that were reviewed by hand go into allow.txt (format: see allow() in sapds.py)."""
 import concurrent.futures as cf, glob, os, re, sys
-import sapds
+import saphelp, sapds
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content")
 allow = sapds.allow()
 def known(t):
@@ -48,9 +48,9 @@ print("CONTRADICTED"); [print("  " + b) for b in bad]
 print("NOT IN ECC REPOSITORY (typing error, S/4HANA-only or a sample value? put reviewed names in allow.txt)"); [print("  " + u) for u in unk]
 print("NOT CHECKED (site unreachable, run again)"); [print("  " + m) for m in missed]
 # a citation says "I read this page": list the ones this machine has no copy of, in the product the source names
-B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".build", "help"); have = set(os.listdir(B)) if os.path.isdir(B) else set(); src = {}
+src = {}
 for f in glob.glob(D + "/sources/*.yaml"):
-    for k, product, topic in re.findall(r"^(help-[\w]+):.*?help\.sap\.com/docs/([^/]+)/[^/]+/([0-9a-f]+)", open(f, encoding="utf-8").read(), re.M): src[k] = f"{topic}@{product}.txt"
-keys = sorted({k for f in files for k in re.findall(r"@(help-\w+)", open(f, encoding="utf-8").read())})
-print("CITED BUT NOT OPENED HERE (open them with saphelp.py page, or drop the citation)"); print("  " + " ".join(k for k in keys if src.get(k) not in have))
+    for k, u in re.findall(r"^(help-[\w-]+):.*?(https://help\.sap\.com/[^\"'}\n]+)", open(f, encoding="utf-8").read(), re.M): src[k] = saphelp.parts(u.strip())
+keys = sorted({k for f in files for k in re.findall(r"@(help-[\w-]+)", open(f, encoding="utf-8").read())})
+print("CITED BUT NOT OPENED HERE (open them with saphelp.py page, or drop the citation)"); print("  " + " ".join(k for k in keys if not src.get(k) or not os.path.exists(saphelp.cached(src[k][0], src[k][2]))))
 sys.exit(1 if bad else 2 if missed else 0)

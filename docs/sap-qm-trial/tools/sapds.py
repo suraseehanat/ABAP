@@ -4,8 +4,9 @@
   sapds.py tabl MARC [regex]     fields of a table          sapds.py tran MM01        transaction text / program
   sapds.py msag M3 [regex]       messages of a class        sapds.py func BAPI_.. [regex]   function interface
   sapds.py dtel|doma|shlp|prog NAME [regex]
+  sapds.py find REGEX CLASS [CLASS ...]             messages of several classes whose text matches
 """
-import html, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures as cf, html, os, re, signal, sys, time, urllib.error, urllib.parse, urllib.request
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".build", "ds"); os.makedirs(CACHE, exist_ok=True)
 DOWN = False
 class Unreachable(Exception): pass
@@ -56,7 +57,15 @@ def messages(cls):
     return None if t is None else {r[1]: r[2] for r in rows if len(r) >= 3 and r[0].isdigit()}
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3: sys.exit(__doc__)
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # quiet when piped into head
+    if len(sys.argv) < 3 or sys.argv[1] == "find" and len(sys.argv) < 4: sys.exit(__doc__)
+    if sys.argv[1] == "find":
+        pat, cls = re.compile(sys.argv[2], re.I), [c.upper() for c in sys.argv[3:]]
+        with cf.ThreadPoolExecutor(6) as ex: got = dict(zip(cls, ex.map(lambda c: tried(messages, c), cls)))
+        for c, m in got.items():
+            if m is None or isinstance(m, Unreachable): print(f"{c}: {'no such class' if m is None else 'NOT CHECKED, site unreachable'}")
+            else: [print(f"{c} {n} {t}") for n, t in m.items() if pat.search(t)]
+        sys.exit()
     title, rows = page(sys.argv[1], sys.argv[2]); pat = re.compile(sys.argv[3], re.I) if len(sys.argv) > 3 else None
     if title is None: sys.exit(f"NOT FOUND in sapdatasheet: {sys.argv[1]} {sys.argv[2]} (S/4HANA-only objects are not listed there)")
     print("#", title)

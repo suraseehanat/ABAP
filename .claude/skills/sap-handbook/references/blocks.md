@@ -27,7 +27,8 @@ tools/terms.json             ชื่อของรหัสทุกตัว
 
 - รหัสทุกตัวอยู่ใน backtick: T-code `QA32`, ฟิลด์ `MARA-MTART`, ข้อความ `M3 351` ตัวตรวจอ่านเฉพาะรหัสที่อยู่ใน backtick
 - ข้อความจากระบบเขียนตามจริง ในตารางเขียน `` `QE 463` You must enter ... `` ในประโยคเขียน `` `QV 116` "Usage decision for ..." `` ตัวตรวจเทียบข้อความให้ทั้งสองแบบ
-- `[@key]` วางหลังข้อความที่อ้าง ประกาศ key ใน `content/sources/NN.yaml`
+  เครื่องหมาย & ในข้อความคือที่ที่ระบบใส่ค่าจริง บอกคนอ่านหนึ่งครั้งก่อนตารางแรกของบท
+- `[@key]` วางหลังข้อความที่อ้าง หลายแหล่งเขียน `[@a; @b]` ประกาศ key ใน `content/sources/NN.yaml`
 
 ```
 help-5cd8c353: {title: "SAP Help, Materials Management: ชื่อหน้า", url: "https://help.sap.com/docs/.../<loio>.html", via: help.sap.com}
@@ -48,6 +49,8 @@ tcode: MM01                     # ค่าในช่องคำสั่ง
 title: Create Material (Initial Screen)
 menu: [Material, Edit, Goto, Environment, System, Help]   # ไม่ใส่ = menu ใน book.yaml
 apptb: ["Select View(s)", {t: "Organizational Levels", n: 2}]
+head:                            # ช่องที่อยู่เหนือแท็บ เช่น หัวใบขาย เขียนแบบเดียวกับ body
+  - rows: [[{l: Material, v: RM-1000, w: 18}]]
 tabs: [Basic data 1, Basic data 2]     # เมื่อจอมีแท็บ ไม่เกิน 6
 active: 0
 body:
@@ -136,4 +139,4 @@ tcodes
 | `python3 check_facts.py NN` | เทียบรหัสและข้อความกับ ABAP repository |
 | `node build.js --only NN --no-pdf --out DIR` แล้ว `node check_layout.js DIR/index.html DIR/fig` | ตรวจจอที่ล้นหรือค่าที่โดนตัด และเซฟ PNG ของทุกรูป |
 | `node build.js` | สร้าง HTML กับ PDF ทั้งเล่มใน `dist/` |
-| `python3 floats.py DIR` | ก่อนส่งทั้งเล่ม ขยับรูปที่ทำให้หน้า PDF เหลือช่องว่างมาก แล้ว build ใหม่ |
+| `python3 floats.py DIR` | ก่อนสร้าง PDF ที่จะส่ง ใช้ได้ตั้งแต่บทเดียว ขยับรูปที่ทำให้หน้า PDF เหลือช่องว่างมาก แล้ว build ใหม่ รูปจะไม่ข้ามย่อหน้าที่มีคำว่า จอนี้ รูปนี้ ข้างบน หรือด้านบน ถ้ายังเหลือช่องว่างให้ดูว่าย่อหน้าถัดไปมีคำเหล่านี้ไหม |

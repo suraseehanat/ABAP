@@ -9,7 +9,7 @@ page of one product, while sapdocs.py fetch looks a page up by its number and ma
 Every page read is kept in .build/help/<page>@<product>.txt (a private research cache: never commit or republish it).
 check_facts.py compares the cited sources with that folder.
 """
-import concurrent.futures as cf, html, json, os, re, sys, time, urllib.request
+import concurrent.futures as cf, html, json, os, re, signal, sys, time, urllib.parse, urllib.request
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".build", "help"); os.makedirs(OUT, exist_ok=True)
 
 def get(u):
@@ -21,15 +21,22 @@ def get(u):
             time.sleep(1 + 2 * i)
 
 def parts(url):
+    """(product, guide, page) of a page URL, or None. Some ECC guides are served as plain files: /doc/<guide>/<release>/en-US/<page>.html"""
+    url = urllib.parse.unquote(url)
     m = re.search(r"/docs/([^/]+)/([0-9a-f]{32})/([^/?#]+?)(?:\.html)?(?:[?#].*)?$", url)
-    if not m: sys.exit(f"need a page URL like https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/<guide>/<page>.html, got: {url}")
-    return m.groups()
+    if m: return m.groups()
+    m = re.search(r"help\.sap\.com/doc/([0-9a-f]{32})/([^/]+)/[\w-]+/([^/?#]+?)\.html(?:[?#].*)?$", url)
+    return ("doc-" + re.sub(r"\W+", "_", m[2]), m[1], m[3]) if m else None
+
+def need(url):
+    if not (p := parts(url)): sys.exit(f"need a page URL like https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/<guide>/<page>.html, got: {url}")
+    return p
 
 def deliverable(product, guide, topic):
     return get(f"deliverableMetadata?product_url={product}&topic_url={topic}.html&deliverable_url={guide}&version=LATEST&deliverableInfo=1&toc=1")["deliverable"]
 
 def text(h):
-    h = re.sub(r"(?s)<(script|style).*?</\1>", "", h); h = re.sub(r"</t[dh]>\s*<t[dh][^>]*>", " | ", h); h = re.sub(r"<(p|li|tr|h\d|div|br|dt|dd)[^>]*>", "\n", h)
+    h = re.sub(r"(?s)<(script|style|title).*?</\1>", "", h); h = re.sub(r"<img[^>]*navstep[^>]*>", " &gt; ", h); h = re.sub(r"</t[dh]>\s*<t[dh][^>]*>", " | ", h); h = re.sub(r"<(p|li|tr|h\d|div|br|dt|dd)[^>]*>", "\n", h)
     return re.sub(r"\n\s*\n+", "\n", html.unescape(re.sub(r"<[^>]+>", " ", h)).replace("\xa0", " ")).strip()
 
 def cached(product, topic): return os.path.join(OUT, f"{topic}@{product}.txt")   # the ERP and the S/4HANA copy of a page share a number
@@ -43,8 +50,15 @@ def pull(d, product, guide, topic, title=""):
     b = get(f"pagecontent?deliverable_id={d['id']}&buildNo={d['buildNo']}&file_path={topic}.html")
     return keep(product, topic, (b.get("currentPage") or {}).get("t") or title or topic, f"https://help.sap.com/docs/{product}/{guide}/{topic}.html", text(b.get("body", "")))
 
+def plain(url):
+    p = parts(url)
+    with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(urllib.parse.unquote(url), safe=":/?&=#"), headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r: h = r.read().decode("utf-8", "replace")
+    m = re.search(r"(?s)<title>(.*?)</title>", h); return keep(p[0], p[2], html.unescape(m[1]).split(" - SAP Doc")[0].strip() if m else p[2], url, text(h))
+
 def toc(url):
-    product, guide, topic = parts(url); d = deliverable(product, guide, topic)
+    product, guide, topic = need(url)
+    if product.startswith("doc-"): sys.exit("this guide is served as single files without a table of contents: read its pages with saphelp.py page")
+    d = deliverable(product, guide, topic)
     c = get(f"pagecontent?deliverable_id={d['id']}&buildNo={d['buildNo']}&file_path={topic}.html&deliverableInfo=1&toc=1")["deliverable"]; out = []
     def walk(ns, i):
         for n in ns:
@@ -54,13 +68,14 @@ def toc(url):
     return product, guide, d, c.get("title") or guide, out
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # quiet when piped into head
     if len(sys.argv) < 3 or sys.argv[1] not in ("page", "toc", "guide"): sys.exit(__doc__)
     cmd, pat = sys.argv[1], re.compile(sys.argv[3], re.I) if len(sys.argv) > 3 and sys.argv[1] != "page" else None
     if cmd == "page":
         bad = 0
         for u in sys.argv[2:]:
-            p = parts(u); f = cached(p[0], p[2])
-            try: print(open(f, encoding="utf-8").read() if os.path.exists(f) else pull(deliverable(*p), *p))
+            p = need(u); f = cached(p[0], p[2])
+            try: print(open(f, encoding="utf-8").read() if os.path.exists(f) else plain(u) if p[0].startswith("doc-") else pull(deliverable(*p), *p))
             except Exception as e: bad = 1; print(f"NOT READ: {u} ({e!r})"[:300])
         sys.exit(bad)
     product, guide, d, name, pages = toc(sys.argv[2])
@@ -75,4 +90,4 @@ if __name__ == "__main__":
             pull(d, product, guide, p[0], p[1])
         except Exception: miss.append(p[1])
     with cf.ThreadPoolExecutor(6) as ex: list(ex.map(one, todo))
-    print(f"cached {len(pages) - len(miss)} of {len(pages)} in {OUT}" + (f"; {len(miss)} not read, run again (HELP_LIMIT={os.environ.get('HELP_LIMIT', 60)} seconds)" if miss else ""))
+    print(f"cached {len(pages) - len(miss)} of {len(pages)} in {OUT}" + (f"; {len(miss)} not read, run again (HELP_LIMIT={os.environ.get('HELP_LIMIT', 60)} seconds): {'; '.join(miss[:20])}" if miss else ""))

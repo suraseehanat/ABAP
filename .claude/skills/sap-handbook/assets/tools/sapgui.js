@@ -63,7 +63,7 @@ module.exports = function sapgui(s, fig) {
 <div class="sg-std">${I.ok}<span class="sg-cmd">${esc(s.tcode || '')}</span>${mark(s.tcodeN)}<i class="sep"></i>${I.save}${mark(s.saveN)}${I.back}${I.exit}${I.cancel}<i class="sep"></i>${I.print}${I.find}<i class="sep"></i>${I.help}</div>
 <div class="sg-title">${esc(s.title)}</div>
 ${s.apptb ? `<div class="sg-app">${s.apptb.map(b => { const o = typeof b === 'string' ? { t: b } : b; return `<span>${esc(o.t)}${mark(o.n)}</span>`; }).join('')}</div>` : ''}
-<div class="sg-body">${s.tabs ? `<div class="sg-tabs">${s.tabs.map((t, i) => `<span class="${i === (s.active || 0) ? 'on' : ''}">${esc(t)}</span>`).join('')}<span class="more">◂ ▸ ▾</span></div>` : ''}<div class="${s.tabs ? 'sg-pane' : 'sg-plain'}">${body(s.body)}</div>${s.dialog ? `<div class="sg-over">${dialog(s.dialog)}</div>` : ''}</div>
+<div class="sg-body">${s.head ? body(s.head) : ''}${s.tabs ? `<div class="sg-tabs">${s.tabs.map((t, i) => `<span class="${i === (s.active || 0) ? 'on' : ''}">${esc(t)}</span>`).join('')}<span class="more">◂ ▸ ▾</span></div>` : ''}<div class="${s.tabs ? 'sg-pane' : 'sg-plain'}">${body(s.body)}</div>${s.dialog ? `<div class="sg-over">${dialog(s.dialog)}</div>` : ''}</div>
 ${status(s.status, s.sys || fig.sys)}</div>` : `<div class="sg-solo">${dialog(s.dialog)}</div>`;
   const got = [...win.matchAll(/<b class="sg-n">([^<]*)<\/b>/g)].map(m => m[1]), want = (s.notes || []).map((_, i) => String(i + 1));   // every number on the screen needs its note, and the other way round
   for (const n of want) if (!got.includes(n)) fig.warn?.(`note ${n} has no number on the screen (add n: ${n})`);

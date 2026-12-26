@@ -80,14 +80,15 @@ for (const f of files) {
   const no = +f.slice(0, 2) >= 80 ? String.fromCharCode(65 + +f.slice(0, 2) - 80) : String(+f.slice(0, 2)); let n = 0;
   for (const m of fs.readFileSync(path.join(CONTENT, f), 'utf8').matchAll(/^```(\w+)[^\n]*\n([\s\S]*?)^```/gm)) if (FIG[m[1]]) { n++; const id = /^id: *([\w-]+)/m.exec(m[2]); if (id) { if (figName[id[1]]) problems.push(`${f}: figure name ${id[1]} is used twice`); figName[id[1]] = `${no}-${n}`; } }
 }
+let lastPart;
 for (const f of files) {
   const raw = fs.readFileSync(path.join(CONTENT, f), 'utf8'), ap = +f.slice(0, 2) >= 80;
   const no = ap ? String.fromCharCode(65 + +f.slice(0, 2) - 80) : String(+f.slice(0, 2));
   ch = { file: f, no, id: `ch-${no.toLowerCase()}`, label: ap ? `ภาคผนวก ${no}` : no === '0' ? 'ก่อนเริ่ม' : `บทที่ ${no}` };
   if (only && !only.includes(f.slice(0, 2))) continue;
   figN = 0; secN = 0;
-  const part = (book.parts || []).find(p => p.start === f.slice(0, 2));
-  if (part) { heads.push({ lv: 0, id: `p-${part.start}`, text: part.title }); html += `<section class="part" id="p-${part.start}"><p>${esc(part.title)}</p><span>${esc(part.sub || '')}</span></section>`; }
+  const part = (book.parts || []).filter(p => p.start <= f.slice(0, 2)).pop();   // also when the first chapter of a part is not written yet
+  if (part && part !== lastPart) { lastPart = part; heads.push({ lv: 0, id: `p-${part.start}`, text: part.title }); html += `<section class="part" id="p-${part.start}"><p>${esc(part.title)}</p><span>${esc(part.sub || '')}</span></section>`; }
   html += `<section class="ch" id="${ch.id}" style="page:${ch.id}">${md.render(raw)}</section>\n`;
 }
 html = figLinks(html.replace(/<!--index:(\w+)-->/g, (_, k) => index(k)));

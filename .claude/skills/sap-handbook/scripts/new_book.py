@@ -6,7 +6,8 @@
 
 A folder that already has chapters is never overwritten without --tools.
 """
-import os, re, shutil, subprocess, sys
+import os, re, shutil, signal, subprocess, sys
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # quiet when piped into head
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 args = [a for a in sys.argv[1:] if a != "--tools"]
 if len(args) != 1 or args[0].startswith("-"): sys.exit(__doc__)

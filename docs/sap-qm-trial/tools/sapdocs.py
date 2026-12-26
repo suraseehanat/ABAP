@@ -6,10 +6,11 @@
   sapdocs.py community "query" [-k 5]               SAP Community posts
   sapdocs.py object TYPE NAME                       release state / successor (TABL MARA, FUNC BAPI_..)
 """
-import argparse, json, re, sys, urllib.request
+import argparse, json, re, signal, sys, urllib.request
 import saphelp
 URL = "https://mcp-sap-docs.marianzeis.de/mcp"
 sid, n = None, 0
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # quiet when piped into head
 
 def rpc(method, params=None, notify=False):
     global sid, n
@@ -46,13 +47,13 @@ if o.cmd == "search":
     got = json.loads(call("search", q))
     if not got["results"]: sys.exit(got.get("error") or "nothing found")
     for r in got["results"]:
-        if r["id"].startswith("sap-help") or o.all: print(f"{r['id']}\n  {r['title']} | {r['url'].split('?')[0]}\n  {clean(r['snippet'])[:260]}")
+        if r["id"].startswith("sap-help") or o.all: print(f"{r['id']}\n  {r['title']} | {r['url'].split('?')[0].replace(' ', '%20')}\n  {clean(r['snippet'])[:260]}")
 elif o.cmd == "fetch":
     d = json.loads(call("fetch", {"id": o.a}))
     if "title" not in d: sys.exit("NOT SERVED: " + str(d.get("error") or d)[:200] + "\nread it from the portal instead: saphelp.py page <the URL that search printed>")
-    m = re.search(r"/docs/([^/]+)/[^/]+/([0-9a-f]{32})(?:\.html)?$", d["url"].split("?")[0])
-    if m: saphelp.keep(m.group(1), m.group(2), d["title"], d["url"].split("?")[0], d["text"])
-    if m and m.group(1) != ("SAP_ERP" if o.ecc else "SAP_S4HANA_ON-PREMISE"): print(f"NOTE: this is the {m.group(1)} copy, not the one you asked for. Read the exact page with saphelp.py page URL")
+    m = saphelp.parts(d["url"].split("?")[0])
+    if m: saphelp.keep(m[0], m[2], d["title"], d["url"].split("?")[0], d["text"])
+    if m and (m[0] == "SAP_S4HANA_ON-PREMISE") == o.ecc: print(f"NOTE: this is the {m[0]} copy, not the one you asked for. Read the exact page with saphelp.py page URL")
     print(d["title"], "|", d["url"].split("?")[0], "\n", d["text"][:o.max])
 elif o.cmd == "community":
     for kudos in (1, 0):   # posts that someone liked first, any post when there are none
