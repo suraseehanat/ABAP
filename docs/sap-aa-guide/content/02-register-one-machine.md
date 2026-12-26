@@ -46,13 +46,14 @@ edges:
 | ผู้ขายที่เปิดใช้ใน company code (รหัสบริษัท) 1000 | บัญชีเจ้าหนี้ | ลง invoice ใน `F-90` ไม่ได้ |
 | งวด 12/2026 ที่ยังเปิดอยู่ | บัญชีแยกประเภท | ลงเอกสารไม่ได้ |
 
-บทนี้ใช้ทางที่สั้นที่สุด คือซื้อโดยไม่มีใบสั่งซื้อใน SAP ถ้าบริษัทคุณเปิดใบสั่งซื้อ ขั้นที่ 1, 3 และ 4 ยังเหมือนเดิม ส่วนขั้นที่ 2 เปลี่ยนไปเกิดตอนรับของหรือรับ invoice แทน [@help-113fde53] (บทที่ 10)
+บทนี้ใช้ทางที่สั้นที่สุด คือซื้อโดยไม่มีใบสั่งซื้อใน SAP ถ้าบริษัทคุณเปิดใบสั่งซื้อ ขั้นที่ 1, 3 และ 4 ยังเหมือนเดิม ส่วนขั้นที่ 2 เปลี่ยนไปเกิดตอนรับของหรือรับ invoice แทน [@help-113fde53] (บทที่ 10) ถ้าบริษัทคุณใช้ Fiori (หน้าเว็บของ SAP) ให้อ่านบทนี้ก่อน แล้วดูจอของงานเดียวกันในบทที่ 25
 
 ## ขั้นที่ 1 สร้างทะเบียนใน AS01
 
 พิมพ์ `AS01` หรือเดินเมนู Accounting > Financial Accounting > Fixed Assets > Asset > Create > Asset จอแรกถามแค่ว่าเป็นของประเภทไหนและของบริษัทไหน
 
 ```sapgui
+id: as01-first
 caption: จอแรกของ AS01 เลือก Asset Class ให้ถูกก่อนกด Enter
 tcode: AS01
 title: "Create Asset: Initial screen"
@@ -199,6 +200,7 @@ notes:
 บทนี้ใส่ผู้ขายก่อนตามที่ระบบเสนอ คู่มือของ SAP ใส่สินทรัพย์ก่อน ได้ผลเหมือนกัน ส่วนประเภทเอกสาร (ช่อง Type) ให้ใช้ตามที่บริษัทกำหนด เพราะบางประเภท เช่น AN หักส่วนลดเงินสดออกจากราคาทุนด้วย [@help-135bcd51]
 
 ```sapgui
+id: f90-head
 caption: หัวเอกสารกับบรรทัดแรก ระบบเสนอ KR (เอกสารตั้งหนี้ผู้ขาย) กับ 31 มาให้แล้ว
 tcode: F-90
 title: "Acquisition from purchase w. vendor: Header Data"
@@ -227,7 +229,7 @@ notes:
 ```sapgui
 caption: บรรทัดเจ้าหนี้ กรอบล่างคือที่ใส่เลขสินทรัพย์
 tcode: F-90
-title: "Acquisition from purchase w. vendor: Add Vendor item"
+title: "Enter Vendor Invoice: Add Vendor item"
 menu: [Document, Edit, Goto, Extras, Settings, Environment, System, Help]
 body:
   - rows:
@@ -248,7 +250,7 @@ notes:
 ```sapgui
 caption: บรรทัดสินทรัพย์ ใส่ยอดกับ tax code แล้วแก้ Asset Value Date ที่ระบบเสนอ
 tcode: F-90
-title: "Acquisition from purchase w. vendor: Add Asset item"
+title: "Enter Vendor Invoice: Add Asset item"
 menu: [Document, Edit, Goto, Extras, Settings, Environment, System, Help]
 body:
   - rows:
@@ -320,6 +322,7 @@ ECC (SAP รุ่นก่อน) ที่ยังใช้ Asset Accounting 
 `AW01N` หรือ Asset Explorer รวมมูลค่าทุกด้านของสินทรัพย์ไว้จอเดียว ใส่ company code กับเลขสินทรัพย์ แล้วเลือก area 01 จากต้นไม้ด้านซ้าย
 
 ```sapgui
+id: aw01n-plan
 caption: แท็บ Planned values ของ area 01 หลังลง invoice ตัดแถวที่ไม่มียอดออกบางแถว
 tcode: AW01N
 title: Asset Explorer
@@ -391,11 +394,37 @@ notes:
 
 ## ขั้นที่ 4 ลงค่าเสื่อมสิ้นเดือนด้วย AFAB
 
-`AFAB` รันครั้งเดียวลงค่าเสื่อมให้สินทรัพย์ทั้งบริษัท ปกติบัญชีรันเดือนละครั้งตอนปิดงวด ระบบหยิบยอดตามแผนมาลงบัญชี ไม่ได้คิดใหม่ตอนรัน [@help-970ed253] ขั้นนี้ไม่มีภาพจอ เพราะยังไม่มีเอกสารที่ยืนยันชื่อช่องของรุ่น S/4HANA ได้ครบ
+`AFAB` รันครั้งเดียวลงค่าเสื่อมให้สินทรัพย์ทั้งบริษัท ปกติบัญชีรันเดือนละครั้งตอนปิดงวด ระบบหยิบยอดตามแผนมาลงบัญชี ไม่ได้คิดใหม่ตอนรัน [@help-970ed253]
 
-1. ใส่ company code 1000 ปี 2026 งวด 12 แล้วเลือก test run คือรันแบบทดสอบ ยังไม่ลงบัญชี ถ้าทดสอบบนจอ จำกัดไว้ไม่เกิน 1,000 สินทรัพย์
+```sapgui
+id: afab
+caption: จอเลือกของ AFAB ตอนตั้งรอบทดสอบเฉพาะเครื่องนี้
+tcode: AFAB
+title: Depreciation Posting Run
+menu: [Program, Edit, Goto, System, Help]
+apptb: [Execute, Info for Posting Parameters]
+body:
+  - group: Posting Parameters
+    rows:
+      - [{l: Company Code, v: "1000", w: 5}, {l: Accounting Principle, v: "", w: 5, n: 1}]
+      - [{l: Fiscal Year, v: "2026", w: 5}, {l: Posting Period, v: "12", w: 4}]
+  - group: Output Options
+    rows:
+      - [{rb: false, l: Totals Log}, {rb: true, l: Detailed Log, n: 2}, {rb: false, l: No Output Log}]
+  - group: Test Run Parameters
+    rows:
+      - [{cb: true, l: Test Run, n: 3}]
+      - [{l: Asset, v: "200012", w: 13, n: 4}, {l: Asset Subnumber, v: "", w: 5}]
+notes:
+  - "มาตรฐานบัญชี เว้นว่างคือลงให้ทุกมาตรฐาน"
+  - "แสดงทีละสินทรัพย์ ส่วน Totals Log แสดงแค่ยอดรวม"
+  - "ติ๊กมาให้ตั้งแต่เปิดจอ ติ๊กไว้คือลองรัน ไม่ลงบัญชี [@help-57b543bb]"
+  - "จำกัดเครื่องได้เฉพาะรอบทดสอบ"
+```
+
+1. ใส่ค่าตามภาพ รันแบบทดสอบก่อน ถ้าทดสอบบนจอ จำกัดไว้ไม่เกิน 1,000 สินทรัพย์
 2. แก้สินทรัพย์ที่ขึ้น error แล้วทดสอบซ้ำ งวด 12 ต้องแก้ให้หมดก่อนปิดปี ส่วนงวดอื่น ถ้าแก้ไม่ทันยังปิดงวดไปก่อนได้ แต่เครื่องที่ติด error จะยังไม่มีค่าเสื่อมลง [@sup-3361878095]
-3. เอา test run ออก แล้วสั่งรันเบื้องหลัง (background) เพราะการลงบัญชีจริงสั่งรันบนจอไม่ได้ [@help-970ed253]
+3. เอา Test Run ออก เว้นช่อง Asset ว่าง แล้วสั่งรันเบื้องหลัง (background) เพราะการลงบัญชีจริงสั่งรันบนจอไม่ได้ [@help-970ed253]
 4. เปิด job log หรือ `AFBP` ต้องเห็นสถานะ Documents Posted Successfully
 5. กลับไป `AW01N` แท็บ Posted values ดูสถานะของงวด 12 ถ้ายังเป็น Planned แปลว่ายังไม่ได้ลงบัญชี
 

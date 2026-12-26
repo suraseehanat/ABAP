@@ -18,9 +18,10 @@ const keys = (o, ok, what) => { for (const k of Object.keys(o || {})) if (!ok.in
 const btn = b => { const o = typeof b === 'string' ? { t: b } : keys(b, ['t', 'n', 'e', 'line', 'icon', 'k', 'on'], 'a button'); return `<span class="fi-b${o.e ? ' e' : o.line ? ' l' : ''}${o.on ? ' on' : ''}${o.k ? ' ' + st(o.k)[0] : ''}">${o.icon ? I[o.icon] : ''}${o.t ? esc(o.t) : ''}</span>${mark(o.n)}`; };
 
 function field(f) {
-  keys(f, ['l', 'v', 'd', 'w', 'vh', 'sel', 'date', 'req', 'ro', 'hot', 'cb', 'n', 'k', 'err'], 'a field');
+  keys(f, ['l', 'v', 'd', 'w', 'vh', 'sel', 'date', 'req', 'ro', 'hot', 'cb', 'rb', 'n', 'k', 'err'], 'a field');
   const lab = `<span class="fi-l">${esc(f.l)}:${f.req ? '<em>*</em>' : ''}</span>`;
   if (f.cb !== undefined) return `<div class="fi-f">${lab}<span class="fi-ro"><i class="fi-cb">${f.cb ? '✓' : ''}</i>${mark(f.n)}</span></div>`;
+  if (f.rb !== undefined) return `<div class="fi-f">${lab}<span class="fi-ro"><i class="fi-cb rb">${f.rb ? '●' : ''}</i>${mark(f.n)}</span></div>`;
   if (f.ro) return `<div class="fi-f">${lab}<span class="fi-ro${f.k ? ' ' + st(f.k)[0] : ''}">${esc(f.v ?? '–')}${f.d ? ` <span class="fi-d">(${esc(f.d)})</span>` : ''}${mark(f.n)}</span></div>`;
   const icon = f.vh ? I.vh : f.sel ? I.down : f.date ? I.date : '';
   return `<div class="fi-f">${lab}<span class="fi-r"><span class="fi-in${f.hot ? ' hot' : ''}${f.err ? ' er' : ''}" style="width:${(f.w || Math.max(9, String(f.v ?? '').length + 1)) + (icon ? 3 : 1)}ch"><span>${esc(f.v ?? '')}</span>${icon}</span>${f.d ? `<span class="fi-d">${esc(f.d)}</span>` : ''}${mark(f.n)}</span>${f.err ? `<span class="fi-e">${esc(f.err)}</span>` : ''}</div>`;
@@ -44,8 +45,9 @@ function table(t) {
   return `${t.title || t.actions ? `<div class="fi-th"><b>${esc(t.title || '')}</b>${mark(t.n)}<span class="r">${(t.actions || []).map(btn).join('')}</span></div>` : ''}<table class="fi-t"><thead><tr>${t.sel ? '<th class="c"><i class="fi-cb"></i></th>' : ''}${cols.map(c => `<th${c.r ? ' class="num"' : ''}${c.w ? ` style="width:${c.w}ch"` : ''}>${esc(c.h)}${mark(c.n)}</th>`).join('')}${t.nav ? '<th class="c"></th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr${r.on ? ' class="on"' : ''}>${t.sel ? `<td class="c"><i class="fi-cb">${r.on ? '✓' : ''}</i></td>` : ''}${r.c.map((c, j) => `<td${cols[j].r ? ' class="num"' : ''}>${cell(c)}</td>`).join('')}${t.nav ? `<td class="c">${I.nav}${mark(r.n)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
 }
 // keep the value of a point clear of the line: below a low point, beside a point on a slope, above the rest
-function lab(pts, i) {
+function lab(pts, i, base) {
   const p = pts[i], a = pts[i - 1], b = pts[i + 1], up = q => q && q.y < p.y;
+  if ((up(a) || !a) && (up(b) || !b) && p.y + 14 > base) return `x="${p.x + 14}" y="${(p.y - 7).toFixed(1)}"`;   // would print over the axis label
   if ((up(a) || !a) && (up(b) || !b)) return `x="${p.x}" y="${(p.y + 14).toFixed(1)}"`;
   const dx = up(a) && b ? 15 : up(b) && a ? -15 : 0;
   return `x="${(p.x + dx).toFixed(1)}" y="${(p.y - 7).toFixed(1)}"`;
@@ -57,7 +59,7 @@ function chart(c) {
   const pts = c.points.map(([l, v], i) => ({ l, v, x: +(40 + s * (i + .5)).toFixed(1), y: +y(v).toFixed(1) })), w = +(s * .56).toFixed(1);
   const marks = c.curve ? `<path d="M${pts.map(p => p.x + ' ' + p.y).join('L')}" fill="none" stroke="#168eff" stroke-width="2"/>${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#168eff"/>`).join('')}`
     : pts.map(p => `<rect x="${(p.x - w / 2).toFixed(1)}" y="${p.y}" width="${w}" height="${(base - p.y).toFixed(1)}" fill="#168eff"/>`).join('');
-  return `<div class="fi-th"><b>${esc(c.title)}</b>${mark(c.n)}</div><svg class="fi-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title)}"><path d="M40 ${base}H${W}" stroke="#a8b3bd"/>${marks}${pts.map((p, i) => `<text x="${p.x}" y="${H - 6}">${esc(p.l)}</text><text ${c.curve ? lab(pts, i) : `x="${p.x}" y="${(p.y - 4).toFixed(1)}"`} class="v">${esc(p.v.toLocaleString('en-US'))}</text>`).join('')}${c.line ? `<path d="M40 ${y(c.line)}H${W}" stroke="#aa0808" stroke-dasharray="4 3"/><text x="${W}" y="${y(c.line) - 4}" class="l">${esc(c.lineLabel || '')}</text>` : ''}<text x="34" y="${base}" class="u">0</text>${c.unit ? `<text x="34" y="${top + 4}" class="u">${esc(c.unit)}</text>` : ''}</svg>`;
+  return `<div class="fi-th"><b>${esc(c.title)}</b>${mark(c.n)}</div><svg class="fi-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title)}"><path d="M40 ${base}H${W}" stroke="#a8b3bd"/>${marks}${pts.map((p, i) => `<text x="${p.x}" y="${H - 6}">${esc(p.l)}</text><text ${c.curve ? lab(pts, i, base) : `x="${p.x}" y="${(p.y - 4).toFixed(1)}"`} class="v">${esc(p.v.toLocaleString('en-US'))}</text>`).join('')}${c.line ? `<path d="M40 ${y(c.line)}H${W}" stroke="#aa0808" stroke-dasharray="4 3"/><text x="${W}" y="${y(c.line) - 4}" class="l">${esc(c.lineLabel || '')}</text>` : ''}<text x="34" y="${base}" class="u">0</text>${c.unit ? `<text x="34" y="${top + 4}" class="u">${esc(c.unit)}</text>` : ''}</svg>`;
 }
 const card = h => `<div class="fi-cd">${h}</div>`;
 const strip = s => `<div class="fi-sp ${st(s.k || 'I')[0]}">${dot(s.k || 'I')}<span>${esc(s.t)}${mark(s.n)}</span></div>`;

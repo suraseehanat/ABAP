@@ -43,6 +43,7 @@
 "AS01": "Create Asset Master Record",
 "AS02": "Change Asset Master Record",
 "AS03": "Display Asset Master Record",
+"AS05": "Block Asset Master Record",
 "AS06": "Delete Asset Record/Mark for Delet.",
 "AS11": "Create Asset Subnumber",
 "AS91": "Create Old Asset",
