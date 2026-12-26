@@ -7,7 +7,8 @@
 - ผู้อ่าน: พนักงานฝ่ายขายที่รับ PO ลูกค้าแล้วคีย์ใบขายเองบน SAP GUI ไม่ได้ตั้งค่าระบบ ไม่ได้เขียนโปรแกรม
 - ระบบ: SAP GUI ทั้ง ECC 6.0 และ S/4HANA on-premise จุดที่ต่างกันใส่กล่อง `::: s4`
 - น้ำเสียง ความละเอียด และหน้าตา: เหมือน `content/05-va01-sales-order.md`
-- ผู้ใช้ตัวอย่าง: SDUSER01
+- ผู้ใช้ตัวอย่าง: SDUSER01 คือคนอ่าน · SDUSER02 คือเพื่อนร่วมทีมฝ่ายขาย (คนคีย์ใบซ้ำ 12368 และคนที่เปิดใบ 12382 ค้างไว้ในบทที่ 2)
+- ค่าตั้งต้นใน `SU3` ของ SDUSER01: VKO 1000, VTW 10, SPA 00, AAT OR
 - เรื่องฟิลด์ใน material master ชี้ไปคู่มือ SAP MM (Sales view คือบทที่ 9, เส้นทางขายจากมุม master data คือบทที่ 20) ไม่อธิบายซ้ำ
 
 ### บทและเลขบท (ผู้ใช้ยืนยันแล้ว)
@@ -90,6 +91,10 @@ N030 คือ 30 วันนับจากวันที่ใบแจ้�
 | 12391 | OR | 21.12.2026 | 200001 · PO-2026-0131 | ตู้ 30 PC | 43,500.00 / 3,045.00 / 46,545.00 | 22.01.2027 | เกินวงเงินเครดิต ทีมเครดิตปล่อย 22.12.2026 · บทที่ 9 |
 | 12394 | OR | 22.12.2026 | 200003 · RIW-2026-088 | ตู้ 20 PC เบิกจากสัญญา 40000017 ราคา 1,340.00 | 26,800.00 / 1,876.00 / 28,676.00 | 22.01.2027 | สัญญาเหลือ 180 PC · บทที่ 10 |
 
+PO date ของใบขายที่ลูกค้า 200003 สั่ง (RIW-2026-077, 079, 082, 085, 088) และ PO-2026-0131 ของ 200001 คือวันเดียวกับวันที่คีย์
+
+ใบขายเดือนธันวาคมของ 200003 จาก `VA05`: 5 ใบ 6 บรรทัด รวม 140,480.00 ก่อน VAT เป็นตู้ 100 PC และกุญแจแถม 2 PC ถ้านับเฉพาะใบที่ยังส่งไม่ครบ (ไม่รวม 12389) เหลือ 133,230.00
+
 ยอดใบขายเดือนธันวาคมก่อน VAT รวมทุกใบที่ยังไม่ถูกปฏิเสธ (ไม่นับ 12368 ใบเสนอราคา และสัญญา) = 393,855.00 โดย 12382 คิดที่ 15 PC
 
 ### ของในคลังและของที่จะผลิต (FG-CABINET-001)
@@ -166,12 +171,15 @@ PR00 ของ FG-CABINET-001 ช่องทาง 10: 1,450.00 ถึง 31.12
 - ชื่อช่องบนจอใบขาย (ตามบทที่ 5): Sold-to party, Ship-to party, PO number, PO date, Net value, Requested deliv.date, Pricing date, Delivery block, Billing block, Payment terms, Complete delivery, Order quantity, UoM, Plant · แท็บ: Sales, Item overview, Item detail, Ordering party, Procurement, Shipping
 - แถวบนจอ Conditions: Price (PR00), Customer discount (K007), Net value, Output tax (MWST), Total, Cost (VPRS), Profit margin · คอลัมน์ CnTy, Name, Rate, Unit, Condition value
 - ชื่อจอ: "Create Standard Order: Overview", "Change Standard Order 12382: Overview", "Display Standard Order 12367: Overview", "Outbound Delivery 80004579 Display: Overview", "Document Flow" (คอลัมน์ Document, On, Status)
+- แถวใน Document Flow (ย่อหน้าด้วย U+00A0 ทีละ 4 ตัว): "Standard Order 12367", "Outbound Delivery 80004579", "GD goods issue:delvy 4900000957", "Invoice 90003466", "Accounting document 90003466" · สถานะ Open, Being processed, Completed (complete ในแถวตัดสต็อก), Not cleared, Cleared · Completed ของใบขายขึ้นตั้งแต่คลังสร้างใบส่งของครบจำนวน ไม่ใช่ตอนรถออก ต้องดูแถว goods issue [help-5a1bbf53] · Completed ของใบส่งของคือวางบิลแล้ว
+- ดูวันที่ของต้องพร้อมในใบขาย: แท็บ Schedule Lines ของรายการ แล้ว Edit > Detail Shipping [help-9dbdba53]
 - ชื่อหน่วยงานบนจอ: Sales Organization 1000 Thai Cabinet Sales, Distribution Channel 10 Wholesale, Plant 1000 Rayong Plant, 1100 Bangna Distribution Center
 - ใบขาย = sales order · ใบเสนอราคา = quotation · สัญญาซื้อระยะยาว = quantity contract · ใบขายที่เบิกจากสัญญา = release order · ใบส่งของ = outbound delivery · ตัดสต็อก = post goods issue · ใบแจ้งหนี้ = invoice / billing document · คำขอลดหนี้ = credit memo request · ใบลดหนี้ = credit memo · คำขอเพิ่มหนี้ = debit memo request · ใบเพิ่มหนี้ = debit memo · ใบคืน = returns order · ใบรับคืน = returns delivery
 - จำนวนที่ยืนยัน = confirmed quantity · รอบส่ง = schedule line · วันที่ลูกค้าขอรับของ = requested delivery date · วันที่ของต้องพร้อม = material availability date · วันที่รถออก = goods issue date · PO ลูกค้า (ไม่ใช้ PO เฉย ๆ ถ้าอาจสับสนกับ PO ของเรา)
 - วงเงินเครดิต = credit limit · ยอดที่ใช้วงเงินไปแล้ว = credit exposure · เลข PO ซ้ำ · ถูก block (ไม่เขียนว่า บล็อก)
 - ผู้สั่งซื้อ = sold-to party · ที่ส่งของ = ship-to party · ผู้รับใบแจ้งหนี้ = bill-to party · ผู้จ่ายเงิน = payer
-- คน: ฝ่ายขาย, หัวหน้าฝ่ายขาย, ทีมราคา, ทีมเครดิต, ทีม master data, ฝ่ายวางแผน, คลัง, บัญชี
+- ใบสั่งผลิต = production order · เอกสารวัสดุ = material document · หัว / รายการ / รอบส่ง = header / item / schedule line · ใช้คำว่าใบแจ้งหนี้เป็นชื่อเอกสาร คำว่าบิลใช้ในคำพูดลูกค้า วางบิล และบิลเงินสด
+- คน: ทีมระบบ (IT ที่ดูแล SAP), ฝ่ายขาย, หัวหน้าฝ่ายขาย, ทีมราคา, ทีมเครดิต, ทีม master data, ฝ่ายวางแผน, คลัง, บัญชี
 
 ## บริษัทตัวอย่าง ใช้ร่วมกันทุกเล่ม (สมมติทั้งหมด)
 

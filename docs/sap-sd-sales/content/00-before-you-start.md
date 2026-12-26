@@ -51,6 +51,7 @@ body:
     n: 3
     rows:
       - [{l: Purchase order no., v: "", w: 24}]
+      - [{l: Sold-to party, v: "", w: 12, f4: true}]
       - [{l: Delivery, v: "", w: 12, f4: true}]
       - [{l: Billing document, v: "", w: 12, f4: true}]
       - [{l: WBS element, v: "", w: 24, f4: true}]
