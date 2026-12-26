@@ -1,19 +1,31 @@
 {
 "msg": {
+"V1 001": "Consider the minimum quantity for item &1: &2 &3",
+"V1 002": "Consider delivery unit &2 &3 in item &1",
 "V1 019": "No goods accepted on &1. The next possible date is: &2",
+"V1 028": "Material &1 has status: &2",
+"V1 040": "Customer &1 has delivery block: &2",
+"V1 149": "Order receipt/delivery not allowed; credit data not maintained",
 "V1 150": "Static credit check: credit limit exceeded &1 &2",
 "V1 151": "Static credit check: credit limit exceeded (data cannot be saved) &1 &2",
 "V1 311": "&1 &2 has been saved",
 "V1 382": "Material &1 is not defined for sales org.&2, distr.chan.&3, language &4",
 "V1 801": "Pricing error: Mandatory condition & is missing",
 "V4 115": "Purchase order number in document number: & already exists",
-"VP 197": "Sold-to party & not maintained for sales area & & &"
+"VP 192": "Customer & has order block (&)",
+"VP 197": "Sold-to party & not maintained for sales area & & &",
+"VP 208": "For payer & company master record is missing for company &",
+"VP 210": "Ship-to party & not defined for sales area & & &"
 },
 "table": {
 "KONV": "Conditions (Transaction Data)",
 "PRCD_ELEMENTS": "Pricing elements of sales documents, replaces KONV (S/4HANA)"
 },
 "tcode": {
+"BP": "Maintain Business Partner",
+"CO09": "Availability Overview",
+"MM03": "Display Material &",
+"MMBE": "Stock Overview",
 "V.02": "List of Incomplete Sales Orders",
 "V.14": "Sales Orders Blocked for Delivery",
 "V.15": "Display Backorders",
@@ -22,10 +34,13 @@
 "VA03": "Display Sales Order",
 "VA05": "List of Sales Orders",
 "VA14L": "Sales Documents Blocked for Delivery",
+"VD03": "Display Customer (Sales)",
+"VD53": "Display Customer-Material Info",
 "VK11": "Create Condition",
 "VK13": "Display Condition",
 "VKM1": "Blocked SD Documents",
 "VKM3": "Sales Documents",
-"VKM4": "SD Documents"
+"VKM4": "SD Documents",
+"XD03": "Display Customer (Centrally)"
 }
 }
