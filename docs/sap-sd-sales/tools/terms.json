@@ -59,6 +59,7 @@
 "V1 667": "Free goods analysis is switched on",
 "V1 684": "Free goods could not be determined for item & (reason &)",
 "V1 731": "Manual sub-items are not permitted for free goods (item &)",
+"V1 800": "Document is complete",
 "V1 801": "Pricing error: Mandatory condition & is missing",
 "V1 810": "Plant can no longer be changed",
 "V1 849": "Subsequent function '&' not possible due to a credit block",
@@ -115,6 +116,8 @@
 "VP 197": "Sold-to party & not maintained for sales area & & &",
 "VP 208": "For payer & company master record is missing for company &",
 "VP 210": "Ship-to party & not defined for sales area & & &",
+"VR 440": "Only open SD documents are selected if a cust.or mat.is not specified",
+"VR 490": "No documents were found for these selection criteria",
 "VV 025": "Quantity 0 confirmed and fixed: please clarify, e.g. reject item"
 },
 "table": {
@@ -122,6 +125,7 @@
 "LIKP": "SD Document: Delivery Header Data",
 "LIPS": "SD document: Delivery: Item data",
 "PRCD_ELEMENTS": "Pricing elements of sales documents, replaces KONV (S/4HANA)",
+"VBAK": "Sales Document: Header Data",
 "VBUK": "Sales Document: Header Status and Administrative Data",
 "VBUP": "Sales Document: Item Status"
 },
@@ -131,9 +135,12 @@
 "CO09": "Availability Overview",
 "FBL5N": "Customer Line Items",
 "FD33": "Display Customer Credit Management",
+"MCTA": "SIS: Customer Analysis - Selection",
+"MCTC": "SIS: Material Analysis - Selection",
 "MM03": "Display Material &",
 "MMBE": "Stock Overview",
 "SDD1": "Duplicate Sales Documents in Period",
+"SDO1": "Orders within time period",
 "SU3": "Maintain Users Own Data",
 "SU53": "Evaluate Authorization Check",
 "UKM_BP": "Credit Management Business Partner",
