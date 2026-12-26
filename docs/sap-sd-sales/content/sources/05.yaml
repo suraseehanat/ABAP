@@ -37,3 +37,10 @@ help-36e57c29: {title: "SAP Help, ERP: Sales and Distribution, Optimization of L
 ds-revfp: {title: "ABAP Dictionary: data element REVFP (rule for transferring the results of the availability check)", url: "https://www.sapdatasheet.org/abap/dtel/revfp.html", via: sapdatasheet.org}
 ds-prbst: {title: "ABAP Dictionary: domain PRBST (check purchase order number)", url: "https://www.sapdatasheet.org/abap/doma/prbst.html", via: sapdatasheet.org}
 ds-tvak: {title: "ABAP Dictionary: TVAK (sales document types)", url: "https://www.sapdatasheet.org/abap/tabl/tvak.html", via: sapdatasheet.org}
+help-03a7c653-ecc: {title: "SAP Help, SD Basic Functions (ECC): Sales Documents Blocked for Delivery", url: "https://help.sap.com/docs/SAP_ERP/04ed152d92884a6da49c778a13aecb21/03a7c6535e601e4be10000000a174cb4.html", via: help.sap.com}
+help-d6afc653-ecc: {title: "SAP Help, SD Basic Functions (ECC): Customer Expected Price", url: "https://help.sap.com/docs/SAP_ERP/04ed152d92884a6da49c778a13aecb21/d6afc6535e601e4be10000000a174cb4-389.html", via: help.sap.com}
+help-1ca7c653: {title: "SAP Help, Sales: List of Backordered Sales Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/1ca7c6535e601e4be10000000a174cb4.html", via: help.sap.com}
+help-9dbdba53: {title: "SAP Help, Delivery Management: Transportation and Delivery Scheduling", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/9dbdba53422bb54ce10000000a174cb4.html", via: help.sap.com}
+help-c5004759: {title: "SAP Help, Advanced Available-to-Promise: Review Availability Check Result", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f132c385e0234fe68ae9ff35b2da178c/c5004759c06f478fb2b0f8840229f60f.html", via: help.sap.com}
+ds-tvta: {title: "ABAP Dictionary: TVTA (sales areas)", url: "https://www.sapdatasheet.org/abap/tabl/tvta.html", via: sapdatasheet.org}
+help-b0998b9d: {title: "SAP Help, Central Finance: Add Existing Fields to AVL Data Scope", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/26c2d5e366bc44c1a98f2a9212a0c49d/b0998b9ddbf04aa3a988c7dbea8358c4.html", via: help.sap.com}

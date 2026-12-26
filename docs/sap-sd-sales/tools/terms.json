@@ -10,7 +10,8 @@
 "VP 197": "Sold-to party & not maintained for sales area & & &"
 },
 "table": {
-"KONV": "Conditions (Transaction Data)"
+"KONV": "Conditions (Transaction Data)",
+"PRCD_ELEMENTS": "Pricing elements of sales documents, replaces KONV (S/4HANA)"
 },
 "tcode": {
 "V.02": "List of Incomplete Sales Orders",

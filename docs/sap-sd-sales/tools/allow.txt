@@ -7,3 +7,5 @@ LTMC          # Migration Cockpit, deprecated in favour of the Fiori app Migrate
 LTMOM         # Migration Object Modeler
 SCC1N         # Transport copies within one system, replaces SCC1 in S/4HANA
 RM01 skip     # storage location ตัวอย่าง ชื่อไปตรงกับ T-code
+PRCD_ELEMENTS table  # Pricing elements of sales documents, replaces KONV (S/4HANA)
+UKM_MY_DCDS          # Manage Documented Credit Decisions (S/4HANA)
