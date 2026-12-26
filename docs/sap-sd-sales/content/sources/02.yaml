@@ -41,3 +41,4 @@ ds-vmvaa: {title: "ABAP Dictionary: search help VMVAA (sales document according 
 ds-vmvae: {title: "ABAP Dictionary: search help VMVAE (sales documents by customer)", url: "https://www.sapdatasheet.org/abap/shlp/vmvae.html", via: sapdatasheet.org}
 ds-debia: {title: "ABAP Dictionary: search help DEBIA (customers, general)", url: "https://www.sapdatasheet.org/abap/shlp/debia.html", via: sapdatasheet.org}
 ds-debis: {title: "ABAP Dictionary: search help DEBIS (customers per sales group)", url: "https://www.sapdatasheet.org/abap/shlp/debis.html", via: sapdatasheet.org}
+help-52671191: {title: "SAP Help, S/4HANA: Creating and Editing User Master Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c6e6d078ab99452db94ed7b3b7bbcccf/52671191439b11d1896f0000e8322d00.html", via: help.sap.com}
