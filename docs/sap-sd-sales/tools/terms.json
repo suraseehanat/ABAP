@@ -20,7 +20,11 @@
 "V1 283": "The material in item & cannot be changed",
 "V1 302": "SD document & is not in the database or has been archived",
 "V1 311": "&1 &2 has been saved",
+"V1 358": "Ship.condition &1 loading grp &2 plant &3 StLoc &4 not defined",
+"V1 369": "Sales from sales organization, &1 dist. chan.&2, plant &3 are not defined",
 "V1 382": "Material &1 is not defined for sales org.&2, distr.chan.&3, language &4",
+"V1 391": "Material &1 does not exist in plant &2 / country &3",
+"V1 464": "The route could not be determined",
 "V1 494": "Reference quantity: &1 &2 (total referenced: &3 &4)",
 "V1 512": "Item &: Please change the reason for rejection in the main item",
 "V1 515": "No authorization for maintaining sales documents in &1 &2 &3",
@@ -53,11 +57,13 @@
 "VL 048": "Sales order is blocked for delivery: &",
 "VL 060": "Order blocked for delivery as a result of credit check",
 "VL 096": "Order is incomplete - maintain the order",
+"VL 150": "Only & & of material & & available",
 "VL 248": "No schedule lines due for delivery up to the selected date",
 "VP 192": "Customer & has order block (&)",
 "VP 197": "Sold-to party & not maintained for sales area & & &",
 "VP 208": "For payer & company master record is missing for company &",
-"VP 210": "Ship-to party & not defined for sales area & & &"
+"VP 210": "Ship-to party & not defined for sales area & & &",
+"VV 025": "Quantity 0 confirmed and fixed: please clarify, e.g. reject item"
 },
 "table": {
 "KONV": "Conditions (Transaction Data)",
@@ -65,6 +71,7 @@
 },
 "tcode": {
 "BP": "Maintain Business Partner",
+"CO06": "Backorder Processing",
 "CO09": "Availability Overview",
 "MM03": "Display Material &",
 "MMBE": "Stock Overview",
@@ -95,6 +102,8 @@
 "VKM4": "SD Documents",
 "VL02N": "Change Outbound Delivery",
 "VL03N": "Display Outbound Delivery",
+"V_R2": "Display List of Backorders",
+"V_V2": "Updating Sales Documents by Material",
 "XD03": "Display Customer (Centrally)"
 }
 }
