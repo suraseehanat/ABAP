@@ -1,0 +1,1409 @@
+<!--
+ข้อความทั้งเล่ม แก้แล้วสร้างไฟล์คู่มือใหม่ตาม README.md
+- <h1 id="..."> เริ่มบท <h2> และ <h3> คือหัวข้อ ห้ามเปลี่ยน id ที่มีอยู่ เพราะหน้าจอ ช่องค้นหา และลิงก์อ้างถึง หัวข้อใหม่ไม่ต้องใส่ id
+- <figure data-diagram="overview"> คือที่วาง Flow Diagram จาก content/diagrams/overview.jsx
+- <figure data-screen="iw32"> คือที่วางหน้าจอจำลองชื่อ iw32 จาก content/screens ถ้าอยากย้ายภาพ ให้ย้ายบรรทัดนี้
+- ทุกแท็กต้องมีแท็กปิด และขึ้นบรรทัดใหม่ได้เฉพาะระหว่างแท็ก ข้อความในหนึ่งย่อหน้าต้องอยู่บรรทัดเดียว
+- เมนูเขียนว่า Order &gt; Functions &gt; Release ส่วน T-code พิมพ์ตามปกติ สคริปต์ทำเป็นลิงก์ให้เอง
+-->
+<h1 id="c0">Plant Maintenance with SAP – Business User Guide</h1>
+<p>SAP PM (Plant Maintenance) คือส่วนของ SAP ที่ใช้กับงานซ่อมบำรุง ทำให้งานซ่อมทุกงานมีเจ้าของ แผน ต้นทุน และประวัติ อยู่ในระบบเดียวตั้งแต่แจ้งซ่อมจนปิดต้นทุน</p>
+
+<h2 id="c0-1">SAP PM ในภาพเดียว</h2>
+<figure data-diagram="overview"><figcaption>ภาพรวม SAP PM และบทที่อธิบายแต่ละส่วน</figcaption></figure>
+<p>เส้นประคือวงจรปรับปรุง ประวัติการเสียช่วยบอกว่ารอบของแผน PM ห่างเกินไปหรือไม่ (วิธีอ่านอยู่ในบท 2) บท 4 แสดงว่าเส้นทางจากแจ้งซ่อมถึงปิดงานเปลี่ยนอย่างไร เมื่อเป็นงานฉุกเฉิน งานจ้าง หรืองานซ่อมคืนสภาพอะไหล่หมุนเวียน</p>
+
+<h2 id="c0-2">ใครทำอะไรในระบบ</h2>
+<p>งานซ่อมหนึ่งงานผ่านมือคนหกกลุ่ม โดยมีผู้ดูแลข้อมูลหลักเตรียมข้อมูลเครื่องจักรไว้ก่อน ชื่อในวงเล็บคือชื่อบทบาทที่ <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/bee98746a42042109d1260f24dc2f890.html">SAP ใช้ใน S/4HANA</a></p>
+<table>
+<thead>
+<tr><th>บทบาท</th><th>งานหลักในระบบ</th><th>อ่านต่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>ผู้แจ้งซ่อม (Employee – Maintenance Info)</td><td>แจ้งว่าเครื่องไหนเสียและมีอาการอย่างไร</td><td>บท 2</td></tr>
+<tr><td>หัวหน้างานซ่อม (Maintenance Supervisor)</td><td>กลั่นกรองใบแจ้งซ่อม แบ่งงานให้ช่าง ตรวจผลงาน และปิดงาน</td><td>บท 2, 4</td></tr>
+<tr><td>ผู้วางแผน (Maintenance Planner)</td><td>เปิดและปล่อยใบสั่งงาน วางแผนคน อะไหล่ และวันที่ ดูแลแผน PM</td><td>บท 2, 3, 4</td></tr>
+<tr><td>ช่าง (Maintenance Technician)</td><td>ลงมือซ่อม บันทึกชั่วโมง อะไหล่ อาการ และสาเหตุ</td><td>บท 2, 4</td></tr>
+<tr><td>คลังและจัดซื้อ</td><td>จ่ายอะไหล่ และออกใบสั่งซื้อทั้งของและงานจ้าง</td><td>บท 2, 4</td></tr>
+<tr><td>บัญชีต้นทุน</td><td>โอนต้นทุนออกจากใบสั่งงานไปยังผู้รับต้นทุน</td><td>บท 2, 4</td></tr>
+<tr><td>ผู้ดูแลข้อมูลหลัก (Master Data Specialist)</td><td>สร้างตำแหน่ง เครื่อง BOM และ Task List</td><td>บท 1, 3, 4</td></tr>
+</tbody>
+</table>
+
+<h2 id="c0-3">ตัวอย่างที่ใช้ทั้งเล่ม</h2>
+<p>ทุกบทใช้ปั๊มน้ำหล่อเย็นตัวเดียวกันเป็นตัวอย่างหลัก เพื่อให้เห็นว่าข้อมูลส่งต่อกันอย่างไร โรงงาน รหัส และตัวเลขทั้งหมดเป็นตัวอย่างสมมติ</p>
+<table>
+<thead>
+<tr><th>ข้อมูล</th><th>ค่าในตัวอย่าง</th><th>ใช้ในบท</th></tr>
+</thead>
+<tbody>
+<tr><td>โรงงาน (Plant)</td><td>1000 โรงงานหลัก</td><td>1</td></tr>
+<tr><td>ตำแหน่ง (Functional Location)</td><td>1000-CW-P01 ปั๊มที่ 1 ของระบบน้ำหล่อเย็น</td><td>1</td></tr>
+<tr><td>เครื่อง (Equipment)</td><td>10000451 ปั๊มน้ำหล่อเย็น</td><td>1, 2, 3</td></tr>
+<tr><td>อาการ</td><td>ซีลปั๊มรั่ว น้ำหยดที่เพลา</td><td>2</td></tr>
+<tr><td>ต้นทุนงานซ่อม</td><td>อะไหล่ 8,500 + ค่าแรง 2,100 + งานจ้าง 4,000 = 14,600 บาท</td><td>2</td></tr>
+<tr><td>งานตามรอบ</td><td>ตรวจและอัดจาระบีทุก 30 วัน</td><td>3</td></tr>
+<tr><td>ใบแจ้งซ่อม (Notification)</td><td>10000321 ประเภท M2</td><td>2</td></tr>
+<tr><td>ใบสั่งงาน (Maintenance Order)</td><td>4000123 ประเภท PM01</td><td>2</td></tr>
+<tr><td>แผน PM (Maintenance Plan)</td><td>512</td><td>3</td></tr>
+</tbody>
+</table>
+
+<h2 id="c0-4">เริ่มอ่านตรงไหน</h2>
+<p>ถ้าเพิ่งเริ่ม ให้อ่านบท 1 และบท 2 ก่อน เพราะทุกกระบวนการในบท 3 และ 4 ต่อยอดจากสองบทนี้</p>
+<table>
+<thead>
+<tr><th>บท</th><th>ตอบคำถามว่า</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#c1">1 Organizational Structures</a></td><td>โรงงาน ทีมวางแผน และเครื่องจักร อยู่ตรงไหนในระบบ</td></tr>
+<tr><td><a href="#c2">2 Work Order Cycle</a></td><td>งานซ่อมหนึ่งงานเดินจากแจ้งซ่อมถึงปิดต้นทุนอย่างไร</td></tr>
+<tr><td><a href="#c3">3 Preventive Maintenance</a></td><td>ทำอย่างไรให้ระบบเปิดงานให้เองก่อนเครื่องเสีย</td></tr>
+<tr><td><a href="#c4">4 Business Processes</a></td><td>งานฉุกเฉิน งานจ้าง งานสอบเทียบ และงานหยุดใหญ่ ต่างจากเส้นทางปกติตรงไหน</td></tr>
+<tr><td><a href="#c5">5 ตารางอ้างอิง</a></td><td>T-code, สถานะ, ตาราง SAP, ปัญหาที่พบบ่อยเวลาใช้ระบบ และความหมายของคำศัพท์</td></tr>
+</tbody>
+</table>
+<p>เนื้อหาเขียนสำหรับ SAP S/4HANA แบบ on-premise ที่ใช้ผ่าน SAP GUI (โปรแกรม SAP บนคอมพิวเตอร์) ขั้นตอนต่าง ๆ บอกเป็น T-code (รหัสที่พิมพ์เพื่อเปิดหน้าจอ เช่น IW21 เปิดหน้าจอสร้างใบแจ้งซ่อม) ซึ่งส่วนใหญ่ใช้กับ SAP ECC (ระบบรุ่นก่อน S/4HANA) ได้เหมือนกัน ส่วนแอป Fiori ที่บอกไว้คู่กันคือแอปของ SAP ที่เปิดในเว็บเบราว์เซอร์</p>
+<p>รหัสอย่าง Order Type และ Control Key เป็นค่าที่ SAP ให้มา บริษัทของคุณอาจตั้งไว้ต่างจากนี้</p>
+<p>ลิงก์ SAP Help หลายหน้าเป็นของ S/4HANA Cloud ชื่อแอปหรือหน้าจอจึงอาจต่างจากระบบที่คุณใช้ ที่มาของเนื้อหาและจุดที่ควรทดลองก่อนใช้จริงอยู่ในส่วน <a href="#src">แหล่งข้อมูล</a></p>
+
+<h1 id="c1">1 Organizational Structures</h1>
+
+<h2 id="c1-1">หน่วยองค์กรที่ SAP PM ใช้</h2>
+<p>SAP PM ใช้โครงสร้างชุดเดียวกับบัญชี คลัง และผลิต แล้วเพิ่มมุมของงานวางแผนซ่อมเข้าไป โครงสร้างนี้ตอบสี่คำถาม: เครื่องอยู่ที่ไหน ใครวางแผน ใครซ่อม และใครจ่าย</p>
+<figure data-diagram="org"><figcaption>โครงสร้างองค์กรของตัวอย่างในคู่มือนี้</figcaption></figure>
+<p>Plant 1000 มีทั้งเครื่องจักรและทีมวางแผน ส่วน Plant 1100 มีเครื่องจักรกับช่าง แต่ส่งงานวางแผนไปให้ Plant 1000</p>
+
+<h2 id="c1-2">Maintenance Plant กับ Planning Plant</h2>
+<p>Maintenance Plant คือโรงงานที่เครื่องติดตั้งอยู่ ส่วน Maintenance Planning Plant คือโรงงานที่วางแผนและเตรียมงานซ่อมให้เครื่องนั้น Planning Plant ไม่ใช่หน่วยชนิดใหม่ แต่เป็น <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/c4edd426410a4aa29ee9aa6448b4aeb5.html">Plant เดิมที่ Customizing กำหนดให้วางแผนได้</a></p>
+<figure data-diagram="planning"><figcaption>การจัดวาง Planning Plant สามแบบ ตามตัวอย่างใน SAP Help</figcaption></figure>
+<p>หนึ่ง Planning Plant ดูแลได้หลาย Maintenance Plant แต่แต่ละ Maintenance Plant <a href="https://learning.sap.com/courses/customizing-in-sap-s-4hana-asset-management/configure-plants_b9e4cd51-7058-4a6a-ad39-a11acd6febd6">ผูกกับ Planning Plant แห่งเดียว</a>ใน Customizing ส่วนใบสั่งงาน<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/69c7a96cc0ee422c851d48dcef2be3c3.html">ใช้ Planning Plant ที่กรอกไว้ที่ตัวเครื่อง</a></p>
+<p>รูปแบบทั้งสามมาจาก <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/5f293f33b16b40b381d6d09063887c15.html">SAP Help</a> ส่วนคำแนะนำในตารางเป็นมุมมองจากการใช้งาน ไม่ใช่ข้อกำหนดของ SAP</p>
+<table>
+<thead>
+<tr><th>แบบ</th><th>เหมาะกับ</th><th>สิ่งที่ต้องระวัง</th></tr>
+</thead>
+<tbody>
+<tr><td>รวมศูนย์ (Centralized)</td><td>หลายโรงงานใกล้กัน ใช้มาตรฐานงานชุดเดียว เช่น Plant 1000 และ 1100 ในคู่มือนี้</td><td>ทีมกลางต้องรู้สภาพหน้างานของทุกโรงงาน</td></tr>
+<tr><td>กระจาย (Decentralized)</td><td>แต่ละโรงงานมีทีมวางแผน และเครื่องต่างกันมาก</td><td>มาตรฐานงานและรหัสอาจแตกออกจากกัน</td></tr>
+<tr><td>ผสม (Partially centralized)</td><td>มีทีมวางแผนหลายแห่ง และบางแห่งวางแผนให้โรงงานเล็กที่ไม่มีทีมด้วย</td><td>ต้องตกลงให้ชัดว่าใครอนุมัติและใครปล่อยงาน</td></tr>
+</tbody>
+</table>
+
+<h2 id="c1-3">แต่ละหน่วยใช้ตัดสินใจเรื่องอะไร</h2>
+<p>กรอกผิดหนึ่งช่อง งานจะไปผิดทีมหรือต้นทุนไปผิดที่ ชื่อหน่วยในตารางเป็นลิงก์ไปยังหน้าอธิบายของ SAP</p>
+<table>
+<thead>
+<tr><th>หน่วย</th><th>คืออะไร</th><th>ใช้ตัดสินใจเรื่อง</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/f86dc2eb1f8b48c880a7607213104b27/9c14c453f57eb44ce10000000a174cb4.html">Client</a></td><td>หน่วยบนสุดในระบบ SAP มีข้อมูลหลักเป็นชุดของตัวเอง</td><td>บริษัทไหนใช้ข้อมูลหลักชุดเดียวกัน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/f86dc2eb1f8b48c880a7607213104b27/95a3be532789b44ce10000000a174cb4.html">Company Code</a></td><td>หน่วยเล็กที่สุดที่มีบัญชีครบชุดเพื่อออกงบ</td><td>ต้นทุนซ่อมเข้างบของนิติบุคคลไหน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/6b39bd1d0e5e4099a5b65d835c29c696/60bbd07a3b29421bbe3b87c0e1d9cfd6.html">Controlling Area</a></td><td>ระบบบัญชีต้นทุนหนึ่งระบบ ครอบได้หลาย Company Code</td><td>ใช้โครงสร้างต้นทุนชุดไหน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/5f293f33b16b40b381d6d09063887c15.html">Maintenance Plant</a></td><td>โรงงานที่เครื่องติดตั้งอยู่</td><td>เครื่องอยู่โรงงานไหน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/5f293f33b16b40b381d6d09063887c15.html">Maintenance Planning Plant</a></td><td>โรงงานที่วางแผนงานซ่อม</td><td>แผน PM และใบสั่งงานเป็นของที่ไหน และใช้ Order Type ใดได้</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/c4edd426410a4aa29ee9aa6448b4aeb5.html">Planner Group</a></td><td>คนหรือทีมวางแผน อยู่ใต้ Planning Plant หนึ่งแห่ง</td><td>ใครรับใบแจ้งซ่อมไปวางแผน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/fd41a58c8a1549dd8b7d803ce632ee08.html">Work Center</a></td><td>ช่างหนึ่งคน ทีมช่าง ผู้รับเหมา หรือเครื่องจักร</td><td>ใครลงมือทำ มีกำลังเท่าไร ค่าแรงเท่าไร</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/f86dc2eb1f8b48c880a7607213104b27/a914c453f57eb44ce10000000a174cb4.html">Storage Location</a></td><td>ที่แยกเก็บสต็อกภายใน Plant</td><td>เบิกอะไหล่จากคลังไหน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/f86dc2eb1f8b48c880a7607213104b27/f18abd534f22b44ce10000000a174cb4.html">Location</a></td><td>พื้นที่ใน Plant เช่น อาคาร</td><td>ช่างต้องเดินไปที่ไหน</td></tr>
+<tr><td><a href="https://learning.sap.com/courses/customizing-in-sap-s-4hana-asset-management/configure-plants_b9e4cd51-7058-4a6a-ad39-a11acd6febd6">Plant Section</a></td><td>เขตความรับผิดชอบด้านผลิตใน Maintenance Plant</td><td>ต้องประสานใครในฝ่ายผลิต</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/d5699934e7004d048c4801b552f3b013/d5e0b25123f043238f15d7cb52ad0a05.html">Cost Center</a></td><td>หน่วยใน Controlling Area ที่บอกว่าต้นทุนเกิดที่ไหน</td><td>ใครจ่ายค่าซ่อม</td></tr>
+</tbody>
+</table>
+<p>Work Center อยู่ในใบสั่งงานสองที่และมีหน้าที่ต่างกัน Main Work Center ที่หัวใบคือผู้รับผิดชอบให้งานเสร็จ ส่วน Work Center ในแต่ละ Operation (ขั้นตอนงานหนึ่งขั้นในใบสั่งงาน) คือทีมที่ลงมือ ซึ่งระบบ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/fd41a58c8a1549dd8b7d803ce632ee08.html">ใช้คิดกำลังคน ตารางเวลา และต้นทุน</a></p>
+<p>ผู้ใช้สร้าง Work Center เองได้ด้วย IR01 แก้ด้วย IR02 และดูด้วย IR03 ส่วน Plant, Planning Plant, Planner Group, Location และ Plant Section ตั้งค่าใน Customizing โดยทีมที่ดูแลระบบ</p>
+<p>ตั้งค่าเริ่มต้นของตัวเองได้ใน SU3 แท็บ Parameters รหัสที่ใช้คือ <a href="https://help.sap.com/docs/SAP_SERVICE_ASSET_MANAGER_WINDOWS/06ac7c6ba5c74a0fa3b85a77900c8f6b/4927ac086a2a4887bb98b7df7818a522.html">SWK สำหรับ Maintenance Plant, IWK สำหรับ Planning Plant และ IHG สำหรับ Planner Group</a></p>
+<p><a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/iwk-planning-plant-is-not-defaulted-from-su3-setting/qaq-p/11603101">บางหน้าจอไม่ดึงค่าจาก SU3</a> ถ้าช่องยังว่าง ให้ตั้งใน IW22 หรือ IW32 ที่เมนู Extras &gt; Settings &gt; <a href="https://help.sap.com/doc/saphelp_scm50/5.0/en-US/3c/abc57c413911d1893d0000e8323c4f/content.htm?no_cache=true">Default values</a> ส่วนแอป Fiori ใช้ค่าที่ตั้งใน Launchpad (หน้ารวมแอป Fiori) ที่ Settings &gt; Default Values</p>
+
+<h2 id="c1-4">Technical Objects: ตำแหน่ง เครื่อง และชิ้นส่วน</h2>
+<p>Technical Object คือสิ่งที่เราซ่อม SAP แยกตำแหน่ง (Functional Location) ออกจากตัวเครื่อง (Equipment) เมื่อสลับปั๊ม ตำแหน่งยังอยู่ที่เดิม และปั๊มแต่ละตัวพาประวัติของตัวเองไปด้วย</p>
+<figure data-diagram="objects"><figcaption>Technical Objects ของระบบน้ำหล่อเย็นในตัวอย่าง</figcaption></figure>
+<table>
+<thead>
+<tr><th>สิ่งที่ต้องการบันทึก</th><th>สร้างเป็น</th><th>สร้างเมื่อ</th><th>T-code สร้าง / แก้ / ดู</th></tr>
+</thead>
+<tbody>
+<tr><td>ตำแหน่ง</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/6004e50b21d34a2088dddfd9b7f484b0.html">Functional Location</a></td><td>อยากดูงานซ่อมและต้นทุนแยกตามพื้นที่หรือระบบ</td><td>IL01 / IL02 / IL03</td></tr>
+<tr><td>ตัวเครื่อง</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/1797d08b0c71456398cb6224ff257378.html">Equipment</a></td><td>ต้องเก็บข้อมูล ประวัติ หรือต้นทุนของเครื่องตัวนั้น หรือเครื่องย้ายที่ได้</td><td>IE01 / IE02 / IE03</td></tr>
+<tr><td>ชิ้นส่วนและอะไหล่</td><td><a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/using-bills-of-materials-boms-_ff84a992-8e6c-4c1d-9a62-27cf19d06bfc-1">BOM</a></td><td>อยากให้ผู้วางแผนเลือกอะไหล่จากรายการแทนการพิมพ์รหัส</td><td>IB01 / IB02 / IB03 ของเครื่อง และ IB11 / IB12 / IB13 ของตำแหน่ง</td></tr>
+<tr><td>ค่าที่วัด</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/a95c559acb934444b369e31308fef53d.html">Measuring Point หรือ Counter</a></td><td>ต้องวัดสภาพ เช่น อุณหภูมิ หรือนับชั่วโมงเดินเครื่อง</td><td>IK01 / IK02 / IK03 และบันทึกค่าด้วย IK11</td></tr>
+</tbody>
+</table>
+<p>ห้ากฎที่ช่วยให้โครงสร้างไม่พัง:</p>
+<ul>
+<li><p>รหัสตำแหน่งต้องตรงกับ <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/7ad615454f0c4a5d85aeea9d28eedf3d.html">Structure Indicator</a> คือแบบรหัสใน Customizing ที่กำหนดว่าช่องไหนเป็นตัวอักษรหรือตัวเลข และแต่ละระดับจบที่ตัวไหน</p></li>
+<li><p>รหัสยาวได้ไม่เกิน 30 ตัวอักษร หรือ 40 ถ้าเปิดใช้ <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e98c7c41bbe8439e90daa5c114a7573b/c77abb53707db44ce10000000a174cb4.html">Alternative Labeling</a> (ฟังก์ชันที่ให้ตำแหน่งเดียวมีได้หลายรหัส) ถ้าไม่เปิด รหัสที่สร้างแล้ว<a href="https://help.sap.com/erp_hcm_ias2_2015_02/helpdata/en/e1/7abb53707db44ce10000000a174cb4/content.htm?no_cache=true">เปลี่ยนไม่ได้</a> จึงควรตกลงวิธีตั้งรหัสก่อนสร้างตำแหน่งแรก</p></li>
+<li><p>สร้างตำแหน่งจากบนลงล่าง ระบบจึงจะ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/7ad615454f0c4a5d85aeea9d28eedf3d.html">หาตำแหน่งแม่จากรหัสให้เอง</a></p></li>
+<li><p>แต่ละตำแหน่งกำหนดได้ว่า<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/40dae31db5b9461fb4e111ca400c9dc4.html">ติดตั้งเครื่องได้ตัวเดียว หลายตัว หรือติดตั้งไม่ได้</a></p></li>
+<li><p>ถ้าเครื่องมีเครื่องย่อย เช่น ปั๊มกับมอเตอร์ ให้<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/8cfbbd0fa8cd4017be174137e803b0b0.html">ติดตั้งเฉพาะเครื่องตัวบนสุด</a>เข้ากับตำแหน่ง</p></li>
+</ul>
+<figure data-screen="il01"></figure>
+<p>ดูโครงสร้างทั้งระบบได้ด้วย IH01 (ตำแหน่ง) และ IH03 (เครื่อง) ถ้าใช้ Fiori ให้เปิดแอป Find Technical Object (F2072) เพื่อค้น และ Process Technical Object (W0029) เพื่อสร้างหรือแก้</p>
+<figure data-screen="ih01"></figure>
+<figure data-screen="ib01"></figure>
+
+<h3 id="c1-4-1">สลับเครื่องที่ตำแหน่ง</h3>
+<p>ต้องบันทึกการสลับในระบบทุกครั้ง ถ้าไม่บันทึก ระบบยังถือว่าปั๊มตัวเก่าอยู่ที่เดิม และประวัติจะไปเข้าปั๊มผิดตัว</p>
+<table>
+<thead>
+<tr><th>สถานการณ์</th><th>ทำอย่างไร</th></tr>
+</thead>
+<tbody>
+<tr><td>ถอดตัวเก่าและใส่ตัวใหม่แทน</td><td>เปิดตำแหน่งด้วย IL02 เลือก Structure &gt; Equipment แล้วใช้ <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e98c7c41bbe8439e90daa5c114a7573b/0a79bb53707db44ce10000000a174cb4.html">Edit &gt; Replace equipment</a></td></tr>
+<tr><td>ถอดหรือใส่ทีละเครื่อง</td><td>เปิดเครื่องด้วย IE02 แล้วใช้ Structure &gt; Change InstallLoc</td></tr>
+<tr><td>ปั๊มสำรองเป็นสต็อกในคลัง</td><td>ใช้ <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/a578cc534ff77514e10000000a174cb4.html">IE4N</a> ติดตั้งหรือถอด พร้อมเบิกหรือรับเข้าคลังในขั้นเดียว</td></tr>
+</tbody>
+</table>
+<p>เครื่องที่เก็บเป็นสต็อกต้องมี<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/f51855577f490322e10000000a44147b.html">ทั้งเลข Material และ Serial Number</a> (เลขประจำชิ้น) ทุกครั้งที่สลับเครื่อง ให้ใส่วันเวลาที่สลับจริง เพราะถ้าปล่อยว่าง ระบบใช้<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/40dae31db5b9461fb4e111ca400c9dc4.html">วันเวลาปัจจุบัน</a></p>
+<figure data-screen="ie02i"></figure>
+<figure data-screen="ie4n"></figure>
+<p>หลังติดตั้ง ให้ตรวจ Planner Group, Main Work Center และ Cost Center ที่ตัวเครื่อง การติดตั้งจาก IL02 <a href="https://learning.sap.com/courses/managing-technical-objects-in-sap-s-4hana-asset-management/transferring-data_d8feee02-e872-4c9a-b9ea-44b7f3c31f6a">เติมเฉพาะช่องที่ว่าง</a> ถ้าอยากเลือกทีละช่องว่าจะรับค่าจากตำแหน่งหรือคงค่าเดิม ให้ติดตั้งจาก IE02 แบบ Installation with Data Transfer</p>
+
+<h2 id="c1-5">ผูกเครื่องจักรเข้ากับองค์กร</h2>
+<p>ค่าที่กรอกไว้ที่เครื่องจะไหลไปที่ใบแจ้งซ่อมและใบสั่งงานเอง ถ้าค่าถูก งานทุกใบจะไปถูกทีมและถูก Cost Center ให้ตรวจตอนสร้างเครื่องและทุกครั้งที่ย้ายเครื่อง เพราะช่องที่คงค่าของเครื่องไว้จะ<a href="https://learning.sap.com/courses/managing-technical-objects-in-sap-s-4hana-asset-management/transferring-data_d8feee02-e872-4c9a-b9ea-44b7f3c31f6a">ไม่เปลี่ยนตามตำแหน่งใหม่</a></p>
+<table>
+<thead>
+<tr><th>ฟิลด์ที่ตัวเครื่อง</th><th>ค่าของปั๊ม 10000451</th><th>ผลต่อใบแจ้งซ่อมและใบสั่งงาน</th></tr>
+</thead>
+<tbody>
+<tr><td>Maintenance Plant</td><td>1000</td><td>บอกว่าเครื่องอยู่โรงงานไหน</td></tr>
+<tr><td>Location และ Plant Section</td><td>ห้องปั๊ม, ฝ่ายผลิต A</td><td>ช่างรู้ว่าต้องไปที่ไหนและติดต่อใคร</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/69c7a96cc0ee422c851d48dcef2be3c3.html">Planning Plant</a></td><td>1000</td><td>ถูกคัดลอกไปที่ใบสั่งงาน และแก้ไม่ได้หลังสร้างใบสั่งงานแล้ว</td></tr>
+<tr><td>Planner Group</td><td>100</td><td>งานเข้าคิวของทีมวางแผนงานเครื่องกล</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/69c7a96cc0ee422c851d48dcef2be3c3.html">Main Work Center</a></td><td>MECH ทีมช่างกล</td><td>เป็นผู้รับผิดชอบที่หัวใบ และเป็นค่าเริ่มต้นของทุก Operation</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/df66d14bc6b843ea8243944db298bc23.html">Cost Center</a></td><td>ฝ่ายผลิต</td><td>ถูกคัดลอกไปที่ใบสั่งงาน และปกติเป็นผู้รับต้นทุนตอน Settlement</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/c4edd426410a4aa29ee9aa6448b4aeb5.html">ABC Indicator</a></td><td>A เครื่องสำคัญ</td><td>ติดไปกับใบแจ้งซ่อมและใบสั่งงาน ใช้กรองงานของเครื่องสำคัญ</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_ERP_SPV/f0356ff01a4748ceb8491bcde7602dc6/6c11bf532e64b44ce10000000a174cb4.html">Catalog Profile</a></td><td>ชุดรหัสของปั๊ม</td><td>กำหนดรหัสอาการและสาเหตุที่ช่างเลือกได้ในใบแจ้งซ่อม</td></tr>
+<tr><td><a href="https://learning.sap.com/courses/managing-technical-objects-in-sap-s-4hana-asset-management/structuring-bom_c828fe9d-fd31-4762-9a56-ddadca8151ac">Construction Type</a></td><td>รหัส Material ของรุ่นปั๊ม</td><td>ปั๊มรุ่นเดียวกันใช้ BOM ชุดเดียวกันได้ สร้าง BOM ครั้งเดียวที่ Material ของรุ่นด้วย CS01 (แก้ CS02 ดู CS03)</td></tr>
+</tbody>
+</table>
+<figure data-screen="ie02"></figure>
+<p>ข้อมูลไม่ได้เปลี่ยนตามกันเองทุกครั้ง สามเรื่องนี้พลาดกันบ่อย:</p>
+<ul>
+<li><p>เปลี่ยน Planning Plant หรือ Main Work Center ที่เครื่อง: แผน PM เดิมยังใช้ค่าเก่า ต้องแก้ที่แผนด้วย (<a href="https://userapps.support.sap.com/sap/support/knowledge/en/2488134">SAP KBA 2488134</a> ซึ่งเป็นบทความแก้ปัญหาของ SAP อ่านฉบับเต็มต้อง login ด้วยบัญชี SAP)</p></li>
+<li><p>เปลี่ยน Functional Location ขณะสร้างหรือแก้ใบแจ้งซ่อม: Planning Plant ไม่เปลี่ยนตาม ต้องแก้เอง (<a href="https://userapps.support.sap.com/sap/support/knowledge/en/2878834">SAP KBA 2878834</a>)</p></li>
+<li><p>เปลี่ยน Maintenance Plant ของเครื่อง: ทำได้เมื่อ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/8a4f1bab88b04e78a05ed8f06f9ee672.html">ถอดเครื่องออกจากตำแหน่งแล้วเท่านั้น</a> และระบบจะล้างช่องที่ขึ้นกับโรงงานเดิม ให้กรอกใหม่ก่อนเปิดใบสั่งงาน ถ้า Company Code หรือ Controlling Area เปลี่ยนด้วย ช่องที่ขึ้นกับสองหน่วยนี้ก็ถูกล้างเช่นกัน</p></li>
+</ul>
+
+<h1 id="c2">2 Work Order Cycle</h1>
+
+<h2 id="c2-1">วงจรงานซ่อมทั้งเส้น</h2>
+<p>งานซ่อมใช้เอกสารสองใบ ใบแจ้งซ่อม (Notification) บอกว่าเกิดอะไรขึ้นกับเครื่องไหน ส่วนใบสั่งงาน (Maintenance Order) บอกว่าจะทำอะไร ใช้ใคร ใช้อะไหล่อะไร และจ่ายเท่าไร</p>
+<figure data-diagram="wo"><figcaption>วงจรงานซ่อมแยกตามบทบาท ตั้งแต่แจ้งซ่อมจนปิดทางธุรกิจ</figcaption></figure>
+<p>อ่านจากบนลงล่าง การเบิกอะไหล่และบันทึกชั่วโมงเริ่มได้หลังปล่อยงาน และต้นทุนยังเข้าใบสั่งงานได้จนกว่าจะปิดทางธุรกิจ ลำดับนี้ตรงกับ<a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/modelling-maintenance-processing_b8e0e043-315c-42e3-bc4f-7f0dfaa12325">กระบวนการซ่อมมาตรฐานของ SAP</a></p>
+
+<h2 id="c2-2">ขั้น 1 แจ้งซ่อม</h2>
+<p>ใบแจ้งซ่อมบอกว่าเครื่องไหนเสีย อาการเป็นอย่างไร และเริ่มเสียเมื่อไร ในใบนี้ยังไม่มีแผนงานและยังไม่มีต้นทุน</p>
+<p><a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/creating-notifications_a37b5b9b-60c2-43c9-ab0b-07cf81ea6084-1">ใบแจ้งซ่อมมาตรฐานมีสามประเภท</a> ให้เลือกตามเรื่องที่ต้องการบอก:</p>
+<table>
+<thead>
+<tr><th>ประเภท</th><th>ใช้เมื่อ</th><th>T-code สร้าง</th></tr>
+</thead>
+<tbody>
+<tr><td>M1 Maintenance Request</td><td>ขอให้ฝ่ายซ่อมบำรุงทำงานให้ โดยเครื่องไม่ได้เสีย</td><td>IW26</td></tr>
+<tr><td>M2 Malfunction Report</td><td>เครื่องเสียหรือทำงานผิดปกติ</td><td>IW24</td></tr>
+<tr><td>M3 Activity Report</td><td>ทำงานเสร็จไปแล้ว และต้องการบันทึกไว้เป็นประวัติ เช่น ผลตรวจสภาพ แต่ถ้าเป็นการแก้เครื่องที่เสียหรือผิดปกติ ให้ใช้ M2 แม้ซ่อมเสร็จแล้วหรือเครื่องไม่หยุด</td><td>IW25</td></tr>
+</tbody>
+</table>
+<p>IW21 สร้างได้ทุกประเภท IW22 ใช้แก้ และ IW23 ใช้ดู ตัวอย่างปั๊มใช้ M2 โดยผู้แจ้งกรอกห้าอย่างนี้:</p>
+<table>
+<thead>
+<tr><th>สิ่งที่กรอก</th><th>ตัวอย่างปั๊ม</th><th>กรอกแล้วได้อะไร</th></tr>
+</thead>
+<tbody>
+<tr><td>Equipment หรือ Functional Location</td><td>10000451</td><td>ระบบดึงข้อมูลของเครื่องมาให้ เช่น ตำแหน่งและทีมวางแผน</td></tr>
+<tr><td>ข้อความสั้น (Description)</td><td>ซีลปั๊มรั่ว น้ำหยดที่เพลา</td><td>ผู้วางแผนรู้อาการทันที และข้อความนี้ตามไปเป็นชื่อใบสั่งงาน</td></tr>
+<tr><td>Priority</td><td>2 สูง</td><td>ระบบ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/37ff274c9dbc4c8db5bbb16b53c2082c.html">คำนวณวันที่ต้องเริ่มและต้องเสร็จ</a>ให้</td></tr>
+<tr><td>Breakdown</td><td>ติ๊ก</td><td>แยกงานที่เครื่องหยุดเดินออกจากงานที่แค่ผิดปกติ ตัวอย่างนี้ปั๊มหยุดเดินจึงติ๊ก</td></tr>
+<tr><td>Malfunction Start</td><td>4 มี.ค. 2027 เวลา 08:15 น.</td><td>จุดเริ่มนับเวลาหยุดเครื่อง ส่วนเวลาสิ้นสุดใส่หลังซ่อมเสร็จ</td></tr>
+</tbody>
+</table>
+<p>ถ้าต้องใช้ตัวเลข MTTR (เวลาหยุดเครื่องเฉลี่ยต่อการเสียหนึ่งครั้ง) และ MTBR (เวลาเฉลี่ยระหว่างการเสียแต่ละครั้ง) อย่าข้ามสองแถวสุดท้าย เพราะระบบ<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/403655493b024be6af15811c1d6962ef/c710c453f57eb44ce10000000a174cb4.html">นับเฉพาะใบที่มีทั้งเวลาเริ่มและเวลาสิ้นสุด</a></p>
+<figure data-screen="iw21"></figure>
+<p>หัวหน้างานหรือผู้วางแผนอ่านใบแจ้งซ่อมแล้วเลือกหนึ่งในสามทาง:</p>
+<ul>
+<li><p><strong>ต้องซ่อม:</strong> เปิดใบสั่งงานจากใบแจ้งซ่อม <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/2519d553088f4308e10000000a174cb4.html">สถานะเปลี่ยนจาก OSNO (ยังไม่มีใครรับเรื่อง) เป็น NOPR (กำลังดำเนินการ) เอง</a> และมี ORAS บอกว่ามีใบสั่งงานแล้ว</p></li>
+<li><p><strong>ยังไม่ทำตอนนี้:</strong> เปิด IW22 แล้วสั่ง Maintenance notification &gt; Functions &gt; Postpone สถานะเป็น NOPO (เลื่อนไว้ก่อน)</p></li>
+<li><p><strong>ไม่ต้องซ่อม:</strong> ปิดใบแจ้งซ่อมใน IW22 ด้วย Maintenance notification &gt; Functions &gt; Complete <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7f05ca069f8744759f48892c6d307fab/07efc2537d3ab74ce10000000a174cb4.html">สถานะเป็น NOCO และแก้ไม่ได้</a>จนกว่าจะเปิดกลับมาดำเนินการใหม่</p></li>
+</ul>
+<p>ก่อนเปิดใบสั่งงาน ให้ดูว่าเครื่องยังอยู่ในประกันของผู้ขายไหม ถ้ายังอยู่ ให้ติดต่อผู้ขายก่อนเบิกอะไหล่หรือจ้างซ่อมเอง <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/3026bd534f22b44ce10000000a174cb4.html">Warranty Check</a> ตรวจจากข้อมูลประกันของเครื่องหรือตำแหน่ง และตั้งใน Customizing ให้เตือนตอนสร้างใบแจ้งซ่อมหรือใบสั่งงานได้</p>
+<p>ถ้าใช้ Fiori ผู้แจ้งเปิดแอป Request Maintenance (F1511) ส่วนผู้วางแผนค้นใบแจ้งซ่อมด้วย <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/47d3964b9f564973a3c79724c92c4164.html">Find Maintenance Notification (F2071)</a> ถ้าใช้ SAP GUI ให้เปิดรายการด้วย IW28 (แก้ได้) หรือ IW29 (ดูอย่างเดียว)</p>
+
+<h2 id="c2-3">ขั้น 2 วางแผน</h2>
+<p>ผู้วางแผนเปิดใบสั่งงาน แล้วตอบห้าคำถามให้ครบก่อนปล่อยงาน: ทำอะไร ใครทำ ใช้ของอะไร เมื่อไร และใครจ่าย</p>
+<p>ใบสั่งงานเกิดได้สามทาง:</p>
+<ul>
+<li><p><strong>จากใบแจ้งซ่อม</strong> (ทางปกติ): เปิด IW22 แล้วเลือก Maintenance notification &gt; Order &gt; Create &gt; Direct จากนั้นเลือก Order Type ให้ถูก เพราะแก้ทีหลังไม่ได้ ระบบ<a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/d4c7b65334e6b54ce10000000a174cb4.html">คัดลอกเครื่อง ข้อความสั้น Planner Group และวันที่</a>มาให้</p></li>
+<li><p><strong>สร้างตรง:</strong> ใช้ IW31 เร็วกว่า แต่<a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/creating-orders_ed9d6206-5dcd-440a-a0d5-9252217d16d9-1">ข้อมูลว่าเครื่องเสียอย่างไรอาจหายไป</a> จึงควร<a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/5b85c1536ca9b54ce10000000a174cb4.html">ผูกใบแจ้งซ่อมทีหลัง</a> โดยเปิดใบแจ้งซ่อมใน IW22 แล้วเลือก Maintenance notification &gt; Order &gt; Assign</p></li>
+<li><p><strong>จากแผน PM:</strong> ระบบสร้างให้เมื่อถึงรอบ ดู <a href="#c3">บท 3</a></p></li>
+</ul>
+<figure data-screen="iw22"></figure>
+<p>จากนั้นเติมแต่ละส่วนใน IW32:</p>
+<table>
+<thead>
+<tr><th>ส่วนของใบสั่งงาน</th><th>ผู้วางแผนตัดสินใจ</th><th>ระบบทำต่อให้</th></tr>
+</thead>
+<tbody>
+<tr><td>Header</td><td>วันที่เริ่มและเสร็จ, Main Work Center (Order Type เลือกตอนสร้างใบ <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/69c7a96cc0ee422c851d48dcef2be3c3.html">แก้ทีหลังไม่ได้</a>)</td><td>เสนอค่าจากใบแจ้งซ่อมและตัวเครื่อง</td></tr>
+<tr><td>Operations</td><td>ขั้นตอนงาน ทีม จำนวนคน และชั่วโมง</td><td>คำนวณระยะเวลา ภาระงาน และค่าแรงตามแผน</td></tr>
+<tr><td>Components</td><td>อะไหล่และจำนวน</td><td>จองสต็อกหรือขอซื้อ</td></tr>
+<tr><td>PRT</td><td>เครื่องมือ แบบ และเอกสารที่ขั้นตอนนั้นต้องใช้</td><td>ตรวจได้ว่าพร้อมใช้ไหม</td></tr>
+<tr><td>Relationships</td><td>ขั้นตอนไหนต้องรอขั้นตอนไหน</td><td>ใช้คำนวณวันที่</td></tr>
+<tr><td>Permits</td><td>ใบอนุญาตที่ต้องมี เช่น การตัดแยกไฟฟ้า</td><td>เตือน หรือห้ามปล่อยงานหรือปิดงาน ถ้ายังไม่ออกใบอนุญาต</td></tr>
+<tr><td>Costs</td><td>ประมาณการ (Estimated)</td><td>คำนวณต้นทุนตามแผน (Planned) จากชั่วโมง อะไหล่ และงานจ้าง</td></tr>
+<tr><td>Settlement Rule</td><td>ใครรับต้นทุน</td><td>สร้างให้เองเมื่อรู้ผู้รับจาก Cost Center ของเครื่อง</td></tr>
+</tbody>
+</table>
+<p>งานซ่อมปั๊มวางแผนไว้สามขั้นตอน:</p>
+<table>
+<thead>
+<tr><th>Operation</th><th>งาน</th><th>Work Center</th><th>Control Key</th><th>แผน</th></tr>
+</thead>
+<tbody>
+<tr><td>0010</td><td>ถอดปั๊ม เปลี่ยนซีลและ Bearing</td><td>MECH</td><td>PM01 ทำเอง</td><td>4 ชั่วโมง</td></tr>
+<tr><td>0020</td><td>ตั้งศูนย์เพลา</td><td>ผู้รับเหมา</td><td>PM03 จ้างภายนอก</td><td>4,000 บาท</td></tr>
+<tr><td>0030</td><td>ทดสอบเดินเครื่อง</td><td>MECH</td><td>PM01 ทำเอง</td><td>2 ชั่วโมง</td></tr>
+</tbody>
+</table>
+<figure data-screen="iw32"></figure>
+<figure data-screen="srule"></figure>
+<p><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/78a9e181d9fa4e3eaab8e500dfb2f2b5.html">Control Key</a> บอกว่าแต่ละ Operation ทำเองหรือจ้าง ระวังสับสนกับ Order Type ซึ่งมีรหัส PM01 เหมือนกัน แต่ใช้จัดประเภทงานทั้งใบ</p>
+<p>อะไหล่มาจากสองทาง ระบบแยกด้วย <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/d6352a42b7584b659f95bee452eafcd5.html">Item Category</a>:</p>
+<ul>
+<li><p><strong>L ของในคลัง:</strong> ระบบสร้าง Reservation เพื่อจองของ</p></li>
+<li><p><strong>N ของที่ไม่เก็บสต็อก:</strong> ระบบสร้างใบขอซื้อ (Purchase Requisition)</p></li>
+</ul>
+<p>ทั้งสองแบบ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/b4326437a3b742f7bef8aad480e45770.html">เลือกเวลาสร้างได้</a>ที่ช่อง Res./Purc. req. ของแต่ละรายการ คือ ทันทีที่บันทึก เมื่อปล่อยงาน หรือไม่สร้าง อะไหล่ที่ต้องรอของนานให้เลือกสร้างทันที ฝ่ายจัดซื้อจะเริ่มได้ก่อนปล่อยงาน</p>
+<p>ถ้างานนี้ทำซ้ำบ่อย ให้ดึง Task List (ขั้นตอนมาตรฐานที่ทำไว้แล้ว ดู<a href="#c3">บท 3</a>) มาใส่แทนการพิมพ์ใหม่ ใน IW32 ใช้ Extras &gt; Task list selection ระบบจะ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/91d92354f6f28c24e10000000a4450e5.html">คัดลอก Operation ทั้งชุด</a> และแก้ต่อได้ในใบสั่งงาน</p>
+
+<h2 id="c2-4">ขั้น 3 ปล่อยงานและจัดตาราง</h2>
+<p>ปล่อยงาน (Release) คือการสั่งให้เริ่มใช้ใบสั่งงานนี้ในระบบ ก่อนสถานะเป็น REL <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/04c9b65334e6b54ce10000000a174cb4.html">คลังจ่ายอะไหล่ไม่ได้ และช่างบันทึกชั่วโมงไม่ได้</a></p>
+<p>ตรวจสี่เรื่องนี้ก่อนกดปล่อยงาน:</p>
+<table>
+<thead>
+<tr><th>เรื่อง</th><th>ดูที่</th><th>ถ้ายังไม่พร้อม</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/6e25338332644773968319fe2d9b0dab.html">อะไหล่</a></td><td>สถานะ MACM ของครบ, MSPT ของขาด, MANC ยังไม่ได้ตรวจ</td><td>ถ้า MANC ให้สั่งตรวจด้วย <a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/66c8b65334e6b54ce10000000a174cb4.html">Order &gt; Functions &gt; Availability &gt; Check stock material</a> ถ้า MSPT ให้เลื่อนวัน หรือเร่งจัดซื้อ</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/fe4463b408504fe1a7120bcbc8093d98.html">กำลังคน</a></td><td>ภาระงานของ Work Center เทียบกับกำลังที่มี ใน <a href="https://help.sap.com/docs/SUPPORT_CONTENT/erpman/3138697924.html">CM01 หรือแบบกราฟใน CM33</a></td><td>เลื่อนงาน หรือเปลี่ยนทีม</td></tr>
+<tr><td>ใบอนุญาต (Permit)</td><td>รายการ Permit ในใบสั่งงาน</td><td>ออกใบอนุญาตก่อน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/99c8b65334e6b54ce10000000a174cb4.html">ผู้รับต้นทุน</a></td><td>Settlement Rule</td><td>ใส่ให้ครบ บางบริษัทตั้งให้ต้องมีก่อนปล่อยงาน บางบริษัทต้องมีตอนปิดงาน</td></tr>
+</tbody>
+</table>
+<p>ตัวอย่างการดูกำลังคน: ทีม MECH มีช่าง 4 คน ทำงานวันละ 8 ชั่วโมง สัปดาห์ละ 5 วัน จึงมีกำลัง 160 ชั่วโมงต่อสัปดาห์ ถ้ามีงานรวม 200 ชั่วโมง ทีม<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/26e6725700780322e10000000a44147b.html">ใช้กำลัง 125%</a> ต้องเลื่อนงานหรือเปลี่ยนทีม</p>
+<p>ปล่อยงานแล้วสิ่งที่ทำได้จะเปลี่ยนไป:</p>
+<table>
+<thead>
+<tr><th>งาน</th><th>ก่อนปล่อยงาน (CRTD)</th><th>หลังปล่อยงาน (REL)</th></tr>
+</thead>
+<tbody>
+<tr><td>เบิกอะไหล่ รับของ บันทึกชั่วโมง</td><td>ไม่ได้</td><td>ได้</td></tr>
+<tr><td>พิมพ์ใบงาน (Shop Papers)</td><td>ไม่ได้ ยกเว้นทีมที่ดูแลระบบเปิด Business Function <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/9910225487685418e10000000a423f68.html">LOG_EAM_CI_7</a></td><td>ได้</td></tr>
+<tr><td>สร้างใบขอซื้อ</td><td>เฉพาะรายการที่ตั้งไว้เป็นทันที</td><td>สร้างรายการที่เหลือ ยกเว้นรายการที่ตั้งไม่ให้สร้าง</td></tr>
+<tr><td>แก้ประมาณการ (<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/c2a6395540104fa29db5295cfbd1e17c.html">Estimated Costs</a>)</td><td>ได้</td><td>ไม่ได้</td></tr>
+</tbody>
+</table>
+<p>ปล่อยทีละใบใน IW32 ด้วย Order &gt; Functions &gt; Release หรือหลายใบพร้อมกันใน IW38 ส่วนคำสั่ง <a href="https://help.sap.com/saphelp_scm50/helpdata/en/5b/ae33b44b8611d182ba0000e829fbfe/content.htm?no_cache=true">Put in process</a> ในใบสั่งงานจะบันทึก ปล่อยงาน และพิมพ์ใบงานให้ในครั้งเดียว</p>
+<figure data-screen="rel"></figure>
+<figure data-screen="iw38"></figure>
+<p>วันที่ของแต่ละ Operation ขึ้นกับ Scheduling Type ถ้าเป็น Forward ระบบนับไปข้างหน้าจากวันเริ่ม ถ้าเป็น Backward ระบบนับถอยจากวันที่ต้องเสร็จ</p>
+<p><a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/checking-and-releasing-orders_e31cefac-b531-4921-880a-9d3336939d7d">ใบงานที่พิมพ์ได้</a>มีหลายชนิด สามชนิดนี้ใช้บ่อย:</p>
+<ul>
+<li><p><strong>Job Ticket:</strong> บอกช่างว่าต้องทำอะไร ที่ไหน</p></li>
+<li><p><strong>Pick List:</strong> บอกคลังว่าต้องจัดอะไหล่อะไรให้แต่ละขั้นตอน</p></li>
+<li><p><strong>Time Ticket:</strong> ให้ช่างเขียนชั่วโมงที่ทำ</p></li>
+</ul>
+
+<h3 id="c2-4-1">REL ไม่ใช่ใบอนุญาตให้เข้าทำงาน</h3>
+<p>REL บอกแค่ว่าเบิกอะไหล่และบันทึกชั่วโมงได้แล้ว ไม่ได้บอกว่าหน้างานปลอดภัย Permit แต่ละแบบตั้งได้ว่า<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/b1b69953d1ddb27ae10000000a423f68.html">บังคับหรือไม่บังคับให้อนุมัติก่อนปล่อยงานหรือปิดงาน</a> ระบบจึงอาจปล่อยงานให้ทั้งที่ใบอนุญาตยังไม่ออก</p>
+<p>ช่างเริ่มงานได้เมื่อไร ขึ้นกับเครื่องมือที่บริษัทใช้:</p>
+<table>
+<thead>
+<tr><th>บริษัทใช้</th><th>ช่างเริ่มงานได้เมื่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>Permit ในใบสั่งงาน (ออกด้วย IW32 หรือ IPM2)</td><td>Permit ที่งานนั้นต้องใช้ออกครบแล้ว ข้อนี้เป็นคำแนะนำของคู่มือ</td></tr>
+<tr><td>Work Clearance Management (WCM) ที่คุมการตัดแยกพลังงาน</td><td>ใบสั่งงานมีสถานะ <a href="https://help.sap.com/erp_hcm_ias_2013_01/helpdata/en/a5/9878342b7711d68d770000e8284931/content.htm?no_cache=true">EXEC ซึ่งแยกจาก REL</a></td></tr>
+<tr><td>แอป Permit to Work ใน S/4HANA</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/58cfb7fdb8814d41838670715fd03da2.html">ส่งมอบใบอนุญาตให้ช่างแล้ว</a> (สถานะ WPHO)</td></tr>
+</tbody>
+</table>
+
+<h2 id="c2-5">ขั้น 4 ลงมือซ่อมและบันทึกผล</h2>
+<p>ขั้นนี้ต้องบันทึกห้าเรื่อง คืออะไหล่ที่ใช้ ชั่วโมงที่ทำ ผลงานผู้รับเหมา สิ่งที่พบ และเวลาที่เครื่องกลับมาเดิน สามเรื่องแรกกลายเป็นต้นทุน ส่วนสองเรื่องหลังกลายเป็นประวัติเครื่อง</p>
+<table>
+<thead>
+<tr><th>สิ่งที่บันทึก</th><th>T-code</th><th>ตัวอย่างปั๊ม</th><th>ระบบทำต่อให้</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://learning.sap.com/courses/inventory-management-and-physical-inventory-in-sap-s-4hana/posting-a-goods-issue-with-reference">เบิกอะไหล่</a></td><td>MIGO, Movement Type 261</td><td>ซีล 1 ชุด Bearing 2 ตลับ ปะเก็น 1 ชุด</td><td>ลดสต็อก และคิดต้นทุน 8,500 บาทเข้าใบสั่งงาน</td></tr>
+<tr><td>คืนอะไหล่ที่ไม่ได้ใช้</td><td>MIGO, Movement Type 262</td><td>ไม่มีของเหลือ</td><td>เพิ่มสต็อกกลับ และลดต้นทุนในใบสั่งงาน</td></tr>
+<tr><td><a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/confirming-notifications-and-orders_a770ddba-efe8-4cec-8153-085703160e68">ชั่วโมงทำงาน</a></td><td>IW41</td><td>4 + 2 ชั่วโมง</td><td>คิดค่าแรง 2,100 บาท และลดภาระงานของทีม</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SUPPORT_CONTENT/spmm/3362167764.html">ผลงานผู้รับเหมา</a></td><td>ML81N</td><td>ตั้งศูนย์เพลาเสร็จ</td><td>คิดต้นทุน 4,000 บาทเมื่ออนุมัติรับงาน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/f92dd854d2cfed05e10000000a4450e5.html">สิ่งที่พบ</a></td><td>IW22</td><td>รหัสอาการและสาเหตุ ตามตารางถัดไป</td><td>เก็บเป็นประวัติที่ค้นและนับได้</td></tr>
+<tr><td>เวลาที่เครื่องกลับมาเดิน (Malfunction End)</td><td>IW22</td><td>5 มี.ค. 2027 เวลา 14:15 น.</td><td>คิดเวลาหยุดเครื่องได้ 30 ชั่วโมง</td></tr>
+</tbody>
+</table>
+<figure data-screen="migo"></figure>
+<p>ช่างบันทึกเองได้ ถ้าช่างไม่ได้ใช้ SAP <a href="https://learning.sap.com/courses/discovering-sap-enterprise-asset-management/explaining-steps-and-elements-of-the-standard-process_fe06590f-31b3-4dff-8b48-c0357bb0eecd">ผู้วางแผนบันทึกแทน</a>จาก Time Ticket ส่วน IW42 รวมชั่วโมง สิ่งที่พบ และอะไหล่ไว้หน้าเดียว แต่<a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/2b2abf53d25ab64ce10000000a174cb4.html">ต้องตั้ง Profile ใน Customizing ก่อน</a></p>
+<figure data-screen="iw41"></figure>
+<p>สิ่งที่พบใส่เป็น<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/bb7cbb53707db44ce10000000a174cb4.html">รหัสจาก Catalog</a> เพื่อให้เทียบเครื่องต่อเครื่องได้:</p>
+<table>
+<thead>
+<tr><th>รหัส</th><th>ตอบว่า</th><th>ตัวอย่างปั๊ม</th></tr>
+</thead>
+<tbody>
+<tr><td>Object Part</td><td>ชิ้นส่วนไหน</td><td>ซีลเพลา</td></tr>
+<tr><td>Damage</td><td>เสียอย่างไร</td><td>สึกและรั่ว</td></tr>
+<tr><td>Cause</td><td>เพราะอะไร</td><td>ศูนย์เพลาเยื้อง</td></tr>
+<tr><td>Activity</td><td>ทำอะไรไปแล้ว</td><td>เปลี่ยนซีล ตั้งศูนย์เพลาใหม่</td></tr>
+</tbody>
+</table>
+<figure data-screen="iw22i"></figure>
+<p>สามเรื่องที่พลาดบ่อย:</p>
+<ul>
+<li><p><strong>ติ๊ก Final Confirmation ใน IW41 ทั้งที่งานยังไม่จบ:</strong> ขั้นตอนนั้นจะเป็น CNF และ<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/29cab65334e6b54ce10000000a174cb4.html">ระบบล้างภาระงานที่เหลือของทีม</a> ถ้างานยังไม่จบอย่าติ๊ก ขั้นตอนจะเป็น PCNF และยังเปิดอยู่ ส่วนหัวใบจะเป็น CNF <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/7adc75d41b3149a694f8d0ca8dea820c.html">เมื่อทุก Operation เป็น CNF</a></p></li>
+<li><p><strong>เบิกอะไหล่ด้วย 201:</strong> ต้นทุนไปเข้า Cost Center โดยตรง ใบสั่งงานจึงไม่เห็นค่าอะไหล่ ให้ใช้ <a href="https://learning.sap.com/courses/inventory-management-and-physical-inventory-in-sap-s-4hana/posting-a-goods-issue-with-reference">261 พร้อมเลขที่ใบสั่งงาน</a> แม้อะไหล่นั้นไม่ได้อยู่ในแผน</p></li>
+<li><p><strong>บันทึกชั่วโมงผิด:</strong> แก้ใบเดิมไม่ได้ ต้อง<a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/i-have-maintained-the-wrong-values-in-iw41-now-i-want-to-change-it/qaq-p/11428210">ยกเลิกด้วย IW45 แล้วบันทึกใหม่</a></p></li>
+</ul>
+<p>ถ้าใช้ Order Type แบบมีเฟสใน S/4HANA (ดูหัวข้อสุดท้ายของบทนี้) ช่างทำงานเหล่านี้ได้ในแอป <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/e8652a0c8733427d9cf120b60467f3b8.html">Perform Maintenance Jobs (F5104A)</a></p>
+
+<h2 id="c2-6">ขั้น 5 ปิดงาน</h2>
+<p>งานปิดสองชั้น ปิดทางเทคนิค (TECO) แปลว่าซ่อมเสร็จแล้ว ส่วนปิดทางธุรกิจ (CLSD) แปลว่าต้นทุนครบแล้ว</p>
+<table>
+<thead>
+<tr><th></th><th>ปิดทางเทคนิค (TECO)</th><th>ปิดทางธุรกิจ (CLSD)</th></tr>
+</thead>
+<tbody>
+<tr><td>ทำเมื่อ</td><td>งานเสร็จ ชั่วโมงและสิ่งที่พบบันทึกครบ</td><td>ใบแจ้งหนี้มาครบ และโอนต้นทุนออกแล้ว</td></tr>
+<tr><td>ใครทำ</td><td>หัวหน้างานซ่อม</td><td>หัวหน้างานซ่อม หลังบัญชีโอนต้นทุน</td></tr>
+<tr><td>ระบบทำให้</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/d5abdb01aa27428c972e63ed8b632426.html">ลบการจองที่ยังไม่ได้เบิก ทำเครื่องหมายลบใบขอซื้อที่ค้าง และคืนกำลังคน</a></td><td>หยุดรับต้นทุนทุกชนิด</td></tr>
+<tr><td>ยังทำได้</td><td><a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/completing-notifications-and-orders_c6be4198-202f-4b3d-bba7-e2069b460e70">บันทึกชั่วโมงที่ตกหล่น รับใบแจ้งหนี้ และโอนต้นทุน</a></td><td>อ่านเป็นประวัติ</td></tr>
+<tr><td>ถ้าปิดผิด</td><td>Cancel technical completion</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/8816295411158c24e10000000a4450e5.html">Cancel business completion</a></td></tr>
+</tbody>
+</table>
+<p>ปิดงานปั๊มตามลำดับนี้:</p>
+<ol>
+<li><p>ตรวจว่า Operation ที่ทีมช่างทำเองเป็น CNF ครบ งานจ้างอนุมัติรับงานใน ML81N แล้ว และใบแจ้งซ่อมมีรหัสสาเหตุกับเวลาสิ้นสุดแล้ว ระบบไม่ได้บังคับเรื่องนี้ ผู้ปิดงานต้องตรวจเอง</p></li>
+<li><p>ใน IW32 เลือก Order &gt; Functions &gt; Complete &gt; Complete (technically)</p></li>
+<li><p>ใส่ <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/7e0ec40f7c8b474a9f92aebd4afc3f29.html">Reference Date</a> เป็นวันที่ซ่อมเสร็จจริง ไม่ใช่วันที่นั่งทำเอกสาร ถ้าใบมาจากแผน PM และมีช่อง <a href="https://learning.sap.com/learning-journeys/configuring-sap-s-4hana-cloud-private-edition-asset-management/scheduling-a-single-cycle-plan">Completion Date</a> ให้ใส่วันเดียวกัน</p></li>
+<li><p>ติ๊ก Complete notifications เพื่อปิดใบแจ้งซ่อมพร้อมกัน ใบที่ยังมี Task (งานย่อยในใบแจ้งซ่อม) ค้างอยู่จะไม่ปิดให้ ต้องปิด Task ใน IW22 ก่อน</p></li>
+<li><p>บัญชีโอนต้นทุนด้วย KO88 ทีละใบ หรือ KO8G ทีละหลายใบ <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/4687d0531d8b4208e10000000a174cb4.html">มักทำตอนสิ้นงวด</a></p></li>
+<li><p>เมื่อไม่มีใบสั่งซื้อค้างและต้นทุนโอนออกหมดแล้ว ปิดทางธุรกิจด้วย Complete (business) ในเมนูเดียวกับข้อ 2</p></li>
+</ol>
+<p>ข้อ 3 สำคัญที่สุดถ้างานมาจากแผน PM เพราะวันที่ซ่อมเสร็จ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/950605d0a8ee41d0a224c26f6eada3f1.html">ส่งผลถึงรอบถัดไปของแผน</a></p>
+<figure data-screen="teco"></figure>
+<figure data-screen="ko88"></figure>
+<p>สี่เรื่องที่ควรรู้ก่อนกดปิด:</p>
+<ul>
+<li><p><strong>งานจ้างที่ยังไม่มีใบสั่งซื้อ:</strong> อย่าเพิ่งกด TECO เพราะใบขอซื้อที่ค้างจะถูกทำเครื่องหมายลบ</p></li>
+<li><p><strong>ปิดทางธุรกิจทั้งที่ยังมียอดเหลือ:</strong> ระบบจะห้ามหรือไม่ ขึ้นกับ <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/c1b8e6f2a3444d86a3426b63e05e04db.html">Settlement Profile</a> ของ Order Type อย่ารอให้ระบบเตือน</p></li>
+<li><p><strong>ไม่ทำแล้ว และยังไม่ปล่อยงาน:</strong> ใช้ Order &gt; Functions &gt; Complete &gt; Do not execute ระบบจะปิดใบพร้อมลบการจองและใบขอซื้อ การยกเลิกคำสั่งนี้ต้องเปิด Business Function <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/53c7bf84c5934da3826171a4bef7fb90.html">LOG_EAM_CI_16</a></p></li>
+<li><p><strong>ไม่ทำแล้ว แต่ปล่อยงานไปแล้ว:</strong> ย้อนกลับเป็น CRTD ไม่ได้ ให้ปิดทางเทคนิคแล้วปิดทางธุรกิจแทน และใช้ User Status เช่น ยกเลิก แยกใบนี้ออกจากงานที่ซ่อมเสร็จ วิธีนี้มาจาก <a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/maintenance-order-release-cancel/qaq-p/11027678">SAP Community</a></p></li>
+</ul>
+<p>ดูใบที่ค้างปิดได้ใน IW38 โดยกรองสถานะ ส่วน Fiori ใช้แอป <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/521cbb3e5a574bdcadc89ea6a8ed8f64.html">Find Maintenance Order (F2175)</a></p>
+
+<h2 id="c2-7">สถานะของใบสั่งงาน</h2>
+<p>สถานะบอกว่าใบสั่งงานเดินมาถึงไหนและทำอะไรต่อได้ ระบบเปลี่ยนให้เองเมื่อผู้ใช้ปล่อยงาน บันทึกชั่วโมง หรือปิดงาน</p>
+<figure data-diagram="status"><figcaption>ห้าสถานะที่ใบสั่งงานผ่านตามลำดับ และสิ่งที่ทำได้ในแต่ละสถานะ</figcaption></figure>
+<p>SAP <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/29cab65334e6b54ce10000000a174cb4.html">ยอมให้ปิดทางเทคนิค</a>ได้โดยไม่ต้องรอ CNF และใบทั่วไปปิดได้แม้ยังไม่ปล่อยงาน แต่ควรบันทึกชั่วโมงให้ครบก่อน และถ้าสั่งปิดทางธุรกิจทั้งที่ยังไม่ TECO ระบบจะปิดทางเทคนิคให้ก่อน</p>
+<p>ใบหนึ่งมีหลายสถานะพร้อมกัน เช่น REL PCNF MSPT SETC ให้หาสถานะหลัก (CRTD, REL, TECO หรือ CLSD) ก่อน แล้วอ่านตัวเสริม:</p>
+<table>
+<thead>
+<tr><th>ตัวเสริม</th><th>แปลว่า</th><th>ทำอะไรต่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>PCNF</td><td>บันทึกชั่วโมงแล้วบางส่วน</td><td>รอการบันทึกครั้งสุดท้าย</td></tr>
+<tr><td>CNF</td><td>บันทึกชั่วโมงครบแล้ว ขึ้นคู่กับ REL หรือ TECO</td><td>ถ้ายังเป็น REL ให้ตรวจผล แล้วปิดทางเทคนิค</td></tr>
+<tr><td>MSPT</td><td>อะไหล่ไม่พอ</td><td>เร่งจัดซื้อ หรือเลื่อนวัน</td></tr>
+<tr><td>SETC</td><td>มี Settlement Rule แล้ว</td><td>โอนต้นทุนได้</td></tr>
+<tr><td>LKD</td><td>ใบถูกล็อก</td><td>ปลดล็อกก่อน จึงจะออกใบสั่งซื้อได้</td></tr>
+<tr><td>NCMP</td><td>ปิดด้วย Do Not Execute</td><td>อย่านับเป็นงานที่ซ่อมเสร็จ</td></tr>
+<tr><td>DLFL</td><td>ทำเครื่องหมายลบแล้ว</td><td>รอย้ายไปเก็บถาวร</td></tr>
+</tbody>
+</table>
+<p>บริษัทเพิ่มสถานะของตัวเอง (User Status) ได้ เช่น รออนุมัติ และใช้ห้ามการปิดงานได้ด้วย สถานะที่พบบ่อยอยู่ใน <a href="#c5">บท 5</a></p>
+
+<h2 id="c2-8">ต้นทุนไหลอย่างไร</h2>
+<p>ต้นทุนจริงเกิดจาก<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/283f12a7ceb442c98847b3678a2d329d.html">การบันทึก ไม่ใช่จากการวางแผน</a> อะไหล่ที่หยิบไปโดยไม่เบิกและชั่วโมงที่ไม่บันทึกจะไม่ปรากฏในใบสั่งงาน</p>
+<figure data-diagram="cost"><figcaption>ต้นทุนจริงของงานซ่อมปั๊ม จากการบันทึกสามแหล่งไปถึง Cost Center</figcaption></figure>
+<p>ใบสั่งงานแสดง<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/c2a6395540104fa29db5295cfbd1e17c.html">ต้นทุนหลายชุด</a> แต่ละชุดตอบคำถามต่างกัน:</p>
+<table>
+<thead>
+<tr><th>ชุด</th><th>ใครใส่</th><th>เปลี่ยนได้ถึงเมื่อไร</th><th>ใช้ตอบว่า</th></tr>
+</thead>
+<tbody>
+<tr><td>Estimated</td><td>ผู้วางแผนประมาณเอง</td><td>ก่อนปล่อยงาน</td><td>คาดว่าจะใช้เงินประมาณเท่าไร</td></tr>
+<tr><td>Planned</td><td>ระบบคำนวณจากชั่วโมง อะไหล่ และงานจ้างในแผน</td><td>เปลี่ยนตามแผน</td><td>แผนล่าสุดราคาเท่าไร</td></tr>
+<tr><td>Baseline (S/4HANA เท่านั้น)</td><td>ระบบตรึงจาก Planned</td><td>ตรึงตอนปล่อยงาน หรือตอนได้รับอนุมัติ ถ้าใบนั้นต้องขออนุมัติ</td><td>ตอนเริ่มงานตกลงกันไว้เท่าไร</td></tr>
+<tr><td>Actual</td><td>ระบบสะสมจากการบันทึก</td><td>ก่อนปิดทางธุรกิจ</td><td>ใช้ไปจริงเท่าไร</td></tr>
+</tbody>
+</table>
+<p>สามกฎนี้อธิบายตัวเลขที่ผู้ใช้มักสงสัย:</p>
+<ul>
+<li><p><strong>ค่าแรง:</strong> ระบบคูณชั่วโมงที่บันทึกกับราคาต่อชั่วโมงของ Activity Type (ชนิดของแรงงานที่ฝ่ายบัญชีตั้งราคาไว้) แล้ว<a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/confirming-notifications-and-orders_a770ddba-efe8-4cec-8153-085703160e68">ย้ายยอดจาก Cost Center ของทีมช่าง</a>มาเข้าใบสั่งงาน</p></li>
+<li><p><strong>ของและงานที่ซื้อจากข้างนอก:</strong> ต้นทุนเข้าตอนรับของหรือรับงาน ถ้าใบแจ้งหนี้ราคาต่างจากใบสั่งซื้อ ระบบปรับส่วนต่างในใบสั่งงานให้</p></li>
+<li><p><strong>การโอนออก (Settlement):</strong> <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/c1b8e6f2a3444d86a3426b63e05e04db.html">Settlement Rule</a> บอกว่าใครรับกี่เปอร์เซ็นต์ แบบ PER โอนเฉพาะต้นทุนของงวดนั้น แบบ FUL โอนทั้งหมดที่ค้าง</p></li>
+</ul>
+<p>ดูต้นทุนได้ใน IW33 แท็บ Costs ถ้าตัวเลขไม่ตรง ให้ไล่ทีละเอกสารด้วย Extras &gt; <a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/badfb65334e6b54ce10000000a174cb4.html">Documents for Order</a></p>
+<figure data-screen="iw33"></figure>
+
+<h2 id="c2-9">อ่านประวัติและตัวชี้วัด</h2>
+<p>งานที่ปิดแล้วกลายเป็นประวัติของเครื่อง ใช้ประวัตินี้ปรับรอบและเนื้องานของแผน PM ใน<a href="#c3">บท 3</a></p>
+<table>
+<thead>
+<tr><th>อยากรู้ว่า</th><th>ดูที่</th><th>ตัวเลขถูกเมื่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>เครื่องนี้เคยเสียและเคยซ่อมอะไร</td><td>IW29 (ใบแจ้งซ่อม) และ IW39 (ใบสั่งงาน) กรองด้วยเลขเครื่อง</td><td>ทุกใบอ้างเครื่องถูกตัว</td></tr>
+<tr><td>เสียบ่อยแค่ไหน หยุดนานแค่ไหน</td><td><a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/mcjb-and-mcjc/qaq-p/8750622">MCJB ของเครื่อง, MCJC ของตำแหน่ง</a> หรือแอป <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/26ffbe0266bb4df3bd4d172a837af583.html">Technical Object Breakdowns (F2812)</a></td><td>ติ๊ก Breakdown มีเวลาเริ่มและเวลาสิ้นสุด และเครื่องมี Start-up Date (วันที่เริ่มใช้เครื่อง ใส่ใน IE02) ถ้าไม่มี ระบบไม่นับการเสียครั้งแรก</td></tr>
+<tr><td>อาการไหนเกิดซ้ำ</td><td><a href="https://learning.sap.com/courses/exploring-functions-and-innovations-in-sap-s-4hana-asset-management/exploring-analytics_e3ca3a9d-eace-4d95-935d-e9f84aae8716">MCI5</a> หรือแอป <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/4c2ed6693dd24ab18615a61632a24b2b.html">Technical Object Damages (F3075)</a></td><td>ช่างใส่รหัสจาก Catalog</td></tr>
+<tr><td>เครื่องไหนใช้เงินมาก</td><td>MCI8 หรือแอป <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/e8652a0c8733427d9cf120b60467f3b8.html">Actual Cost Analysis (F3567)</a></td><td>อะไหล่ ชั่วโมง และงานจ้างบันทึกเข้าใบสั่งงานครบ</td></tr>
+</tbody>
+</table>
+<p>ตัวเลขสองตัวนี้ใช้คู่กัน:</p>
+<ul>
+<li><p><strong>MTTR</strong> คือ<a href="https://help.sap.com/doc/saphelp_nw74/7.4.16/en-US/a7/018653aa9a6159e10000000a174cb4/content.htm?no_cache=true">เวลาหยุดเครื่องเฉลี่ยต่อการเสียหนึ่งครั้ง</a> ถ้าครั้งนี้ปั๊มหยุด 30 ชั่วโมง และครั้งก่อนหยุด 10 ชั่วโมง MTTR = 40 ÷ 2 = 20 ชั่วโมง ตัวเลขนี้ไม่ใช่ชั่วโมงที่ช่างทำงาน</p></li>
+<li><p><strong>MTBR</strong> คือเวลาเฉลี่ยที่เครื่องใช้งานได้ระหว่างการเสียแต่ละครั้ง ถ้าสั้นกว่ารอบของแผน PM แปลว่าเครื่องมักเสียก่อนถึงรอบ คู่มือนี้แนะนำให้ทบทวนรอบหรือหาสาเหตุก่อน</p></li>
+</ul>
+<figure data-screen="mcjb"></figure>
+
+<h2 id="c2-10">S/4HANA: เก้าเฟสเทียบกับห้าขั้น</h2>
+<p>S/4HANA ซอยวงจรห้าขั้นนี้เป็น <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/57372b93c62943718032b05fe5551733.html">เก้าเฟส</a> แต่ยังใช้ใบแจ้งซ่อมและใบสั่งงานเหมือนเดิม ระบบ on-premise เริ่มมีเฟสในรุ่น 2021 ความหมายของรหัสสถานะในตารางอยู่ใน<a href="#c5">บท 5</a></p>
+<table>
+<thead>
+<tr><th>ขั้นในบทนี้</th><th>เฟสใน S/4HANA</th><th>เกิดอะไรขึ้น</th><th>สถานะที่ตั้งในเฟสนี้</th></tr>
+</thead>
+<tbody>
+<tr><td>1 แจ้งซ่อม</td><td>1 Initiation</td><td>ผู้แจ้งส่งคำขอ (Maintenance Request) ในที่นี้คือใบแจ้งซ่อม Y1 หรือ Y2 ไม่ใช่ M1</td><td>OSNO, APRQ</td></tr>
+<tr><td>1 แจ้งซ่อม</td><td>2 Screening</td><td>หัวหน้างานรับ ตีกลับ หรือปฏิเสธคำขอ</td><td>รับ APOK, ตีกลับ AIRQ, ปฏิเสธ APRF</td></tr>
+<tr><td>2 วางแผน</td><td>3 Planning</td><td>ผู้วางแผนเปิดใบสั่งงานจากคำขอที่รับแล้ว</td><td>CRTD</td></tr>
+<tr><td>2 วางแผน</td><td>4 Approval</td><td>ผู้อนุมัติตัดสินใจ ถ้าบริษัทตั้งให้ต้องอนุมัติ</td><td>ORAI แล้วเป็น ORAP หรือ ORRJ</td></tr>
+<tr><td>3 ปล่อยงาน</td><td>5 Preparation</td><td>ปล่อยงาน และระบบเริ่มจัดหาของกับบริการ</td><td>REL</td></tr>
+<tr><td>3 ปล่อยงาน</td><td>6 Scheduling</td><td>ส่งจัดตาราง แล้วจ่ายงานให้ช่าง (Dispatch)</td><td>ORSC แล้วเป็น DSPT ที่ Operation</td></tr>
+<tr><td>4 ลงมือซ่อม</td><td>7 Execution</td><td>ช่างเริ่มงาน พักงาน และบันทึกเวลาบางส่วน</td><td>JIPR ที่ Operation, PCNF</td></tr>
+<tr><td>4 ลงมือซ่อม</td><td>8 Post Execution</td><td>งานหลักเสร็จ คืนเครื่องได้ เหลืองานเก็บท้าย</td><td>JBFI หรือ CNF พร้อม PWF ที่ Operation แล้วเป็น OMWC ที่หัวใบ</td></tr>
+<tr><td>5 ปิดงาน</td><td>9 Completion</td><td>ปิดทางเทคนิค แล้วปิดทางธุรกิจ</td><td>TECO แล้วเป็น CLSD</td></tr>
+</tbody>
+</table>
+<p>เมื่อทำขั้นหนึ่งเสร็จ ระบบอาจแสดงชื่อเฟสถัดไปทันที เฟสใช้กับ Order Type ที่เปิด Phase Model ไว้เท่านั้น เช่น YA01 (Reactive) และ YA02 (Proactive) ส่วน Order Type อื่น<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/5fbd47786341411992fc9915284da2b2.html">อ่านความคืบหน้าจากสถานะระบบ</a>อย่างเดียว</p>
+
+<h1 id="c3">3 Preventive Maintenance</h1>
+
+<h2 id="c3-1">แผน PM ประกอบจากอะไร</h2>
+<p>แผน PM (Maintenance Plan) บอกว่าต้องทำอะไร ที่เครื่องไหน และเมื่อไร พอถึงรอบ ระบบเปิดใบสั่งงานให้ แล้วงานเดินต่อแบบเดียวกับ <a href="#c2">บท 2</a></p>
+<figure data-diagram="blocks"><figcaption>ส่วนประกอบของแผน PM และทางที่แผนกลายเป็นใบสั่งงาน</figcaption></figure>
+<table>
+<thead>
+<tr><th>ส่วนประกอบ</th><th>เก็บอะไร</th><th>ต้องมีไหม</th><th>สร้างด้วย</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/f213bd534f22b44ce10000000a174cb4.html">Maintenance Strategy</a></td><td>ชุดของรอบ (Package) เช่น ทุก 1, 3 และ 12 เดือน</td><td>เฉพาะแผนแบบ Strategy</td><td>IP11</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/6b9b8f0d7ddc4aaf9273b2575c7c0280.html">Task List</a></td><td>ขั้นตอนมาตรฐาน ชั่วโมงคน และอะไหล่</td><td>แผน Strategy ต้องมี แผนแบบอื่นไม่บังคับ แต่ถ้าไม่มี ใบสั่งงานจะไม่มีขั้นตอนให้</td><td>IA01 (เครื่อง), IA11 (ตำแหน่ง), IA05 (ใช้ร่วมกัน)</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/27879cbfce49491b8dcae0fc607563a5.html">Maintenance Item</a></td><td>เครื่อง งาน และทีมที่รับผิดชอบ</td><td>อย่างน้อยหนึ่งรายการต่อแผน</td><td>สร้างในแผนเลย หรือ IP04</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/6b9b8f0d7ddc4aaf9273b2575c7c0280.html">Maintenance Plan</a></td><td>รอบและกติกาการเปิดงาน</td><td>ต้องมี</td><td>IP41, IP42 หรือ IP43</td></tr>
+</tbody>
+</table>
+<p>แผนหนึ่งมีหลาย Maintenance Item ได้ และ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/12f60922946c4ec49807c81ad93d5ba4.html">ระบบเปิดใบแยกให้แต่ละ Item</a> ถ้าหลายเครื่องต้องทำงานเดียวกัน ให้เลือกวิธีจากสิ่งที่อยากรู้ทีหลัง:</p>
+<table>
+<thead>
+<tr><th>อยากได้</th><th>ใช้</th><th>ผลที่ได้</th></tr>
+</thead>
+<tbody>
+<tr><td>ต้นทุนและประวัติแยกรายเครื่อง</td><td>Item ละหนึ่งเครื่อง</td><td>หนึ่งใบต่อเครื่อง</td></tr>
+<tr><td>งานสั้นแบบเดียวกันกับหลายเครื่อง</td><td><a href="https://learning.sap.com/courses/sap-s-4hana-cloud-private-edition-asset-management/adding-object-list-entries-to-maintenance-items">Object List ของ Item</a></td><td>ใบเดียว แต่<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/99c8b65334e6b54ce10000000a174cb4.html">ต้นทุนไม่แบ่งให้เครื่องในรายการ</a> เข้าเครื่องหลักของ Item เครื่องเดียว</td></tr>
+<tr><td>เดินตรวจหลายเครื่องตามเส้นทาง</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/86429ea7a6e945e18a09ee75d566e789.html">Inspection Round</a> คือ Task List แบบ IA05 ที่ระบุเครื่องและจุดวัดไว้ในแต่ละขั้นตอน (ต้องเปิด Business Function LOG_EAM_CI_3 ก่อน)</td><td>ใบเดียว และ IW42 เสนอจุดวัดให้จดค่า</td></tr>
+</tbody>
+</table>
+<p>แผนเปิดเป็นใบสั่งงานหรือใบแจ้งซ่อมก็ได้ ขึ้นกับ Maintenance Plan Category ที่เลือกตอนสร้างแผน</p>
+
+<h2 id="c3-2">เลือกชนิดแผน</h2>
+<p>ดูสองเรื่อง คือนับด้วยอะไร และงานแต่ละรอบเหมือนกันไหม ถ้านับด้วยเวลาหรือมิเตอร์อย่างใดอย่างหนึ่ง และทำงานเดิมทุกครั้ง ใช้ Single Cycle Plan ก็พอ</p>
+<figure data-diagram="plantype"><figcaption>สองคำถามที่ใช้เลือกชนิดของแผน PM</figcaption></figure>
+<table>
+<thead>
+<tr><th>เรื่อง</th><th>Single Cycle</th><th>Strategy</th><th>Multiple Counter</th></tr>
+</thead>
+<tbody>
+<tr><td>สร้างด้วย</td><td>IP41</td><td>IP42</td><td>IP43</td></tr>
+<tr><td>รอบมาจากไหน</td><td>ใส่หนึ่งรอบในแผน</td><td>Package ของ Strategy</td><td>ใส่หลายรอบในแผน</td></tr>
+<tr><td>แต่ละรอบทำงานต่างกัน</td><td>ไม่ได้</td><td>ได้ โดยผูก Package กับขั้นตอนใน Task List</td><td>ไม่ได้ เว้นแต่ทีมที่ดูแลระบบเปิด<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/b515c253d0a4b54ce10000000a174cb4.html">ฟังก์ชันเสริมของแผนชนิดนี้</a></td></tr>
+<tr><td>รวมเวลากับมิเตอร์</td><td>ไม่ได้</td><td>ไม่ได้ ทุก Package ต้องนับด้วยหน่วยชนิดเดียวกัน</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/adbae5bcd5994f159bf2847a11397b61/cebee7a2e19942f28f7093361fc6de73.html">ได้</a> แบบ OR ใช้วันที่มาถึงก่อน แบบ AND ใช้วันที่มาถึงหลังสุด</td></tr>
+<tr><td>เปิดใบก่อนวันครบกำหนด</td><td>Call Horizon</td><td>Call Horizon</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/adbae5bcd5994f159bf2847a11397b61/d94af0cfd5f94570ba2ed371291e62a0.html">Lead Float</a> เป็นจำนวนวัน</td></tr>
+<tr><td>สั่งเพิ่มนอกรอบ (<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/adbae5bcd5994f159bf2847a11397b61/50150d6021cb4e1c978a9b8f1d21249a.html">Manual Call</a>)</td><td>ได้</td><td>ได้</td><td>ไม่ได้</td></tr>
+<tr><td>ตัวอย่าง</td><td>อัดจาระบีปั๊มทุก 30 วัน</td><td>รายเดือนอัดจาระบี รายปีเปลี่ยนซีล</td><td>รถบริการ ทุก 10,000 กม. หรือ 12 เดือน</td></tr>
+</tbody>
+</table>
+<p>แผนแบบ Strategy มีสองเรื่องที่พลาดบ่อย:</p>
+<ul>
+<li><p><strong>หลาย Package ครบวันเดียวกัน:</strong> <a href="https://learning.sap.com/learning-journeys/configuring-sap-s-4hana-cloud-private-edition-asset-management/describing-a-maintenance-strategy">ลำดับชั้น (Hierarchy)</a> เป็นตัวตัดสิน ถ้าลำดับชั้นเท่ากัน ระบบสั่งทำทุก Package ถ้าต่างกัน Package ที่ต่ำกว่าจะไม่ถูกทำ งานที่ต้องทำทั้งสองรอบจึงต้องผูกกับทั้งสอง Package</p></li>
+<li><p><strong>แก้ Strategy ภายหลัง:</strong> แผนเดิม<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/b515c253d0a4b54ce10000000a174cb4.html">ใช้ค่าตั้งที่คัดลอกมาตอนสร้าง</a> เช่น Call Horizon จึงไม่เปลี่ยนตาม แต่การแก้ Package มีผลกับทุกแผนที่ใช้ Strategy นั้น ส่วนนัดที่คำนวณไว้แล้วยังเป็นแบบเดิม จนกว่าจะจัดนัดใหม่ใน IP10</p></li>
+</ul>
+
+<h2 id="c3-3">สร้างแผน PM ทีละขั้น</h2>
+<p>แผนที่บันทึกแล้วยังไม่เปิดใบสั่งงาน จนกว่าจะสั่ง Start ครั้งแรกใน IP10 ยกเว้นแผนที่ใส่วันเริ่มรอบไว้ใน Scheduling Parameters แล้ว <a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/2d396b50389ff015e10000000a44176d.html">งานเบื้องหลัง (Background Job) จะเริ่มแผนนั้นให้เอง</a></p>
+<p>ตัวอย่างนี้สร้างแผนตรวจและอัดจาระบีปั๊มน้ำหล่อเย็น 10000451 ทุก 30 วัน:</p>
+<ol>
+<li><p>สร้าง Task List ด้วย IA01 ที่หัวใส่ Usage 4 (Plant Maintenance) และสถานะ Released แล้วใส่ขั้นตอน ทีมช่าง ชั่วโมงคน และอะไหล่ ถ้าสถานะไม่ใช่ Released จะ<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/d31ac253d0a4b54ce10000000a174cb4.html">ผูกกับ Item ในขั้นที่ 4 ไม่ได้</a> ถ้าจะใช้กับปั๊มหลายตัว ให้สร้างด้วย IA05 แทน</p></li>
+<li><p>เปิด IP41 เลือก Maintenance Plan Category ที่เปิดเป็นใบสั่งงาน แล้วใส่รอบ 30 วัน</p></li>
+<li><p>กรอก Maintenance Item: Equipment 10000451, Planning Plant 1000, Planner Group 100, Main Work Center MECH ของ Plant 1000 และ Order Type ที่บริษัทใช้กับงาน PM</p></li>
+<li><p>ผูก Task List จากขั้นที่ 1 เข้ากับ Item</p></li>
+<li><p>ตั้ง Scheduling Parameters: Call Horizon 80% และ Scheduling Period 12 เดือน</p></li>
+<li><p>บันทึกแผน แล้วจดเลขแผนไว้</p></li>
+<li><p>เปิด IP10 ใส่เลขแผน กด Start แล้วใส่วันเริ่มรอบ 1 ม.ค. 2027 ระบบจะแสดงรายการนัดให้ดูก่อน อย่าเพิ่งบันทึก</p></li>
+<li><p>ตรวจนัดแรกในรายการ: ครบกำหนด 31 ม.ค. 2027 และจะเปิดใบสั่งงานวันที่ 25 ม.ค. ถ้ายังไม่ถึงวันที่ 25 ม.ค. สถานะจะเป็น Hold ถ้าถึงแล้วจะเป็น Save to call และระบบจะเปิดใบทันทีที่บันทึก ถ้าวันที่ตรงตามนี้จึงบันทึก</p></li>
+</ol>
+<figure data-screen="ia01"></figure>
+<figure data-screen="ip41"></figure>
+<p>สามเรื่องนี้ทำให้แผนใหม่ไม่เป็นไปตามที่คิด:</p>
+<ul>
+<li><p><strong>วันเริ่มรอบไม่ใช่วันทำงานครั้งแรก:</strong> ครั้งแรกครบกำหนด<a href="https://learning.sap.com/learning-journeys/configuring-sap-s-4hana-cloud-private-edition-asset-management/scheduling-a-single-cycle-plan">หลังวันเริ่มไปหนึ่งรอบ</a> ถ้าอยากให้ครบกำหนด 1 ม.ค. ต้องใส่วันเริ่มรอบเป็น 2 ธ.ค.</p></li>
+<li><p><strong>Item กรอกไม่ครบ:</strong> ใบสั่งงานต้องมี <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/d5699934e7004d048c4801b552f3b013/b97c17855d78480ead0cebb32c4a346f.html">Order Type, Main Work Center และ Plant ของ Main Work Center</a> ระบบดึงค่าเหล่านี้จาก Item</p></li>
+<li><p><strong>ย้ายแผนมาจากระบบเก่า:</strong> แผน Single Cycle ให้กด Start แล้วใส่วันที่ทำครั้งล่าสุดเป็นวันเริ่มรอบ ส่วนแผน Strategy ใช้ <a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/61a8ce5314894208e10000000a174cb4.html">Start in Cycle</a> แทน แล้วใส่วันที่และเลือก Package ที่ทำครั้งล่าสุด แผนจะนับต่อจากนั้น</p></li>
+</ul>
+
+<h3 id="c3-3-1">สร้างแผนแบบ Strategy</h3>
+<p>แผนแบบ Strategy มีงานเตรียมเพิ่มสองขั้น ขั้นแรกสร้าง Strategy ใน IP11 ขั้นที่สองใส่ <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/d31ac253d0a4b54ce10000000a174cb4.html">Strategy เดียวกันที่หัว Task List</a> แล้วผูก Package กับแต่ละขั้นตอน จากนั้นจึงสร้างแผนด้วย IP42</p>
+<p>ตัวอย่าง: Strategy ของปั๊มมีสอง Package คือ 1 เดือน (ลำดับชั้น 1) และ 12 เดือน (ลำดับชั้น 2)</p>
+<table>
+<thead>
+<tr><th>ขั้นตอนใน Task List</th><th>Package 1 เดือน</th><th>Package 12 เดือน</th><th>ใบเดือนที่ 1–11</th><th>ใบเดือนที่ 12</th></tr>
+</thead>
+<tbody>
+<tr><td>0010 อัดจาระบี</td><td>ผูก</td><td>ผูก</td><td>มี</td><td>มี</td></tr>
+<tr><td>0020 เปลี่ยนซีล</td><td>ไม่ผูก</td><td>ผูก</td><td>ไม่มี</td><td>มี</td></tr>
+</tbody>
+</table>
+<p>เดือนที่ 12 ครบทั้งสอง Package แต่ระบบทำเฉพาะ Package 12 เดือน เพราะลำดับชั้นสูงกว่า ถ้าไม่ผูกขั้นตอน 0010 กับ Package นี้ ใบเดือนนั้นจะไม่มีการอัดจาระบี</p>
+<p>ให้ตั้งรอบปีเป็น 12 เดือน ไม่ใช่ 1 ปี เพราะระบบ<a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/8a99c2537d3ab74ce10000000a174cb4.html">นับ 12 เดือนเป็น 360 วัน แต่นับ 1 ปีเป็น 365 วัน</a> ถ้าตั้งเป็น 1 ปี สอง Package จะครบไม่ตรงวันกัน</p>
+<figure data-screen="ip11"></figure>
+
+<h2 id="c3-4">ตั้ง Scheduling Parameters</h2>
+<p>ค่าตั้งชุดนี้ตอบสองเรื่อง คือเปิดใบสั่งงานล่วงหน้ากี่วัน และถ้างานเสร็จช้าหรือเร็ว รอบถัดไปจะเลื่อนไหม</p>
+<figure data-diagram="timeline"><figcaption>แผนเดียวกันเมื่องานเสร็จช้า 10 วัน เทียบ Shift Factor สามค่า</figcaption></figure>
+<p>ตารางนี้เขียนสำหรับแผน Single Cycle และ Strategy ส่วนแผน Multiple Counter ไม่มี Call Horizon และ<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/b515c253d0a4b54ce10000000a174cb4.html">มี Shift Factor กับ Tolerance</a> ก็ต่อเมื่อทีมที่ดูแลระบบเปิด Business Function LOG_EAM_SHIFTFACTORS</p>
+<table>
+<thead>
+<tr><th>ค่าตั้ง</th><th>ควบคุมอะไร</th><th>ตัวอย่าง</th><th>ระวัง</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/adbae5bcd5994f159bf2847a11397b61/f04a705be71d49cabea87cc64434820f.html">Call Horizon</a></td><td>ผ่านไปกี่เปอร์เซ็นต์ของรอบจึงเปิดใบ</td><td>80% ของ 30 วัน = เปิดเมื่อผ่านไป 24 วัน</td><td>ยิ่งสูงยิ่งเปิดช้า ปล่อยว่าง = 0% = เปิดทันที</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/adbae5bcd5994f159bf2847a11397b61/ee377a87b99441a3932e9738620c10a5.html">Scheduling Period</a></td><td>แสดงนัดล่วงหน้าไกลแค่ไหน</td><td>365 วัน = เห็นนัดทั้งปี</td><td>ใช้ดูล่วงหน้าเท่านั้น ไม่ทำให้เปิดใบเร็วขึ้น</td></tr>
+<tr><td><a href="https://learning.sap.com/learning-journeys/configuring-sap-s-4hana-cloud-private-edition-asset-management/scheduling-a-single-cycle-plan">Completion Requirement</a></td><td>ต้องปิดใบเก่าก่อนไหม จึงเปิดใบใหม่</td><td>เลือกไว้ = ใบใหม่มาหลังใบเก่า TECO</td><td>ลืม TECO ใบเดียว แผนหยุดเปิดใบใหม่</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/adbae5bcd5994f159bf2847a11397b61/228d3a5e44b946e4a78f768d825bb3b7.html">Shift Factor</a></td><td>รอบถัดไปเลื่อนตามกี่เปอร์เซ็นต์ของส่วนที่ช้าหรือเร็ว</td><td>ช้า 10 วัน × 50% = เลื่อน 5 วัน</td><td>มีสองค่าแยกกัน สำหรับเสร็จช้าและเสร็จเร็ว</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/1ba8ce5314894208e10000000a174cb4.html">Tolerance</a></td><td>คลาดได้ไม่เกินเท่าไร รอบถัดไปจึงไม่เลื่อน</td><td>10% ของ 30 วัน = 3 วัน</td><td>แผน Strategy คิดจากรอบที่สั้นที่สุด</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/adbae5bcd5994f159bf2847a11397b61/d3734dcc72264d539c3153f4eca89ce5.html">Cycle Modification Factor</a></td><td>ยืดหรือย่นรอบเฉพาะแผนนี้</td><td>30 วัน × 2 = ทุก 60 วัน</td><td>มากกว่า 1 = ทำห่างขึ้น ไม่ใช่ถี่ขึ้น</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/8a99c2537d3ab74ce10000000a174cb4.html">Scheduling Indicator</a></td><td>แปลงรอบเป็นวันที่อย่างไร</td><td>Time นับเดือนละ 30 วัน, Time - key date ใช้วันที่เดิมทุกเดือน</td><td>แผนรายเดือนแบบ Time ขยับเร็วขึ้นปีละราว 5 วัน</td></tr>
+</tbody>
+</table>
+<figure data-screen="ip41p"></figure>
+<p>เลือก Shift Factor จากลักษณะงาน ค่าต่อไปนี้เป็นคำแนะนำของคู่มือ ไม่ใช่ค่าที่ SAP กำหนด:</p>
+<ul>
+<li><p><strong>งานที่ต้องตรงกำหนด</strong> เช่น ตรวจตามกฎหมาย ใช้ 0% และ Time - key date เพื่อให้วันครบกำหนดอยู่ที่เดิม (Time - key date <a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/pm-changing-the-scheduling-indicator-in-cycle-plans/qaq-p/757541">ใช้ได้เฉพาะรอบที่เป็นจำนวนเดือนเต็ม</a>)</p></li>
+<li><p><strong>งานที่นับอายุใหม่หลังทำเสร็จ</strong> เช่น เปลี่ยนน้ำมัน ใช้ 100% เพื่อให้รอบถัดไปนับจากวันที่ทำจริง</p></li>
+</ul>
+<p>แผนคิดรอบถัดไปจากวันที่เสร็จที่ใส่ตอน TECO ใบที่มาจากแผนอาจมีช่อง <a href="https://learning.sap.com/learning-journeys/configuring-sap-s-4hana-cloud-private-edition-asset-management/scheduling-a-single-cycle-plan">Completion Date</a> เพิ่มจาก Reference Date ให้ใส่วันที่ซ่อมเสร็จจริงทั้งสองช่อง</p>
+<p>ระบบอาจเสนอวันครบกำหนดมาให้ในช่อง Completion Date ถ้าปล่อยไว้ รอบถัดไปจะไม่ตรงกับงานจริง</p>
+
+<h2 id="c3-5">เดินแผนประจำวัน</h2>
+<p>งานเบื้องหลัง (Background Job) ชื่อ Deadline Monitoring เป็นตัวเปิดใบสั่งงานจากแผน ถ้าไม่มีใครตั้งให้รันสม่ำเสมอ ใบจะไม่เปิดแม้ถึงกำหนดแล้ว</p>
+<p>การรันหนึ่งครั้ง<a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/2d396b50389ff015e10000000a44176d.html">ทำสองอย่าง</a> คือเปิดใบให้นัดที่ถึงวัน และคำนวณนัดรอบต่อไป SAP แนะนำให้รันไม่ห่างกว่ารอบที่สั้นที่สุด หลายบริษัท<a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/scheduling-maintenance-plans_a1924dce-60b5-496d-b81a-563df3bb9655-1-1">รันทุกวัน</a></p>
+<table>
+<thead>
+<tr><th>อยากทำอะไร</th><th>ใช้คำสั่งไหน</th></tr>
+</thead>
+<tbody>
+<tr><td>เปิดใบจากทุกแผนที่ถึงวัน</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/c9e717b3620e4898a1aba5db9bf03afc.html">IP30H</a> หรือแอป <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/12f60922946c4ec49807c81ad93d5ba4.html">Mass Schedule Maintenance Plans (F2774)</a> ส่วน ECC ใช้ IP30</td></tr>
+<tr><td>เริ่มแผน หรือปรับนัดของแผนเดียว</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/3346ac67364447a3ba2f4efa65b8c014.html">IP10</a></td></tr>
+<tr><td>ดูนัดของหลายแผนล่วงหน้า</td><td>IP19 (จำลองได้ด้วย) หรือ IP24 (แบบรายการ)</td></tr>
+<tr><td>ค้นหา หรือแก้หลายแผนพร้อมกัน</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/9910225487685418e10000000a423f68.html">IP15</a> หรือแอป <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/f0e9632b0e654fbeae597bad6abb823c.html">Manage Maintenance Plans (F5325)</a> การแก้พร้อมกันใน IP15 ต้องเปิด Business Function LOG_EAM_CI_7 ก่อน</td></tr>
+<tr><td>พักแผนชั่วคราว</td><td>IP02 แล้วตั้งเป็น <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/aaa8ce5314894208e10000000a174cb4.html">Inactive</a></td></tr>
+</tbody>
+</table>
+<p>IP30 ยังใช้ได้ใน S/4HANA แต่ SAP <a href="https://help.sap.com/doc/0df2ffddebab40cf9338488b2f18dc41/2025.latest/en-US/SIMPL_OP2025.pdf">วางแผนจะเลิก</a> งานเบื้องหลังที่ตั้งใหม่จึงควรใช้ IP30H ซึ่งต้องเปิด Business Function LOG_EAM_MPS1 ก่อน</p>
+<figure data-screen="ip30"></figure>
+<p>นัดแต่ละรอบใน IP10 มีสถานะบอกว่าเปิดใบแล้วหรือยัง:</p>
+<table>
+<thead>
+<tr><th>สถานะนัด</th><th>แปลว่า</th><th>ทำอะไรได้</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/ip10-problem/qaq-p/11447229">Hold</a></td><td>ยังไม่ถึงวันเปิดใบ</td><td>รอ หรือสั่ง Release ให้เปิดเลย, Fix เพื่อย้ายวัน, Skip เพื่อข้าม</td></tr>
+<tr><td>Save to call</td><td>จะเปิดใบเมื่อบันทึก</td><td>กด Save</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/fda6ce5314894208e10000000a174cb4.html">Called</a></td><td>เปิดใบแล้ว</td><td>ไปทำต่อที่ใบสั่งงาน ข้ามรอบนี้ไม่ได้แล้ว</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/fda6ce5314894208e10000000a174cb4.html">Completed</a></td><td>ใบสั่งงาน TECO แล้ว</td><td>ไม่ต้องทำอะไร ยกเว้นนัดที่มีคนปิดเองใน IP10 ใบสั่งงานจะยังเปิดอยู่ ต้องไป TECO เอง</td></tr>
+<tr><td>Skipped</td><td>ข้ามรอบนี้ จะไม่มีใบ</td><td>ดูนัดรอบถัดไป</td></tr>
+</tbody>
+</table>
+<figure data-screen="ip10"></figure>
+<p>SAP Help นิยามไว้เฉพาะ Called และ Completed คำอธิบายของอีกสามสถานะมาจาก SAP Community</p>
+
+<h3 id="c3-5-1">ถึงกำหนดแล้วแต่แผนไม่เปิดใบ</h3>
+<p>ตรวจตามลำดับนี้ ข้อแรกพบบ่อย:</p>
+<ol>
+<li><p>ใบก่อนหน้ายังไม่ TECO และแผนเลือก Completion Requirement ไว้</p></li>
+<li><p>แผนยังไม่เคยสั่ง Start ใน IP10 และไม่มีวันเริ่มรอบหรือค่าเริ่มของมิเตอร์ใน Scheduling Parameters</p></li>
+<li><p>ยังไม่ถึงวันเปิดใบ เพราะวันครบกำหนดในระบบช้ากว่าที่คิดไว้ เช่น เลื่อนตาม Shift Factor ให้ดูวันครบกำหนดและวันเปิดใบใน IP10</p></li>
+<li><p>งานเบื้องหลังไม่ได้รันหรือมีข้อผิดพลาด ดู Log ใน SLG1</p></li>
+<li><p>แผนถูกตั้งเป็น Inactive หรือทำเครื่องหมายลบไว้</p></li>
+</ol>
+<p>ถ้าปัญหากลับกัน คือแผนเปิดใบซ้อนกันหลายใบ นั่นเป็น<a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/fda6ce5314894208e10000000a174cb4.html">พฤติกรรมปกติ</a>เมื่อไม่ได้เลือก Completion Requirement</p>
+
+<h3 id="c3-5-2">ตรวจตามแผนแล้วพบของเสีย</h3>
+<p>ใบสั่งงานจากแผนมักไม่มีใบแจ้งซ่อมมาด้วย ช่างจึงไม่มีที่ใส่รหัสอาการและสาเหตุ คู่มือนี้แนะนำให้แยกงานซ่อมเป็นใบใหม่:</p>
+<ol>
+<li><p>บันทึกผลและปิดงานตรวจตามปกติ แผนจะได้นับรอบถัดไปได้</p></li>
+<li><p>เปิดใบแจ้งซ่อม M2 ของเครื่องที่เสียด้วย IW24 แล้วใส่รหัสอาการ</p></li>
+<li><p>ซ่อมด้วยใบสั่งงานใบใหม่ตาม<a href="#c2">บท 2</a> ต้นทุนซ่อมจะไม่ปนกับงาน PM</p></li>
+</ol>
+<p>ถ้าอยากให้งาน PM ทุกรอบมีใบแจ้งซ่อมมาด้วย ทีมที่ดูแลระบบตั้ง Order Type ใน Customizing ให้สร้างสองใบพร้อมกันได้</p>
+
+<h2 id="c3-6">แผนตามมิเตอร์และตามสภาพเครื่อง</h2>
+<p>แผนตามมิเตอร์จะแม่นแค่ไหน ขึ้นกับว่าจดมิเตอร์สม่ำเสมอเพียงใด ระบบ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/adbae5bcd5994f159bf2847a11397b61/9d8ae156fb16409abbb1129dd0de7809.html">คาดวันครบกำหนด</a>จากค่าล่าสุดและค่าประมาณการใช้ต่อปี (Annual Estimate)</p>
+<p>ตัวอย่าง: ปั๊มต้องตรวจทุก 2,000 ชั่วโมง และประมาณว่าเดินปีละ 7,300 ชั่วโมง หรือวันละ 20 ชั่วโมง แผนเริ่ม 1 ม.ค. 2027 ที่ค่า 0:</p>
+<table>
+<thead>
+<tr><th>จดมิเตอร์วันที่ 20 ก.พ.</th><th>เหลืออีก</th><th>วันครบกำหนดที่ระบบคาด</th></tr>
+</thead>
+<tbody>
+<tr><td>ยังไม่ได้จด</td><td>2,000 ชม. นับจาก 1 ม.ค.</td><td>11 เม.ย.</td></tr>
+<tr><td>1,000 ชม. ตามที่ประมาณ</td><td>1,000 ชม.</td><td>11 เม.ย.</td></tr>
+<tr><td>500 ชม. เดินน้อยกว่าคาด</td><td>1,500 ชม.</td><td>6 พ.ค.</td></tr>
+<tr><td>1,200 ชม. เดินมากกว่าคาด</td><td>800 ชม.</td><td>1 เม.ย.</td></tr>
+</tbody>
+</table>
+<p>ตั้งค่าตามลำดับนี้:</p>
+<ol>
+<li><p>สร้างจุดวัดแบบ Counter ที่เครื่องด้วย IK01 และใส่ Annual Estimate</p></li>
+<li><p>จดค่าแรกด้วย <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/574372835fed3bdde10000000a42189c.html">IK11</a></p></li>
+<li><p>สร้างแผนด้วย IP41 ใส่รอบเป็นหน่วยของมิเตอร์ แล้วเลือก Counter</p></li>
+<li><p>สั่ง Start ใน IP10</p></li>
+<li><p>จดมิเตอร์สม่ำเสมอ แล้วให้งานเบื้องหลังคำนวณนัดใหม่</p></li>
+</ol>
+<figure data-screen="ik11"></figure>
+<p>การจดมิเตอร์เพียงอย่างเดียวไม่เปิดใบสั่งงาน และถ้าไม่จดเลย แผนจะ<a href="https://help.sap.com/docs/SAP_ERP/11825b10747e4ee4b91ecc1dba612536/bfa7ce5314894208e10000000a174cb4.html">เปิดใบตามค่าประมาณ</a> แม้เครื่องหยุดอยู่ก็ตาม</p>
+
+<h3 id="c3-6-1">เทียบสามแนวทาง</h3>
+<p>การซ่อมตามสภาพไม่ใช้แผน PM แต่ใช้<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/5c284d57001c0922e10000000a44147b.html">ค่าที่วัดได้ที่จุดวัด</a> เช่น อุณหภูมิ Bearing เกินขีดที่กำหนด</p>
+<table>
+<thead>
+<tr><th>แนวทาง</th><th>อะไรเป็นตัวเริ่มงาน</th><th>ใช้อะไรใน SAP</th><th>ระบบเปิดเอกสารให้ไหม</th></tr>
+</thead>
+<tbody>
+<tr><td>ตามเวลา</td><td>วันที่</td><td>แผน PM</td><td>เปิดใบสั่งงานให้</td></tr>
+<tr><td>ตามมิเตอร์</td><td>การใช้งานสะสม</td><td>แผน PM และ Counter</td><td>เปิดใบสั่งงานให้ ตามวันที่คาด</td></tr>
+<tr><td>ตามสภาพ</td><td>ค่าที่วัดได้เกินขีด</td><td>จุดวัดและ IK11</td><td>Public Cloud <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/735fde9be4374ceeb4ac64cce28f9b54.html">สร้างใบแจ้งซ่อมให้ได้</a> ส่วน On-premise แจ้งเตือนอย่างเดียว ถ้าอยากให้ระบบสร้างใบแจ้งซ่อมให้ ต้อง<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/606cb65334e6b54ce10000000a174cb4.html">ให้ทีมที่ดูแลระบบเขียนโปรแกรมเสริม (Exit IMRC0001)</a></td></tr>
+</tbody>
+</table>
+
+<h1 id="c4">4 Business Processes</h1>
+
+<h2 id="c4-1">เลือกกระบวนการให้ตรงกับงาน</h2>
+<p>งานซ่อมเกือบทุกแบบใช้ใบสั่งงานเหมือนกัน ต่างกันที่เวลาเตรียม ของที่ใช้ และคนที่ลงมือ ตอบคำถามในภาพทีละข้อ แล้วไปอ่านหัวข้อของกระบวนการนั้น</p>
+<figure data-diagram="select"><figcaption>ลำดับคำถามสำหรับเลือกกระบวนการซ่อม</figcaption></figure>
+<p>สามคำนี้มักถูกใช้แทนกัน คู่มือนี้ใช้ในความหมายต่อไปนี้:</p>
+<table>
+<thead>
+<tr><th>คำ</th><th>ความหมาย</th><th>ตัวอย่างกับปั๊ม</th></tr>
+</thead>
+<tbody>
+<tr><td>Corrective</td><td>พบอาการแล้ว และรอวางแผนซ่อมได้</td><td>ซีลเริ่มซึม แต่ปั๊มยังเดิน</td></tr>
+<tr><td>Breakdown</td><td>เครื่องหยุดหรือใช้งานไม่ได้ ต้องเก็บช่วงเวลาที่หยุด</td><td>ปั๊มหยุด แต่มีปั๊มสำรองเดินแทน</td></tr>
+<tr><td>Emergency</td><td>รอวางแผนไม่ได้ ต้องลงมือทันที</td><td>ปั๊มหยุดและไม่มีตัวสำรอง</td></tr>
+</tbody>
+</table>
+<p>ช่อง Breakdown ในใบแจ้งซ่อมกับเส้นทางงานฉุกเฉินเป็นคนละเรื่องกัน ช่อง Breakdown <a href="https://help.sap.com/doc/saphelp_globext607_10/GLOBALIZATIONEXTENSIONS607/en-US/3c/abc63c413911d1893d0000e8323c4f/content.htm?no_cache=true">เก็บเวลาหยุดเครื่อง</a> ส่วนเส้นทางฉุกเฉินใช้เพราะงานรอไม่ได้ ถ้าเครื่องหยุดแต่มีตัวสำรองเดินแทน ให้ซ่อมแบบวางแผนล่วงหน้า และติ๊ก Breakdown ด้วย</p>
+
+<h2 id="c4-2">ซ่อมแบบวางแผนล่วงหน้า (Planned Corrective)</h2>
+<p>งานซ่อมแบบวางแผนล่วงหน้าเดินครบห้าขั้นใน <a href="#c2">บท 2</a> จุดต่างคืองานรอได้ จึงมีคิวให้จัดลำดับ และผู้วางแผนต้องรู้ว่าแต่ละใบค้างอยู่ช่องไหน</p>
+<figure data-diagram="queue"><figcaption>คิวของงานซ่อมที่รอได้ ตั้งแต่ใบแจ้งซ่อมจนพร้อมปิดงาน</figcaption></figure>
+<p>เปิดรายการเดิมทุกสัปดาห์เพื่อดูว่างานกองอยู่ช่องไหน ในหน้าเลือกข้อมูล ให้ใส่สถานะที่ต้องมีในช่อง <a href="https://community.sap.com/t5/product-lifecycle-management-q-a/understanding-work-order-system-status/qaq-p/505124">Status inclusive</a> และสถานะที่ต้องไม่มีในช่อง Status exclusive:</p>
+<table>
+<thead>
+<tr><th>ช่อง</th><th>รายการ</th><th>กรองสถานะ</th><th>ใครดันงานต่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>รอวางแผน</td><td>IW28</td><td>OSNO, NOPO และ NOPR ที่ยังไม่มี ORAS</td><td>ผู้วางแผน</td></tr>
+<tr><td>รอของหรือรอคน</td><td>IW38</td><td>CRTD โดยดูใบที่มี MSPT ก่อน</td><td>ผู้วางแผนกับจัดซื้อ</td></tr>
+<tr><td>พร้อมลงมือ</td><td>IW38</td><td>REL ที่ยังไม่มี CNF (บางใบยังรอของที่สั่งเข้าใบสั่งงานโดยตรง)</td><td>หัวหน้างานซ่อม</td></tr>
+<tr><td>รอปิดงาน</td><td>IW38</td><td>CNF ที่ยังไม่มี TECO ส่วนใบที่มีงานจ้างอาจไม่ขึ้น CNF และค้างอยู่ในแถวบน (พร้อมลงมือ) ให้ดูว่ารับงานครบหรือยัง</td><td>หัวหน้างานซ่อม</td></tr>
+</tbody>
+</table>
+<figure data-screen="iw28"></figure>
+<p>สามข้อนี้ช่วยให้คิวเดิน เป็นคำแนะนำของคู่มือ:</p>
+<ul>
+<li><p><strong>จัดลำดับด้วยสองค่า:</strong> ดู Priority ของใบแจ้งซ่อมก่อน แล้วดู ABC Indicator ของเครื่อง</p></li>
+<li><p><strong>เริ่มซื้อตั้งแต่วางแผน:</strong> ตั้งอะไหล่ที่ต้องรอของนานให้ขอซื้อทันที จัดซื้อจะออกใบสั่งซื้อได้ก่อนปล่อยงาน แต่คลัง<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/29cab65334e6b54ce10000000a174cb4.html">รับของเข้าใบสั่งงานได้หลัง REL</a> เท่านั้น</p></li>
+<li><p><strong>รวมงานที่ต้องหยุดเครื่องเดียวกัน:</strong> ทำหลายใบในการหยุดครั้งเดียว ถ้าหยุดทั้งสายการผลิต ให้ใช้วิธีในหัวข้อหยุดซ่อมใหญ่ท้ายบทนี้</p></li>
+</ul>
+
+<h2 id="c4-3">ซ่อมฉุกเฉิน (Emergency)</h2>
+<p>ทำให้พื้นที่ปลอดภัยก่อนเสมอ เรื่องที่ตามมาทีหลังได้มีแค่การบันทึกในระบบ ส่วนการตัดแยกพลังงานและใบอนุญาตข้ามไม่ได้</p>
+<figure data-diagram="breakdown"><figcaption>เส้นทางงานซ่อมฉุกเฉิน ตั้งแต่เครื่องหยุดจนโอนต้นทุน</figcaption></figure>
+<p>สี่จุดที่ต่างจากงานซ่อมแบบวางแผนล่วงหน้า:</p>
+<ul>
+<li><p><strong>เปิดใบสั่งงานทันที:</strong> หัวหน้างานเปิดใบสั่งงาน แล้วใช้คำสั่ง <a href="https://help.sap.com/saphelp_scm50/helpdata/en/5b/ae33b44b8611d182ba0000e829fbfe/content.htm?no_cache=true">Put in process</a> (Order &gt; Functions) ระบบจะบันทึก ปล่อยงาน และพิมพ์ใบงานในครั้งเดียว ใบแจ้งซ่อมตามมาทีหลังได้ แต่เอกสารของ SAP เตือนว่า<a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/creating-orders_ed9d6206-5dcd-440a-a0d5-9252217d16d9-1">ข้อมูลต้นเหตุอาจหาย</a></p></li>
+<li><p><strong>เบิกอะไหล่นอกแผน:</strong> ใช้ MIGO 261 โดยไม่ต้องมีใบจอง แต่ต้อง<a href="https://learning.sap.com/courses/inventory-management-and-physical-inventory-in-sap-s-4hana/posting-a-goods-issue-with-reference">ใส่เลขใบสั่งงานเอง</a></p></li>
+<li><p><strong>เก็บเวลาหยุดเครื่องให้ครบ:</strong> ติ๊ก Breakdown แล้วใส่ทั้ง Malfunction Start และ Malfunction End ถ้าขาดเวลาสิ้นสุด ครั้งนี้<a href="https://help.sap.com/doc/saphelp_nw74/7.4.16/en-US/a7/018653aa9a6159e10000000a174cb4/content.htm?no_cache=true">จะไม่ถูกนับใน MTTR และ MTBR</a></p></li>
+<li><p><strong>ซ่อมชั่วคราวไว้ก่อน:</strong> เปิด <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/9910225487685418e10000000a423f68.html">Follow-on Order</a> สำหรับงานซ่อมถาวรก่อนปิดใบแรก <a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/6e2286549fcf2257e10000000a44176d.html">สร้างได้จาก IW31, IW32 หรือ IW41</a> ถ้าทีมที่ดูแลระบบเปิด Business Function LOG_EAM_CI_7 แล้ว</p></li>
+</ul>
+<p>ถ้าซ่อมเสร็จก่อนแล้วค่อยมาบันทึก ให้เลือกตามสถานการณ์:</p>
+<table>
+<thead>
+<tr><th>สถานการณ์</th><th>บันทึกอย่างไร</th></tr>
+</thead>
+<tbody>
+<tr><td>เครื่องหยุด หรือใช้อะไหล่</td><td>สร้างใบแจ้งซ่อม M2 ด้วย IW24 เปิดและปล่อยใบสั่งงาน แล้วลงชั่วโมงกับอะไหล่ย้อนหลัง</td></tr>
+<tr><td>แก้เสร็จทันที เครื่องไม่หยุด ไม่มีค่าใช้จ่าย</td><td>สร้างใบแจ้งซ่อม M2 ด้วย IW24 แล้วปิดเป็น NOCO หรือใช้ <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/64c1c8422a184a47b9a8e20bf1ad6f62.html">Minor Work</a> ใน S/4HANA แบบเก้าเฟส (on-premise รุ่น 2022 ขึ้นไป) ทั้งสองทางไม่ต้องเปิดใบสั่งงาน</td></tr>
+<tr><td>เครื่องหยุดหรือใช้อะไหล่ และระบบเป็น S/4HANA 2025 FPS01 ขึ้นไป</td><td>เลือก <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/ad8b0b784ac946fca9c0f3d19fdf2024.html">Confirmation of Unplanned Work</a> ตอนสร้างคำขอจากแอป Perform Maintenance Jobs (F5104A) ระบบสร้างใบแจ้งซ่อมและใบสั่งงานให้</td></tr>
+</tbody>
+</table>
+<p>วันที่ลงบัญชีของชั่วโมงและอะไหล่<a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/lock-iw41-via-okp1/qaq-p/11928286">ย้อนหลังได้เฉพาะงวดบัญชีที่ยังเปิดอยู่</a> จึงควรบันทึกให้เสร็จก่อนสิ้นเดือน</p>
+<p>ถ้าใช้ S/4HANA แบบเก้าเฟส ให้เลือก <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/e69f5f53c6bc4660b2bd6eb7d4edfaa5.html">Emergency Work</a> ในช่อง Notification Processing Context ตอนแจ้งซ่อมด้วยแอป Create Maintenance Request (F1511A) ระบบจะรับเรื่อง สร้างใบสั่งงาน ปล่อยงาน และจ่ายงานให้ช่างเองโดยไม่รออนุมัติ</p>
+<p>ทางนี้มีเงื่อนไขสามข้อ คือระบบ on-premise <a href="https://help.sap.com/doc/b870b6ebcd2e4b5890f16f4b06827064/2022.000/en-US/WN_OP2022_EN.pdf">ทำได้ตั้งแต่รุ่น 2022</a> ผู้แจ้งต้องมี<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/c9e3772f8ded4db4b91c14ce72bf57c3.html">สิทธิ์ I_EXCP_MN และ I_EXCP_MO</a> และเครื่องต้องมี Cost Center ไม่เช่นนั้นระบบจะไม่สร้างเอกสารให้</p>
+
+<h2 id="c4-4">จ้างผู้รับเหมา (External Services)</h2>
+<p>งานจ้างเริ่มจาก Operation หนึ่งบรรทัดในใบสั่งงาน จากนั้นจัดซื้อ ผู้ตรวจรับงาน และบัญชีทำต่อในเอกสารของตัวเอง ทุกใบโยงกลับมาที่ใบสั่งงานเดิม ต้นทุนจึงกลับมาที่เครื่องได้ แบบผู้รับเหมาเป็น Work Center (แถวสุดท้ายในตารางข้างล่าง) ต่างออกไป ใบสั่งซื้อไม่ผูกกับใบสั่งงาน แต่ต้นทุนยังเข้าใบสั่งงานจากชั่วโมงที่บันทึก</p>
+<figure data-diagram="external"><figcaption>เส้นทางงานจ้างแบบ PM03 ตั้งแต่ใบสั่งงานจนรับงานและบันทึกใบแจ้งหนี้</figcaption></figure>
+<p>ภาพนี้คืองานจ้างแบบ PM03 ใช้ได้ใน SAP ECC และใน S/4HANA ที่ยังไม่เปิด <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e296651f454c4284ade361292c633d69/50ed0d4ef3e8414bb52ff9a819b4fce2.html?version=2021.000&amp;locale=en-US">Enhanced Procurement Mode</a> ค่านี้ตั้งใน Customizing แยกตาม Order Type และ Planning Plant ให้ถามทีมที่ดูแลระบบว่าใบสั่งงานของคุณใช้แบบไหน</p>
+<p>วิธีจ้างมีสี่แบบ ให้เลือกตามวิธีที่ตกลงราคากับผู้รับเหมา:</p>
+<table>
+<thead>
+<tr><th>แบบ</th><th>เหมาะกับ</th><th>รับงานด้วย</th><th>ต้นทุนเข้าใบสั่งงานเมื่อ</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/41c7b65334e6b54ce10000000a174cb4.html">PM02 ซื้อทั้งก้อน</a></td><td>ตกลงราคาเดียวทั้งงาน เช่น พันมอเตอร์ใหม่</td><td>MIGO, Movement Type 101</td><td>รับของตามใบสั่งซื้อ</td></tr>
+<tr><td><a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/47c7b65334e6b54ce10000000a174cb4.html">PM03 ซื้อเป็นรายการบริการ</a></td><td>แจกแจงเป็นรายการบริการได้ แม้มีรายการเดียว เช่น งานตั้งศูนย์เพลาในบท 2 หรือยังไม่รู้ปริมาณงานแน่นอน</td><td>ML81N</td><td>อนุมัติรับงาน</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/0e602d466b99490187fcbb30d1dc897c/02d4f657772ebc12e10000000a4450e5.html">Lean Services</a></td><td>S/4HANA 2021 ขึ้นไปที่เปิด Enhanced Procurement Mode ให้ Order Type และ Planning Plant นั้น ซึ่งจะใช้ PM03 ไม่ได้แล้ว</td><td>แอป Manage Service Entry Sheets - Lean Services (F2027)</td><td>อนุมัติรับงาน</td></tr>
+<tr><td><a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/44c7b65334e6b54ce10000000a174cb4.html">ผู้รับเหมาเป็น Work Center</a></td><td>ผู้รับเหมาประจำที่คิดเงินเป็นชั่วโมง</td><td>IW41 เหมือนช่างภายใน โดยใช้ Control Key PM01</td><td>บันทึกชั่วโมง ส่วนใบสั่งซื้อลงที่ Cost Center ของผู้รับเหมา ไม่ได้ผูกกับใบสั่งงาน</td></tr>
+</tbody>
+</table>
+<figure data-screen="ml81n"></figure>
+<p>สามเรื่องที่ทำให้งานจ้างติดขัด:</p>
+<ul>
+<li><p><strong>ใบขอซื้อข้อมูลไม่ครบ:</strong> จัดซื้อออกใบสั่งซื้อต่อไม่ได้ คู่มือนี้แนะนำให้กรอกรายการงาน จำนวน ราคาประมาณ Material Group, Purchasing Group และวันที่ต้องการตั้งแต่ใน Operation</p></li>
+<li><p><strong>บันทึกชั่วโมงแทนการรับงาน:</strong> การบันทึกชั่วโมงใน Operation ที่จ้างแบบ PM02 <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/78a9e181d9fa4e3eaab8e500dfb2f2b5.html">ไม่ทำให้เกิดต้นทุน</a> ต้นทุนเข้าตอนรับงาน แล้วปรับตามใบแจ้งหนี้อีกครั้ง</p></li>
+<li><p><strong>ปิดทางเทคนิคเร็วไป:</strong> ก่อนกด TECO ให้ตรวจว่าใบขอซื้อทุกใบเป็นใบสั่งซื้อแล้ว และรับงานครบแล้ว ใบแจ้งหนี้มาทีหลังได้ เพราะระบบ<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/29cab65334e6b54ce10000000a174cb4.html">ปรับส่วนต่างให้แม้ปิดทางเทคนิคไปแล้ว</a></p></li>
+</ul>
+
+<h2 id="c4-5">ซ่อมคืนสภาพอะไหล่หมุนเวียน (Refurbishment)</h2>
+<p>อะไหล่แพง เช่น มอเตอร์หรือปั๊มสำรอง มักถอดมาซ่อมแล้วเก็บเข้าคลังไว้ใช้ต่อ งานนี้ใช้<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/3346ac67364447a3ba2f4efa65b8c014.html">ใบสั่งงานชนิดเฉพาะ (PM04)</a> ซึ่งซ่อมของในคลัง ไม่ใช่เครื่องที่ติดตั้งอยู่</p>
+<figure data-diagram="refurb"><figcaption>เส้นทางซ่อมคืนสภาพอะไหล่ในโรงงาน ตั้งแต่เก็บของเสียจนโอนต้นทุน</figcaption></figure>
+<p>อะไหล่รหัสเดียวมีได้หลายราคาตามสภาพ เพราะตั้ง <a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/41cab65334e6b54ce10000000a174cb4.html">Split Valuation</a> ไว้ รหัส C2 (ซ่อมแล้ว) และ C3 (ชำรุด) ในภาพเป็น<a href="https://learning.sap.com/courses/exploring-refurbishment-of-spare-parts/refurbishing-spare-parts-internally">ตัวอย่างจากหลักสูตรของ SAP</a> แต่ละบริษัทตั้งรหัสเองได้</p>
+<p>ตัวอย่างมอเตอร์หนึ่งตัวที่คิดราคาแบบเฉลี่ย (V) เงินเดินแบบนี้:</p>
+<table>
+<thead>
+<tr><th>ขั้น</th><th>ต้นทุนในใบสั่งงาน (บาท)</th><th>มูลค่ามอเตอร์ในคลัง (บาท)</th></tr>
+</thead>
+<tbody>
+<tr><td>เบิกของเสียออกไปซ่อม ราคา 1,000</td><td>+1,000</td><td>−1,000</td></tr>
+<tr><td>ซ่อม ใช้ค่าแรงและชิ้นส่วน</td><td>+9,000</td><td>ไม่เปลี่ยน</td></tr>
+<tr><td>รับคืนด้วย MIGO หรือ IW8W ที่ราคาปัจจุบัน 8,000</td><td>−8,000</td><td>+8,000</td></tr>
+<tr><td>โอนต้นทุนด้วย KO88</td><td>−2,000 เหลือ 0</td><td>+2,000 มอเตอร์จึงมีราคา 10,000 (ถ้าในคลังมีมอเตอร์ที่ซ่อมแล้วแค่ตัวนี้)</td></tr>
+</tbody>
+</table>
+<p>ก่อนโอนต้นทุน ราคาในคลัง<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/44cab65334e6b54ce10000000a174cb4.html">ยังเป็นราคาเก่า</a> จึงควรโอนทันทีที่รับคืนครบ ถ้าอะไหล่ใช้ราคามาตรฐาน (S) ราคาจะไม่เปลี่ยน และส่วนต่าง 2,000 บาทไปลงบัญชีผลต่างราคาแทน</p>
+<p>สี่ข้อที่ต่างจากใบสั่งงานทั่วไป:</p>
+<ul>
+<li><p><strong>สร้างด้วย IW81:</strong> ใส่จำนวน คลัง และสภาพของทั้งขาออกและขาเข้า ข้อมูลส่วนนี้<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/4156b853ff98b44ce10000000a174cb4.html">แก้ไม่ได้หลังปล่อยงาน</a></p></li>
+<li><p><strong>ไม่ใช้ใบแจ้งซ่อม:</strong> SAP <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/44cab65334e6b54ce10000000a174cb4.html">แนะนำไม่ให้ใช้</a>กับงานนี้ ให้เก็บอาการเสียไว้ในใบแจ้งซ่อมของเครื่องที่ถอดอะไหล่ออกมา</p></li>
+<li><p><strong>โอนต้นทุนเข้าอะไหล่เท่านั้น:</strong> โอนไป Cost Center ไม่ได้ และโอนได้<a href="https://help.sap.com/docs/SUPPORT_CONTENT/ficontrolling/3361880585.html">เมื่อรับคืนครบ (DLV) หรือปิดทางเทคนิค (TECO) แล้ว</a> ถ้ายังไม่ถึงขั้นนี้ KO88 จะแจ้งข้อความ KD258</p></li>
+<li><p><strong>ส่งซ่อมข้างนอกได้:</strong> ที่ Operation แรก ใช้ Control Key PM02 พร้อมติ๊ก Subcontracting และตั้ง Material Provision Indicator ของอะไหล่ที่ส่งซ่อมเป็น S (ใน SAP ECC ต้องเปิด<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/9d357285e8e3444b953e917a6b6bb707.html">ฟังก์ชัน MRO Subcontracting</a> ก่อน) ระบบ<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/36dbc353b677b44ce10000000a174cb4.html">สร้างใบขอซื้อ</a>ให้</p><p>เมื่อจัดซื้อออกใบสั่งซื้อแล้ว คลังส่งของไปให้ผู้ซ่อมด้วย T-code ADSUBCON พอซ่อมเสร็จ ให้รับของกลับด้วย MIGO ตามใบสั่งซื้อใบนั้น ถ้าจ้างซ่อมทั้งงาน ไม่ต้องรับซ้ำด้วย IW8W</p></li>
+</ul>
+<figure data-screen="iw81"></figure>
+<p>การนำของเสียเข้าคลังครั้งแรกขึ้นกับว่าอะไหล่มี Serial Number ไหม:</p>
+<ul>
+<li><p><strong>มีทั้งรหัส Material และ Serial Number:</strong> ใช้ IE4N ซึ่ง<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/77c07c8d30664260a0b3ff864e6b5e78/a578cc534ff77514e10000000a174cb4.html">ถอดออกจากเครื่องและเก็บเข้าคลังในขั้นเดียว</a> จากนั้นตรวจว่าของเข้าคลังในสภาพชำรุด เพราะผู้ใช้บางรายใน SAP Community พบว่า IE4N ไม่ได้เปลี่ยนสภาพให้ทุกครั้ง</p></li>
+<li><p><strong>ไม่มี Serial Number:</strong> คู่มือนี้ไม่พบวิธีมาตรฐานใน SAP Help ผู้ใช้ใน <a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/movement-types-for-material-movements-in-refurbishment-process/qaq-p/7192574">SAP Community</a> บางรายรับเข้าด้วย Movement Type 262 กับใบสั่งงานซ่อมเดิม วิธีนี้อาจทำให้ต้นทุนใบนั้นเพี้ยน จึงควรตกลงกับฝ่ายคลังและบัญชีก่อน</p></li>
+</ul>
+
+<h2 id="c4-6">สอบเทียบเครื่องมือวัด (Calibration)</h2>
+<p>เครื่องมือวัดที่เพี้ยนทำให้ผลตรวจสินค้าผิดตามไปด้วย งานนี้จึง<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/7fcfba538c95b54ce10000000a174cb4.html">ใช้สองโมดูลร่วมกัน</a> PM ดูแลเครื่องและรอบเวลา ส่วน QM (Quality Management หรืองานคุณภาพ) เก็บผลวัดและคำตัดสิน</p>
+<figure data-diagram="calib"><figcaption>เส้นทางงานสอบเทียบ ตั้งแต่แผน PM ถึงรอบจนเครื่องมือวัดได้สถานะใหม่</figcaption></figure>
+<p>ระบบจะสร้างใบตรวจ (Inspection Lot) ให้ได้ เมื่อเตรียมสามแถวแรกของตารางนี้ไว้ก่อน แถวที่สี่ทำให้งานมาตามรอบเอง:</p>
+<table>
+<thead>
+<tr><th>สิ่งที่ต้องเตรียม</th><th>ตั้งอย่างไร</th><th>ใครดูแล</th></tr>
+</thead>
+<tbody>
+<tr><td>เครื่องมือวัด</td><td>สร้างเป็น Equipment ใน <a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/efc7b65334e6b54ce10000000a174cb4.html">Category Q</a></td><td>ผู้ดูแลข้อมูลหลัก</td></tr>
+<tr><td>Task List</td><td>เลือก <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/5186c1536ca9b54ce10000000a174cb4.html">Inspection Point แบบ Equipment</a> ในส่วน QM ของหัว Task List แล้วใส่หัวข้อที่ต้องวัด (Inspection Characteristic) ไว้ใน Operation</td><td>ผู้ดูแลข้อมูลหลักร่วมกับ QM</td></tr>
+<tr><td>Order Type <a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/efc7b65334e6b54ce10000000a174cb4.html">PM05</a></td><td>ผูกกับ Inspection Type 14 ใน Customizing</td><td>ทีมที่ดูแลระบบ</td></tr>
+<tr><td>แผน PM</td><td>ตั้งรอบสอบเทียบ และให้เปิดใบสั่งงาน PM05</td><td>ผู้วางแผน</td></tr>
+</tbody>
+</table>
+<p>สี่จุดที่ต้องระวัง:</p>
+<ul>
+<li><p><strong>ไม่เห็นใบตรวจ:</strong> ระบบสร้าง Inspection Lot ตอนปล่อยงาน ให้ตรวจว่าปล่อยงานแล้ว และเตรียมครบสามแถวแรกในตารางข้างบน ถ้าสำเร็จใบสั่งงานจะมีสถานะ <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/6086c1536ca9b54ce10000000a174cb4.html">ILCR</a></p></li>
+<li><p><strong>สถานะของเครื่องเป็นแค่ข้อเสนอ:</strong> ผู้สอบเทียบยอมรับหรือแก้ได้ตอนทำ Usage Decision ถ้าไม่ผ่าน ให้ตรวจซ้ำว่าสถานะของเครื่องเปลี่ยนเป็น Not ready for use (ห้ามใช้) แล้ว ระบบเปลี่ยนให้ได้<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/8d83b6535fe6b74ce10000000a174cb4.html">เฉพาะ Equipment ที่ Category ตั้งเป็น PRT</a> ไว้ใน Customizing</p></li>
+<li><p><strong>ผลเริ่มเบี่ยงเบน:</strong> ลด <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/8d83b6535fe6b74ce10000000a174cb4.html">Cycle Modification Factor</a> ตอนตัดสินผล เพื่อให้รอบสอบเทียบสั้นลง</p></li>
+<li><p><strong>เครื่องไม่ผ่าน:</strong> บริษัทควรมีกติกาว่าจะทำอย่างไรกับของที่วัดไปแล้วตั้งแต่ครั้งล่าสุดที่ผ่าน ข้อนี้เป็นคำแนะนำของคู่มือ</p></li>
+</ul>
+<figure data-screen="qe51n"></figure>
+<figure data-screen="qa11"></figure>
+
+<h2 id="c4-7">หยุดซ่อมใหญ่ (Shutdown)</h2>
+<p>หยุดซ่อมใหญ่คือการทำใบสั่งงานจำนวนมากในช่วงหยุดเดียว SAP รวมงานเหล่านี้ไว้ด้วย <a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/exploring-resource-scheduling_c29ff603-085e-4350-9c27-1037fe8e0f04-1">Revision</a> ซึ่งเป็นรหัสที่มีวันเริ่มและวันจบ</p>
+<figure data-diagram="shutdown"><figcaption>การรวมใบสั่งงานหลายแหล่งไว้ใน Revision เดียว วันที่เป็นตัวอย่างสมมติ</figcaption></figure>
+<p>ขั้นตอนพื้นฐานใน SAP GUI:</p>
+<ol>
+<li><p>สร้าง Revision ใน <a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/revision/qaq-p/9230195">OIOB</a> กด New Entries แล้วใส่ Planning Plant รหัสไม่เกิน 8 ตัว และวันเวลาเริ่มกับจบ</p></li>
+<li><p>เปิด IW38 เลือกใบสั่งงานที่ต้องทำช่วงหยุดเครื่อง แล้วใช้ Order &gt; Revision &gt; <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/f8c8b65334e6b54ce10000000a174cb4.html">Assign revision</a> ระบบจะย้ายวันที่ของทุกใบมาอยู่ในช่วงนั้น</p></li>
+<li><p>ก่อนถึงช่วงหยุดเครื่อง ตรวจอะไหล่ กำลังคน และงานจ้างของทุกใบ ใบที่ซื้ออะไหล่เข้าใบสั่งงานโดยตรงต้องปล่อยก่อนของมาถึง เพราะคลังรับของได้หลัง REL ใบที่เหลือปล่อยพร้อมกันใน IW38</p></li>
+<li><p>ถ้าช่วงหยุดเครื่องเลื่อน ให้แก้วันที่ของ Revision ใน OIOB แล้วเลือกใบสั่งงานเหล่านั้นใน IW38 และใช้ Order &gt; Revision &gt; Update dates</p></li>
+<li><p>จบงานแล้วปิดใบสั่งงานเป็น TECO และใบแจ้งซ่อมเป็น NOCO ให้ครบ จากนั้นกลับไป OIOB ติ๊ก RevCompleted และใส่วันที่จบจริง</p></li>
+</ol>
+<p>ข้อ 5 คุณต้องตรวจเองว่าปิดครบทุกใบ ระบบอาจไม่ตรวจให้ เพราะเอกสาร SAP ส่วนที่บอกว่าระบบ<a href="https://help.sap.com/docs/SAP_ERP/cfff13ea14f3430488af41bbc02dbb69/baeec353b677b44ce10000000a174cb4.html">ตรวจให้ก่อนปิด</a> พูดถึง Maintenance Event Builder (เครื่องมือแรกในตารางถัดไป) เท่านั้น</p>
+<figure data-screen="oiob"></figure>
+<p>ถ้างานหยุดใหญ่กว่านั้น มีเครื่องมืออื่นให้เลือก:</p>
+<table>
+<thead>
+<tr><th>เครื่องมือ</th><th>เหมาะกับ</th><th>ทำอะไรเพิ่มได้</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/36802406aebb4b96b1598246e1d316ee/ffd6c353b677b44ce10000000a174cb4.html">Maintenance Event Builder</a> (WPS1)</td><td>งานใหญ่ที่เริ่มจากใบแจ้งซ่อมจำนวนมาก</td><td>รวมใบแจ้งซ่อมเป็นชุดงาน แล้วสร้างใบสั่งงานจาก Task List</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/263fd60ef89a4d628320cf0dc88513e0.html">Maintenance Event</a> ใน Fiori (F3888 ส่วนรุ่น 2023 FPS03 ขึ้นไป<a href="https://help.sap.com/doc/b870b6ebcd2e4b5890f16f4b06827064/2023.003/en-US/WN_OP2023_FPS03_EN.pdf">ใช้ F3888A</a>)</td><td>S/4HANA 2021 ขึ้นไป กับ Order Type แบบมีเฟส</td><td>ตั้งแต่รุ่น 2022 เมื่อช่วงหยุดเครื่องเปลี่ยน เลือกได้ว่าจะให้ใบสั่งงาน<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/eed4ccce137b44c6a3a4cbb354236004.html">เลื่อนตาม</a>ทุกใบ เฉพาะใบที่ยังไม่จัดตาราง หรือไม่เลื่อนเลย (ค่าเริ่มต้น)</td></tr>
+<tr><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/36802406aebb4b96b1598246e1d316ee/eed5c353b677b44ce10000000a174cb4.html">WBS Element หรือ Network</a> (PS)</td><td>งานที่ต้องคุมงบหรือลำดับงานแบบโครงการ</td><td>ตั้งงบประมาณ และติดตามต้นทุนรวมของโครงการ</td></tr>
+</tbody>
+</table>
+<p>ถ้าสร้างเป็น Maintenance Event แล้ว ให้แก้ในแอปเท่านั้น SAP <a href="https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/highlights-for-asset-management-in-sap-s-4hana-2021/ba-p/13541246">ห้ามแก้ผ่าน OIOB หรือ IWR1</a></p>
+<p>งานปรับปรุงที่ต้องขึ้นทะเบียนสินทรัพย์ให้แยกเป็น<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/cecab65334e6b54ce10000000a174cb4.html">ใบสั่งงานลงทุน (PM06)</a> ห้ามใส่ในใบเดียวกับงานซ่อม เพราะต้นทุนโอนไปคนละที่ แต่ผูกกับ Revision เดียวกันได้</p>
+
+<h1 id="c5">5 ตารางอ้างอิง</h1>
+
+<h2 id="c5-1">T-code และแอปแยกตามงาน</h2>
+<p>ตารางนี้จับคู่ T-code กับแอป Fiori ที่ทำงานเดียวกัน SAP ไม่มีตารางจับคู่ครบทุกตัวในที่เดียว คู่มือจึงจับคู่เองตามหน้าที่ของแอป</p>
+<ul>
+<li><p><strong>ดอกจัน (*)</strong> คือแอปที่ใช้ได้เฉพาะกระบวนการแบบมีเฟส</p></li>
+<li><p><strong>ขีด (–)</strong> คือคู่ที่คู่มือนี้ยังไม่พบหลักฐานยืนยัน</p></li>
+<li><p><strong>รหัสแอป</strong> สำคัญกว่าชื่อ เพราะชื่อแอปบางตัวเปลี่ยนตามรุ่น</p></li>
+</ul>
+<p>แต่ละรุ่นมีแอปไม่เท่ากัน ก่อนขอเปิดใช้ ให้ค้นรหัสแอปใน <a href="https://fal.cloud.sap">SAP Fiori apps reference library</a> ตามรุ่นที่บริษัทใช้ เว็บนี้ต้อง login ด้วยบัญชี SAP</p>
+
+<h3 id="c5-1-1">ข้อมูลหลัก (บท 1)</h3>
+<p>รายชื่อแอปมาจาก <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/b54a80376bb241aba084f6e3aa30e21e.html">Overview: Apps for Master Data</a></p>
+<table>
+<thead>
+<tr><th>สิ่งที่จัดการ</th><th>สร้าง / แก้ / ดู</th><th>หลายรายการและโครงสร้าง</th><th>แอป Fiori</th></tr>
+</thead>
+<tbody>
+<tr><td>Functional Location</td><td>IL01 / IL02 / IL03</td><td>แก้ IL05, ดู IH06, โครงสร้าง IH01</td><td>ค้น: Find Technical Object (F2072), สร้างและแก้: Process Technical Object (W0029), ดู: Display Technical Object (W0028)</td></tr>
+<tr><td>Equipment</td><td>IE01 / IE02 / IE03</td><td>แก้ IE05, ดู IH08, โครงสร้าง IH03</td><td>ใช้แอปเดียวกับแถวบน</td></tr>
+<tr><td>ติดตั้ง ถอด หรือสลับเครื่อง</td><td>IL02 ที่ตำแหน่ง หรือ IE02 ที่เครื่อง</td><td>IE4N ทำพร้อมเบิกหรือรับเข้าคลัง</td><td>–</td></tr>
+<tr><td>BOM ของเครื่อง</td><td>IB01 / IB02 / IB03</td><td>–</td><td>Create / Change / Display Equipment BOM (IB01 / IB02 / IB03)</td></tr>
+<tr><td>BOM ของตำแหน่ง</td><td>IB11 / IB12 / IB13</td><td>–</td><td>Create / Change / Display Functional Location BOM (IB11 / IB12 / IB13)</td></tr>
+<tr><td>BOM ที่เครื่องรุ่นเดียวกันใช้ร่วมกัน (Material BOM)</td><td>CS01 / CS02 / CS03</td><td>–</td><td>–</td></tr>
+<tr><td>Measuring Point หรือ Counter</td><td>IK01 / IK02 / IK03</td><td>แก้ IK08, ดู IK07</td><td>Process Measuring Point (W0031)</td></tr>
+<tr><td>ค่าที่วัด (Measurement Document)</td><td>IK11 / IK12 / IK13</td><td>กรอกหลายจุด IK34, แก้ IK18, ดู IK17</td><td>Process Measurement Document (W0013)</td></tr>
+<tr><td>Work Center</td><td>IR01 / IR02 / IR03</td><td>–</td><td>Create / Change / Display Work Center (CR01 / CR02 / CR03)</td></tr>
+<tr><td>ค่าเริ่มต้นของผู้ใช้</td><td>SU3</td><td>–</td><td>Settings &gt; Default Values ใน Launchpad ตั้งแยกจาก SU3</td></tr>
+</tbody>
+</table>
+
+<h3 id="c5-1-2">ใบแจ้งซ่อมและใบสั่งงาน (บท 2)</h3>
+<p>รายชื่อแอปมาจาก <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/47d3964b9f564973a3c79724c92c4164.html">Apps for Maintenance Notifications</a> และ <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/e8652a0c8733427d9cf120b60467f3b8.html">Apps for Maintenance Orders</a></p>
+<table>
+<thead>
+<tr><th>งาน</th><th>T-code</th><th>แอป Fiori</th></tr>
+</thead>
+<tbody>
+<tr><td>แจ้งซ่อม</td><td>IW21 ทุกประเภท, IW24 (M2), IW25 (M3), IW26 (M1)</td><td>พนักงานทั่วไป: Request Maintenance (F1511), ผู้วางแผน: Create Maintenance Notification (W0003), ช่าง: แอปชื่อเดียวกัน (W0006), แบบมีเฟส: Create Maintenance Request (F1511A)*</td></tr>
+<tr><td>แก้ / ดู ใบแจ้งซ่อม</td><td>IW22 / IW23</td><td>Process Maintenance Notification (W0003 ผู้วางแผน, W0006 ช่าง)</td></tr>
+<tr><td>แก้ / ดู รายการใบแจ้งซ่อม</td><td>IW28 / IW29</td><td>Find Maintenance Notification (F2071)</td></tr>
+<tr><td>กลั่นกรองคำขอ</td><td>–</td><td>Screen Maintenance Requests (F4072)*</td></tr>
+<tr><td>เปิดใบสั่งงานจากใบแจ้งซ่อม</td><td>IW22 เมนู Maintenance notification &gt; Order &gt; Create หรือ IW34</td><td>Find Maintenance Notification (F2071), Manage Maintenance Notifications and Orders (F4604)*</td></tr>
+<tr><td>สร้าง / แก้ / ดู ใบสั่งงาน</td><td>IW31 / IW32 / IW33</td><td>สร้างและแก้: Process Maintenance Order (W0017) หรือ Manage Maintenance Orders (F5241) ตั้งแต่ 2023 FPS03, ดู: Display Maintenance Order (W0033)</td></tr>
+<tr><td>แก้ / ดู รายการใบสั่งงาน</td><td>IW38 / IW39</td><td>Find Maintenance Orders (F2175)</td></tr>
+<tr><td>แก้ / ดู รายการ Operation</td><td>IW37N / IW49N</td><td>Find Maintenance Orders and Operations (F2173)</td></tr>
+<tr><td>ดูภาระงานของทีม</td><td>CM01, แบบกราฟ CM33</td><td>Manage Work Center Utilization (F2222) ต้องมี License ของ Resource Scheduling</td></tr>
+<tr><td>ใบอนุญาต (Permit)</td><td>สร้างหรือแก้ตัว Permit: IPMD, ออกให้ใบสั่งงาน: IW32 หรือ IPM2</td><td>–</td></tr>
+<tr><td>ปล่อยงาน (REL) ปิดทางเทคนิค (TECO) ปิดทางธุรกิจ (CLSD) และยกเลิกการปิด</td><td>IW32 ทีละใบ, IW38 หลายใบ</td><td>Find Maintenance Orders (F2175) คำสั่ง Change Status</td></tr>
+<tr><td>พิมพ์ใบงาน (Shop Papers)</td><td>IW3D หรือใน IW32</td><td>–</td></tr>
+<tr><td>เบิก คืน และรับของ</td><td>MIGO</td><td>เบิกและคืน: Perform Maintenance Jobs (F5104A), รับของ: Post Goods Receipt for Purchasing Document (F0843)</td></tr>
+<tr><td>บันทึกชั่วโมง</td><td>IW41 ทีละ Operation, IW44 หรือ IW48 หลายรายการ</td><td>Find Maintenance Orders and Operations (F2173), Perform Maintenance Jobs (F5104A)</td></tr>
+<tr><td>บันทึกชั่วโมง อะไหล่ และสิ่งที่พบในหน้าเดียว</td><td>IW42</td><td>Perform Maintenance Jobs (F5104A)</td></tr>
+<tr><td>ยกเลิก / ดูรายการ การบันทึกชั่วโมง</td><td>IW45 / IW47</td><td>ดูรายการ: Find Maintenance Order Confirmation (F2174)</td></tr>
+<tr><td>โอนต้นทุน</td><td>KO88 ทีละใบ, KO8G หรือ KO8GH (S/4HANA) หลายใบ</td><td>ทีละใบ: Run Settlement – Actual (F4568), หลายใบ: Schedule Overhead Accounting Jobs (F3767)</td></tr>
+<tr><td>วิเคราะห์ต้นทุน</td><td>IW33 แท็บ Costs, MCI8</td><td>Actual Cost Analysis (F3567), Maintenance Order Costs (F4603)*</td></tr>
+<tr><td>วิเคราะห์ MTTR และ MTBR</td><td>MCJB ของเครื่อง, MCJC ของตำแหน่ง</td><td>Technical Object Breakdowns (F2812)</td></tr>
+<tr><td>วิเคราะห์อาการเสีย</td><td>MCI5</td><td>Technical Object Damages (F3075)</td></tr>
+</tbody>
+</table>
+<p>Perform Maintenance Jobs (F5104A) ทำมาสำหรับใบแบบมีเฟส ตั้งแต่ S/4HANA 2022 แอปนี้แสดงใบแบบเดิมที่ปล่อยงานแล้วได้ด้วย แต่<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e72f747389b340229f7fa343975bfa57/3da57072a73444f18b5ad8785bc2900e.html">บางฟังก์ชันใช้ไม่ได้</a> จึงควรทดลองก่อนใช้จริง</p>
+
+<h3 id="c5-1-3">แผน PM (บท 3)</h3>
+<p>รายชื่อแอปมาจาก <a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/27879cbfce49491b8dcae0fc607563a5.html">Overview: Apps for Maintenance Plans</a></p>
+<table>
+<thead>
+<tr><th>งาน</th><th>T-code</th><th>แอป Fiori</th></tr>
+</thead>
+<tbody>
+<tr><td>สร้าง / แก้ / ดู Task List ของเครื่อง</td><td>IA01 / IA02 / IA03</td><td>Process Task List (W0021)</td></tr>
+<tr><td>สร้าง / แก้ / ดู Task List ของตำแหน่ง</td><td>IA11 / IA12 / IA13</td><td>Process Task List (W0021)</td></tr>
+<tr><td>สร้าง / แก้ / ดู Task List ที่ใช้ร่วมกัน</td><td>IA05 / IA06 / IA07</td><td>Process Task List (W0021)</td></tr>
+<tr><td>แก้ / ดู รายการ Task List</td><td>IA08 / IA09</td><td>ค้นและดู: Find Maintenance Task List (F2660)</td></tr>
+<tr><td>สร้างและแก้ / ดู Strategy</td><td>IP11 / IP12</td><td>Maintain Maintenance Strategies (IP11)</td></tr>
+<tr><td>สร้างแผน</td><td>IP41 Single Cycle, IP42 Strategy, IP43 Multiple Counter</td><td>Process Maintenance Plan (W0009)</td></tr>
+<tr><td>แก้ / ดู แผน</td><td>IP02 / IP03</td><td>Process Maintenance Plan (W0009)</td></tr>
+<tr><td>แก้ / ดู รายการแผน</td><td>IP15 / IP16</td><td>Manage Maintenance Plans (F5325) ตั้งแต่ S/4HANA 2022</td></tr>
+<tr><td>สร้าง / แก้ / ดู Maintenance Item</td><td>IP04 / IP05 / IP06</td><td>Manage Maintenance Items (F5356) ตั้งแต่ S/4HANA 2022</td></tr>
+<tr><td>แก้ / ดู รายการ Item</td><td>IP17 / IP18</td><td>Manage Maintenance Items (F5356)</td></tr>
+<tr><td>เริ่มแผนหรือปรับนัดของแผนเดียว</td><td>IP10</td><td>Schedule Maintenance Plan (IP10)</td></tr>
+<tr><td>เปิดใบจากทุกแผนที่ถึงวัน</td><td>IP30H, ใน ECC ใช้ IP30</td><td>Mass Schedule Maintenance Plans (F2774)</td></tr>
+<tr><td>ดูนัดล่วงหน้า</td><td>IP19 แบบกราฟ, IP24 แบบรายการ</td><td>Maintenance Plan Scheduling Overview (W0192) พบเฉพาะในเอกสารรุ่น Cloud</td></tr>
+<tr><td>อ่าน Log ของงานเบื้องหลัง</td><td>SLG1</td><td>–</td></tr>
+</tbody>
+</table>
+
+<h3 id="c5-1-4">กระบวนการพิเศษ (บท 4)</h3>
+<table>
+<thead>
+<tr><th>งาน</th><th>T-code</th><th>แอป Fiori</th></tr>
+</thead>
+<tbody>
+<tr><td>งานจ้าง: สั่งซื้อ / รับงาน / รับใบแจ้งหนี้</td><td>ME21N / ML81N / MIRO</td><td>รับงานแบบ Lean Services: Manage Service Entry Sheets – Lean Services (F2027)</td></tr>
+<tr><td>ซ่อมคืนสภาพอะไหล่หมุนเวียน: เปิดใบ / รับคืน</td><td>IW81 / IW8W</td><td>–</td></tr>
+<tr><td>ส่งอะไหล่ไปซ่อมข้างนอก</td><td>ADSUBCON สร้างใบส่งของ (Delivery) แล้วตัดของออกในใบนั้น ใน SAP ECC ต้องเปิด Business Function LOG_EAM_ROTSUB, LOG_EAM_ROTSUB_2 และ LOG_MM_SERNO ก่อน</td><td>–</td></tr>
+<tr><td>สอบเทียบ: บันทึกผล / ตัดสินผล</td><td>QE51N / QA11</td><td>–</td></tr>
+<tr><td>หยุดซ่อมใหญ่: สร้าง Revision</td><td>OIOB แบบย่อ หรือ IWR1</td><td>–</td></tr>
+<tr><td>หยุดซ่อมใหญ่: รวมงานจำนวนมาก</td><td>WPS1 (Maintenance Event Builder)</td><td>Manage Maintenance Planning Buckets: F3888* ในรุ่น 2021 ถึง 2023 FPS02, F3888A* ตั้งแต่ 2023 FPS03</td></tr>
+</tbody>
+</table>
+
+<h2 id="c5-2">สถานะของใบแจ้งซ่อมและใบสั่งงาน</h2>
+<p>ใบหนึ่งมีหลายสถานะพร้อมกัน ให้หาสถานะหลักก่อน แล้วอ่านตัวเสริม บรรทัดสถานะบนหัวใบอาจ<a href="https://userapps.support.sap.com/sap/support/knowledge/en/2531351">แสดงไม่ครบ</a> ให้กดปุ่มรูปตัว i ข้างช่องสถานะเพื่อดูทุกตัว</p>
+<p>รหัสภายในคือค่าที่ระบบเก็บในตาราง JEST ใช้เขียนรายงานได้เพราะไม่เปลี่ยนตามภาษาที่ login ขีด (–) แปลว่าคู่มือนี้ไม่พบรหัสที่ยืนยันได้</p>
+
+<h3 id="c5-2-1">ใบแจ้งซ่อม</h3>
+<p>สถานะหลักคือ OSNO, NOPO, NOPR และ NOCO ส่วน ORAS กับ OSTS เป็นตัวเสริมที่ขึ้นคู่กับสถานะหลัก</p>
+<table>
+<thead>
+<tr><th>สถานะ</th><th>รหัสภายใน</th><th>แปลว่า</th><th>เกิดเมื่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>OSNO</td><td>I0068</td><td>ยังไม่มีใครรับเรื่อง</td><td>บันทึกใบแจ้งซ่อม</td></tr>
+<tr><td>NOPO</td><td>I0069</td><td>เลื่อนไว้ก่อน</td><td>สั่ง Postpone</td></tr>
+<tr><td>NOPR</td><td>I0070</td><td>กำลังดำเนินการ</td><td>สั่ง Put in process หรือเปิดใบสั่งงาน</td></tr>
+<tr><td>NOCO</td><td>I0072</td><td>ปิดแล้ว แก้ไม่ได้</td><td>สั่ง Complete หรือปิดพร้อมใบสั่งงาน</td></tr>
+<tr><td>ORAS</td><td>I0071</td><td>มีใบสั่งงานแล้ว</td><td>เปิดหรือผูกใบสั่งงาน</td></tr>
+<tr><td>OSTS</td><td>I0158</td><td>มี Task ค้าง จึงยังปิดใบไม่ได้</td><td>เพิ่ม Task ที่ยังไม่เสร็จ</td></tr>
+</tbody>
+</table>
+
+<h3 id="c5-2-2">ใบสั่งงาน: สถานะหลัก</h3>
+<table>
+<thead>
+<tr><th>สถานะ</th><th>รหัสภายใน</th><th>แปลว่า</th><th>เกิดเมื่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>CRTD</td><td>I0001</td><td>เปิดใบแล้ว ยังวางแผนอยู่</td><td>บันทึกใบสั่งงานครั้งแรก</td></tr>
+<tr><td>REL</td><td>I0002</td><td>เบิกของและบันทึกชั่วโมงได้</td><td>สั่ง Release</td></tr>
+<tr><td>TECO</td><td>I0045</td><td>ซ่อมเสร็จ แต่ยังรับต้นทุนได้</td><td>สั่งปิดทางเทคนิค</td></tr>
+<tr><td>CLSD</td><td>I0046</td><td>รับต้นทุนไม่ได้อีก</td><td>สั่งปิดทางธุรกิจ หรือ Do Not Execute</td></tr>
+</tbody>
+</table>
+
+<h3 id="c5-2-3">ใบสั่งงาน: ตัวเสริม</h3>
+<table>
+<thead>
+<tr><th>สถานะ</th><th>รหัสภายใน</th><th>แปลว่า</th></tr>
+</thead>
+<tbody>
+<tr><td>PCNF</td><td>I0010</td><td>บันทึกชั่วโมงแล้วบางส่วน</td></tr>
+<tr><td>CNF</td><td>I0009</td><td>บันทึกชั่วโมงครบทุก Operation ที่ต้องบันทึกแล้ว ขึ้นคู่กับ REL หรือ TECO จึงไม่ได้บอกว่าปิดใบแล้วหรือยัง</td></tr>
+<tr><td>MANC</td><td>I0420</td><td>ยังไม่ได้ตรวจว่ามีอะไหล่ไหม</td></tr>
+<tr><td>MACM</td><td>I0340</td><td>ตรวจแล้ว อะไหล่ครบ</td></tr>
+<tr><td>MSPT</td><td>I0004</td><td>อะไหล่ขาดอย่างน้อยหนึ่งรายการ</td></tr>
+<tr><td>NMAT</td><td>I0485</td><td>ใบนี้ไม่มีอะไหล่ในแผน</td></tr>
+<tr><td>GMPS</td><td>I0321</td><td>มีการเบิกหรือรับของเข้าใบนี้แล้ว</td></tr>
+<tr><td>EOPD / EODL</td><td>–</td><td>Operation งานจ้างรับของแล้วบางส่วน / รับครบ</td></tr>
+<tr><td>PRC</td><td>I0016</td><td>คำนวณต้นทุนตามแผนแล้ว</td></tr>
+<tr><td>SETC</td><td>I0028</td><td>มี Settlement Rule แล้ว</td></tr>
+<tr><td>ILCR</td><td>–</td><td>สร้างใบตรวจ (Inspection Lot) แล้ว</td></tr>
+<tr><td>ILNC</td><td>I0182</td><td>ปล่อยงานแล้ว แต่ระบบสร้างใบตรวจไม่ได้</td></tr>
+<tr><td>LKD</td><td>I0043</td><td>ถูกล็อก แก้พร้อมกันหลายใบไม่ได้ และออกใบสั่งซื้อไม่ได้</td></tr>
+<tr><td>NCMP</td><td>I0015</td><td>ปิดด้วย Do Not Execute ขึ้นคู่กับ CLSD</td></tr>
+<tr><td>DLFL</td><td>I0076</td><td>ทำเครื่องหมายลบ รอย้ายไปเก็บถาวร</td></tr>
+</tbody>
+</table>
+
+<h3 id="c5-2-4">เพิ่มในกระบวนการแบบมีเฟส (S/4HANA)</h3>
+<p>บางตัวพบในใบแบบเดิมได้เช่นกัน โดย APRQ, APOK และ APRF ขึ้นเมื่อประเภทใบแจ้งซ่อมตั้งให้ต้องอนุมัติ ส่วน DSPT ขึ้นเมื่อผู้วางแผนจัดงานลงตารางกำลังคน</p>
+<table>
+<thead>
+<tr><th>อยู่ที่</th><th>สถานะ (รหัสภายใน ถ้าพบ)</th><th>แปลว่า</th></tr>
+</thead>
+<tbody>
+<tr><td>ใบแจ้งซ่อม</td><td>APRQ (I0525)</td><td>รอกลั่นกรอง</td></tr>
+<tr><td>ใบแจ้งซ่อม</td><td>AIRQ</td><td>ตีกลับ ขอข้อมูลเพิ่ม</td></tr>
+<tr><td>ใบแจ้งซ่อม</td><td>APOK (I0526)</td><td>รับเรื่องแล้ว</td></tr>
+<tr><td>ใบแจ้งซ่อม</td><td>APRF (I0527)</td><td>ปฏิเสธ</td></tr>
+<tr><td>หัวใบสั่งงาน</td><td>ORAR</td><td>ต้องขออนุมัติก่อนปล่อยงาน</td></tr>
+<tr><td>หัวใบสั่งงาน</td><td>ORAI</td><td>ส่งอนุมัติแล้ว รอผล</td></tr>
+<tr><td>หัวใบสั่งงาน</td><td>ORAP / ORRJ</td><td>อนุมัติ / ไม่อนุมัติ</td></tr>
+<tr><td>หัวใบและ Operation</td><td>ORSC</td><td>พร้อมจัดตาราง</td></tr>
+<tr><td>Operation</td><td>DSPT (I0117)</td><td>จ่ายงานให้ช่างแล้ว</td></tr>
+<tr><td>Operation</td><td>JIPR</td><td>ช่างเริ่มงานแล้ว</td></tr>
+<tr><td>หัวใบและ Operation</td><td>JBFI</td><td>ช่างกดว่าเสร็จ แต่ยังไม่ได้บันทึกชั่วโมงครั้งสุดท้าย หัวใบขึ้นเมื่อเสร็จทุก Operation</td></tr>
+<tr><td>Operation</td><td>PWF</td><td>งานตามแผนของ Operation นี้จบแล้ว</td></tr>
+<tr><td>Operation</td><td>SEPC / SECF</td><td>งานจ้างแบบ Lean Services ยืนยันแล้วบางส่วน / ครบ</td></tr>
+<tr><td>หัวใบ และ Operation ขั้นเตรียม (PRE) กับขั้นหลัก (MAIN)</td><td>OMWC</td><td>งานหลักเสร็จ คืนเครื่องได้ งานขั้นเก็บงาน (POST) ยังค้างได้</td></tr>
+<tr><td>หัวใบสั่งงาน</td><td>EXCP</td><td>มาจากเส้นทาง Emergency Work</td></tr>
+</tbody>
+</table>
+
+<h3 id="c5-2-5">เครื่องและตำแหน่ง</h3>
+<table>
+<thead>
+<tr><th>สถานะ</th><th>รหัสภายใน</th><th>แปลว่า</th></tr>
+</thead>
+<tbody>
+<tr><td>AVLB</td><td>I0099</td><td>เครื่องยังไม่ได้ติดตั้ง</td></tr>
+<tr><td>INST</td><td>I0100</td><td>เครื่องติดตั้งอยู่ที่ตำแหน่ง</td></tr>
+<tr><td>ASEQ</td><td>–</td><td>เครื่องติดตั้งอยู่ใต้เครื่องอื่น</td></tr>
+<tr><td>CRTE</td><td>–</td><td>ตำแหน่งที่สร้างแล้ว ตำแหน่งไม่มี AVLB กับ INST</td></tr>
+<tr><td>INAC</td><td>I0320</td><td><a href="https://help.sap.com/docs/SAP_ERP/f0e0dd7850e64947aa66a647f8d3af09/017abb53707db44ce10000000a174cb4.html">ปิดการใช้งาน</a> เช่น ทิ้งเครื่องแล้วแต่ยังเก็บประวัติ เปิดใบใหม่ไม่ได้ แต่เปิดใช้งานกลับได้</td></tr>
+<tr><td>DLFL</td><td>I0076</td><td>ทำเครื่องหมายลบ</td></tr>
+</tbody>
+</table>
+<p>รายการสถานะทั้งหมดของระบบที่ใช้อยู่ดูได้ในตาราง TJ02T ส่วนสถานะที่บริษัทเพิ่มเอง (User Status) อยู่ใน TJ30T</p>
+
+<h2 id="c5-3">ประเภทใบแจ้งซ่อม ใบสั่งงาน และ Control Key</h2>
+<p>รหัสเดียวกันมีได้สองความหมาย PM01 ที่หัวใบสั่งงานคือ Order Type ส่วน PM01 ที่ Operation คือ Control Key รหัสในหัวข้อนี้เป็นค่าที่ SAP ให้มา บริษัทเปลี่ยนหรือเพิ่มเองได้</p>
+<p>รหัสที่ขึ้นต้นด้วย Y มีเฉพาะ <a href="https://help.sap.com/doc/474a13c5e9964c849c3a14d6c04339b5/100/en-us/155d60bad23c421ca95ba64c68ce96fa.html">S/4HANA ตั้งแต่รุ่น 2021</a> ที่ใช้กระบวนการแบบมีเฟส</p>
+
+<h3 id="c5-3-1">ประเภทใบแจ้งซ่อม (Notification Type)</h3>
+<table>
+<thead>
+<tr><th>รหัส</th><th>ชื่อ</th><th>ใช้เมื่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>M1</td><td>Maintenance Request</td><td>ขอให้ทำงาน โดยเครื่องไม่ได้เสีย</td></tr>
+<tr><td>M2</td><td>Malfunction Report</td><td>เครื่องเสียหรือทำงานผิดปกติ รวมถึงงานที่ซ่อมไปแล้วและมาบันทึกย้อนหลัง</td></tr>
+<tr><td>M3</td><td>Activity Report</td><td>บันทึกงานที่ทำไปแล้วและไม่ใช่การแก้เครื่องเสีย เช่น ผลตรวจสภาพ</td></tr>
+<tr><td>Y1</td><td>Reactive Work</td><td>ขอซ่อมในกระบวนการแบบมีเฟส</td></tr>
+<tr><td>Y2</td><td>Proactive Work</td><td>ขอทำงานเชิงป้องกันในกระบวนการแบบมีเฟส</td></tr>
+</tbody>
+</table>
+
+<h3 id="c5-3-2">ประเภทใบสั่งงาน (Order Type)</h3>
+<table>
+<thead>
+<tr><th>รหัส</th><th>ชื่อ</th><th>ใช้กับ</th><th>มีเฟส</th></tr>
+</thead>
+<tbody>
+<tr><td>PM01</td><td>Maintenance Order</td><td>งานซ่อมทั่วไป</td><td>ไม่มี</td></tr>
+<tr><td>PM04</td><td>Refurbishment Order</td><td>ซ่อมอะไหล่แล้วเก็บเข้าคลัง</td><td>ไม่มี</td></tr>
+<tr><td>PM05</td><td>Calibration Order</td><td>สอบเทียบเครื่องมือวัด</td><td>ไม่มี</td></tr>
+<tr><td>PM06</td><td>Investment Order</td><td>งานที่ต้องขึ้นทะเบียนสินทรัพย์</td><td>ไม่มี</td></tr>
+<tr><td>YA01</td><td>Reactive Maintenance</td><td>ซ่อมหลังพบปัญหา</td><td>ครบเก้าเฟส</td></tr>
+<tr><td>YA02</td><td>Proactive Maintenance</td><td>งานเชิงป้องกันจากแผน PM หรือจากคำขอ Y2</td><td>มี แต่ใบที่แผนเปิดให้ข้ามเฟส Initiation และ Screening</td></tr>
+</tbody>
+</table>
+<p>SAP Help ไม่ได้ให้ความหมายมาตรฐานของ Order Type PM02 และ PM03 ให้ดูความหมายที่บริษัทตั้งไว้จากช่องค้นหา (F4) ของ Order Type ใน IW31</p>
+
+<h3 id="c5-3-3">Control Key ของ Operation</h3>
+<table>
+<thead>
+<tr><th>รหัส</th><th>ใครทำ</th><th>เอกสารจัดซื้อ</th><th>ยืนยันงานด้วย</th></tr>
+</thead>
+<tbody>
+<tr><td>PM01</td><td>ทีมช่างภายใน</td><td>ไม่มี</td><td>บันทึกชั่วโมงใน IW41</td></tr>
+<tr><td>PM02</td><td>ผู้รับเหมา ซื้อทั้งก้อน</td><td>ใบขอซื้อ แล้วเป็นใบสั่งซื้อ</td><td>รับของด้วย MIGO</td></tr>
+<tr><td>PM03</td><td>ผู้รับเหมา ซื้อเป็นรายการบริการ</td><td>ใบขอซื้อที่มีรายการบริการ แล้วเป็นใบสั่งซื้อ</td><td>รับงานด้วย ML81N</td></tr>
+</tbody>
+</table>
+<p>PM03 ใช้ไม่ได้ถ้า Order Type และ Planning Plant นั้นเปิด <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e296651f454c4284ade361292c633d69/50ed0d4ef3e8414bb52ff9a819b4fce2.html?version=2021.000&amp;locale=en-US">Enhanced Procurement Mode</a> ซึ่งมีเฉพาะ S/4HANA งานบริการแบบนี้ซื้อเป็น Lean Services และรับงานในแอป F2027</p>
+
+<h3 id="c5-3-4">Movement Type ที่เจอบ่อย</h3>
+<table>
+<thead>
+<tr><th>รหัส</th><th>ความหมาย</th><th>ผลต่อต้นทุนของใบสั่งงาน</th></tr>
+</thead>
+<tbody>
+<tr><td>261</td><td>เบิกของเข้าใบสั่งงาน</td><td>เพิ่ม</td></tr>
+<tr><td>262</td><td>คืนของที่เบิกด้วย 261</td><td>ลด</td></tr>
+<tr><td>101</td><td>รับของที่ซื้อให้ใบสั่งงาน</td><td>เพิ่ม</td></tr>
+<tr><td>101</td><td>รับอะไหล่ที่ซ่อมเสร็จจากใบสั่งงาน PM04 เข้าคลัง</td><td>ลด</td></tr>
+<tr><td>102</td><td>ยกเลิก 101</td><td>ย้อนผลของ 101 ที่ยกเลิก</td></tr>
+<tr><td>201</td><td>เบิกเข้า Cost Center</td><td>ไม่มีผล ใบสั่งงานจึงไม่เห็นต้นทุนนี้</td></tr>
+<tr><td>202</td><td>ยกเลิก 201</td><td>ไม่มีผล ใช้เมื่อเบิกผิดเป็น 201 แล้วต้องเบิกใหม่ด้วย 261</td></tr>
+</tbody>
+</table>
+
+<h2 id="c5-4">ตาราง SAP สำหรับทำรายงาน</h2>
+<p>หัวข้อนี้เขียนสำหรับคนทำรายงานหรือเขียนโปรแกรม ผู้ใช้ทั่วไปข้ามไปหัวข้อปัญหาที่พบบ่อยได้เลย</p>
+<p>ใบสั่งงานหนึ่งใบเก็บอยู่ในสามตารางที่ใช้เลขเดียวกันคือ AUFNR จากสามตารางนี้ต่อไปหาเครื่อง ใบแจ้งซ่อม อะไหล่ ชั่วโมง และสถานะได้</p>
+<figure data-diagram="tables"><figcaption>ตารางหลักของใบสั่งงานและฟิลด์ที่ใช้เชื่อมไปตารางอื่น</figcaption></figure>
+<table>
+<thead>
+<tr><th>เรื่อง</th><th>ตาราง</th><th>เก็บอะไร</th><th>ฟิลด์ที่ใช้เชื่อมหรือกรอง</th></tr>
+</thead>
+<tbody>
+<tr><td>เครื่อง</td><td>EQUI</td><td>ข้อมูลหลักของเครื่อง</td><td>EQUNR, OBJNR</td></tr>
+<tr><td>เครื่อง</td><td>EQKT</td><td>ชื่อเครื่องแยกตามภาษา</td><td>EQUNR, SPRAS</td></tr>
+<tr><td>เครื่อง</td><td>EQUZ</td><td>ช่วงเวลาที่เครื่องอยู่แต่ละตำแหน่ง</td><td>EQUNR, DATBI, ILOAN</td></tr>
+<tr><td>ตำแหน่ง</td><td>ILOA</td><td>ตำแหน่ง โรงงาน และ Cost Center</td><td>ILOAN, TPLNR</td></tr>
+<tr><td>ตำแหน่ง</td><td>IFLOT และ IFLOTX</td><td>ข้อมูลหลัก และชื่อแยกตามภาษา</td><td>TPLNR, SPRAS</td></tr>
+<tr><td>ใบแจ้งซ่อม</td><td>QMEL</td><td>หัวใบ ใช้ร่วมกับ QM</td><td>QMNUM, AUFNR, OBJNR</td></tr>
+<tr><td>ใบแจ้งซ่อม</td><td>QMIH</td><td>เครื่อง ช่อง Breakdown และวันเวลาที่เครื่องหยุด</td><td>QMNUM, EQUNR, MSAUS, AUSVN, AUZTV, AUSBS, AUZTB</td></tr>
+<tr><td>ใบแจ้งซ่อม</td><td>QMFE</td><td>รหัสชิ้นส่วนและอาการ</td><td>QMNUM, FENUM</td></tr>
+<tr><td>ใบแจ้งซ่อม</td><td>QMUR</td><td>รหัสสาเหตุ</td><td>QMNUM, FENUM, URNUM</td></tr>
+<tr><td>ใบแจ้งซ่อม</td><td>QMMA และ QMSM</td><td>สิ่งที่ทำไปแล้ว และ Task</td><td>QMNUM, MANUM</td></tr>
+<tr><td>ใบสั่งงาน</td><td>AUFK</td><td>หัวใบของ Order ทุกประเภทในระบบ</td><td>AUFNR, AUART, AUTYP, OBJNR</td></tr>
+<tr><td>ใบสั่งงาน</td><td>AFIH</td><td>ข้อมูล PM ของหัวใบ</td><td>AUFNR, EQUNR, ILOAN, QMNUM, WARPL</td></tr>
+<tr><td>ใบสั่งงาน</td><td>AFKO</td><td>วันที่ และเลขเชื่อมไป Operation กับใบจอง</td><td>AUFNR, AUFPL, RSNUM</td></tr>
+<tr><td>ใบสั่งงาน</td><td>AFVC และ AFVV</td><td>Operation และชั่วโมงของ Operation</td><td>AUFPL, APLZL</td></tr>
+<tr><td>ใบสั่งงาน</td><td>RESB</td><td>อะไหล่ที่จองไว้</td><td>RSNUM, RSPOS, MATNR</td></tr>
+<tr><td>ใบสั่งงาน</td><td>MSEG</td><td>การเบิกและคืนของทุกครั้ง</td><td>AUFNR, MATNR, BWART</td></tr>
+<tr><td>ใบสั่งงาน</td><td>AFRU</td><td>การบันทึกชั่วโมง</td><td>RUECK, RMZHL, AUFNR</td></tr>
+<tr><td>แผน PM</td><td>MPLA</td><td>หัวแผนและค่าตั้งการจัดตาราง</td><td>WARPL</td></tr>
+<tr><td>แผน PM</td><td>MPOS</td><td>Maintenance Item</td><td>WAPOS, WARPL</td></tr>
+<tr><td>แผน PM</td><td>MMPT</td><td>รอบของแผน</td><td>WARPL</td></tr>
+<tr><td>แผน PM</td><td>MHIS</td><td>นัดแต่ละรอบ</td><td>WARPL, ABNUM</td></tr>
+<tr><td>แผน PM</td><td>MHIO</td><td>ใบที่แผนเปิดให้ในแต่ละนัด</td><td>WARPL, ABNUM, AUFNR</td></tr>
+<tr><td>Task List</td><td>PLKO, PLAS และ PLPO</td><td>หัว การผูกขั้นตอน และขั้นตอน</td><td>PLNTY, PLNNR, PLNAL, PLNKN</td></tr>
+<tr><td>จุดวัด</td><td>IMPTT</td><td>จุดวัดและมิเตอร์</td><td>POINT, MPOBJ</td></tr>
+<tr><td>จุดวัด</td><td>IMRG</td><td>ค่าที่วัดแต่ละครั้ง</td><td>MDOCM, POINT</td></tr>
+<tr><td>ทีมช่าง</td><td>CRHD และ CRTX</td><td>Work Center และชื่อ</td><td>OBJTY, OBJID</td></tr>
+<tr><td>สถานะ</td><td>JEST</td><td>รหัสสถานะที่ใบมีอยู่ เช่น I0002</td><td>OBJNR, STAT, INACT</td></tr>
+<tr><td>สถานะ</td><td>TJ02T</td><td>ชื่อสถานะของระบบ เช่น REL</td><td>ISTAT (ตรงกับ STAT), SPRAS</td></tr>
+<tr><td>Catalog</td><td>QPCT</td><td>ข้อความของรหัสอาการและสาเหตุ</td><td>KATALOGART, CODEGRUPPE, CODE, SPRACHE</td></tr>
+<tr><td>ต้นทุน</td><td>ACDOCA (S/4HANA) หรือ COEP (ECC)</td><td>ต้นทุนจริงของใบ</td><td>OBJNR</td></tr>
+<tr><td>ต้นทุน</td><td>COBRB</td><td>ผู้รับต้นทุนใน Settlement Rule</td><td>OBJNR</td></tr>
+</tbody>
+</table>
+<p>ชื่อฟิลด์และวิธีกรองในหัวข้อนี้มาจาก SAP Community และเว็บรวมโครงสร้างตาราง ไม่ใช่ SAP Help ให้ตรวจใน SE11 ของระบบที่ใช้ก่อนเขียนรายงานจริง</p>
+<p>มี<a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/pm-related-tables/qaq-p/3335226">มุมมองสำเร็จรูปสามตัว</a>ที่ช่วยลดการเขียน Join: VIQMEL สำหรับใบแจ้งซ่อม, VIAUFKST สำหรับหัวใบสั่งงาน และ VIAUF_AFVC สำหรับใบสั่งงานพร้อม Operation</p>
+
+<h3 id="c5-4-1">จุดที่ทำให้ตัวเลขในรายงานผิด</h3>
+<table>
+<thead>
+<tr><th>ตาราง</th><th>ถ้าไม่ระวัง</th><th>วิธีแก้</th></tr>
+</thead>
+<tbody>
+<tr><td>AUFK</td><td>นับ Production Order และ Order ชนิดอื่นปนมาด้วย</td><td>กรอง AUTYP เป็น 30 ถ้าบริษัทใช้ Service Order ด้วย ให้กรอง AUART อีกชั้น</td></tr>
+<tr><td>JEST</td><td>ได้สถานะที่ยกเลิกไปแล้ว หรือค้นคำว่า REL ไม่เจอ</td><td>เลือกแถวที่ INACT ว่าง และค้นด้วยรหัสภายใน</td></tr>
+<tr><td>EQUZ</td><td>เครื่องหนึ่งออกมาหลายแถว</td><td>เลือกแถวที่ DATBI เป็น 31.12.9999</td></tr>
+<tr><td>AFIH</td><td>เห็นเฉพาะใบแจ้งซ่อมใบหลักของใบสั่งงาน</td><td>หาใบอื่นใน QMEL ด้วย AUFNR</td></tr>
+<tr><td>QMIH</td><td>คำนวณเวลาหยุดเครื่องได้เป็นวันเต็ม</td><td>ใช้วันที่คู่กับเวลา: เริ่มเสีย AUSVN กับ AUZTV, กลับมาเดิน AUSBS กับ AUZTB</td></tr>
+<tr><td>QMFE และ QMUR</td><td>เห็นแต่รหัสของอาการและสาเหตุ</td><td>ดึงข้อความจาก QPCT และกรองภาษา</td></tr>
+<tr><td>RESB</td><td>ขาดของที่เบิกโดยไม่ได้จอง</td><td>อ่าน MSEG ด้วย AUFNR</td></tr>
+<tr><td>AFRU</td><td>นับชั่วโมงที่ยกเลิกแล้ว</td><td>ตัดแถวที่ STOKZ เป็น X และแถวที่ STZHL ไม่ใช่ 0</td></tr>
+<tr><td>ACDOCA และ COEP</td><td>ใบที่โอนต้นทุนครบแล้วรวมได้ 0</td><td>ตัดแถวการโอนออก ใน COEP คือแถวที่ VRGNG เป็น KOAO ส่วน ACDOCA ให้ดูค่า VRGNG ของใบที่โอนแล้วหนึ่งใบก่อนเขียนตัวกรอง</td></tr>
+<tr><td>ACDOCA</td><td>ยอดซ้ำถ้าบริษัทใช้หลาย Ledger</td><td>กรอง RLDNR เป็น Ledger หลัก ปกติคือ 0L</td></tr>
+<tr><td>IFLOT</td><td>รหัสตำแหน่งขึ้นต้นด้วย ? เมื่อเปิด Alternative Labeling</td><td>อ่าน STRNO จาก IFLOS เฉพาะแถวที่ ACTVS เป็น X</td></tr>
+<tr><td>PLPO</td><td>ขั้นตอนของหลาย Task List ปนกัน</td><td>เชื่อมผ่าน PLAS ด้วย PLNAL และ PLNKN</td></tr>
+</tbody>
+</table>
+<p>ใน S/4HANA ต้นทุนจริง<a href="https://help.sap.com/doc/4698ca4ad85a4a24994b2016f366cc77/1709%20000/en-US/SIMPL_OP1709.pdf">ย้ายไปอยู่ใน ACDOCA</a> ชื่อ COEP, COSP และ COSS ยังอ่านได้ผ่านมุมมองที่ใช้ชื่อเดิม</p>
+
+<h3 id="c5-4-2">ถ้าทำรายงานใหม่ใน S/4HANA</h3>
+<p>SAP แนะนำให้เริ่มจาก CDS View ที่มีสถานะ Released เพราะ View อื่นอาจเปลี่ยนหรือถูกลบได้ ค้นและดูสถานะได้ในแอป <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/6b356c79dea443c4bbeeaf0865e04207/0bde695751505c08e10000000a441470.html">View Browser</a></p>
+<table>
+<thead>
+<tr><th>ข้อมูล</th><th>CDS View</th></tr>
+</thead>
+<tbody>
+<tr><td>หัวใบสั่งงาน</td><td>I_MaintenanceOrderDEX ตั้งแต่ S/4HANA 2023</td></tr>
+<tr><td>เครื่อง</td><td>I_Equipment</td></tr>
+<tr><td>ตำแหน่ง</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/bb72281d5569412e9d1721cc89209f42.html">I_FunctionalLocation</a></td></tr>
+<tr><td>แผน PM และ Item</td><td>I_MaintenancePlanBasic, I_MaintenanceItem</td></tr>
+<tr><td>จุดวัด</td><td>I_MeasuringPoint</td></tr>
+</tbody>
+</table>
+<p>อ่านหมายเหตุของ View ในรุ่นที่บริษัทใช้ก่อนเลือก บางตัว SAP แนะนำให้ใช้<a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/a0c0af3e54aa4560a95450cad3a44f9b.html">ดึงข้อมูลเข้า BW เท่านั้น</a> เช่น I_MaintOrderTechObjCube และ I_MaintNotificationItemData</p>
+
+<h3 id="c5-4-3">ถ้าให้โปรแกรมบันทึกข้อมูล</h3>
+<p>ใช้ BAPI หรือ <a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/9a02a02d849d4b38a7320d94a71d2a22/3ee214cf240f495cb767765d1a7f773e.html">OData API</a> ที่ SAP ให้มา อย่าแก้ตารางโดยตรง เพราะระบบจะไม่ตรวจข้อมูลและไม่ปรับสถานะให้ ถ้าใช้ BAPI ต้องปิดท้ายด้วย BAPI_TRANSACTION_COMMIT ทุกครั้ง</p>
+<table>
+<thead>
+<tr><th>งาน</th><th>BAPI</th></tr>
+</thead>
+<tbody>
+<tr><td>สร้าง แก้ ปล่อย และปิดใบสั่งงานทางเทคนิค (TECO)</td><td>BAPI_ALM_ORDER_MAINTAIN</td></tr>
+<tr><td>สร้างใบแจ้งซ่อม</td><td>BAPI_ALM_NOTIF_CREATE แล้วตามด้วย BAPI_ALM_NOTIF_SAVE</td></tr>
+<tr><td>บันทึกชั่วโมง</td><td>BAPI_ALM_CONF_CREATE</td></tr>
+<tr><td>สร้างและแก้เครื่อง</td><td>BAPI_EQUI_CREATE และ BAPI_EQUI_CHANGE</td></tr>
+</tbody>
+</table>
+<p>MTTR ที่ระบบคำนวณให้ใช้เวลาเริ่มและเวลาสิ้นสุดของการเสีย ใบแจ้งซ่อมที่สร้างด้วย BAPI จึงต้องใส่ทั้งสองค่า ช่องระยะเวลาหยุดเครื่อง (AUSZT) ของใบแบบนี้<a href="https://userapps.support.sap.com/sap/support/knowledge/en/1619709">ระบบไม่คำนวณให้</a> รายงานที่อ่านช่องนี้โดยตรงจึงไม่มีค่า</p>
+
+<h2 id="c5-5">ปัญหาที่พบบ่อยและจุดที่ต้องตรวจ</h2>
+<p>หาปัญหาที่เจอในคอลัมน์แรก แล้วทำตามคอลัมน์สุดท้าย ส่วนใหญ่แก้ได้จากสถานะของใบหรือข้อมูลที่ตัวเครื่อง โดยไม่ต้องแก้ระบบ</p>
+
+<h3 id="c5-5-1">ใบแจ้งซ่อมและใบสั่งงาน</h3>
+<table>
+<thead>
+<tr><th>ปัญหา</th><th>สาเหตุที่พบบ่อย</th><th>ตรวจหรือแก้ที่ไหน</th></tr>
+</thead>
+<tbody>
+<tr><td>ปล่อยงานไม่ได้</td><td>ใบอนุญาตยังไม่ออก ยังไม่ผ่านอนุมัติ หรือ User Status ห้ามไว้</td><td>เปิดใบใน IW32 ถ้า Permit ยังไม่ออก ให้ผู้รับผิดชอบออกใบอนุญาตก่อน ถ้ามี ORAR ให้ผู้วางแผนส่งขออนุมัติ (Submit for Approval) ในแอป F4604 ถ้ามี ORAI ให้รอผู้อนุมัติ ถ้า User Status ห้ามไว้ ให้ถามผู้ที่เปลี่ยนสถานะนั้นได้</td></tr>
+<tr><td>ปล่อยงานไม่ได้ ทั้งที่อนุมัติครบแล้ว</td><td>อะไหล่ขาด (มี MSPT) หรือไม่มี Settlement Rule (ไม่มี SETC) บริษัทตั้งได้ว่าสองเรื่องนี้หยุดการปล่อยงานหรือไม่</td><td>หาอะไหล่ให้ครบ หรือใส่ Settlement Rule ใน IW32</td></tr>
+<tr><td>เบิกอะไหล่หรือบันทึกชั่วโมงไม่ได้</td><td>ใบยังเป็น CRTD หรือปิดเป็น CLSD แล้ว</td><td>ดูสถานะใน IW33 ถ้า CRTD ให้ปล่อยงาน ถ้า CLSD ให้ยกเลิกการปิดทางธุรกิจก่อน</td></tr>
+<tr><td>คลังหาใบจองไม่เจอ</td><td>TECO ลบใบจองที่ยังไม่ได้เบิกไปแล้ว หรือรายการนั้นตั้งให้จองเมื่อปล่อยงาน หรือตั้งไม่ให้จอง</td><td>ดูสถานะใน IW33 ถ้า CRTD ให้ปล่อยงาน ถ้า REL หรือ TECO ให้เบิกด้วย 261 โดยใส่เลขใบสั่งงานเอง ถ้า TECO แล้วระบบไม่ยอม ให้ยกเลิก TECO ก่อน</td></tr>
+<tr><td>จัดซื้อไม่เห็นใบขอซื้อ</td><td>รายการนั้นตั้งให้สร้างเมื่อปล่อยงาน หรือตั้งไม่ให้สร้าง ส่วนของในคลัง (L) ได้ใบจองแทน</td><td>ดู Item Category และช่อง Res./Purc. req. ของอะไหล่ใน IW32 ถ้าเป็นงานจ้าง ให้ดูช่องเดียวกันที่ Operation</td></tr>
+<tr><td>รับของตามใบสั่งซื้อไม่ได้</td><td>ใบสั่งงานยังไม่ REL หรือเป็น CLSD แล้ว หรือใบสั่งซื้อยังไม่อนุมัติ</td><td>ดูสถานะใบสั่งงานใน IW33 ก่อน ถ้า REL แล้ว ให้ถามจัดซื้อเรื่องการอนุมัติใบสั่งซื้อ</td></tr>
+<tr><td>ปิดใบแจ้งซ่อมไม่ได้</td><td>ยังมี Task ค้าง (OSTS)</td><td>ปิด Task ใน IW22 ก่อน</td></tr>
+<tr><td>งานไปผิดทีมหรือผิด Cost Center</td><td>ข้อมูลที่ตัวเครื่องไม่ถูก</td><td>แก้ใน IE02 มีผลกับใบใหม่เท่านั้น ใบที่เปิดแล้วต้องแก้ใน IW32 เอง รวมถึง Settlement Rule</td></tr>
+<tr><td>แก้ Order Type หรือ Planning Plant ไม่ได้</td><td>สองช่องนี้แก้ไม่ได้หลังบันทึก</td><td>ปิดใบเดิมแล้วเปิดใบใหม่ ตามสามขั้นใต้ตารางนี้</td></tr>
+<tr><td>ปิดทางเทคนิคแล้วใบขอซื้อถูกทำเครื่องหมายลบ</td><td>TECO ทำเครื่องหมายลบให้ใบขอซื้อที่ยังไม่เป็นใบสั่งซื้อ</td><td>ยกเลิก TECO ใน IW32 เครื่องหมายลบจะหายไป รอให้จัดซื้อออกใบสั่งซื้อก่อน แล้วค่อย TECO ใหม่</td></tr>
+</tbody>
+</table>
+<p>ถ้าเปิดใบสั่งงานผิดประเภทหรือผิดโรงงาน ให้ทำตามนี้:</p>
+<ol>
+<li><p><strong>ถอดใบแจ้งซ่อม</strong> ออกจากใบสั่งงานเดิมก่อน เพราะ<a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/d8a94ddd0c514780a9836aa04524f96f.html">ใบแจ้งซ่อมที่ผูกใบสั่งงานอยู่แล้วเปิดใบใหม่ไม่ได้</a> ใน IW32 แท็บ Header Data ให้กดปุ่ม <a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/9ccab65334e6b54ce10000000a174cb4.html">Disconnect notification</a> ข้างเลขใบแจ้งซ่อม แล้วบันทึก จากนั้นเปิดใบแจ้งซ่อมใน IW22 แล้วเลือก Maintenance notification &gt; Order &gt; <a href="https://help.sap.com/doc/saphelp_scm50/5.0/en-US/de/956fc1415611d1893d0000e8323c4f/content.htm?no_cache=true">Delete Assignment</a> ถ้าปุ่มใช้ไม่ได้ ให้สร้างใบแจ้งซ่อมใหม่</p></li>
+<li><p><strong>ปิดใบสั่งงานเดิม</strong> ถ้ายังเป็น CRTD ให้ใช้ <a href="https://userapps.support.sap.com/sap/support/knowledge/en/3555540">Do Not Execute</a> ถ้า REL แล้วใช้คำสั่งนี้ไม่ได้ ให้ปิดทางเทคนิค แล้วปิดทางธุรกิจ</p></li>
+<li><p><strong>เปิดใบใหม่</strong> จากใบแจ้งซ่อม แล้วตรวจ Order Type และ Planning Plant ก่อนบันทึก</p></li>
+</ol>
+
+<h3 id="c5-5-2">ต้นทุนและตัวชี้วัด</h3>
+<table>
+<thead>
+<tr><th>ปัญหา</th><th>สาเหตุที่พบบ่อย</th><th>ตรวจหรือแก้ที่ไหน</th></tr>
+</thead>
+<tbody>
+<tr><td>ค่าอะไหล่ไม่ขึ้นในใบสั่งงาน</td><td>ยังไม่ได้เบิก เบิกด้วย 201 แทน 261 หรือของที่สั่งซื้อยังไม่ได้รับเข้า</td><td>ดู Extras &gt; Documents for Order ใน IW33 ถ้าเบิกด้วย 201 ให้คลังยกเลิกด้วย 202 แล้วเบิกใหม่ด้วย 261</td></tr>
+<tr><td>ค่างานจ้างไม่ขึ้น</td><td>ยังไม่ได้รับงาน ใบรับงานยังไม่อนุมัติ หรือบันทึกชั่วโมงแทนการรับงาน</td><td>PM02 รับด้วย MIGO ส่วน PM03 รับด้วย ML81N และ Lean Services รับในแอป F2027</td></tr>
+<tr><td>ค่าแรงไม่ขึ้น</td><td>ยังไม่ได้บันทึกชั่วโมง</td><td>ดูรายการบันทึกใน IW47</td></tr>
+<tr><td>บันทึกชั่วโมงแล้ว ค่าแรงยังไม่ขึ้น</td><td>Activity Type ไม่มีราคา</td><td>ให้ฝ่ายบัญชีต้นทุนใส่ราคาก่อน แล้วยกเลิกด้วย IW45 และบันทึกใหม่ หรือให้บัญชีคำนวณซ้ำใน COFC</td></tr>
+<tr><td>ปิดทางธุรกิจไม่ได้ ระบบแจ้ง KO447</td><td>มีใบสั่งซื้อค้าง</td><td>รับของและบันทึกใบแจ้งหนี้ให้ครบ ถ้าไม่มีของมาอีก ให้จัดซื้อติ๊ก Delivery Completed และ Final Invoice</td></tr>
+<tr><td>ปิดทางธุรกิจไม่ได้ ทั้งที่ไม่มีใบสั่งซื้อค้าง</td><td>ยังโอนต้นทุนไม่หมด และ Settlement Profile บังคับให้โอนครบ</td><td>ให้บัญชีโอนด้วย KO88</td></tr>
+<tr><td>ใบแจ้งหนี้มาหลังปิดทางธุรกิจ</td><td>CLSD รับต้นทุนไม่ได้</td><td>ยกเลิกการปิดทางธุรกิจ บันทึกใบแจ้งหนี้ โอนต้นทุน แล้วปิดใหม่</td></tr>
+<tr><td>MTTR หรือ MTBR ไม่ขึ้น</td><td>ไม่ได้ติ๊ก Breakdown หรือขาดเวลาเริ่มหรือเวลาสิ้นสุด</td><td>เติมใน IW22 ถ้าใบเป็น NOCO แล้ว ต้องสั่ง In process again ก่อนจึงแก้ได้</td></tr>
+<tr><td>MTBR ไม่ขึ้น ทั้งที่ใบแจ้งซ่อมครบ</td><td>เครื่องเสียเพียงครั้งเดียวและไม่มี Start-up Date</td><td>ใส่ Start-up Date ใน IE02</td></tr>
+</tbody>
+</table>
+<p>การคำนวณซ้ำใน <a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/reprocessing-of-confirmations-with-errors-in-calculation-of-actual-costs/qaq-p/8963427">COFC</a> และการล้างใบสั่งซื้อค้างด้วย <a href="https://community.sap.com/t5/enterprise-resource-planning-q-a/ko447/qaq-p/10855842">Final Invoice</a> อ้างจาก SAP Community ให้ลองในระบบทดสอบก่อน</p>
+
+<h3 id="c5-5-3">แผน PM และงานพิเศษ</h3>
+<table>
+<thead>
+<tr><th>ปัญหา</th><th>สาเหตุที่พบบ่อย</th><th>ตรวจหรือแก้ที่ไหน</th></tr>
+</thead>
+<tbody>
+<tr><td>ถึงกำหนดแล้วแผนไม่เปิดใบ</td><td>แผนยังไม่เริ่ม งานเบื้องหลัง Deadline Monitoring ไม่ได้รัน หรือเลือก Completion Requirement ไว้และใบก่อนหน้ายังไม่ TECO</td><td>ตรวจตามรายการ &quot;ถึงกำหนดแล้วแต่แผนไม่เปิดใบ&quot; ใน<a href="#c3">บท 3</a></td></tr>
+<tr><td>แผนเปิดใบซ้อนกัน</td><td>ไม่ได้เลือก Completion Requirement</td><td>IP02 แท็บ Scheduling Parameters</td></tr>
+<tr><td>แก้ทีมที่เครื่องแล้ว แต่ใบจากแผนยังไปทีมเดิม</td><td>แผนใช้ค่าที่เก็บไว้ใน Item</td><td>แก้ Item ใน IP02 หรือ IP17 ซึ่งแก้หลายรายการพร้อมกันได้เมื่อทีมที่ดูแลระบบเปิด Business Function LOG_EAM_CI_7 แล้ว</td></tr>
+<tr><td>Operation ในใบจากแผนไปผิดทีม</td><td>Work Center มาจาก Task List</td><td>แก้ Work Center ของ Operation ใน Task List</td></tr>
+<tr><td>งานสอบเทียบไม่มีใบตรวจ</td><td>ยังไม่ปล่อยงาน Order Type ไม่ได้ผูก Inspection Type หรือ Task List ไม่มี Inspection Point กับหัวข้อที่ต้องวัด</td><td>ถ้า REL แล้วแต่ไม่มี ILCR ให้ตรวจสามแถวแรกของตารางเตรียมงานในหัวข้อสอบเทียบของ<a href="#c4">บท 4</a></td></tr>
+<tr><td>ราคาอะไหล่ที่ซ่อมคืนไม่เปลี่ยน</td><td>ยังไม่โอนต้นทุน หรืออะไหล่ใช้ราคามาตรฐาน (S)</td><td>ราคาเฉลี่ย (V) เปลี่ยนหลังรับคืนครบและบัญชีโอนด้วย KO88 ส่วนราคามาตรฐานไม่เปลี่ยนเป็นเรื่องปกติ</td></tr>
+</tbody>
+</table>
+
+<h2 id="c5-6">คำศัพท์</h2>
+<p>เรียงตามตัวอักษรภาษาอังกฤษ คำแปลเป็นคำที่คู่มือนี้ใช้</p>
+<table>
+<thead>
+<tr><th>คำ</th><th>ความหมาย</th><th>อธิบายในบท</th></tr>
+</thead>
+<tbody>
+<tr><td>ABC Indicator</td><td>ระดับความสำคัญของเครื่อง เช่น A คือสำคัญที่สุด</td><td>1</td></tr>
+<tr><td>Activity Type</td><td>ชนิดของแรงงานที่มีราคาต่อชั่วโมง ใช้คิดค่าแรง</td><td>2</td></tr>
+<tr><td>BOM</td><td>รายการชิ้นส่วนและอะไหล่ของเครื่องหรือตำแหน่ง</td><td>1</td></tr>
+<tr><td>Breakdown</td><td>ช่องในใบแจ้งซ่อมที่บอกว่าเครื่องหยุดหรือใช้งานไม่ได้</td><td>2, 4</td></tr>
+<tr><td>Business Function</td><td>ชุดฟังก์ชันเสริมของ SAP ที่ทีมที่ดูแลระบบต้องเปิดก่อนจึงใช้ได้</td><td>2, 3, 4</td></tr>
+<tr><td>Call Horizon</td><td>ผ่านไปกี่เปอร์เซ็นต์ของรอบจึงเปิดใบ</td><td>3</td></tr>
+<tr><td>Catalog</td><td>ชุดรหัสมาตรฐานของชิ้นส่วน อาการ สาเหตุ และสิ่งที่ทำ</td><td>2</td></tr>
+<tr><td>CLSD</td><td>ปิดทางธุรกิจ ใบรับต้นทุนไม่ได้อีก</td><td>2</td></tr>
+<tr><td>Completion Requirement</td><td>ต้อง TECO ใบเก่าก่อน แผนจึงเปิดใบใหม่</td><td>3</td></tr>
+<tr><td>Confirmation</td><td>การบันทึกชั่วโมงและความคืบหน้าของ Operation</td><td>2</td></tr>
+<tr><td>Control Key</td><td>รหัสที่บอกว่า Operation นั้นทำเองหรือจ้าง</td><td>2</td></tr>
+<tr><td>Cost Center</td><td>หน่วยที่รับต้นทุน เช่น ฝ่ายผลิต</td><td>1</td></tr>
+<tr><td>Customizing</td><td>การตั้งค่าระบบที่ทีมดูแลระบบเป็นผู้ทำ ผู้ใช้ทั่วไปแก้เองไม่ได้</td><td>1, 2, 3, 4</td></tr>
+<tr><td>Deadline Monitoring</td><td>งานเบื้องหลังที่เปิดใบจากแผนที่ถึงกำหนด</td><td>3</td></tr>
+<tr><td>Enhanced Procurement Mode</td><td>โหมดจัดซื้อของ S/4HANA ที่ใช้ Lean Services แทน PM03</td><td>4</td></tr>
+<tr><td>Equipment</td><td>ตัวเครื่องที่มีประวัติของตัวเองและย้ายที่ได้</td><td>1</td></tr>
+<tr><td>Fiori</td><td>แอปของ SAP ที่เปิดในเว็บเบราว์เซอร์ จากหน้ารวมแอปที่เรียกว่า Launchpad</td><td>ภาพรวม</td></tr>
+<tr><td>Follow-on Order</td><td>ใบสั่งงานใบต่อที่ผูกกับใบเดิม เช่น ซ่อมถาวรหลังซ่อมชั่วคราว</td><td>4</td></tr>
+<tr><td>Functional Location</td><td>ตำแหน่งในโรงงานที่ติดตั้งเครื่อง</td><td>1</td></tr>
+<tr><td>Inspection Lot</td><td>ใบตรวจของ QM (Quality Management) ใช้กับงานสอบเทียบ</td><td>4</td></tr>
+<tr><td>Lean Services</td><td>วิธีซื้อบริการแบบใหม่ใน S/4HANA</td><td>4</td></tr>
+<tr><td>Main Work Center</td><td>ทีมที่รับผิดชอบให้งานทั้งใบเสร็จ</td><td>1</td></tr>
+<tr><td>Maintenance Item</td><td>ส่วนของแผน PM ที่บอกว่าทำอะไรกับเครื่องไหน</td><td>3</td></tr>
+<tr><td>Maintenance Order</td><td>ใบสั่งงาน บอกงาน คน อะไหล่ วันที่ และต้นทุน</td><td>2</td></tr>
+<tr><td>Maintenance Plan</td><td>แผน PM ที่เปิดใบให้เมื่อถึงรอบ</td><td>3</td></tr>
+<tr><td>Maintenance Plant</td><td>โรงงานที่เครื่องติดตั้งอยู่ อาจไม่ใช่โรงงานที่วางแผนซ่อม</td><td>1</td></tr>
+<tr><td>Maintenance Strategy</td><td>ชุดของรอบที่หลายแผนใช้ร่วมกัน</td><td>3</td></tr>
+<tr><td>Measuring Point</td><td>จุดที่วัดค่าของเครื่อง เช่น อุณหภูมิ แบบที่นับสะสมเรียก Counter</td><td>1, 3</td></tr>
+<tr><td>Movement Type</td><td>รหัสสามตัวที่บอกชนิดการเคลื่อนไหวของสต็อก</td><td>2</td></tr>
+<tr><td>MTBR</td><td>เวลาเฉลี่ยระหว่างการเสียแต่ละครั้ง</td><td>2, 4</td></tr>
+<tr><td>MTTR</td><td>เวลาหยุดเครื่องเฉลี่ยต่อการเสียหนึ่งครั้ง</td><td>2, 4</td></tr>
+<tr><td>Notification</td><td>ใบแจ้งซ่อม บอกว่าเกิดอะไรกับเครื่องไหน</td><td>2</td></tr>
+<tr><td>Object List</td><td>รายการเครื่องหรือตำแหน่งอื่นที่ทำในใบสั่งงานเดียวกัน</td><td>3</td></tr>
+<tr><td>Operation</td><td>ขั้นตอนงานหนึ่งขั้นในใบสั่งงาน</td><td>2</td></tr>
+<tr><td>Order Type</td><td>รหัสที่แยกประเภทใบสั่งงาน เช่น ซ่อมทั่วไปหรือสอบเทียบ แก้ไม่ได้หลังบันทึก</td><td>2, 4</td></tr>
+<tr><td>Package</td><td>รอบหนึ่งรอบใน Maintenance Strategy</td><td>3</td></tr>
+<tr><td>Permit</td><td>ใบอนุญาตที่งานนั้นต้องมี เช่น การตัดแยกไฟฟ้า บริษัทตั้งได้ว่าจะบังคับหรือไม่บังคับให้ออกก่อนปล่อยงานหรือปิดงาน</td><td>2</td></tr>
+<tr><td>Planner Group</td><td>ทีมวางแผนที่รับงาน</td><td>1</td></tr>
+<tr><td>Planning Plant</td><td>โรงงานที่วางแผนงานซ่อมให้เครื่อง</td><td>1</td></tr>
+<tr><td>PM</td><td>ในคำว่า SAP PM หมายถึง Plant Maintenance คืองานซ่อมบำรุงทั้งหมด ส่วนแผน PM และงาน PM หมายถึง Preventive Maintenance คืองานบำรุงรักษาตามรอบ</td><td>ภาพรวม, 3</td></tr>
+<tr><td>Purchase Requisition</td><td>ใบขอซื้อ ส่งให้จัดซื้อออกใบสั่งซื้อ</td><td>2</td></tr>
+<tr><td>Reference Date</td><td>วันที่ซ่อมเสร็จจริง ใส่ตอน TECO ถ้าหน้าต่างมีช่อง Completion Date ด้วย ให้ใส่วันเดียวกัน</td><td>2, 3</td></tr>
+<tr><td>Refurbishment</td><td>ซ่อมคืนสภาพอะไหล่ แล้วเก็บเข้าคลังไว้ใช้ต่อ</td><td>4</td></tr>
+<tr><td>Reservation</td><td>ใบจองอะไหล่ในคลัง</td><td>2</td></tr>
+<tr><td>Revision</td><td>รหัสที่รวมใบสั่งงานของการหยุดซ่อมครั้งเดียวกัน</td><td>4</td></tr>
+<tr><td>SAP GUI</td><td>โปรแกรม SAP บนคอมพิวเตอร์ เปิดหน้าจอด้วย T-code</td><td>ภาพรวม</td></tr>
+<tr><td>Serial Number</td><td>เลขประจำชิ้นของ Material ใช้ติดตามเครื่องที่เข้าออกคลัง</td><td>1, 4</td></tr>
+<tr><td>Service Entry Sheet</td><td>ใบรับงานบริการ อนุมัติแล้วต้นทุนจึงเข้าใบสั่งงาน</td><td>4</td></tr>
+<tr><td>Settlement</td><td>การโอนต้นทุนออกจากใบสั่งงานไปหาผู้รับ</td><td>2</td></tr>
+<tr><td>Settlement Rule</td><td>กติกาว่าใครรับต้นทุนกี่เปอร์เซ็นต์</td><td>2</td></tr>
+<tr><td>Shift Factor</td><td>รอบถัดไปเลื่อนตามกี่เปอร์เซ็นต์ของส่วนที่ช้าหรือเร็ว</td><td>3</td></tr>
+<tr><td>Split Valuation</td><td>การตีราคาอะไหล่รหัสเดียวหลายราคาตามสภาพ</td><td>4</td></tr>
+<tr><td>Task List</td><td>ขั้นตอนมาตรฐานที่ดึงไปใส่ใบสั่งงานได้</td><td>3</td></tr>
+<tr><td>T-code</td><td>รหัสที่พิมพ์ในช่องคำสั่งของ SAP GUI แล้วกด Enter เพื่อเปิดหน้าจอ เช่น IW21</td><td>ภาพรวม</td></tr>
+<tr><td>Technical Object</td><td>สิ่งที่เราซ่อม ทั้งตำแหน่งและตัวเครื่อง</td><td>1</td></tr>
+<tr><td>TECO</td><td>ปิดทางเทคนิค ซ่อมเสร็จแล้ว แต่ใบยังรับต้นทุนได้</td><td>2</td></tr>
+<tr><td>Usage Decision</td><td>คำตัดสินผลของใบตรวจ (Inspection Lot) ว่าผ่านหรือไม่ผ่าน</td><td>4</td></tr>
+<tr><td>User Status</td><td>สถานะที่บริษัทเพิ่มเอง</td><td>2</td></tr>
+<tr><td>Work Center</td><td>ช่าง ทีมช่าง เครื่องจักร หรือผู้รับเหมาที่ลงมือทำ</td><td>1</td></tr>
+</tbody>
+</table>
+
+<h1 id="src">แหล่งข้อมูล</h1>
+
+<h2 id="src-1">ที่มาของเนื้อหา</h2>
+<p>เนื้อหาเรียบเรียงใหม่จาก SAP Help Portal และ SAP Learning ลิงก์ในแต่ละบทชี้ไปหน้าที่ใช้อ้างอิงตรงจุดนั้น บางเรื่องมีคำอธิบายเฉพาะใน SAP Community ซึ่งผู้ใช้ตอบกันเอง จึงควรตรวจซ้ำก่อนใช้</p>
+<p>คู่มือตรวจกับเอกสารของ SAP เมื่อธันวาคม 2026 แต่ยังไม่ได้ลองในระบบ SAP จริง เรื่องที่ควรลองเองอยู่ในตารางท้ายหน้านี้</p>
+<p>ลิงก์ราวหนึ่งในสามเป็นหน้าของ S/4HANA Cloud ชื่อแอป หน้าจอ และค่าตั้งบางอย่างจึงอาจต่างจาก on-premise จุดที่พบว่าสองแบบทำงานต่างกัน คู่มือบอกไว้ในบทนั้นแล้ว</p>
+<p>ชื่อคู่มือพ้องกับหนังสือของ SAP PRESS แต่ไม่ได้แปลหรือคัดลอกจากหนังสือเล่มนั้น</p>
+
+<h2 id="src-2">อ่านต่อจากหน้าไหน</h2>
+<table>
+<thead>
+<tr><th>บท</th><th>หน้าของ SAP</th><th>อ่านเพื่อ</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/5f293f33b16b40b381d6d09063887c15.html">Technical Objects</a></td><td>ดูการวางโครงสร้างเครื่อง และการผูก Maintenance Plant กับ Planning Plant</td></tr>
+<tr><td>2</td><td><a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/modelling-maintenance-processing_b8e0e043-315c-42e3-bc4f-7f0dfaa12325">Modeling Maintenance Processing</a></td><td>เห็นวงจรงานซ่อมมาตรฐานทั้งเส้น</td></tr>
+<tr><td>2</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/29cab65334e6b54ce10000000a174cb4.html">System Status for Orders</a></td><td>ดูว่าแต่ละสถานะทำอะไรได้</td></tr>
+<tr><td>2</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/c2a6395540104fa29db5295cfbd1e17c.html">Costs in Maintenance Orders</a></td><td>ดูต้นทุนแต่ละชุดในใบสั่งงาน</td></tr>
+<tr><td>2</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/57372b93c62943718032b05fe5551733.html">Maintenance Process Phases</a></td><td>ดูรายละเอียดเก้าเฟส</td></tr>
+<tr><td>3</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f7d969cde600466b96094e772632c3f3/b515c253d0a4b54ce10000000a174cb4.html">Scheduling Parameters</a></td><td>ดูความหมายของค่าตั้งแต่ละตัวในแผน</td></tr>
+<tr><td>3</td><td><a href="https://learning.sap.com/courses/exploring-business-processes-in-sap-s-4hana-asset-management/scheduling-maintenance-plans_a1924dce-60b5-496d-b81a-563df3bb9655-1-1">Scheduling Maintenance Plans</a></td><td>ฝึกจัดตารางแผนด้วย IP10, IP19 และ IP30H</td></tr>
+<tr><td>4</td><td><a href="https://help.sap.com/doc/b183ce53118d4308e10000000a174cb4/700_SFIN3E%20006/en-US/47c7b65334e6b54ce10000000a174cb4.html">Processing with Service Specifications</a></td><td>ดูขั้นตอนงานจ้างแบบ PM03</td></tr>
+<tr><td>4</td><td><a href="https://learning.sap.com/courses/exploring-refurbishment-of-spare-parts/refurbishing-spare-parts-internally">Refurbishing Spare Parts Internally</a></td><td>ดูขั้นตอนซ่อมคืนสภาพ และผลต่อราคาอะไหล่ในคลัง</td></tr>
+<tr><td>4</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/7fcfba538c95b54ce10000000a174cb4.html">Test Equipment Management</a></td><td>ดูส่วนของ QM ในงานสอบเทียบ</td></tr>
+<tr><td>4</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/36802406aebb4b96b1598246e1d316ee/ffd6c353b677b44ce10000000a174cb4.html">Maintenance Event Builder</a></td><td>ดูเครื่องมือสำหรับหยุดซ่อมใหญ่</td></tr>
+<tr><td>5</td><td><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/2dfa044a255f49e89a3050daf3c61c11/e8652a0c8733427d9cf120b60467f3b8.html">Overview: Apps for Maintenance Orders</a></td><td>ดูรายชื่อแอป Fiori ของใบสั่งงาน</td></tr>
+<tr><td>5</td><td><a href="https://fal.cloud.sap">SAP Fiori apps reference library</a></td><td>ตรวจว่าแอปไหนมีในรุ่นที่บริษัทใช้</td></tr>
+</tbody>
+</table>
+
+<h2 id="src-3">เรื่องที่ควรทดลองก่อนใช้จริง</h2>
+<p>เรื่องเหล่านี้ไม่มีคำอธิบายครบในหน้า SAP Help ที่ค้นได้ หรือผลขึ้นกับการตั้งค่าของบริษัท จึงควรลองในระบบทดสอบก่อน:</p>
+<table>
+<thead>
+<tr><th>เรื่องที่ลอง</th><th>ดูว่า</th><th>บท</th></tr>
+</thead>
+<tbody>
+<tr><td>ยกเลิกการบันทึกชั่วโมงด้วย IW45 แล้วบันทึกใหม่</td><td>ชั่วโมงและค่าแรงในใบสั่งงานถูกต้อง</td><td>2</td></tr>
+<tr><td>ปิดใบที่ปล่อยงานแล้วแต่ไม่ทำ ด้วย TECO แล้ว CLSD</td><td>ไม่มีใบจองหรือใบขอซื้อค้าง และรายงานแยกใบนี้ออกได้</td><td>2</td></tr>
+<tr><td>ใส่ Reference Date และ Completion Date ตอนปิดใบที่มาจากแผน PM</td><td>รอบถัดไปคิดจากวันที่ซ่อมเสร็จจริง</td><td>2, 3</td></tr>
+<tr><td>สถานะ Hold, Save to call และ Skipped ใน IP10</td><td>ความหมายตรงกับที่บท 3 อธิบาย</td><td>3</td></tr>
+<tr><td>เก็บอะไหล่ชำรุดเข้าคลังด้วย IE4N หรือ Movement Type 262</td><td>ของเข้าคลังในสภาพชำรุด และต้นทุนใบสั่งงานเดิมไม่เพี้ยน</td><td>4</td></tr>
+<tr><td>สร้างและปิด Revision ด้วย OIOB</td><td>วันที่ของใบสั่งงานย้ายตาม และระบบเตือนหรือไม่ถ้ายังมีใบไม่ปิด</td><td>4</td></tr>
+<tr><td>ใช้แอป F5104A กับใบสั่งงานที่ไม่มีเฟส</td><td>ฟังก์ชันที่ทีมต้องใช้ทำได้ครบ</td><td>5</td></tr>
+<tr><td>คำนวณค่าแรงซ้ำใน COFC และติ๊ก Final Invoice</td><td>ค่าแรงขึ้น และปิดทางธุรกิจได้</td><td>5</td></tr>
+<tr><td>รหัสภายในของสถานะ ชื่อฟิลด์ และวิธีกรองตาราง SAP</td><td>ยอดตรงกับที่เห็นใน IW38 หรือ IW33</td><td>5</td></tr>
+</tbody>
+</table>

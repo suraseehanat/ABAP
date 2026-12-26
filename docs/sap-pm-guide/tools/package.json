@@ -1,0 +1,24 @@
+{
+  "name": "sap-pm-guide-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Builds the Thai SAP Plant Maintenance user guide as one HTML file",
+  "scripts": {
+    "build": "node build.js",
+    "words": "node build.js --words",
+    "check": "node check.js",
+    "breaks": "node breaks.js"
+  },
+  "allowScripts": {
+    "esbuild": false
+  },
+  "dependencies": {
+    "@fontsource/bai-jamjuree": "5.3.1",
+    "@fontsource/ibm-plex-sans-thai": "5.3.1",
+    "@fontsource/ibm-plex-sans-thai-looped": "5.3.1",
+    "cheerio": "1.0.0",
+    "esbuild": "0.28.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

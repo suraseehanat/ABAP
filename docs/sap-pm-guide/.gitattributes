@@ -1,0 +1,2 @@
+# same bytes on every computer, so a rebuild can be compared with the stored file
+* text=auto eol=lf
