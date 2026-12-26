@@ -1,0 +1,26 @@
+{
+"msg": {
+"QE 181": "Characteristic results cannot be recorded for inspection lot &",
+"QE 403": "The inspected sample size does not correspond to the required insp. scope",
+"QE 463": "You must enter an inspection description for a rejected characteristic",
+"QV 116": "Usage decision for lot & & is saved",
+"QV 117": "Stock posting for the inspection lot is not finished"
+},
+"table": {},
+"tcode": {
+"MIGO": "Goods Movement",
+"QA02": "Change Inspection Lot",
+"QA03": "Display inspection lot",
+"QA11": "Record usage decision",
+"QA12": "Change usage decision with history",
+"QA32": "Change data for inspection lot",
+"QDV1": "Create sampling procedure",
+"QE01": "Record characteristic results",
+"QE51N": "Results Recording Worklist",
+"QP01": "Create Inspection Plan",
+"QS51": "Edit Selected Sets",
+"QVM1": "Inspection lots without completion",
+"QVM2": "Inspection lots with open quantities",
+"QVM3": "Lots without usage decision"
+}
+}
