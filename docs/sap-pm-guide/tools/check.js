@@ -1,6 +1,6 @@
 // Checks the built page: is all the text there, do search, windows, keyboard and phone view work, is everything readable?
 //   node check.js [file.html]        (needs Playwright with Chromium, see README.md)
-const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),cheerio=require('cheerio'),chromium=require('./browser');
+const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),{spawnSync}=require('child_process'),cheerio=require('cheerio'),{read}=require('./source'),chromium=require('./browser');
 const FILE=path.resolve(process.argv[2]||path.join(__dirname,'../Plant-Maintenance-with-SAP-User-Guide.html')),PAGE=pathToFileURL(FILE).href;
 let failed=0; const ok=(name,good,info='')=>{if(!good) failed++; console.log(good?'ok  ':'FAIL',name,good?'':info);};
 const list=(name,bad)=>ok(name,!bad.length,`(${bad.length}) `+bad.slice(0,5).join(' | '));
@@ -8,16 +8,17 @@ const list=(name,bad)=>ok(name,!bad.length,`(${bad.length}) `+bad.slice(0,5).joi
 // ---- every paragraph, list item, table cell and caption of the text source stands in the page, in the same order
 function text(){
   const norm=s=>s.replace(/\s+/g,' ').trim(), blocks=($,root)=>root.find('p,li,td,th,h2,h3,h4,figcaption').get().map(e=>{const c=$(e).clone();c.find('ul,ol,table,figure').remove();return norm(c.text());}).filter(Boolean);
-  const a=cheerio.load('<div id="R">'+fs.readFileSync(path.join(__dirname,'../content/guide-text.html'),'utf8')+'</div>',null,false),b=cheerio.load(fs.readFileSync(FILE,'utf8'));
+  const a=cheerio.load('<div id="R">'+read()+'</div>',null,false),b=cheerio.load(fs.readFileSync(FILE,'utf8'));
   const [lead,...want]=blocks(a,a('#R')); ok('opening sentence stands on the first screen',norm(b('.hero-tx>p').first().text())===lead);
   // the page adds chapter bands, screens and the section on reading them (c0-5 to the end of the overview)
   const main=b('main'); main.find('#c0-5').nextAll().addBack().remove(); main.find('.scr,.band,.scl,.vh').remove(); const have=blocks(b,main);
   const missing=[]; let j=0; for(const t of want){const k=have.indexOf(t,j); if(k<0) missing.push(t.slice(0,60)); else j=k+1;}
-  list('all text of the guide is in the page',missing); ok('no text appears twice',have.length===want.length-missing.length,`${have.length} pieces, ${want.length} in the source`);
+  list('all text of the guide is in the page',missing); if(!missing.length) ok('no text appears twice',have.length===want.length,`${have.length} pieces, ${want.length} in the source`);
   ok('all diagrams and tables are there',a('figure[data-diagram]').length===b('.dg svg').length&&a('table').length===main.find('.tw table').length);
 }
 
 (async()=>{
+if(!process.argv[2]) ok('the page was built from the present sources',!spawnSync(process.execPath,[path.join(__dirname,'build.js'),'--same']).status,'- run "npm run build" or "npm run words" first, then check again');
 text();
 const browser=await chromium.launch(); const errors=[];
 const open=async(o={},js=true)=>{const c=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',javaScriptEnabled:js,...o}),p=await c.newPage();p.setDefaultTimeout(5000);
@@ -71,7 +72,9 @@ for(const colorScheme of ['light','dark']){const q=await open({colorScheme}); co
     if(r<(px>=24||px>=18.66&&+s.fontWeight>=700?3:4.5))low.set(s.color+g,`${r.toFixed(2)} "${t.slice(0,30)}"`);if(px<13&&!e.closest('.gui'))small.set(e.className||e.tagName,`${px}px "${t.slice(0,30)}"`);}
   return [[...low.values()],[...small.values()]];});
   list(`letters stand out from the background (${colorScheme})`,low); if(colorScheme==='light'){list('no letters under 13px outside the drawings',small);
-    list('values in the drawn screens fit their fields',await q.evaluate(()=>[...document.querySelectorAll('main .gui .i')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>`${e.closest('.scr').id}: ${e.textContent}`)));} await q.context().close();}
+    await q.setViewportSize({width:810,height:900}); // the drawn windows are never narrower than here
+    list('values in the drawn screens fit their fields',await q.evaluate(()=>[...document.querySelectorAll('main .gui .i')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>`${e.closest('.scr').id}: ${e.textContent}`)));
+    list('text in the tables of the drawn screens fits its cell',await q.evaluate(()=>{const r=document.createRange(),out=[];for(const c of document.querySelectorAll('main .gui .tb :is(td,th)'))for(const t of c.childNodes)if(t.nodeType===3&&t.data.trim()){r.selectNode(t);if(r.getBoundingClientRect().right>c.getBoundingClientRect().right+1)out.push(`${c.closest('.scr').id}: ${t.data}`);}return out;}));} await q.context().close();}
 
 // ---- no width makes the whole page scroll sideways
 const wide=[]; for(const w of [320,360,390,480,600,700,768,834,900,1024,1240,1366,1920]){await p.setViewportSize({width:w,height:900});await p.waitForTimeout(60);const x=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(x>0)wide.push(`${w}px: ${x}px too wide`);} list('the page fits every window width',wide);

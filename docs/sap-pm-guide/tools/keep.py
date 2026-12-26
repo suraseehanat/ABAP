@@ -30,7 +30,9 @@ AFTER=set("การ ความ ไม่ อย่า ห้าม บาง 
 BEFORE=set("นี้ นั้น ไหน กัน กว่า".split())                      # stay with the word before
 tk=Tokenizer((set(thai_words())|KEEP|set(UNITS)|{'กว่า'})-set(DROP),engine='newmm')
 HERE=Path(__file__).resolve().parent
-runs=json.loads(subprocess.run(['node','build.js','--runs'],cwd=HERE,stdout=subprocess.PIPE,check=True).stdout);out={};n=0
+page=subprocess.run(['node','build.js','--runs'],cwd=HERE,stdout=subprocess.PIPE)
+if page.returncode: raise SystemExit(1)   # build.js has said what is wrong
+runs=json.loads(page.stdout);out={};n=0
 for s in runs:
     pos=0;keep=[];unit=0
     T=tk.word_tokenize(s)

@@ -2,14 +2,17 @@
 //   node build.js          write the file
 //   node build.js --words  let keep.py look for Thai words that must stay on one line first
 //   node build.js --runs   only list the stretches of Thai letters in the page (read by keep.py)
+//   node build.js --same   write nothing, end with 1 if the stored file differs from what the sources give now (used by check.js)
 const fs=require('fs'),path=require('path');
+// a slip in the sources: only the message, not the way through the scripts
+process.on('uncaughtException',e=>{console.error('\nSTOPPED, the guide was not rebuilt:\n'+String(e.stack||e).split(/\n\s+at /)[0]);process.exit(1);});
 if(process.argv.includes('--words')){
   const run=(py,args,o)=>require('child_process').spawnSync(py,args,{cwd:__dirname,...o}).status===0;
   const py=['python3','python','py'].find(p=>run(p,['-c','import pythainlp'])); // the name differs between Windows and the others
   if(!py){console.log('This needs Python 3.10 or newer with PyThaiNLP, see README.md: python -m pip install -r requirements.txt');process.exit(1);}
   if(!run(py,['keep.py'],{stdio:'inherit'})) process.exit(1);
 }
-const {build,placed,esc}=require('./content');
+const {closed,notes}=require('./source'),{build,placed,esc}=require('./content');
 const hero=require('./hero'),sprite=require('./icons'),S=require('../content/screens');
 const rd=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 const F=path.join(__dirname,'node_modules/@fontsource');
@@ -20,6 +23,7 @@ const min=c=>c.replace(/\/\*[^]*?\*\//g,'').replace(/\s*\n\s*/g,'').trim();
 
 // ---- one redrawn screen: heading, optional view switch, window + numbered explanations
 function screen(s){
+  for(const h of [s.name,...s.views.flatMap(v=>[v.lead||'',...v.notes])]) closed(h,()=>`content/screens, screen ${s.id}, "${h.slice(0,50)}"`);
   const many=s.views.length>1;
   const head=`<div class="scr-h">${s.codes.length?`<span class="tcs">${s.codes.map(c=>`<span class="tcb">${c}</span>`).join('')}</span>`:''}<span class="hd">${s.name}</span><span class="sim">${s.sk?'ภาพจำลองแบบย่อ':'ภาพจำลอง'}</span>${many?`<div class="seg" role="tablist" aria-label="มุมมองของ ${s.codes[0]||s.plain}">${s.views.map((v,k)=>`<button type="button" role="tab" aria-selected="${k===0}">${v.t}</button>`).join('')}</div>`:''}</div>`;
   const views=s.views.map(v=>{
@@ -30,7 +34,7 @@ function screen(s){
 }
 const rest=new Set(S.list.map(s=>s.id));
 const {chapters,index}=build(S.screenFor,(key,$,R)=>{
-  if(key==='c0') R.append(S.how.html);
+  if(key==='c0') R.append(closed(S.how.html,i=>`content/screens/index.js, "${S.how.html.slice(i,i+50).split('\n')[0]}"`));
   R.find('figure[data-screen]').each((_,f)=>{
     const id=$(f).attr('data-screen'),s=S.list.find(x=>x.id===id);
     if(!rest.delete(id)) throw new Error(`<figure data-screen="${id}"> in the text: ${s?'this screen already stands at another place':'there is no such screen in content/screens'}`);
@@ -41,11 +45,13 @@ if(rest.size) throw new Error(`content/guide-text.html has no <figure data-scree
 // ---- chapter openings
 const arrow='<svg viewBox="0 0 220 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><path d="M20 48h52V30l44 30-44 30V72H20zM124 48h40V30l44 30-44 30V72h-40z" fill="#fff" opacity=".16"/></svg>';
 const asks=chapters[0].asks,lead=chapters[0].lead;
-const NAV={c0:'ภาพรวม',src:'แหล่งข้อมูล'};
-for(const c of chapters) if(!/^\d /.test(c.title)) NAV[c.key]=NAV[c.key]||c.title;
-const chips=key=>{const l=key==='c0'?[]:S.list.filter(s=>placed[s.id]===key); return l.length?`<p class="scl"><span>หน้าจอจำลองในบทนี้ (กดแล้วเลื่อนไปที่ภาพ)</span> ${l.map(s=>`<a class="tc" href="#scr-${s.id}">${s.codes[0]}${s.short?' '+s.short:''}</a>`).join(' ')}</p>`:'';};
+const NAV={c0:'ภาพรวม'}; for(const c of chapters) if(!/^\d /.test(c.title)) NAV[c.key]=NAV[c.key]||c.title;
+// app.js takes the name of a chapter from its id (c2: บท 2); where the title says something else, it gets the name from here
+const name=c=>NAV[c.key]||'บท '+c.title[0],other=chapters.filter(c=>name(c)!==({c0:'ภาพรวม',src:'แหล่งข้อมูล'}[c.key]||'บท '+c.key[1]));
+const app=rd('app.js').replace("w=c.id==='c0'?",m=>'w='+other.map(c=>`c.id===${JSON.stringify(c.key)}?${JSON.stringify(name(c))}:`).join('')+m.slice(2));
+const chips=key=>{const l=key==='c0'?[]:S.list.filter(s=>placed[s.id]===key); return l.length?`<p class="scl"><span>หน้าจอจำลองในบทนี้ (กดแล้วเลื่อนไปที่ภาพ)</span> ${l.map(s=>`<a class="tc" href="#scr-${s.id}">${[s.codes[0],s.short].filter(Boolean).join(' ')||s.plain||s.name}</a>`).join(' ')}</p>`:'';};
 const body=chapters.map(c=>{
-  const m=c.title.match(/^(\d) (.*)$/); if(m&&!asks[c.title]) throw new Error(`the last table of the overview has no question for chapter "${c.title}"`);
+  const m=c.title.match(/^(\d) (.*)$/); if(m&&!asks[c.title]) throw new Error(`content/guide-text.html: the table under "เริ่มอ่านตรงไหน" has no row for the chapter "${c.title}": write the same chapter name there`);
   const band=m?`<header class="band"><span class="no" aria-hidden="true">${m[1]}</span><div><h2><span class="vh">บท ${m[1]} </span>${m[2]}</h2><p>${asks[c.title]}</p></div>${arrow}</header>`:c.key==='c0'?'<h2 class="vh">ภาพรวม</h2>':`<header class="band"><span></span><div><h2>${c.title}</h2></div>${arrow}</header>`;
   return `<section class="ch" id="${c.key}">${band}${chips(c.key)}${c.html}</section>`;
 }).join('\n');
@@ -60,7 +66,7 @@ for(const s of S.list) for(const c of s.codes){if(!seen.has(c)){const x=S.screen
 for(const s of S.list) for(const c of s.codes){const x=S.screenFor(c,'');if(x.id!==s.id) put(c,s,(s.cv||{})[c]||0,1);}
 for(const x of S.sis){ix.push({k:'s',t:x.t,d:x.d,i:x.i,...(x.v?{v:x.v}:{}),y:x.y});seen.add(x.t);}
 for(const c of chapters) ix.push({k:'h',t:NAV[c.key]||'บท '+c.title,d:'สารบัญ',i:c.key});
-for(const c of chapters) for(const t of c.toc) ix.push({k:'h',t:t.t,d:NAV[c.key]||'บท '+c.title[0],i:t.id});
+for(const c of chapters) for(const t of c.toc) ix.push({k:'h',t:t.t,d:name(c),i:t.id});
 const TD={IL05:'แก้รายการ Functional Location',IH06:'ดูรายการ Functional Location',IE05:'แก้รายการ Equipment',IH08:'ดูรายการ Equipment',IK08:'แก้รายการจุดวัด (Measuring Point)',IK07:'ดูรายการจุดวัด (Measuring Point)',IK34:'จดค่าหลายจุดวัดในครั้งเดียว (Measurement Document)',IK18:'แก้รายการค่าที่วัด (Measurement Document)',IK17:'ดูรายการค่าที่วัด (Measurement Document)',IR01:'สร้าง Work Center',IR02:'แก้ Work Center',IR03:'ดู Work Center',IW37N:'แก้รายการ Operation',IW49N:'ดูรายการ Operation',CM33:'ดูภาระงานของทีมแบบกราฟ',IPMD:'สร้างหรือแก้ใบอนุญาต (Permit)',IPM2:'ออกใบอนุญาต (Permit) ให้ใบสั่งงาน',IW44:'บันทึกชั่วโมงหลายรายการ',IW48:'บันทึกชั่วโมงหลายรายการ',IW47:'ดูรายการบันทึกชั่วโมง',IA08:'แก้รายการ Task List',IA09:'ดูรายการ Task List',IP12:'ดู Strategy',IP15:'แก้รายการแผน',IP16:'ดูรายการแผน',IP04:'สร้าง Maintenance Item',IP05:'แก้ Maintenance Item',IP06:'ดู Maintenance Item',IP17:'แก้รายการ Maintenance Item',IP18:'ดูรายการ Maintenance Item',IP19:'ดูนัดล่วงหน้าแบบกราฟ',IP24:'ดูนัดล่วงหน้าแบบรายการ',ME21N:'สั่งซื้องานจ้าง',MIRO:'รับใบแจ้งหนี้งานจ้าง'};
 for(const x of index){ if(x.k==='t'&&(seen.has(x.t)||seen.has('t'+x.t))) continue; if(x.k==='t') seen.add('t'+x.t); if(x.k==='t'&&TD[x.t])x.d=TD[x.t]; ix.push(x);}
 const cf=(id,ph,nm)=>`<form class="cf" role="search" aria-label="${nm}" autocomplete="off"><div class="cf-b"><button type="submit" aria-label="ค้นหา"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-ok"/></svg></button><input id="${id}" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list" aria-label="พิมพ์ T-code หรือคำที่ต้องการ" placeholder="${ph}" autocapitalize="characters" spellcheck="false"></div><ul class="cf-l" id="${id}-l" role="listbox" hidden></ul><span class="vh" role="status"></span></form>`;
@@ -100,9 +106,10 @@ ${body}
 <footer class="foot">Plant Maintenance with SAP – Business User Guide ฉบับธันวาคม 2026 ข้อมูลโรงงานและหน้าจอเป็นตัวอย่างสมมติ คู่มือนี้ไม่ใช่เอกสารของ SAP ชื่อ SAP และชื่อผลิตภัณฑ์เป็นเครื่องหมายการค้าของ SAP SE</footer>
 <dialog id="peek" aria-label="หน้าจอจำลอง" aria-describedby="peek-s"><div class="pk-h"><a id="peek-a" href="#">ไปอ่านในบท</a><button type="button" id="peek-x">ปิด</button></div><p id="peek-s" hidden></p><div id="peek-b" tabindex="-1"></div></dialog>
 <script type="application/json" id="ix">${JSON.stringify(ix).replace(/</g,'\\u003c')}</script>
-<script>${rd('app.js')}</script>
+<script>${app}</script>
 </body>
 </html>`;
+if(html.includes('\uFFFD')) throw new Error('a file in content/ or tools/ is not saved as UTF-8, so its Thai letters cannot be read: open the file you changed and save it again with the encoding UTF-8');
 // ---- Thai has no spaces: keep words, codes, dates and "30 วัน" on one line
 // thai-words.json (made by keep.py): stretch of Thai letters -> [[parts to keep whole],length of a leading unit word], or 0
 const WORDS=process.argv.includes('--runs')?{}:JSON.parse(rd('thai-words.json')),runs=new Set(),unknown=new Set();
@@ -136,7 +143,10 @@ const GROUP=/\(?<(a|span) class="tc"[^>]*>[^<]*<\/\1>(?: \/ <(a|span) class="tc"
 const cutAt=html.indexOf('</head>'),done=html.slice(0,cutAt)+keepWords(html.slice(cutAt).replace(GROUP,'<span class="w">$&</span>'));
 if(process.argv.includes('--runs')) console.log(JSON.stringify([...runs]));
 else{
-  const f=path.join(__dirname,'../Plant-Maintenance-with-SAP-User-Guide.html'); fs.writeFileSync(f,done);
+  const f=path.join(__dirname,'../Plant-Maintenance-with-SAP-User-Guide.html');
+  if(process.argv.includes('--same')) process.exit(fs.existsSync(f)&&fs.readFileSync(f,'utf8')===done?0:1);
+  fs.writeFileSync(f,done);
   console.log(`${path.relative(process.cwd(),f)}: ${Math.round(Buffer.byteLength(done)/1024)} KB, ${chapters.length} chapters, ${(done.match(/class="dg"/g)||[]).length} diagrams, ${S.list.length} screens, ${ix.length} search entries`);
+  notes.forEach(n=>console.log(n));
   if(unknown.size) console.log(`${unknown.size} stretches of Thai text are new, their words may be cut at a line end. Run "npm run words".`);
 }

@@ -1,5 +1,5 @@
 // All redrawn screens in book order, which screen a T-code opens, and the overview section that explains how to read them
-const {placed}=require('../../tools/content');
+const {placed,titles}=require('../../tools/content'),{need}=require('../../tools/source');
 const list=['ch0-1-objects','ch2-work-order','ch3-preventive','ch4-processes'].flatMap(f=>require('./'+f));
 const by=Object.fromEntries(list.map(s=>[s.id,s]));
 // 'iw38' is the first view of the screen iw38, 'iw38:1' its second: views count from 0
@@ -59,16 +59,18 @@ for(const [c,[s,d,y]] of Object.entries(SIS)){if(byCode[c]) throw new Error(`${c
 const ROW=[['IW38',/ปล่อยพร้อมกัน/,'iw38:1'],['IP10',/จัดนัดใหม่/,'ip10:1'],['IE02',/Data Transfer/,'ie02i:1'],['IW32',/ปิดทางธุรกิจ/,'rel'],['IW32',/ใส่ Settlement Rule/,'srule'],['IW22',/ปิด Task/,'iw22i'],['IE02',/ถอด/,'ie02i'],['IP02',/Scheduling/,'ip41p'],['IP10',/เคยสั่ง Start/,'ip10'],['IW22',/Malfunction End|MTTR/,'iw22i:3'],['IW32',/Item Category/,'iw32:2']].map(([c,re,t])=>[c,re,to(c,t)]);
 // the sections in which a code opens another screen than elsewhere
 const HERE={'c1-4-1':{IE02:'ie02i'},'c2-4':{IW32:'rel'},'c2-5':{IW22:'iw22i'},'c2-6':{IW32:'teco',IW22:'iw22i'},'c3-4':{IP41:'ip41p',IP02:'ip41p'},'c3-5':{IP10:'ip10:1'},'c4-7':{IW38:'oiob:1'},'c5-5-1':{IE02:'ie02:2'},'src-3':{IP10:'ip10:1'}};
-for(const m of Object.values(HERE)) for(const c in m) m[c]=to(c,m[c]);
+for(const [k,m] of Object.entries(HERE)){need(k,`${Object.keys(m).join(' and ')} there may open another screen than before (HERE in content/screens/index.js)`); for(const c in m) m[c]=to(c,m[c]);}
 function screenFor(code,sec,box=''){
   for(const [c,re,x] of ROW) if(c===code&&re.test(box)) return x;
   for(const [k,m] of Object.entries(HERE)) if((sec===k||(sec||'').startsWith(k+'-'))&&m[code]) return m[code];
   return byCode[code]||null;
 }
-const PART=[['c1','บท 1 โครงสร้างและข้อมูลหลัก'],['c2','บท 2 งานซ่อมหนึ่งงาน'],['c3','บท 3 งาน PM ตามรอบ'],['c4','บท 4 งานเฉพาะทาง']];
+// the list of all screens in the overview, one group for each chapter that has some; a chapter without a name here goes by its title
+const PART={c0:'ภาพรวม',c1:'บท 1 โครงสร้างและข้อมูลหลัก',c2:'บท 2 งานซ่อมหนึ่งงาน',c3:'บท 3 งาน PM ตามรอบ',c4:'บท 4 งานเฉพาะทาง'};
+const groups=titles.map(([k,t])=>[PART[k]||(/^\d /.test(t)?'บท ':'')+t,list.filter(s=>placed[s.id]===k)]).filter(([,l])=>l.length);
 const strip=h=>h.replace(/<[^>]+>/g,'');
 const chip=(s,c)=>{const v=(s.cv||{})[c]||0;return `<a class="tc" href="#scr-${s.id}" data-scr="${s.id}"${v?` data-v="${v}"`:''}>${c}</a>`;};
-const group=([k,t])=>`<div><p class="ixh">${t}</p><ul class="ix">${list.filter(s=>placed[s.id]===k).map(s=>`<li><span>${s.codes.map(c=>chip(s,c)).join(' ')}</span><span>${strip(s.name)}</span></li>`).join('')}</ul></div>`;
+const group=([t,l])=>`<div><p class="ixh">${t}</p><ul class="ix">${l.map(s=>`<li><span>${s.codes.map(c=>chip(s,c)).join(' ')}</span><span>${strip(s.name)}</span></li>`).join('')}</ul></div>`;
 const how={id:'c0-5',l:2,t:'หน้าจอ SAP GUI อ่านอย่างไร',html:`<h3 id="c0-5">หน้าจอ SAP GUI อ่านอย่างไร</h3>
 <p>คู่มือนี้มีภาพจำลองหน้าจอของ T-code หลัก วางไว้ตรงขั้นตอนที่ใช้จริง เลขสีส้มบนภาพตรงกับคำอธิบายใต้ภาพ ส่วน T-code สีน้ำเงินในเนื้อหา กดแล้วเปิดหน้าจอของคำสั่งนั้นขึ้นมาดูได้ ถ้าคำสั่งนั้นใช้หน้าจอเดียวกับคำสั่งอื่น เช่น IL02 กับ IL01 จะมีบรรทัดบอกว่าต่างกันตรงไหน</p>
 <p>ภาพทั้งหมดวาดขึ้นใหม่เพื่อการเรียนรู้ ไม่ใช่ภาพถ่ายหน้าจอจริง ชื่อช่องเป็นภาษาอังกฤษตาม SAP แต่ตำแหน่งช่อง สี และปุ่มอาจต่างจากระบบของคุณ เพราะขึ้นกับรุ่น ธีม และค่าที่บริษัทตั้งไว้ ข้อมูลในช่องเป็นตัวอย่างสมมติ</p><figure data-screen="easy"></figure>
@@ -79,5 +81,5 @@ const how={id:'c0-5',l:2,t:'หน้าจอ SAP GUI อ่านอย่า�
 <li>แถบเมนูยังอยู่บนสุดเหมือนในภาพ ยกเว้นเมื่อตั้งค่าให้ย้ายไปใต้ปุ่ม More หรือเปิด SAP ผ่านเบราว์เซอร์</li>
 </ul>
 <h4 id="c0-5-1">หน้าจอที่มีในเล่ม</h4>
-<div class="ixg">${PART.map(group).join('')}</div>`};
+<div class="ixg">${groups.map(group).join('')}</div>`};
 module.exports={list,screenFor,how,sis,own:OWN};
