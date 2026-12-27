@@ -1,0 +1,13 @@
+ds-f5: {title: "ABAP Repository: message class F5", url: "https://www.sapdatasheet.org/abap/msag/f5.html", via: sapdatasheet.org}
+ds-f5a: {title: "ABAP Repository: message class F5A", url: "https://www.sapdatasheet.org/abap/msag/f5a.html", via: sapdatasheet.org}
+ds-fcj: {title: "ABAP Repository: message class FCJ", url: "https://www.sapdatasheet.org/abap/msag/fcj.html", via: sapdatasheet.org}
+ds-fi_bl_cj_v_maxamount: {title: "ABAP Repository: IMG activity FI_BL_CJ_V_MAXAMOUNT (Cash Journal: Amount Limit)", url: "https://www.sapdatasheet.org/abap/cus0/fi_bl_cj_v_maxamount.html", via: sapdatasheet.org}
+ds-ki: {title: "ABAP Repository: message class KI", url: "https://www.sapdatasheet.org/abap/msag/ki.html", via: sapdatasheet.org}
+help-0484d053: {title: "SAP Help, S/4HANA Finance 1605, Thailand: Entering Vendor Payments (Cash Journal)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0484d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-0f60d353: {title: "SAP Help, Bank Accounting (SAP_FIN 700): Splitting Documents in the Cash Journal", url: "https://help.sap.com/doc/9960d353c6244308e10000000a174cb4/700_SFIN3E%20006/en-US/0f60d353c6244308e10000000a174cb4.html", via: help.sap.com}
+help-3206d153: {title: "SAP Help, Bank Accounting (SAP_FIN 700): Posting Documents in the Cash Journal", url: "https://help.sap.com/doc/9960d353c6244308e10000000a174cb4/700_SFIN3E%20006/en-US/3206d153c9684608e10000000a174cb4.html", via: help.sap.com}
+help-3b83d053: {title: "SAP Help, S/4HANA Finance 1605, Thailand: Processing of Offline Withholding Tax Certificates", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/3b83d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-5383d053: {title: "SAP Help, S/4HANA Finance 1605, Thailand: Cash Journal", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/5383d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-b983d053: {title: "SAP Help, S/4HANA Finance 1605: Withholding Tax Type", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/b983d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-be84d053: {title: "SAP Help, S/4HANA Finance 1605, Thailand: Cash Journal Business Transactions", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/be84d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-c17cc253: {title: "SAP Help, Bank Accounting (SAP_FIN 700): Cash Journal", url: "https://help.sap.com/doc/9960d353c6244308e10000000a174cb4/700_SFIN3E%20006/en-US/c17cc2531bb9b44ce10000000a174cb4.html", via: help.sap.com}

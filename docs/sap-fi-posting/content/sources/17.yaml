@@ -1,0 +1,15 @@
+ds-f5: {title: "ABAP Repository: message class F5", url: "https://www.sapdatasheet.org/abap/msag/f5.html", via: sapdatasheet.org}
+ds-ki: {title: "ABAP Repository: message class KI", url: "https://www.sapdatasheet.org/abap/msag/ki.html", via: sapdatasheet.org}
+help-119fd153: {title: "SAP Help, S/4HANA Finance 1605: Recurring Entries", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/119fd1538cdf4608e10000000a174cb4.html", via: help.sap.com}
+help-2f93cd53: {title: "SAP Help, S/4HANA Finance 1605: Manual Accruals", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2f93cd53d7667514e10000000a174cb4.html", via: help.sap.com}
+help-6c4ed753: {title: "SAP Help, S/4HANA Finance 1605: Valuation of Open Items in Foreign Currencies", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/6c4ed7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-6d4fd753: {title: "SAP Help, S/4HANA Finance 1605: Simulating Documents in the Entry View", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/6d4fd7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-6e82d053: {title: "SAP Help, S/4HANA Finance 1605: Periodic Accrual Runs", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/6e82d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-76a54653: {title: "SAP Help, S/4HANA Finance 1605: Negative Postings", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/76a546536159f563e10000000a4450e5.html", via: help.sap.com}
+help-8450d753: {title: "SAP Help, S/4HANA Finance 1605: Foreign Currency Valuation", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/8450d7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-a580d153: {title: "SAP Help, S/4HANA Finance 1605: Document Reversal", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a580d1538cdf4608e10000000a174cb4.html", via: help.sap.com}
+help-ab52d753: {title: "SAP Help, S/4HANA Finance 1605: Posting Acquisition Tax", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ab52d7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-b152d753: {title: "SAP Help, S/4HANA Finance 1605: Regrouping the GR/IR Clearing Account", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/b152d7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-be4fd753: {title: "SAP Help, S/4HANA Finance 1605: Opening and Closing Posting Periods", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/be4fd7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-d339b953: {title: "SAP Help, S/4HANA Finance 1605: Invoices for Purchase Orders with Account Assignment", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d339b953495bb44ce10000000a174cb4.html", via: help.sap.com}
+help-f47fd153: {title: "SAP Help, S/4HANA Finance 1605: GR/IR Clearing Account", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f47fd1538cdf4608e10000000a174cb4.html", via: help.sap.com}
