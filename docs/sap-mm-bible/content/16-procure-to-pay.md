@@ -129,7 +129,7 @@ Release strategy คือกติกาว่าใบแบบไหนต้
 
 ผู้อนุมัติ PR เปิดใบด้วย `ME54N` ไปที่แท็บ Release Strategy แล้วกด Release [@help-2c81b653] ถ้ามีหลายใบใช้ `ME55` อนุมัติทีเดียวเป็นชุด ฝั่ง PO ใช้ `ME29N` กับ `ME28` แบบเดียวกัน ถ้ามีคนแก้จำนวนหรือราคาหลังอนุมัติแล้ว อาจต้องเริ่มอนุมัติใหม่ ขึ้นกับ customizing ของ release indicator
 
-::: s4 Flexible workflow
+::: s4 S/4HANA: Flexible workflow
 S/4HANA มี flexible workflow ให้เลือกใช้แทน release strategy เงื่อนไขและผู้อนุมัติตั้งในแอป Manage Workflows ผู้อนุมัติกดอนุมัติใน My Inbox ถ้าเปิดใช้แล้วแต่ยังไม่ได้สร้าง workflow ระบบจะอนุมัติ PO ทุกใบให้เอง [@help-b33a97f3] จึงต้องตรวจข้อนี้ก่อน go-live ส่วน release strategy แบบเดิมยังมีในเอกสารของ S/4HANA on-premise
 :::
 
@@ -442,7 +442,7 @@ notes:
 ถ้าต้องจ่ายด่วนใบเดียว ใช้ `F-53` ลงรายการจ่ายแล้วเลือกบิลที่จะล้างเอง หลังจ่ายแล้ว บรรทัดเจ้าหนี้จะมีเลขเอกสารจ่ายที่ `BSEG-AUGBL` และวันที่ล้างที่ `BSEG-AUGDT` ถ้าสองช่องนี้มีค่า แปลว่าบิลใบนี้จบแล้ว
 
 ::: note ภาษีหัก ณ ที่จ่ายตั้งที่ผู้ขาย
-ค่าบริการและค่าจ้างในไทยมักต้องหักภาษี ณ ที่จ่าย (withholding tax) คือบริษัทหักเงินส่วนหนึ่งจากยอดที่จ่ายแล้วนำส่งสรรพากรแทนผู้ขาย material master ไม่มีช่องนี้ ข้อมูลอยู่ในส่วน company code ของผู้ขาย ใน ECC เปิด `XK02` แท็บ Withholding tax ใน S/4HANA เปิด `BP` role FLVN00 แท็บ Vendor: Withholding Tax [@help-22f8204c]
+ค่าบริการและค่าจ้างในไทยมักต้องหักภาษี ณ ที่จ่าย (withholding tax) คือบริษัทหักเงินส่วนหนึ่งจากยอดที่จ่ายแล้วนำส่งสรรพากรแทนผู้ขาย material master ไม่มีช่องนี้ ข้อมูลอยู่ในส่วน company code ของผู้ขาย ใน ECC และ 1605 เปิด `XK02` แท็บ Withholding tax ใน S/4HANA เปิด `BP` role FLVN00 แท็บ Vendor: Withholding Tax [@help-22f8204c]
 
 - ช่องที่ต้องใส่คือชนิดภาษี (`LFBW-WITHT`) รหัสอัตรา (`LFBW-WT_WITHCD`) และ recipient type (`LFBW-QSREC`) ซึ่งบอกว่ายอดนี้ต้องยื่นในแบบ ภ.ง.ด. 2, 3, 53 หรือ 54 [@ds-lfbw; @help-0d84d053]
 - ติ๊กช่อง Subject (`LFBW-WT_SUBJCT`) ของชนิดภาษีนั้นด้วย ถ้าไม่ติ๊ก ตอนลงบิลจะเลือกชนิดภาษีนี้ไม่ได้ [@help-22f8204c] และระบบไม่หักให้
@@ -667,7 +667,7 @@ notes:
 
 งานบริการไม่มีของให้รับ คนตรวจรับงานจึงบันทึก service entry sheet ใน `ML81N` แล้วให้ผู้มีอำนาจ accept บิลลงได้หลังใบนี้ถูก accept แล้วเท่านั้น [@help-0ad9bb53]
 
-ใน S/4HANA มี lean services ซึ่งซื้อบริการได้เหมือนซื้อวัสดุ ระบบแยกด้วย Product Type Group 1 (Material) กับ 2 (Service) ที่มาจาก Material Type [@help-ecc31656] และบันทึกผลงานในแอป Manage Service Entry Sheets - Lean Services [@help-4ac8acf8]
+ใน S/4HANA (ไม่รวม 1605) มี lean services ซึ่งซื้อบริการได้เหมือนซื้อวัสดุ ระบบแยกด้วย Product Type Group 1 (Material) กับ 2 (Service) ที่มาจาก Material Type [@help-ecc31656] และบันทึกผลงานในแอป Manage Service Entry Sheets - Lean Services [@help-4ac8acf8]
 
 ## สัญญาซื้อระยะยาวและใบขอราคา
 
@@ -695,9 +695,9 @@ Scheduling agreement แบบ LP ส่งงวดให้ผู้ขาย�
 
 ## ต่างกันตรงไหนใน S/4HANA
 
-::: s4 สิ่งที่คนย้ายจาก ECC ต้องปรับ
+::: s4 S/4HANA: สิ่งที่คนย้ายจาก ECC ต้องปรับ
 - Material document เก็บในตารางเดียวคือ `MATDOC` แทน `MKPF` กับ `MSEG` [@help-75bcb653] ชื่อเดิมยังอ่านได้ แต่โปรแกรม Z ห้ามเขียนตรง ส่วนยอดสต็อกใน `MARD` และ `MARC` ไม่ถูกเก็บแล้ว ระบบคำนวณสดจาก `MATDOC` ผ่าน CDS view [@help-7a29ed56]
-- `MIRO` ยังเขียน `RBKP`, `RSEG`, `BKPF` และ `BSEG` เหมือนเดิม บรรทัดบัญชีชุดเดียวกัน (GR/IR สต็อก ภาษีซื้อ เจ้าหนี้) ลงใน `ACDOCA` ด้วย [@help-fbbc914e] โปรแกรมที่อ่านแต่ `BSEG` จะไม่เห็นมิติของ CO และ Material Ledger ที่อยู่ใน `ACDOCA`
+- **รวม 1605:** `MIRO` ยังเขียน `RBKP`, `RSEG`, `BKPF` และ `BSEG` เหมือนเดิม บรรทัดบัญชีชุดเดียวกัน (GR/IR สต็อก ภาษีซื้อ เจ้าหนี้) ลงใน `ACDOCA` ด้วย [@help-fbbc914e] โปรแกรมที่อ่านแต่ `BSEG` จะไม่เห็นมิติของ CO และ Material Ledger ที่อยู่ใน `ACDOCA`
 - ผู้ขายเป็น Business Partner สร้างและแก้ใน `BP` ลูกค้าและผู้ขายทุกรายต้องแปลงเป็น BP ก่อนย้ายระบบ [@help-25b46c82] ฟิลด์เดิมอย่าง `LFA1-LIFNR`, `LFB1-AKONT` และ `LFM1-ZTERM` ยังอยู่ และ PO ยังเก็บเลขผู้ขายใน `EKKO-LIFNR` บริษัทส่วนใหญ่ตั้งเลขนี้ให้ตรงกับเลข BP
 - การอนุมัติเลือกได้ระหว่าง release strategy กับ flexible workflow
 - `ME21N`, `MIGO`, `MIRO` และ `F110` ใช้ใน SAP GUI ได้เหมือนเดิม จอ Fiori ที่ใช้เปิด PO และรับของชุดเดียวกันนี้คือ [](#fig:fiori-po) และ [](#fig:fiori-gr) ส่วน `MBST` และ T-code MB รุ่นเก่าที่ใช้ลงรายการแทนด้วย `MIGO` [@help-39000617] (บทที่ 17)

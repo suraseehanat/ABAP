@@ -268,7 +268,7 @@ notes:
 - วัสดุที่ทำ split valuation (รหัสเดียวหลายราคา บทที่ 11) อาจติด `M3 729` "No serial number profile possible if split valuation defined for material" แต่เอกสาร SAP ปัจจุบันเรื่องอะไหล่ซ่อมคืนใช้ serial number คู่กับ valuation type ได้ [@help-41cab653] ถ้าต้องใช้ทั้งสองอย่าง ให้ลองในระบบทดสอบก่อน
 - เมื่อวัสดุมีเลข serial เกิดขึ้นแล้ว จะลบ profile ออกไม่ได้ [@help-990eb753]
 
-Profit Center ในแท็บนี้เป็นช่องเดียวกับในแท็บ Sales: General/Plant ค่าต้องมาจากบัญชีบริหาร ถ้าบริษัทใช้ profit center accounting แล้วปล่อยว่าง รายการบัญชีสต็อกจะไปลงที่ profit center สำรอง (dummy) และบัญชีต้องมาตามแก้ตอนสิ้นเดือน
+Profit Center ในแท็บนี้เป็นช่องเดียวกับในแท็บ Sales: General/Plant ค่าต้องมาจากบัญชีบริหาร ถ้าบริษัทใช้ profit center accounting แบบเดิมแล้วปล่อยว่าง รายการบัญชีสต็อกจะไปลงที่ profit center สำรอง (dummy) ถ้าเก็บ profit center ใน General Ledger อย่างเดียว ซึ่งเป็นได้ทั้ง ECC ที่ใช้ new G/L, S/4HANA และ S/4HANA Finance 1605 ช่องนี้ในรายการบัญชีจะว่าง [@help-bb4fd753-1605] ทั้งสองแบบ บัญชีต้องมาตามแก้ตอนสิ้นเดือน
 
 ## MMSC ใส่ storage location ทีละหลายแห่ง
 

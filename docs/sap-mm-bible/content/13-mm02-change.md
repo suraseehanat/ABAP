@@ -272,7 +272,7 @@ Price Control มีสองค่า S ใช้ราคามาตรฐา
 
 มูลค่าสต็อกรวมไม่เปลี่ยนทั้งสองทาง [@help-7f5eb653] ถ้าเปลี่ยนไม่ได้ ข้อความที่อาจเจอคือ `M3 160` (มีผลแยกองค์ประกอบต้นทุนอยู่แล้ว), `M3 185` (split valuation ใช้ได้แค่ V) และ `M3 551` (เปลี่ยน Price Control ไม่ได้)
 
-::: s4 S/4HANA ดู Price Determination ก่อน
+::: s4 S/4HANA ดู Price Determination ก่อน (รวม 1605)
 เมื่อใช้ Material Ledger ให้ดูช่อง Price Determination ใน Accounting 1 ก่อน ถ้าเป็น 2 (transaction-based) ใช้ได้ทั้ง S และ V ถ้าเป็น 3 (single-/multilevel) จะใช้ V ตีมูลค่างวดปัจจุบันไม่ได้ [@help-5af1d353] และเมื่อพิมพ์ V จะขึ้น `MM 066` Only price control S is possible with ML settlement control 3 ต้องเปลี่ยน Price Determination จาก 3 เป็น 2 ใน `CKMM` ก่อน แล้วค่อยเปลี่ยน Price Control
 :::
 

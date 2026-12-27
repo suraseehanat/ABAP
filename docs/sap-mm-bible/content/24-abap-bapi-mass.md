@@ -170,7 +170,7 @@ CALL FUNCTION 'MD_CONVERT_MATERIAL_UNIT'
 
 ช่องหน่วยใน ABAP เป็นรหัสภายใน บนจออังกฤษเห็น PC แต่ใน `MARA-MEINS` เป็น `ST` ค่าที่มาจากไฟล์ต้องผ่าน `CONVERSION_EXIT_CUNIT_INPUT` ก่อน
 
-::: s4 อ่านจาก CDS view แทนตาราง
+::: s4 S/4HANA: อ่านจาก CDS view แทนตาราง
 ใน S/4HANA SAP จัด `MARA` และ `MARC` เป็น object ที่จะไม่ release ให้ custom code และชี้ให้ใช้ CDS view แทน [@rel-mara] ถ้าจะเขียนใหม่ให้เริ่มจากชุดนี้ [@help-5fbc1f91]
 
 | ตาราง | CDS view |
@@ -824,7 +824,7 @@ edges:
 
 ตัวเลข 20 ตัวมาจากประสบการณ์ ไม่ใช่กฎของ SAP ถ้ามากกว่านี้ การพิมพ์มือมักผิดจนต้องเสียเวลาแก้มากกว่าเวลาเตรียมไฟล์
 
-| วิธี | เหมาะกับ | จุดอ่อน | ECC | S/4HANA |
+| วิธี | เหมาะกับ | จุดอ่อน | ECC และ 1605 | S/4HANA |
 |---|---|---|---|---|
 | `MM17`, `MASS` | แก้ค่าเดียวกันหลายร้อยตัว หรือเปิด plant ใหม่ให้วัสดุเดิม (บทที่ 13) | ค่าต่างกันรายตัวต้องพิมพ์เองทีละแถว | ใช้ได้ | ใช้ได้ |
 | `LSMW` | โหลดครั้งเดียวจากไฟล์ | ถ้าอัดหน้าจอไว้ (recording) จะใช้ไม่ได้เมื่อจอเปลี่ยน | ใช้ได้ | ไม่แนะนำ |
@@ -834,7 +834,7 @@ edges:
 | IDoc MATMAS | ส่งต่อเนื่องระหว่างระบบ | ต้องตั้ง ALE และเฝ้าสถานะ | ใช้ได้ | ใช้ได้ |
 | Product API | ระบบภายนอกที่คุย OData | รวมหลายคำขอด้วย `$batch` ได้ แต่งานล้านตัวยังช้ากว่าทางอื่น | ไม่มี | ใช้ได้ |
 
-ถ้างานคือเปิด plant หรือ sales org. ใหม่ให้วัสดุเดิมหลายร้อยตัว ให้เลือกตามที่มาของค่า ถ้าค่าเกือบทั้งหมดเหมือน plant เดิม ใช้ `MM17` ซึ่งคัดลอกจาก plant ต้นแบบให้ (บทที่ 13) ถ้าค่าต่างกันรายตัวและอยู่ในไฟล์ ใช้โปรแกรม BAPI แบบในหัวข้อ Extend ข้างบน หรือใช้ Migration Cockpit ถ้าอยู่บน S/4HANA
+ถ้างานคือเปิด plant หรือ sales org. ใหม่ให้วัสดุเดิมหลายร้อยตัว ให้เลือกตามที่มาของค่า ถ้าค่าเกือบทั้งหมดเหมือน plant เดิม ใช้ `MM17` ซึ่งคัดลอกจาก plant ต้นแบบให้ (บทที่ 13) ถ้าค่าต่างกันรายตัวและอยู่ในไฟล์ ใช้โปรแกรม BAPI แบบในหัวข้อ Extend ข้างบน หรือใช้ Migration Cockpit ถ้าอยู่บน S/4HANA (ไม่รวม 1605)
 
 หน้า support ของ SAP เองก็ให้สามทางสำหรับแก้จำนวนมากบน SAP GUI คือ MM17, BAPI_MATERIAL_SAVEDATA และ RMDATIND [@help-3363506518]
 
@@ -881,7 +881,7 @@ notes:
 วัสดุที่โหลดด้วย Migration Cockpit จะเห็นใน change document เป็น MM02 (MIG) [@help-4715c453] จึงแยกได้ว่าค่าไหนโหลดมาตั้งแต่วันขึ้นระบบ
 :::
 
-::: s4 Product API
+::: s4 S/4HANA: Product API
 ระบบภายนอกควรคุยผ่าน OData API_PRODUCT_SRV ซึ่ง entity หลักคือ A_Product และรวมหลายคำขอใน `$batch` เดียวได้ [@help-7a2ad47f] หรือ API_PRODUCT ที่เป็น OData V4 [@help-2affdfde] ตัว V4 ต้องส่ง ETag กลับมาใน If-Match ตอนแก้ ถ้ามีคนอื่นแก้ไปก่อน คำขอจะถูกปฏิเสธแทนที่จะเขียนทับ ใน change document รายการเหล่านี้ขึ้นเป็น MM01 (ODATAV2), MM02 (ODATAV4) และพวกเดียวกัน [@help-4715c453]
 
 BAPI_MATERIAL_SAVEDATA ยังทำงานใน S/4HANA แต่ SAP ไม่ release ให้โค้ดแบบ ABAP Cloud ตัวที่ชี้ให้ใช้แทนคือ business object I_PRODUCTTP_2 ซึ่งเรียกด้วย EML [@rel-bapi_material_savedata] โปรแกรม classic เดิมไม่ต้องรีบเปลี่ยน แต่ถ้าเขียนโปรแกรมใหม่บน S/4HANA ควรเลือกทางนี้ตั้งแต่ต้น
@@ -969,8 +969,8 @@ notes:
 
 MATMAS ส่งเฉพาะตัววัสดุ ข้อมูลอื่นต้องส่งแยกหลังจากวัสดุไปถึงแล้ว คือ classification ใช้ CLFMAS, info record ใช้ INFREC และ source list ใช้ SRCLST [@help-afb1c053] เลขวัสดุปลายทางเหมือนต้นทางเสมอ [@help-6a14c453] ช่วงเลข external ของปลายทางจึงต้องครอบเลขจากต้นทาง
 
-::: s4 DRFOUT กับ pooled output
-S/4HANA มี Data Replication Framework ให้ใช้คู่กับ IDoc ส่งด้วยมือผ่าน `DRFOUT` (ERP 6.0 EhP8 ก็มีถ้าเปิด business function DRF_FOUNDATION) ค่าเริ่มต้นของวัสดุเป็นแบบ pooled คือเขียน change pointer ไว้ก่อน แล้วสร้าง IDoc ภายหลังด้วย BD21 [@help-b0e6f732] เอกสารของ SAP Digital Manufacturing แนะนำ DRFOUT มากกว่า BD10 [@help-5689d9eb]
+::: s4 S/4HANA: DRFOUT กับ pooled output (รวม 1605)
+S/4HANA มี Data Replication Framework ให้ใช้คู่กับ IDoc ส่งด้วยมือผ่าน `DRFOUT` (ERP 6.0 EhP8 และ 1605 ก็มี แต่ต้องเปิด business function DRF_FOUNDATION ก่อน) ค่าเริ่มต้นของวัสดุเป็นแบบ pooled คือเขียน change pointer ไว้ก่อน แล้วสร้าง IDoc ภายหลังด้วย BD21 [@help-b0e6f732] เอกสารของ SAP Digital Manufacturing แนะนำ DRFOUT มากกว่า BD10 [@help-5689d9eb]
 :::
 
 ::: case โหลด 3,000 ตัว log เขียว แต่ไม่มีอะไรเปลี่ยน

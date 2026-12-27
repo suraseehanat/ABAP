@@ -466,7 +466,9 @@ notes:
 - ถ้าทุกรายการหมดอายุวันที่ 31.12 วัสดุที่บังคับ source list จะซื้อไม่ได้ตั้งแต่เช้าวันที่ 1 มกราคม ให้ใช้ `ME05` สร้างหรือต่ออายุล่วงหน้าทีละหลายวัสดุ แล้วใช้ `ME06` ใส่ช่วงวันที่ของปีหน้าเพื่อหาวัสดุที่ยังไม่มีรายการ [@help-a82eeac2]
 
 ::: s4 MRP ใน S/4HANA ไม่ต้องพึ่ง source list
-ใน ECC ต้องมี source list ที่ MRP = 1 หรือ 2 ก่อน MRP จึงเลือกผู้ขายให้ ใน S/4HANA ระบบใช้ info record ที่ติ๊ก relevant for automatic sourcing และ outline agreement (contract หรือ scheduling agreement) ทุกฉบับเป็นแหล่งซื้อได้เลย โดยเลือก scheduling agreement ก่อน ตามด้วย contract และ info record แหล่งที่ระบุ plant มาก่อนแหล่งระดับ purch. org [@help-79bbb853] เมื่อซื้อภายนอก MRP Live ออกเป็น PR เสมอ ยกเว้นเมื่อ source list กำหนดให้ออกเป็น schedule line [@help-1d4ee551]
+ใน ECC ต้องมี source list ที่ MRP = 1 หรือ 2 ก่อน MRP จึงเลือกผู้ขายให้ ใน S/4HANA ระบบใช้ info record ที่ติ๊ก relevant for automatic sourcing และ outline agreement (contract หรือ scheduling agreement) ทุกฉบับเป็นแหล่งซื้อได้เลย โดยเลือก scheduling agreement ก่อน ตามด้วย contract และ info record แหล่งที่ระบุ plant มาก่อนแหล่งระดับ purch. org [@help-79bbb853]
+
+**รวม 1605:** เมื่อซื้อภายนอก MRP Live ออกเป็น PR เสมอ ยกเว้นเมื่อ source list กำหนดให้ออกเป็น schedule line [@help-1d4ee551]
 :::
 
 ## Quota arrangement: แบ่งยอดให้ผู้ขายหลายราย

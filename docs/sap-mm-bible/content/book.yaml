@@ -3,7 +3,7 @@ subtitle: MM01 · MM02 · MM03 บน SAP GUI ตั้งแต่หน้า�
 kicker: คู่มือภาคสนามสำหรับ Key User, Consultant และ ABAP Developer
 short: คัมภีร์ SAP MM Material Master
 search: Thai-language handbook for SAP MM material master, covering transactions MM01, MM02 and MM03 on SAP GUI with simulated screens, business process flows, database tables and the modules that follow. It has a table of contents and in-page search. Also known as an SAP MM bible or training manual.
-edition: ฉบับธันวาคม 2026 · อ้างอิง SAP ECC 6.0 และ SAP S/4HANA (on-premise)
+edition: ฉบับธันวาคม 2026 · อ้างอิง SAP ECC 6.0, SAP S/4HANA Finance 1605 และ SAP S/4HANA (on-premise)
 file: SAP-MM-Material-Master-Bible-TH
 parts:
   - {start: "01", title: "ภาค 1 ปูพื้น", sub: "Material Master คืออะไร อยู่ตรงไหนในธุรกิจ และข้อมูลแต่ละก้อนเป็นของใคร"}

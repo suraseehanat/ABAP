@@ -136,7 +136,7 @@ edges:
 2. เปิด `SE16N` ตาราง `CDPOS` ใส่ OBJECTCLAS, OBJECTID และ CHANGENR ชุดเดียวกัน
 3. อ่าน `CDPOS-FNAME` ว่าแก้ฟิลด์ไหน และ `CDPOS-TABKEY` ว่าแก้แถวไหน TABKEY เริ่มด้วย client เช่น 100 ต่อด้วยเลขวัสดุที่เติมช่องว่างจนเต็มความยาว แล้วจึงเป็น plant เช่น 1000
 
-อย่าค้น `CDPOS` ด้วย TABNAME อย่างเดียว ระบบต้องอ่านทั้งตาราง และตารางนี้ใหญ่ที่สุดตัวหนึ่งของระบบ ใน ECC `CDPOS` ยังเป็น cluster table [@ds-cdpos] คือเก็บหลายแถวรวมเป็นก้อนเดียว จึงนำไปต่อกับตารางอื่น (join) ใน `SQVI` หรือ ABAP SQL ไม่ได้
+อย่าค้น `CDPOS` ด้วย TABNAME อย่างเดียว ระบบต้องอ่านทั้งตาราง และตารางนี้ใหญ่ที่สุดตัวหนึ่งของระบบ ใน ECC `CDPOS` ยังเป็น cluster table [@ds-cdpos] คือเก็บหลายแถวรวมเป็นก้อนเดียว จึงนำไปต่อกับตารางอื่น (join) ใน `SQVI` หรือ ABAP SQL ไม่ได้ ระบบที่รันบน SAP HANA รวมทั้ง 1605 อาจแปลงเป็นตารางธรรมดาแล้ว ดูชนิดของตารางใน `SE11` ก่อน
 
 ### ข้อความยาว: STXH และ STXL
 
@@ -253,8 +253,8 @@ SAP เก็บยอดสต็อกแยกหลายตาราง ต
 | Planned order (คำเสนอผลิตหรือซื้อจาก MRP) | `PLAF` | PLNUM | `PLAF-MATNR` | plant อยู่ `PLAF-PLWRK` |
 | ผลการรัน MRP (MRP list) | `MDKP` | DTART, MATNR, PLWRK, PLSCN | `MDKP-MATNR` | รายการอยู่ `MDTB` ต่อด้วย `MDKP-DTNUM` ถ้าใช้ MRP Live ตารางนี้ไม่อัปเดต เพราะไม่สร้าง MRP list [@help-1d4ee551] |
 | ใบสั่งผลิต | `AFPO` | AUFNR, POSNR | `AFPO-MATNR` | ถ้าหาใบที่ยังรับเข้าไม่ครบ ให้ตัด `AFPO-ELIKZ` = X |
-| ใบขาย | `VBAP` | VBELN, POSNR | `VBAP-MATNR` | ตัด `VBAP-ABGRU` ที่ไม่ว่าง (ถูกปฏิเสธ) ใบค้างดู `VBUP-GBSTA` ซึ่ง S/4HANA ย้ายมาอยู่ใน VBAP (บทที่ 20) |
-| ใบส่งของ | `LIPS` | VBELN, POSNR | `LIPS-MATNR` | ใบที่ยังไม่ตัดสต็อกดู `VBUP-WBSTA` ซึ่ง S/4HANA ย้ายมาอยู่ใน LIPS |
+| ใบขาย | `VBAP` | VBELN, POSNR | `VBAP-MATNR` | ตัด `VBAP-ABGRU` ที่ไม่ว่าง (ถูกปฏิเสธ) ใบค้างดู `VBUP-GBSTA` ซึ่ง S/4HANA (ไม่รวม 1605) ย้ายมาอยู่ใน VBAP (บทที่ 20) |
+| ใบส่งของ | `LIPS` | VBELN, POSNR | `LIPS-MATNR` | ใบที่ยังไม่ตัดสต็อกดู `VBUP-WBSTA` ซึ่ง S/4HANA (ไม่รวม 1605) ย้ายมาอยู่ใน LIPS |
 | ใบแจ้งหนี้ลูกค้า | `VBRP` | VBELN, POSNR | `VBRP-MATNR` | หัวเอกสารอยู่ `VBRK` ตัด `VBRK-FKSTO` = X (ถูกยกเลิก) |
 | รหัสที่ลูกค้าเรียกวัสดุของเรา | `KNMT` | VKORG, VTWEG, KUNNR, MATNR | `KNMT-MATNR` | รหัสของลูกค้าอยู่ `KNMT-KDMAT` |
 | Inspection lot (ใบตรวจคุณภาพ) | `QALS` | PRUEFLOS | `QALS-MATNR` | plant อยู่ `QALS-WERK` |
@@ -503,6 +503,8 @@ QuickView เป็นของส่วนตัว คนอื่นมอง
 | ยอดที่ `MB5K` ยืนยันแล้วว่าไม่ตรง | แจ้ง SAP support อย่าแก้ตารางเอง |
 
 ## S/4HANA: ตารางชื่อเดิม แต่ยอดสต็อกมาจาก MATDOC
+
+ถ้าใช้ S/4HANA Finance 1605 ข้ามหัวข้อนี้ได้ เพราะยอดสต็อกยังเก็บใน `MARD` กับ `MARC` และเอกสารวัสดุยังอยู่ใน `MKPF` กับ `MSEG` เหมือน ECC ที่เปลี่ยนคือตารางฝั่งบัญชี เช่น `BSIM`, `BSIS` และ `COSP` ซึ่งกลายเป็น view ชื่อเดิม รายงานที่อ่านอย่างเดียวยังใช้ได้ แต่โปรแกรม Z ที่เขียนลงตารางพวกนี้ต้องแก้ [@help-872f6152-1605; @help-3b6ad354-1605]
 
 ::: s4 SELECT MARD ใน S/4HANA ไม่ได้อ่านแค่ MARD
 S/4HANA คำนวณยอดสต็อกทั้งหมดจาก `MATDOC` ซึ่งเก็บหัวและรายการของเอกสารวัสดุไว้ในตารางเดียว ตาราง MARC, MARD และตารางสต็อกอื่นยังอยู่ แต่เก็บเฉพาะข้อมูลหลัก (master data) [@help-33621672] เมื่อโปรแกรมสั่ง SELECT จาก MARD ระบบส่งต่อไปอ่าน CDS view แทน (view ที่เขียนด้วยโค้ดและคำนวณยอดให้ตอนอ่าน) โปรแกรมเก่าจึงยังได้ตัวเลขที่ถูกต้อง
