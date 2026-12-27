@@ -249,7 +249,7 @@ notes:
 
 บัญชี 5110100 ต้องเป็น **cost element** ด้วย คือเป็นบัญชีที่ CO รับรู้เป็นต้นทุน ยอดจึงไปอยู่บนใบสั่งผลิต ถ้ายังไม่ได้ตั้งจะเจอ `KI 236` "Maintain cost element &1 in chart of accounts &2 first"
 
-ค่าแรงและเครื่องจักร 1,500 บาท (setup 500 กับค่าแรง 10 ชั่วโมง × 100) เข้าใบสั่งผลิตตอนยืนยันการผลิต โดยคิดจาก activity type ซึ่งเป็นอัตราต่อชั่วโมงของแต่ละ cost center ต้นทุนย้ายจาก cost center มาที่ใบสั่งผลิต เดบิตกับเครดิตเท่ากัน กำไรรวมจึงไม่เปลี่ยน ใน ECC รายการนี้ใช้ secondary cost element ซึ่งมีอยู่เฉพาะใน CO [@help-fcc7d853] ใน S/4HANA รายการนี้อยู่ใน universal journal ด้วย เพราะ secondary cost element เป็นบัญชี G/L ประเภทหนึ่งแล้ว [@help-523b8a55]
+ค่าแรงและเครื่องจักร 1,500 บาท (setup 500 กับค่าแรง 10 ชั่วโมง × 100) เข้าใบสั่งผลิตตอนยืนยันการผลิต โดยคิดจาก activity type ซึ่งเป็นอัตราต่อชั่วโมงของแต่ละ cost center ต้นทุนย้ายจาก cost center มาที่ใบสั่งผลิต เดบิตกับเครดิตเท่ากัน กำไรรวมจึงไม่เปลี่ยน ใน ECC รายการนี้ใช้ secondary cost element ซึ่งมีอยู่เฉพาะใน CO [@help-fcc7d853] ใน S/4HANA รวม 1605 รายการนี้อยู่ใน universal journal ด้วย เพราะ secondary cost element เป็นบัญชี G/L ประเภทหนึ่งแล้ว [@help-523b8a55]
 
 ### รับตู้เข้าคลังสินค้าสำเร็จรูป
 
@@ -562,10 +562,10 @@ Profit center คือหน่วยธุรกิจที่บริษั
 CO-PA คือรายงานกำไรแยกตามลูกค้าและสินค้า นำต้นทุนขายจาก delivery กับรายได้จาก billing มาเทียบกัน ถ้าบริษัทใช้แบบ costing-based ต้นทุนจะเข้า CO-PA ตอนออก billing [@help-be96d753] ระหว่างนั้น FI จึงมีต้นทุนขายแล้วแต่ CO-PA ยังไม่มี รายงานแยกกลุ่มสินค้าได้จาก Material Group และ Product Hierarchy ในวัสดุ
 
 ::: s4 ใน S/4HANA บัญชีและต้นทุนอยู่ในตารางเดียว
-- FI, CO, asset, material ledger และ margin analysis อยู่ใน universal journal ตาราง `ACDOCA` จึงไม่ต้องกระทบยอด FI กับ CO อีก ส่วน costing-based CO-PA ไม่ได้รวมอยู่ในนั้น แต่ยังใช้คู่กันได้ [@help-523b8a55]
-- Cost element คือ G/L account ประเภทหนึ่ง สร้างที่ `FS00` ไม่ใช้ `KA01` แล้ว [@help-82c2b70f] ถ้าเจอ `KI 236` จึงต้องแก้ที่ account type ของบัญชี
+- **รวม 1605:** FI, CO, asset, material ledger และ margin analysis (1605 เรียก Simplified Profitability Analysis) อยู่ใน universal journal ตาราง `ACDOCA` จึงไม่ต้องกระทบยอด FI กับ CO อีก ส่วน costing-based CO-PA ไม่ได้รวมอยู่ในนั้น แต่ยังใช้คู่กันได้ [@help-523b8a55]
+- **รวม 1605:** Cost element คือ G/L account ประเภทหนึ่ง สร้างที่ `FS00` ไม่ใช้ `KA01` แล้ว [@help-82c2b70f; @help-f9acc253-1605] ถ้าเจอ `KI 236` จึงต้องแก้ที่ account type ของบัญชี
 - เอกสารวัสดุอยู่ใน `MATDOC` แต่การหาเลขบัญชียังใช้ `OBYC` เหมือนเดิม และบรรทัดบัญชีทุกใบในบทนี้เหมือนกัน
-- รายงานที่เขียนเองให้อ่านยอดจาก `ACDOCA` หรือ CDS view แทนการรวม `BSEG`
+- **รวม 1605:** รายงานที่เขียนเองให้อ่านยอดจาก `ACDOCA` หรือ CDS view แทนการรวม `BSEG`
 :::
 
 ## เมื่อลงบัญชีไม่ผ่าน

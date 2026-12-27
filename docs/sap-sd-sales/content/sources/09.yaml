@@ -46,3 +46,5 @@ ds-ukm_check: {title: "ABAP Repository: message class UKM_CHECK (messages for cr
 ds-cmgst: {title: "ABAP Dictionary: domain CMGST (overall status of credit limit checks)", url: "https://www.sapdatasheet.org/abap/doma/cmgst.html", via: sapdatasheet.org}
 ds-fediae: {title: "ABAP Dictionary: domain FEDIAE (error dialog, possibly with values)", url: "https://www.sapdatasheet.org/abap/doma/fediae.html", via: sapdatasheet.org}
 ds-t691f: {title: "ABAP Dictionary: T691F (control of automatic credit control)", url: "https://www.sapdatasheet.org/abap/tabl/t691f.html", via: sapdatasheet.org}
+help-a04c1954-1605: {title: "SAP Help, SAP Credit Management (1605): Defining Credit Master Data in the Business Partner", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a04c195466432b18e10000000a174cb4.html", via: help.sap.com}
+help-4d49cb39-1605: {title: "SAP Help, SAP Credit Management (1605): Events for Credit Check", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4d49cb392251391ee10000000a15822b.html", via: help.sap.com}

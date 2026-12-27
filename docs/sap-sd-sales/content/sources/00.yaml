@@ -7,3 +7,5 @@ help-4d4283cb: {title: "SAP GUI for Windows User Guide: Toolbars in Themes as of
 ds-v1: {title: "ABAP Repository: message class V1 (sales document processing)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
 help-d1a51615: {title: "SAP GUI for Windows User Guide: Command Field", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/d1a516153a4d438691ecee7f83a5d77b.html", via: help.sap.com}
 help-f1589815: {title: "SAP GUI for Windows User Guide: Further Toolbars in Older Themes", url: "https://help.sap.com/docs/sap_gui_for_windows/63bd20104af84112973ad59590645513/f1589815d8d24a7c90d55ab28439a263.html", via: help.sap.com}
+sfin-admin-1605: {title: "SAP, Administrator's Guide for SAP S/4HANA Finance 1605 (PDF)", url: "https://help.sap.com/doc/0a5edd7b549c4f62bba4ef0c10e48300/3.0%20SP13/en-US/SFIN_ADMIN_GUIDE_313.pdf", via: help.sap.com}
+help-f564b653-1605: {title: "SAP Help, S/4HANA Finance 1605: Create Sales Order", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f564b65334e6b54ce10000000a174cb4.html", via: help.sap.com}

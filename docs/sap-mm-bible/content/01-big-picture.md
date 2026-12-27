@@ -289,9 +289,11 @@ Price Unit ที่ใส่ผิด ถ้าเจอก่อนรับ�
 
 ## ชื่อที่เปลี่ยนไปใน S/4HANA
 
-::: s4 Material กับ Product คือของเดียวกัน
+::: s4 S/4HANA: Material กับ Product คือของเดียวกัน
 เอกสารและแอป Fiori ของ S/4HANA เรียก Material ว่า **Product** การสร้างทำได้สองทาง คือแอป Manage Product Master Data และ Create Material ใน SAP GUI [@help-23d6b853] ทั้งสองทางเขียนลงข้อมูลชุดเดียวกัน ถ้าอยากรู้ว่ามาจากทางไหน ให้ดู T-code ใน change document (ประวัติการแก้) ถ้ามาจากแอปจะเป็น MM01(F1602) หรือ MM02 (F1602) [@help-4715c453]
 :::
+
+แอปในตารางนี้เป็นของ S/4HANA รุ่นเต็ม ถ้าใช้ S/4HANA Finance 1605 ซึ่งไม่มีแอปสร้างวัสดุ ให้ใช้ชื่อและ T-code ในคอลัมน์ซ้าย
 
 | บน SAP GUI | ในแอป Fiori | หมายเหตุ |
 |---|---|---|

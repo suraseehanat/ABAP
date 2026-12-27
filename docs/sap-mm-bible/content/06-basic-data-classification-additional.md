@@ -517,7 +517,7 @@ edges:
 ถ้า class type นั้นตั้งให้จัดประเภท object ได้หลายชนิด (`TCLA-MULTOBJ`) ช่อง `KSSK-OBJEK` และ `AUSP-OBJEK` จะเก็บเลขภายในแทน ต้องเอาเลขนั้นไปหาเลขวัสดุใน `INOB` ผ่าน `INOB-CUOBJ` ให้ตรวจเรื่องนี้ก่อนเขียน JOIN ทุกครั้ง ส่วน `CABN` และ `KSML` ใช้ `ATINN` ซึ่งเป็นเลขภายในที่แต่ละระบบไม่ตรงกัน ห้าม hard code
 :::
 
-::: s4 ช่องเดียวกันแต่ Fiori ใช้คนละชื่อ
+::: s4 S/4HANA: ช่องเดียวกันแต่ Fiori ใช้คนละชื่อ
 ใน S/4HANA จอ SAP GUI ยังใช้ชื่อเดิม แต่แอป Fiori เรียก Material ว่า Product หัวแอปจึงแสดง Product type, Product group, Base unit of measure, GTIN และ GTIN category [@help-3643f856] ซึ่งตรงกับ Material Type, Material Group, Base Unit of Measure, EAN/UPC และ EAN Category บนจอ GUI ทั้งสองฝั่งใช้ฟิลด์เดียวกันใน `MARA` แก้จากฝั่งไหนก็เห็นเหมือนกัน ถ้าบริษัทมีผู้ใช้ทั้งสองแบบ ให้ใส่ชื่อคู่กันไว้ในคู่มือ ภาพจอของแอปอยู่ในบทที่ 28
 :::
 

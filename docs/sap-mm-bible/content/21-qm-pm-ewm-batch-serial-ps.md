@@ -428,7 +428,8 @@ notes:
 :::
 
 ::: s4 จุดที่ต่างเมื่ออยู่บน S/4HANA
-- EWM ฝังอยู่ในระบบเดียวกันได้ warehouse product จึงเป็นข้อมูลอีกชั้นของ product master ชุดเดียวกัน [@help-4fc74416] ถ้าบริษัทแยก EWM ไว้คนละเครื่อง ยังต้องส่งวัสดุข้ามระบบก่อน
+- EWM ฝังอยู่ในระบบเดียวกันได้ warehouse product จึงเป็นข้อมูลอีกชั้นของ product master ชุดเดียวกัน [@help-4fc74416]
+- **รวม 1605:** ถ้าบริษัทแยก EWM ไว้คนละเครื่อง ยังต้องส่งวัสดุข้ามระบบก่อน
 - แก้ข้อมูลราย warehouse ได้ทั้งในจอ Maintain Products ของ EWM และแอป Manage Product Master [@help-4fc74416]
 - วัสดุที่เก็บใน EWM ห้ามตั้ง SerializLevel (`MARA-SERLV`) เป็น 1 [@help-afafc0f8] และ EWM เก็บ serial ไว้แค่ถึงตอนตัดของออก ประวัติหลังจากนั้นดูที่ `IQ03` ฝั่ง S/4HANA [@help-afafc0f8]
 :::
@@ -532,7 +533,7 @@ notes:
 
 ถ้าต้องเปิดตาราง configuration profile อยู่ใน `CUCO` class อยู่ใน `KLAH` และ characteristic อยู่ใน `CABN` ส่วนค่าที่ลูกค้าเลือก ให้โปรแกรมอ่านผ่าน function `VC_I_GET_CONFIGURATION` ด้วยเลขจาก `VBAP-CUOBJ` ไม่ควรไล่อ่านตารางเอง
 
-::: s4 LO-VC กับ AVC
+::: s4 S/4HANA: LO-VC กับ AVC
 S/4HANA มีเครื่องคำนวณสองตัว ตัวเดิมคือ LO-VC ตัวใหม่คือ Advanced Variant Configuration (AVC) ซึ่งประเมินเงื่อนไขต่างจากเดิม [@help-34502649] ช่องใน `MM01` เหมือนกัน แต่โมเดลเก่าต้องตรวจก่อนย้าย เช่น variant table มีบางแบบที่ใช้ได้กับ LO-VC เท่านั้น [@help-a954e196]
 :::
 

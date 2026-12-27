@@ -183,7 +183,7 @@ notes:
   - "**Prodn Supervisor** หัวหน้างานที่ดูแลใบสั่งผลิตของวัสดุนี้ เก็บที่ `MARC-FEVOR`"
   - "**Prod.Sched.Profile** กำหนดว่าใบสั่งผลิตจะ release หรือรับเข้าคลังให้เองหรือไม่ เก็บที่ `MARC-SFCPF`"
   - "**Prod.stor.location** storage location ที่รับตู้เข้าเมื่อผลิตเสร็จ เก็บที่ `MARC-LGPRO`"
-  - "**Versions** เปิดจอ production version ซึ่งจับคู่ BOM กับ routing ใน S/4HANA ต้องมี"
+  - "**Versions** เปิดจอ production version ซึ่งจับคู่ BOM กับ routing ใน S/4HANA ต้องมี (1605 ไม่บังคับ)"
   - "**In-house production** จำนวนวันผลิตแบบคงที่ ใส่ช่องนี้เมื่อไม่กรอก Setup, Interoperation และ Processing time เก็บที่ `MARC-DZEIT`"
 ```
 
@@ -499,7 +499,7 @@ notes:
 |---|---|---|---|
 | DIEN | material master ที่ใช้ type DIEN | `MIGO` 101 เหมือนรับของ | บริการราคาเหมาที่นับเป็นครั้ง และบริการที่ขายให้ลูกค้าด้วย เช่น ค่าติดตั้ง |
 | External service | service master ที่ `AC03` และใช้ item category D ใน PO | service entry sheet ที่ `ML81N` | งานที่มีรายการย่อยและต้องอนุมัติปริมาณงานจริง |
-| SERV (S/4HANA) | material master ที่ใช้ type SERV | service entry sheet แบบ lean ในแอป Fiori | บริการใหม่ทั้งหมดบน S/4HANA |
+| SERV (S/4HANA ไม่รวม 1605) | material master ที่ใช้ type SERV | service entry sheet แบบ lean ในแอป Fiori | บริการใหม่ทั้งหมดบน S/4HANA |
 
 ตัวอย่างคือ SV-INSTALL-001 ค่าติดตั้งตู้ ซึ่งซื้อจากผู้รับเหมาและขายให้ลูกค้า
 
@@ -616,7 +616,7 @@ edges:
 | 9 | สร้าง routing ของโครง | `CA01` | WELD01 ตัดและเชื่อม รวม 1.6 ชั่วโมงแรงงานต่อตัว | เปิด `CA03` แล้วเห็นขั้นตอนครบ |
 | 10 | สร้าง BOM ของตู้ | `CS01` | SF-FRAME-001, TG-LOCK-001, PK-CARTON-001 อย่างละ 1 PC | `CS12` แสดงสองชั้น |
 | 11 | สร้าง routing ของตู้ | `CA01` | ASSY01 setup 1 ชั่วโมงต่อล็อต ประกอบ 1 ชั่วโมงแรงงานต่อตัว | เปิด `CA03` แล้วเห็นขั้นตอนครบ |
-| 12 | สร้าง production version (S/4HANA ต้องมี) | `C223` | version 0001 จับคู่ BOM กับ routing ทั้งโครงและตู้ | กด Consistency check แล้วขึ้นไฟเขียว |
+| 12 | สร้าง production version (S/4HANA ต้องมี ส่วน 1605 ไม่บังคับ) | `C223` | version 0001 จับคู่ BOM กับ routing ทั้งโครงและตู้ | กด Consistency check แล้วขึ้นไฟเขียว |
 | 13 | คิดต้นทุนตู้ | `CK11N` | Costing lot size 10 | ได้โครง 700.00 และตู้ 1,000.00 |
 | 14 | Mark แล้ว release | `CK24` | งวด 12/2026 ทำทั้งโครงและตู้ | Standard price ใน Accounting 1 เป็นราคาที่คำนวณได้ |
 | 15 | ใส่ราคาซื้อและราคาขาย | `ME11`, `VK11` | ราคาซื้อเหล็ก กุญแจ กล่อง และราคาขายตู้ 1,450 | เปิด PO กับใบขายแล้วราคาขึ้นเอง |
