@@ -31,6 +31,8 @@ for c in rest:
     if T[c] and kind != "table" and (not B[c] or kind == "tcode" or re.fullmatch(TC, c)): out["tcode"][c] = note or inner(T[c]) or c
     elif B[c]: out["table"][c] = note or inner(B[c]) or c
     elif c in ALLOW and c not in missed: out["table" if kind == "table" else "tcode"][c] = note or c
-json.dump(out, open(H + "/terms.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
+tmp = f"{H}/.terms.{os.getpid()}"   # several writers may run this at the same time: never leave half a file
+with open(tmp, "w", encoding="utf-8") as f: json.dump(out, f, ensure_ascii=False, indent=0, sort_keys=True)
+os.replace(tmp, H + "/terms.json")
 print({k: len(v) for k, v in out.items()}, "not in the repository:", " ".join(c for c in rest if not T[c] and not B[c] and c not in ALLOW and re.search(r"\d|_", c))[:1500])
 if missed: print("NOT CHECKED (site unreachable, run again):", " ".join(sorted(missed)))

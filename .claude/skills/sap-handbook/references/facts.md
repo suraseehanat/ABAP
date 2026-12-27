@@ -7,7 +7,7 @@
 | อยากรู้ | ใช้ | ข้อจำกัด |
 |---|---|---|
 | ขั้นตอน เมนู ชื่อปุ่ม พฤติกรรม | `python3 sapdocs.py search "คำอังกฤษ"` แล้ว `python3 saphelp.py page URL` | ค่าตั้งต้นคือ S/4HANA on-premise ใส่ `--ecc` เพื่อค้นของ ECC เปิดอ่านด้วย URL ที่ search พิมพ์ เพราะ `sapdocs.py fetch ID` อาจได้หน้าของอีกรุ่น หรือตอบ NOT SERVED |
-| หน้าอื่นในคู่มือเดียวกัน | `python3 saphelp.py toc URL [คำ]` | เร็วกว่าค้นทีละคำ ใช้วางโครงบทได้ด้วย |
+| หน้าอื่นในคู่มือเดียวกัน | `python3 saphelp.py toc URL [คำ]` | เร็วกว่าค้นทีละคำ ใช้วางโครงบทได้ด้วย ใช้กับหน้าแบบ `/doc/...` ของรุ่นเก่า เช่น S/4HANA Finance 1605 ได้ด้วย แต่ `guide` ใช้ไม่ได้ |
 | อ่านทั้งหัวข้อใหญ่แล้ว grep | `python3 saphelp.py guide URL [คำ]` | เก็บใน `.build/help` ใช้ค้นคว้าเท่านั้น ห้าม commit |
 | ฟิลด์ในตาราง | `python3 sapds.py tabl QALS [คำ]` | repository ระดับ ECC ไม่มีของที่เกิดใน S/4HANA |
 | ข้อความจริง | `python3 sapds.py msag QE [คำ]` หรือค้นหลาย class ด้วย `sapds.py find "sold-to" VP V1 V4` | บอกข้อความ แต่ไม่บอกว่าขึ้นเมื่อไร |

@@ -55,9 +55,21 @@ def plain(url):
     with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(urllib.parse.unquote(url), safe=":/?&=#"), headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r: h = r.read().decode("utf-8", "replace")
     m = re.search(r"(?s)<title>(.*?)</title>", h); return keep(p[0], p[2], html.unescape(m[1]).split(" - SAP Doc")[0].strip() if m else p[2], url, text(h))
 
+def doc_toc(url):
+    """/doc/ pages: the canonical link of a page names the book it stands in, and treedata.htm of that book is its table of contents"""
+    def raw(u):
+        with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(urllib.parse.unquote(u), safe=":/?&=#"), headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r: return r.read().decode("utf-8", "replace")
+    root, rel, page = re.search(r"/doc/([0-9a-f]{32})/([^/]+)/[\w-]+/([^/?#]+?)\.html", url).groups()
+    m = re.search(rf"/doc/([0-9a-f]{{32}})/[^/]+/[\w-]+/{page}\.html", raw(url)); book = m[1] if m else root
+    rows = re.findall(r'gMenu\.Add\(\w+,"(.*?)","(.*?)",(\d+),', raw(f"https://help.sap.com/doc/{book}/{rel}/en-US/treedata.htm"))
+    if not rows: sys.exit("no table of contents found for this guide: read its pages with saphelp.py page")
+    base = f"https://help.sap.com/doc/{root}/{rel}/en-US/"
+    # an entry frameset.htm?<book> is a book of its own: give its first page to toc to go on from there
+    return f"doc-{rel}", root, None, html.unescape(rows[0][0]), [(base + re.sub(r"^frameset\.htm\?", "", u).split("#")[0].removesuffix(".html"), html.unescape(t), int(l)) for t, u, l in rows]
+
 def toc(url):
     product, guide, topic = need(url)
-    if product.startswith("doc-"): sys.exit("this guide is served as single files without a table of contents: read its pages with saphelp.py page")
+    if product.startswith("doc-"): return doc_toc(url)
     d = deliverable(product, guide, topic)
     c = get(f"pagecontent?deliverable_id={d['id']}&buildNo={d['buildNo']}&file_path={topic}.html&deliverableInfo=1&toc=1")["deliverable"]; out = []
     def walk(ns, i):
@@ -81,8 +93,9 @@ if __name__ == "__main__":
     product, guide, d, name, pages = toc(sys.argv[2])
     pages = [p for p in pages if not pat or pat.search(p[1])]; print(f"# {name}: {len(pages)} pages")
     if cmd == "toc":
-        for u, t, i in pages: print(f"{'  ' * i}{t}  https://help.sap.com/docs/{product}/{guide}/{u}.html")
+        for u, t, i in pages: print(f"{'  ' * i}{t}  {u if u.startswith('https:') else f'https://help.sap.com/docs/{product}/{guide}/{u}'}.html")
         sys.exit()
+    if d is None: sys.exit("this guide is served as single files: read its pages with saphelp.py page")
     todo, end, miss = [p for p in pages if not os.path.exists(cached(product, p[0]))], time.time() + float(os.environ.get("HELP_LIMIT", 60)), []
     def one(p):
         try:
