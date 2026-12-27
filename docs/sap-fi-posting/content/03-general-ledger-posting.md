@@ -58,6 +58,7 @@ id: ch03-fb50
 caption: FB50 หัวเอกสารอยู่บน บรรทัดบัญชีอยู่ล่าง เดบิตกับเครดิตต้องเท่ากันจึง Post ได้
 tcode: FB50
 title: "Enter G/L Account Document: Company Code 1000"
+menu: [Document, Edit, Goto, Extras, Settings, Environment, System, Help]
 apptb: [Tree on, Company Code, Hold, {t: Simulate, n: 7}, Park, Editing options]
 tabs: [Basic Data, Details]
 active: 0

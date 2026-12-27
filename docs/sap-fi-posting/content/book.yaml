@@ -4,7 +4,7 @@ subtitle: "ตั้งหนี้ จ่ายเงิน และเคล�
 kicker: "สำหรับพนักงานบัญชีที่ลงเอกสารและไล่รายการค้างบน SAP GUI"
 short: "คู่มือ SAP FI งานลงบัญชี"
 search: "Thai handbook on posting in SAP Financial Accounting (S/4HANA Finance 1605): vendor invoices in FB60, outgoing payments, withholding tax, deferred input VAT and clearing of open items, with simulated SAP GUI screens."
-edition: "บทตัวอย่าง ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605"
+edition: "ฉบับแรก ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605"
 file: "SAP-FI-Posting-Handbook-TH"
 footer: "คู่มือ SAP FI งานลงบัญชี"
 hint: "FB60, F-53, F-44"

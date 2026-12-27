@@ -50,6 +50,7 @@ const heads = [];
 const terms = JSON.parse(fs.readFileSync(path.join(__dirname, 'terms.json'), 'utf8')), refs = {};
 const mention = (term, w) => { const h = heads.at(-1); if (h) { const r = refs[term] ??= {}; (r[h.id] ??= { no: h.no, n: 0 }).n += w; } };
 let inHead = false;
+const codes = s => { for (const c of new Set(s.match(/[A-Z][A-Z0-9_.-]*[A-Z0-9]/g) || [])) if (terms.tcode[c]) mention(c, 50); };   // a T-code in a heading stands there without backticks
 md.renderer.rules.code_inline = (t, i, o, env, self) => {
   const c = t[i].content.trim().replace(/^\/n/, '');
   if (terms.tcode[c] || terms.msg[c] || terms.table[c] || /^[A-Z][A-Z0-9_]{2,15}-[A-Z][A-Z0-9_]{1,15}$/.test(c)) mention(c, inHead ? 50 : 1);
@@ -63,9 +64,9 @@ function index(kind, home) {   // sections of the appendix the index stands in a
   if (!INDEX[kind]) throw new Error('index: unknown kind ' + kind);
   const [names, h1, h2] = INDEX[kind], own = names ? Object.keys(names) : Object.keys(refs).filter(k => k.includes('-') && !terms.tcode[k]);
   const rows = own.filter(k => refs[k]).sort((a, b) => a < b ? -1 : 1).map(k => {
-    const every = Object.entries(refs[k]).map(([id, r]) => ({ id, ...r })), away = every.filter(r => !['0', home].includes(String(r.no).split('.')[0])), all = away.length ? away : every, top = Math.max(...all.map(r => r.n));
+    const every = Object.entries(refs[k]).map(([id, r]) => ({ id, ...r })), away = every.filter(r => /^[1-9]/.test(r.no)), all = away.length ? away : every, top = Math.max(...all.map(r => r.n));
     const chap = r => String(r.no).split('.')[0], sum = {}, best = {}; for (const r of all) { sum[chap(r)] = (sum[chap(r)] || 0) + r.n; if (!best[chap(r)] || r.n > best[chap(r)].n) best[chap(r)] = r; }
-    const keep = new Set([...all].sort((a, b) => (best[chap(b)] === b) - (best[chap(a)] === a) || sum[chap(b)] - sum[chap(a)] || b.n - a.n).slice(0, 7));   // seven sections in book order: first the best one of each chapter, chapters that say most about it first
+    const keep = new Set([...all].sort((a, b) => (b.n >= 50) - (a.n >= 50) || (best[chap(b)] === b) - (best[chap(a)] === a) || sum[chap(b)] - sum[chap(a)] || b.n - a.n).slice(0, 7));   // seven sections in book order: first the best one of each chapter, chapters that say most about it first
     const at = all.filter(r => keep.has(r)).map(r => `<a href="#${r.id}">${r.n === top && all.length > 1 && top > 1 ? `<b>${r.no}</b>` : r.no}</a>`).join(', ');
     return names ? `<tr><td><code>${esc(k)}</code></td><td>${esc(names[k])}</td><td class="ix">${at}</td></tr>` : `<li><code>${esc(k)}</code> <span class="ix">${at}</span></li>`;
   });
@@ -74,8 +75,9 @@ function index(kind, home) {   // sections of the appendix the index stands in a
 md.renderer.rules.heading_open = (t, i) => {
   const lv = +t[i].tag[1], text = t[i + 1].children.filter(c => c.type === 'text' || c.type === 'code_inline').map(c => c.content).join('');
   inHead = true;
-  if (lv === 1) { heads.push({ lv, id: ch.id, text, no: ch.no }); return `<h1><span class="cn">${esc(ch.label)}</span>`; }
-  if (lv === 2) { const no = `${ch.no}.${++secN}`, id = `s${no.replace('.', '-')}`; heads.push({ lv, id, text, no }); return `<h2 id="${id}"><span class="sn">${no}</span> `; }
+  if (lv === 1) { heads.push({ lv, id: ch.id, text, no: ch.no }); codes(text); return `<h1><span class="cn">${esc(ch.label)}</span>`; }
+  if (lv === 2) { const no = `${ch.no}.${++secN}`, id = `s${no.replace('.', '-')}`; heads.push({ lv, id, text, no }); codes(text); return `<h2 id="${id}"><span class="sn">${no}</span> `; }
+  codes(text);
   return `<${t[i].tag}>`;
 };
 md.renderer.rules.heading_close = (t, i) => { inHead = false; return `</${t[i].tag}>\n`; };

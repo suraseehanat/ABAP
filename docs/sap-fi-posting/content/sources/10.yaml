@@ -1,4 +1,4 @@
-ds-f0: {title: "ABAP Repository: message class F0 (FI batch program messages)", url: "https://www.sapdatasheet.org/abap/msag/f0.html", via: sapdatasheet.org}
+ds-f0: {title: "ABAP Repository: message class F0", url: "https://www.sapdatasheet.org/abap/msag/f0.html", via: sapdatasheet.org}
 ds-f5: {title: "ABAP Repository: message class F5", url: "https://www.sapdatasheet.org/abap/msag/f5.html", via: sapdatasheet.org}
 ds-fz: {title: "ABAP Repository: message class FZ", url: "https://www.sapdatasheet.org/abap/msag/fz.html", via: sapdatasheet.org}
 ds-regus: {title: "ABAP Dictionary: REGUS", url: "https://www.sapdatasheet.org/abap/tabl/regus.html", via: sapdatasheet.org}

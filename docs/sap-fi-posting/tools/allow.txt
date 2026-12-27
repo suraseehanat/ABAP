@@ -9,3 +9,12 @@ SCC1N         # Transport copies within one system, replaces SCC1 in S/4HANA
 RM01 skip     # storage location ตัวอย่าง ชื่อไปตรงกับ T-code
 IVFIDISPLAY skip  # user parameter: shows the MM and the FI document number after posting in MIRO (SAP Help 1605, 7c71b653)
 F_FBCJ skip       # authorization object of the cash journal (SAP Help, c17cc253)
+AFAB tcode    # Post depreciation
+FEBAN tcode   # Bank statement postprocessing
+OB52 tcode    # Open and close posting periods
+OB74 tcode    # Rules for automatic clearing
+RFUMSV00 skip   # program names, not T-codes
+RFWT0010 skip
+RFZALI00 skip
+RFZALI10 skip
+RM08RELEASE skip
