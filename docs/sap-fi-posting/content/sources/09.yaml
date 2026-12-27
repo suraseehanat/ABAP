@@ -1,0 +1,35 @@
+ds-7q: {title: "ABAP Repository: message class 7Q", url: "https://www.sapdatasheet.org/abap/msag/7q.html", via: sapdatasheet.org}
+ds-8h: {title: "ABAP Repository: message class 8H", url: "https://www.sapdatasheet.org/abap/msag/8h.html", via: sapdatasheet.org}
+ds-f5: {title: "ABAP Repository: message class F5", url: "https://www.sapdatasheet.org/abap/msag/f5.html", via: sapdatasheet.org}
+ds-ff: {title: "ABAP Repository: message class FF", url: "https://www.sapdatasheet.org/abap/msag/ff.html", via: sapdatasheet.org}
+ds-id_wt: {title: "ABAP Repository: message class ID_WT", url: "https://www.sapdatasheet.org/abap/msag/id_wt.html", via: sapdatasheet.org}
+ds-s_alr_87012357: {title: "ABAP Repository: transaction S_ALR_87012357", url: "https://www.sapdatasheet.org/abap/tran/s_alr_87012357.html", via: sapdatasheet.org}
+help-0184d053: {title: "SAP Help, S/4HANA Finance 1605: Withholding Tax Certificates", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0184d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-0847d953: {title: "SAP Help, S/4HANA Finance 1605: Automatic Tax Posting", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0847d953189a424de10000000a174cb4.html", via: help.sap.com}
+help-0883d053: {title: "SAP Help, S/4HANA Finance 1605: Paid Conditions", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0883d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-0d84d053: {title: "SAP Help, S/4HANA Finance 1605: Recipient Type", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0d84d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-19e1d153: {title: "SAP Help, S/4HANA Finance 1605: Tax Accounts", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/19e1d1538cdf4608e10000000a174cb4.html", via: help.sap.com}
+help-2983d053: {title: "SAP Help, S/4HANA Finance 1605: Deferred Tax in Accounts Payable", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2983d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-3d7ec253: {title: "SAP Help, S/4HANA Finance 1605: Tax Codes", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/3d7ec2531bb9b44ce10000000a174cb4.html", via: help.sap.com}
+help-3d84d053: {title: "SAP Help, S/4HANA Finance 1605: Withholding Tax Code", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/3d84d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-4684d053: {title: "SAP Help, S/4HANA Finance 1605: Input and Output Tax Reports", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4684d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-5f83d053: {title: "SAP Help, S/4HANA Finance 1605: Income Type", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/5f83d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-6283d053: {title: "SAP Help, S/4HANA Finance 1605: Gross Up", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/6283d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-7483d053: {title: "SAP Help, S/4HANA Finance 1605: One Cycle Gross Up", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/7483d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-756dc753: {title: "SAP Help, S/4HANA Finance 1605: Creating the Advance Tax Return", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/756dc7533a661d4be10000000a174cb4.html", via: help.sap.com}
+help-8377d053: {title: "SAP Help, S/4HANA Finance 1605: Customizing for Tax Codes (Deferred Taxes)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/8377d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-8383d053: {title: "SAP Help, S/4HANA Finance 1605: Withholding Tax Returns for Domestic Companies", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/8383d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-9583d053: {title: "SAP Help, S/4HANA Finance 1605: Minimum Tax Base", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9583d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-9d84d053: {title: "SAP Help, S/4HANA Finance 1605: Withholding Tax Reporting", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9d84d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-b284d053: {title: "SAP Help, S/4HANA Finance 1605: Business Places (FI)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/b284d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-b383d053: {title: "SAP Help, S/4HANA Finance 1605: Entering Vendor Invoices (Thailand)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/b383d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-b683d053: {title: "SAP Help, S/4HANA Finance 1605: Remitting Withholding Tax", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/b683d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-b983d053: {title: "SAP Help, S/4HANA Finance 1605: Withholding Tax Type", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/b983d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-c784d053: {title: "SAP Help, S/4HANA Finance 1605: Withholding Tax", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/c784d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-d0b4d153: {title: "SAP Help, S/4HANA Finance 1605: Executing the Generic Withholding Tax Reporting Program", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d0b4d153e8b34208e10000000a174cb4.html", via: help.sap.com}
+help-d384d053: {title: "SAP Help, S/4HANA Finance 1605: Entering Documents with Input Tax (Thailand)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d384d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-d491d753: {title: "SAP Help, S/4HANA Finance 1605: Defining \"Posting Without Tax Allowed\"", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d491d7531a4d414de10000000a174cb4.html", via: help.sap.com}
+help-d9b4d153: {title: "SAP Help, S/4HANA Finance 1605: Certificate Numbering", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d9b4d153e8b34208e10000000a174cb4.html", via: help.sap.com}
+help-e350d753: {title: "SAP Help, S/4HANA Finance 1605: Posting the Tax Payable", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/e350d7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-ec83d053: {title: "SAP Help, S/4HANA Finance 1605: Tax Code", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ec83d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-f283d053: {title: "SAP Help, S/4HANA Finance 1605: Special Account Tax Deduction and Remittance Report", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f283d0531d8b4208e10000000a174cb4.html", via: help.sap.com}

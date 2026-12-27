@@ -30,7 +30,7 @@ const rows = rs => (rs || []).map(r => `<div class="sg-r">${(Array.isArray(r) ? 
 function table(t) {
   const cols = t.cols.map(c => typeof c === 'string' ? { h: c } : c);
   const cell = c => typeof c === 'object' && c !== null ? (c.cb !== undefined ? `<i class="sg-cb">${c.cb ? '✓' : ''}</i>${mark(c.n)}` : c.rb !== undefined ? `<i class="sg-rb${c.rb ? ' on' : ''}"></i>${mark(c.n)}` : `${esc(c.v)}${mark(c.n)}`) : esc(c);
-  return `<table class="sg-t"><thead><tr>${t.sel === false ? '' : '<th class="sel"></th>'}${cols.map(c => `<th${c.w ? ` style="width:${c.w}ch"` : ''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, i) => {
+  return `<table class="sg-t"><thead><tr>${t.sel === false ? '' : '<th class="sel"></th>'}${cols.map(c => `<th${c.r ? ' class="num"' : ''}${c.w ? ` style="width:${c.w}ch"` : ''}>${esc(c.h)}${mark(c.n)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, i) => {
     const cells = Array.isArray(r) ? r : r.c, on = !Array.isArray(r) && r.sel;
     return `<tr class="${on ? 'on' : ''}">${t.sel === false ? '' : '<td class="sel"></td>'}${cells.map((c, j) => `<td${cols[j]?.r ? ' class="num"' : ''}>${cell(c)}</td>`).join('')}</tr>`;
   }).join('')}</tbody></table>`;
@@ -54,7 +54,9 @@ const status = (s, sys) => {
   if (s && s.t && !m) throw new Error('sapgui: status.k must be S/W/E/I');
   return `<div class="sg-st"><span class="sg-msg ${m ? m[0] : ''}">${m ? `<i>${m[1]}</i>${esc(s.t)}${mark(s.n)}` : ''}</span><span class="sg-sys">${esc(sys || 'S4D (1) 100')}</span><span class="sg-sys">INS</span></div>`;
 };
-const dialog = d => `<div class="sg-dlg"><div class="sg-dt"><span>${esc(d.title)}</span><i>×</i></div><div class="sg-db">${d.tabs ? `<div class="sg-tabs">${d.tabs.map((t, i) => `<span class="${i === (d.active || 0) ? 'on' : ''}">${esc(t)}</span>`).join('')}<span class="more">◂ ▸ ▾</span></div><div class="sg-pane">${body(d.body)}</div>` : body(d.body)}</div>${d.buttons ? `<div class="sg-dfoot">${d.buttons.map(b => { const o = typeof b === 'string' ? { t: b } : b; return `<span class="sg-btn">${o.ok ? I.ok : ''}${o.cancel ? I.cancel : ''}${esc(o.t)}${mark(o.n)}</span>`; }).join('')}</div>` : ''}</div>`;
+// a tab is a text or {t, n}
+const tabs = (ts, on) => `<div class="sg-tabs">${ts.map((t, i) => { const o = typeof t === 'object' && t ? t : { t }; if (o.t === undefined) throw new Error('sapgui: a tab is a text or {t: text, n: number}'); return `<span class="${i === (on || 0) ? 'on' : ''}">${esc(o.t)}${mark(o.n)}</span>`; }).join('')}<span class="more">◂ ▸ ▾</span></div>`;
+const dialog = d => `<div class="sg-dlg"><div class="sg-dt"><span>${esc(d.title)}</span><i>×</i></div><div class="sg-db">${d.tabs ? `${tabs(d.tabs, d.active)}<div class="sg-pane">${body(d.body)}</div>` : body(d.body)}</div>${d.buttons ? `<div class="sg-dfoot">${d.buttons.map(b => { const o = typeof b === 'string' ? { t: b } : b; return `<span class="sg-btn">${o.ok ? I.ok : ''}${o.cancel ? I.cancel : ''}${esc(o.t)}${mark(o.n)}</span>`; }).join('')}</div>` : ''}</div>`;
 
 module.exports = function sapgui(s, fig) {
   if (!s || (!s.title && !s.dialog)) throw new Error('sapgui: title or dialog required');
@@ -63,7 +65,7 @@ module.exports = function sapgui(s, fig) {
 <div class="sg-std">${I.ok}<span class="sg-cmd">${esc(s.tcode || '')}</span>${mark(s.tcodeN)}<i class="sep"></i>${I.save}${mark(s.saveN)}${I.back}${I.exit}${I.cancel}<i class="sep"></i>${I.print}${I.find}<i class="sep"></i>${I.help}</div>
 <div class="sg-title">${esc(s.title)}</div>
 ${s.apptb ? `<div class="sg-app">${s.apptb.map(b => { const o = typeof b === 'string' ? { t: b } : b; return `<span>${esc(o.t)}${mark(o.n)}</span>`; }).join('')}</div>` : ''}
-<div class="sg-body">${s.head ? body(s.head) : ''}${s.tabs ? `<div class="sg-tabs">${s.tabs.map((t, i) => `<span class="${i === (s.active || 0) ? 'on' : ''}">${esc(t)}</span>`).join('')}<span class="more">◂ ▸ ▾</span></div>` : ''}<div class="${s.tabs ? 'sg-pane' : 'sg-plain'}">${body(s.body)}</div>${s.dialog ? `<div class="sg-over">${dialog(s.dialog)}</div>` : ''}</div>
+<div class="sg-body">${s.head ? `<div class="sg-hd">${body(s.head)}</div>` : ''}${s.tabs ? tabs(s.tabs, s.active) : ''}<div class="${s.tabs ? 'sg-pane' : 'sg-plain'}">${body(s.body)}</div>${s.dialog ? `<div class="sg-over">${dialog(s.dialog)}</div>` : ''}</div>
 ${status(s.status, s.sys || fig.sys)}</div>` : `<div class="sg-solo">${dialog(s.dialog)}</div>`;
   const got = [...win.matchAll(/<b class="sg-n">([^<]*)<\/b>/g)].map(m => m[1]), want = (s.notes || []).map((_, i) => String(i + 1));   // every number on the screen needs its note, and the other way round
   for (const n of want) if (!got.includes(n)) fig.warn?.(`note ${n} has no number on the screen (add n: ${n})`);
