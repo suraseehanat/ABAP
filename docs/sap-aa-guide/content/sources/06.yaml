@@ -1,0 +1,66 @@
+ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
+ds-aapo-184: {title: "ABAP Repository: message AAPO 184, long text", url: "https://www.sapdatasheet.org/abap/msag/aapo-184.html", via: sapdatasheet.org}
+ds-aibdt: {title: "ABAP Dictionary: AIBDT (Acq. orig. asset on)", url: "https://www.sapdatasheet.org/abap/dtel/aibdt.html", via: sapdatasheet.org}
+ds-aibn1: {title: "ABAP Dictionary: AIBN1 (Original asset)", url: "https://www.sapdatasheet.org/abap/dtel/aibn1.html", via: sapdatasheet.org}
+ds-aist: {title: "ABAP Repository: message class AIST", url: "https://www.sapdatasheet.org/abap/msag/aist.html", via: sapdatasheet.org}
+ds-aist-001: {title: "ABAP Repository: message AIST 001, long text", url: "https://www.sapdatasheet.org/abap/msag/aist-001.html", via: sapdatasheet.org}
+ds-am_kfzkz: {title: "ABAP Dictionary: AM_KFZKZ (License plate number)", url: "https://www.sapdatasheet.org/abap/dtel/am_kfzkz.html", via: sapdatasheet.org}
+ds-am_land1: {title: "ABAP Dictionary: AM_LAND1 (Country of origin)", url: "https://www.sapdatasheet.org/abap/dtel/am_land1.html", via: sapdatasheet.org}
+ds-aneqs: {title: "ABAP Dictionary: ANEQS (Completeness indicator for the asset)", url: "https://www.sapdatasheet.org/abap/dtel/aneqs.html", via: sapdatasheet.org}
+ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/abap/tabl/anla.html", via: sapdatasheet.org}
+ds-anlhtxt: {title: "ABAP Dictionary: ANLHTXT (Asset main no. text)", url: "https://www.sapdatasheet.org/abap/dtel/anlhtxt.html", via: sapdatasheet.org}
+ds-anlu: {title: "ABAP Dictionary: ANLU", url: "https://www.sapdatasheet.org/abap/tabl/anlu.html", via: sapdatasheet.org}
+ds-anlv: {title: "ABAP Dictionary: ANLV", url: "https://www.sapdatasheet.org/abap/tabl/anlv.html", via: sapdatasheet.org}
+ds-aprop: {title: "ABAP Dictionary: APROP (Variable dep.portion)", url: "https://www.sapdatasheet.org/abap/dtel/aprop.html", via: sapdatasheet.org}
+ds-au: {title: "ABAP Repository: message class AU", url: "https://www.sapdatasheet.org/abap/msag/au.html", via: sapdatasheet.org}
+ds-bstdt: {title: "ABAP Dictionary: BSTDT (Ordered on)", url: "https://www.sapdatasheet.org/abap/dtel/bstdt.html", via: sapdatasheet.org}
+ds-caufn: {title: "ABAP Dictionary: CAUFN (Int. order)", url: "https://www.sapdatasheet.org/abap/dtel/caufn.html", via: sapdatasheet.org}
+ds-deakt: {title: "ABAP Dictionary: DEAKT (Deactivation on)", url: "https://www.sapdatasheet.org/abap/dtel/deakt.html", via: sapdatasheet.org}
+ds-doma-aneqs: {title: "ABAP Dictionary: domain ANEQS", url: "https://www.sapdatasheet.org/abap/doma/aneqs.html", via: sapdatasheet.org}
+ds-getlist: {title: "ABAP Repository: BAPI_FIXEDASSET_GETLIST", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_getlist.html", via: sapdatasheet.org}
+ds-gplab: {title: "ABAP Dictionary: GPLAB (Plnd. retirement on)", url: "https://www.sapdatasheet.org/abap/dtel/gplab.html", via: sapdatasheet.org}
+ds-herst: {title: "ABAP Dictionary: HERST (Manufacturer)", url: "https://www.sapdatasheet.org/abap/dtel/herst.html", via: sapdatasheet.org}
+ds-iaufn: {title: "ABAP Dictionary: IAUFN (Maintenance order)", url: "https://www.sapdatasheet.org/abap/dtel/iaufn.html", via: sapdatasheet.org}
+ds-inken: {title: "ABAP Dictionary: INKEN (Inventory indicator)", url: "https://www.sapdatasheet.org/abap/dtel/inken.html", via: sapdatasheet.org}
+ds-invnr_anla: {title: "ABAP Dictionary: INVNR_ANLA (Inventory number)", url: "https://www.sapdatasheet.org/abap/dtel/invnr_anla.html", via: sapdatasheet.org}
+ds-izwek: {title: "ABAP Dictionary: IZWEK (Investment reason)", url: "https://www.sapdatasheet.org/abap/dtel/izwek.html", via: sapdatasheet.org}
+ds-kostlv: {title: "ABAP Dictionary: data element KOSTLV", url: "https://www.sapdatasheet.org/abap/dtel/kostlv.html", via: sapdatasheet.org}
+ds-ktogr: {title: "ABAP Dictionary: KTOGR (Acct determination)", url: "https://www.sapdatasheet.org/abap/dtel/ktogr.html", via: sapdatasheet.org}
+ds-leart: {title: "ABAP Dictionary: LEART (Leasing type)", url: "https://www.sapdatasheet.org/abap/dtel/leart.html", via: sapdatasheet.org}
+ds-lstar: {title: "ABAP Dictionary: LSTAR (Activity Type)", url: "https://www.sapdatasheet.org/abap/dtel/lstar.html", via: sapdatasheet.org}
+ds-msfak: {title: "ABAP Dictionary: MSFAK (Shift factor)", url: "https://www.sapdatasheet.org/abap/dtel/msfak.html", via: sapdatasheet.org}
+ds-raumnr: {title: "ABAP Dictionary: data element RAUMNR", url: "https://www.sapdatasheet.org/abap/dtel/raumnr.html", via: sapdatasheet.org}
+ds-stort: {title: "ABAP Dictionary: data element STORT", url: "https://www.sapdatasheet.org/abap/dtel/stort.html", via: sapdatasheet.org}
+ds-typbz_anla: {title: "ABAP Dictionary: TYPBZ_ANLA (Type name)", url: "https://www.sapdatasheet.org/abap/dtel/typbz_anla.html", via: sapdatasheet.org}
+ds-urjhr: {title: "ABAP Dictionary: URJHR (Org.acquisition year)", url: "https://www.sapdatasheet.org/abap/dtel/urjhr.html", via: sapdatasheet.org}
+ds-urwrt: {title: "ABAP Dictionary: URWRT (Original value)", url: "https://www.sapdatasheet.org/abap/dtel/urwrt.html", via: sapdatasheet.org}
+ds-xafabch: {title: "ABAP Dictionary: XAFABCH (Purchased used)", url: "https://www.sapdatasheet.org/abap/dtel/xafabch.html", via: sapdatasheet.org}
+ds-xhist: {title: "ABAP Dictionary: XHIST (Manage historically)", url: "https://www.sapdatasheet.org/abap/dtel/xhist.html", via: sapdatasheet.org}
+ds-xstil: {title: "ABAP Dictionary: XSTIL (Asset shutdown)", url: "https://www.sapdatasheet.org/abap/dtel/xstil.html", via: sapdatasheet.org}
+help-1c7fc253: {title: "SAP Help, S/4HANA Finance 1605: Functions of the Asset Class", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/1c7fc2531bb9b44ce10000000a174cb4.html", via: help.sap.com}
+help-23d0b651: {title: "SAP Help, S/4HANA Finance 1605: Customer Enhancements (Customer Exits)", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/23d0b65146f8e75ee10000000a445394.html", via: help.sap.com}
+help-2606ae51: {title: "SAP Help, S/4HANA Finance 1605: Changes to Master Data", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/2606ae516cdc1e49e10000000a445394.html", via: help.sap.com}
+help-2758db51: {title: "SAP Help, S/4HANA Finance 1605: Leased Assets", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/2758db51e3e3f161e10000000a445394.html", via: help.sap.com}
+help-2decd253: {title: "SAP Help, S/4HANA Finance 1605: Asset Master Record", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/2decd253913e4608e10000000a174cb4.html", via: help.sap.com}
+help-2f91017b: {title: "SAP Help, Asset Accounting: Enhance Asset Master Record", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/2f91017bb65449c3bd5af1e0ef7b0c0e.html", via: help.sap.com}
+help-3440de53: {title: "SAP Help, S/4HANA Finance 1605: Processing Incomplete Assets", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/3440de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-3740de53: {title: "SAP Help, S/4HANA Finance 1605: Selecting/Correcting Incomplete Assets", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/3740de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-513ede53: {title: "SAP Help, S/4HANA Finance 1605: Preparations for Closing", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/513ede531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-8f2cd253: {title: "SAP Help, S/4HANA Finance 1605: Scrap Value and Cutoff Value", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/8f2cd25320cd4608e10000000a174cb4.html", via: help.sap.com}
+help-9736dd51: {title: "SAP Help, S/4HANA Finance 1605: Dates in Asset Accounting", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/9736dd51e2193946e10000000a44538d.html", via: help.sap.com}
+help-993dde53: {title: "SAP Help, S/4HANA Finance 1605: Insurance Values", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/993dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-a73dde53: {title: "SAP Help, S/4HANA Finance 1605: Net Worth Tax", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/a73dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-ab89c753: {title: "SAP Help, S/4HANA Finance 1605: User Fields", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/ab89c753b1081d4be10000000a174cb4.html", via: help.sap.com}
+help-ab89c753n: {title: "SAP Help, S/4HANA after 1605, Asset Accounting: User Fields", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/ab89c753b1081d4be10000000a174cb4.html", via: help.sap.com}
+help-b79c4b51: {title: "SAP Help, S/4HANA Finance 1605: Quantity Treatment", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/b79c4b513404640be10000000a44176d.html", via: help.sap.com}
+help-c03dde53: {title: "SAP Help, S/4HANA Finance 1605: Asset Super Number", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/c03dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-cb3dde53: {title: "SAP Help, S/4HANA Finance 1605: Screen Layout, Maintenance Level, Tab Layout for Master Data", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/cb3dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-d13dde53: {title: "SAP Help, S/4HANA Finance 1605: Master Data Maintenance with Asset Views", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/d13dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-dc3dde53: {title: "SAP Help, S/4HANA Finance 1605: Document Management", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/dc3dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-df3dde53: {title: "SAP Help, S/4HANA Finance 1605: Validation and substitution", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/df3dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+simpl-2023: {title: "SAP, Simplification List for SAP S/4HANA 2023 (PDF)", url: "https://help.sap.com/doc/c34b5ef72430484cb4d8895d5edd12af/2023/en-US/SIMPL_OP2023.pdf", via: help.sap.com}
+sup-3361878095: {title: "SAP Support Content, Year-End Closing in Asset Accounting (NEW)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878095.html", via: help.sap.com}
+sup-3361878295: {title: "SAP Support Content, Logical Field Group Assignment in Validation and Substitution Rules", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878295.html", via: help.sap.com}
+sup-3361878905: {title: "SAP Support Content, Change log of asset master data", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878905.html", via: help.sap.com}
+sup-3361880862: {title: "SAP Support Content, Asset Master: WBS Element - Difference between PS_PSP_PNR and PS_PSP_PNR2", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361880862.html", via: help.sap.com}
+sup-3361880867: {title: "SAP Support Content, Where and how to allow negative values in Assets Accounting by customizing", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361880867.html", via: help.sap.com}

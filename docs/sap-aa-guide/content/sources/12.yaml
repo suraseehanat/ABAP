@@ -1,0 +1,27 @@
+ds-a3: {title: "ABAP Repository: message class A3", url: "https://www.sapdatasheet.org/abap/msag/a3.html", via: sapdatasheet.org}
+ds-aa: {title: "ABAP Repository: message class AA", url: "https://www.sapdatasheet.org/abap/msag/aa.html", via: sapdatasheet.org}
+ds-aapo-165: {title: "ABAP Repository: message AAPO 165", url: "https://www.sapdatasheet.org/abap/msag/aapo-165.html", via: sapdatasheet.org}
+ds-bapi6037_rev_data: {title: "ABAP Dictionary: BAPI6037_REV_DATA", url: "https://www.sapdatasheet.org/abap/tabl/bapi6037_rev_data.html", via: sapdatasheet.org}
+help-062abe51: {title: "SAP Help, S/4HANA Finance 1605: Posting Post-Capitalization", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/062abe5193c79e55e10000000a423f68.html", via: help.sap.com}
+help-0914d253: {title: "SAP Help, S/4HANA Finance 1605: Straight-Line from the Book Value over Remaining Useful Life", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/0914d25320cd4608e10000000a174cb4.html", via: help.sap.com}
+help-43686952: {title: "SAP Help, S/4HANA Finance 1605: Reversal", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/43686952141bea5fe10000000a423f68.html", via: help.sap.com}
+help-4c40de53: {title: "SAP Help, S/4HANA Finance 1605: Reversing a Document", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/4c40de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-4f729251: {title: "SAP Help, S/4HANA Finance 1605: Deactivation - Deletion - Blocking", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/4f729251d8462c0ae10000000a445394.html", via: help.sap.com}
+help-511e5019: {title: "SAP Help, S/4HANA Finance 1605: System Settings for Posting Depreciation", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/511e50199655291be10000000a421bc1.html", via: help.sap.com}
+help-663abe51: {title: "SAP Help, S/4HANA Finance 1605: Post-Capitalization (Write-Up to APC)", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/663abe517cbf9f55e10000000a423f68.html", via: help.sap.com}
+help-66e07051: {title: "SAP Help, S/4HANA Finance 1605: Reversing Documents", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/66e07051280e1f66e10000000a441470.html", via: help.sap.com}
+help-7e3fde53: {title: "SAP Help, S/4HANA Finance 1605: Manual Planning of Depreciation", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/7e3fde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-850fd253: {title: "SAP Help, S/4HANA Finance 1605: Depreciation Types", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/850fd25320cd4608e10000000a174cb4.html", via: help.sap.com}
+help-9736dd51: {title: "SAP Help, S/4HANA Finance 1605: Dates in Asset Accounting", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/9736dd51e2193946e10000000a44538d.html", via: help.sap.com}
+help-a580d153: {title: "SAP Help, Financial Accounting: Document Reversal (1605)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a580d1538cdf4608e10000000a174cb4.html", via: help.sap.com}
+help-a59b8d53: {title: "SAP Help, Simple Finance 1.0: New Asset Accounting: Ledger Approach and Accounts Approach", url: "https://help.sap.com/saphelp_sfin100/helpdata/en/a5/9b8d5389a7f37ae10000000a44176d/content.htm", via: help.sap.com}
+help-a90a6652: {title: "SAP Help, S/4HANA Finance 1605: Write-Ups", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/a90a66520e6df75fe10000000a423f68.html", via: help.sap.com}
+help-ac406952: {title: "SAP Help, S/4HANA Finance 1605: Posting Write-Ups", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/ac406952141bea5fe10000000a423f68.html", via: help.sap.com}
+help-cefbe154: {title: "SAP Help, S/4HANA Finance 1605: FI-AA (New): Effects on Existing Data", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/cefbe15459e0713be10000000a44176d.html", via: help.sap.com}
+help-e48ee221: {title: "SAP Help, S/4HANA Finance 1605: BAPIs", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/e48ee221c5324c5db6dce45d794a258e.html", via: help.sap.com}
+sap46c-ab08: {title: "SAP Library 4.6C, Financial Accounting: Reversing the Asset Posting", url: "https://help.sap.com/SAPHelp_46c/helpdata/EN/6e/1214e89f0411d189b80000e829fbbd/content.htm", via: help.sap.com}
+sap46c-abnan: {title: "SAP Library 4.6C, Financial Accounting: Posting the Post-Capitalization", url: "https://help.sap.com/SAPHelp_46c/helpdata/EN/6e/1214959f0411d189b80000e829fbbd/content.htm", via: help.sap.com}
+sup-3361878095: {title: "SAP Support Content, Year-End Closing in Asset Accounting (NEW)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878095.html", via: help.sap.com}
+sup-3361878366: {title: "SAP Support Content, Basics Postings", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878366.html", via: help.sap.com}
+sup-3361878713: {title: "SAP Support Content, Period control introduction (t-code: AFAMP)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878713.html", via: help.sap.com}
+sup-3361878938: {title: "SAP Support Content, Analysis of Error message AA632", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361878938.html", via: help.sap.com}
