@@ -1,0 +1,57 @@
+ds-m3: {title: "ABAP Repository: message class M3 (Material Master)", url: "https://www.sapdatasheet.org/abap/msag/m3.html", via: sapdatasheet.org}
+ds-marc: {title: "ABAP Dictionary: MARC", url: "https://www.sapdatasheet.org/abap/tabl/marc.html", via: sapdatasheet.org}
+ds-mlan: {title: "ABAP Dictionary: MLAN", url: "https://www.sapdatasheet.org/abap/tabl/mlan.html", via: sapdatasheet.org}
+ds-mm: {title: "ABAP Repository: message class MM (Material Master)", url: "https://www.sapdatasheet.org/abap/msag/mm.html", via: sapdatasheet.org}
+ds-mvke: {title: "ABAP Dictionary: MVKE", url: "https://www.sapdatasheet.org/abap/tabl/mvke.html", via: sapdatasheet.org}
+ds-t179: {title: "ABAP Dictionary: T179", url: "https://www.sapdatasheet.org/abap/tabl/t179.html", via: sapdatasheet.org}
+ds-tskm: {title: "ABAP Dictionary: TSKM", url: "https://www.sapdatasheet.org/abap/tabl/tskm.html", via: sapdatasheet.org}
+ds-tstl: {title: "ABAP Dictionary: TSTL", url: "https://www.sapdatasheet.org/abap/tabl/tstl.html", via: sapdatasheet.org}
+ds-tvkov: {title: "ABAP Dictionary: TVKOV", url: "https://www.sapdatasheet.org/abap/tabl/tvkov.html", via: sapdatasheet.org}
+ds-tvkwz: {title: "ABAP Dictionary: TVKWZ", url: "https://www.sapdatasheet.org/abap/tabl/tvkwz.html", via: sapdatasheet.org}
+ds-tvms: {title: "ABAP Dictionary: TVMS", url: "https://www.sapdatasheet.org/abap/tabl/tvms.html", via: sapdatasheet.org}
+ds-v1: {title: "ABAP Repository: message class V1 (Sales)", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
+ds-vl: {title: "ABAP Repository: message class VL (Shipping)", url: "https://www.sapdatasheet.org/abap/msag/vl.html", via: sapdatasheet.org}
+help-009ccf53: {title: "SAP Help, BLIS (SIS Base): Factors that Influence Updating", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/0f4ab800d01c4366b0c9aaff06a64320/009ccf535b804808e10000000a174cb4.html", via: sap-docs MCP}
+help-018cbf53: {title: "SAP Help, Generation of Delivery Items for Packaging Materials", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/018cbf53f106b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-078bc953: {title: "SAP Help, Sales: Data Structure of the Material Master Record", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/078bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-0a8bc953: {title: "SAP Help, Sales: Maintenance Status in the Material Master Record", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/0a8bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-0b1ba157: {title: "SAP Help, Classify Products - Commodity Codes", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/dfb1ceeb602c4a1dbde1171e3493209e/0b1ba157318b3925e10000000a4450e5.html", via: sap-docs MCP}
+help-108bc953: {title: "SAP Help, Sales: Grouping Materials", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/108bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-138bc953: {title: "SAP Help, Sales: Units of Measure and Quantity Specifications", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/138bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-168bc953: {title: "SAP Help, Sales: Delivering Plants", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/168bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-198bc953: {title: "SAP Help, Sales: Item Category Groups", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/198bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-1d15c453: {title: "SAP Help, Product Master: Sales", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/1d15c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-2015c453: {title: "SAP Help, Product Master: Sales Texts", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/2015c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-228bc953: {title: "SAP Help, Sales: Deleting a Material Master Record", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/228bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-258bc953: {title: "SAP Help, Sales: Blocking a Material Master Record (Sales Status)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/258bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-2c07b853: {title: "SAP Help, Foreign Trade Data in Master Records (ECC)", url: "https://help.sap.com/docs/SAP_ERP/fef252cb978840489fa39ca708bb3f44/2c07b8535c39b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-31386978: {title: "SAP Support Content, Availability check in MRP", url: "https://help.sap.com/docs/SUPPORT_CONTENT/mrp/3138697857.html", via: sap-docs MCP}
+help-3415c453: {title: "SAP Help, Product Master: Material Statuses", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/bc6b9325fedd4344a84412b2195064fa/3415c453f57eb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-3b1db853: {title: "SAP Help, Sales: Item Categories for Configurable Materials", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/3b1db853dcfcb44ce10000000a174cb4.html", via: sap-docs MCP}
+help-3b67d0f4: {title: "SAP Help, MM - Material commodity (migration object)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/d3a3eb7caa1842858bf0372e17ad3909/3b67d0f4900e40aaaed7beaad2e3fb15.html", via: sap-docs MCP}
+help-3c7bbb53: {title: "SAP Help, Sales: Controlling the Availability Check", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/3c7bbb53707db44ce10000000a174cb4.html", via: sap-docs MCP}
+help-4ed7c600: {title: "SAP Help, Sales Rebate Processing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/4c6c3c99e6e94a92a626f424add61cba/4ed7c600b7004b89b80390c3490fc26e.html", via: sap-docs MCP}
+help-5166b653: {title: "SAP Help, Sales: Creating Individual Purchase Orders in Sales", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5166b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-536bd053: {title: "SAP Help, Defining the Tax Category by Departure Country (SD)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/8999cee59b7c44fdb53fbbb4d703f8e6/536bd0531d8b4208e10000000a174cb4.html", via: sap-docs MCP}
+help-5d66b653: {title: "SAP Help, Sales: Bills of Material in Sales Documents", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5d66b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-601bbf53: {title: "SAP Help, Route Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/601bbf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-6f66b653: {title: "SAP Help, Sales: Third-Party Order Processing", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/6f66b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-8b6fbd53: {title: "SAP Help, Common Sales and Distribution Master Data", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/8308e6d301d54584a33cd04a9861bc52/8b6fbd534f22b44ce10000000a174cb4.html", via: sap-docs MCP}
+help-8fd7e5ec: {title: "SAP Help, Loading Groups", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/8fd7e5ec3c984728aadc19f6b9364988.html", via: sap-docs MCP}
+help-9dbdba53: {title: "SAP Help, Transportation and Delivery Scheduling", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/c7894a248ca14f74aca67f97528e5ad7/9dbdba53422bb54ce10000000a174cb4.html", via: sap-docs MCP}
+help-a270b653: {title: "SAP Help, Sales: Account Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/a270b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-a570b653: {title: "SAP Help, Sales: Analyzing Errors in Account Determination", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/a570b6535fe6b74ce10000000a174cb4.html", via: sap-docs MCP}
+help-b479d053: {title: "SAP Help, Customizing Tax Classifications", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/46c35b6efea0474d9133479214d4b076/b479d0531d8b4208e10000000a174cb4.html", via: sap-docs MCP}
+help-b53c0156: {title: "SAP Help, Material Requirements Planning", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/300497627ccc47bb9454af54ccf76a60/b53c01562b16612de10000000a441470.html", via: sap-docs MCP}
+help-b964b653: {title: "SAP Help, Sales: Data From Master Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/b964b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-c864b653: {title: "SAP Help, Sales: Item Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c864b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-ce8dc953: {title: "SAP Help, Sales: Sales Taxes", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/ce8dc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-d9bdd153: {title: "SAP Help, Define Tax Relevance of Master Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/8999cee59b7c44fdb53fbbb4d703f8e6/d9bdd153e8b34208e10000000a174cb4.html", via: sap-docs MCP}
+help-dc89c953: {title: "SAP Help, Sales: Determining Sales Document Item Categories", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/dc89c95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-ec83d053: {title: "SAP Help, Sample Tax Codes for VAT", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7340a09096454b7abf4379f926a21567/ec83d0531d8b4208e10000000a174cb4.html", via: sap-docs MCP}
+help-f265b653: {title: "SAP Help, Sales: Returnable Packaging", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/f265b65334e6b54ce10000000a174cb4.html", via: sap-docs MCP}
+help-76adce53: {title: "SAP Help, SAP ERP: Availability Check With or Without RLT", url: "https://help.sap.com/docs/SAP_ERP/85d3fce10e264972a0155c8b46ecf93b/76adce5314894208e10000000a174cb4.html", via: sap-docs MCP}
+help-3c8bc953: {title: "SAP Help, Sales: Customer Material Information", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/3c8bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-3f8bc953: {title: "SAP Help, Sales: Creating Customer-Material Information Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/3f8bc95360267214e10000000a174cb4.html", via: sap-docs MCP}
+help-2c24bf53: {title: "SAP Help, Demand Management: Availability Check (checking groups 01 and 02)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/eedc1019283a438a8b73fdde490abc4f/2c24bf53d25ab64ce10000000a174cb4.html", via: sap-docs MCP}
+help-5a63b753: {title: "SAP Help, Sales: Types of Availability Check", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/5a63b753128eb44ce10000000a174cb4.html", via: sap-docs MCP}
