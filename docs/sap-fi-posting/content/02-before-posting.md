@@ -244,7 +244,7 @@ body:
   - rows:
       - [{l: Baseline date, v: 01.12.2026, w: 11, n: 1}, {l: Due on, v: 15.12.2026, w: 11, ro: true, n: 3}]
       - [{l: Payt terms, v: N014, w: 5, f4: true, n: 2}, {l: Days net, v: "14", w: 4}]
-      - [{l: Pmt method, v: "", w: 2, f4: true}, {l: Pmnt block, v: "", w: 2, f4: true, n: 4}]
+      - [{l: Pmt Method, v: "", w: 2, f4: true}, {l: Pmnt block, v: "", w: 2, f4: true, n: 4}]
 notes:
   - "วันที่เริ่มนับ ระบบเอามาจากวันที่ใบแจ้งหนี้ ไม่ใช่ Posting Date 02.12.2026 เก็บที่ `BSEG-ZFBDT`"
   - "มาจากทะเบียนผู้ขาย เปลี่ยนเฉพาะใบนี้ได้ เก็บที่ `BSEG-ZTERM`"
@@ -339,7 +339,7 @@ notes:
 | `F5 351` Account & & is blocked for posting | บัญชีถูกบล็อก | ถามผู้ดูแลผังบัญชีว่าให้ใช้บัญชีไหนแทน |
 | `F5 808` Field & is a required field for G/L account & & | Field status group บังคับช่องนี้ | เติมช่องที่ข้อความบอก ถ้ามองไม่เห็นช่อง ให้ดับเบิลคลิกบรรทัดเพื่อเปิดรายละเอียด |
 | `F5 272` Rules for posting key & and acct & set incorrectly for "&" field | Posting key กับบัญชีตั้งช่องเดียวกันไว้ขัดกัน | แก้เองไม่ได้ ส่งชื่อช่องกับเลขบัญชีให้ทีม SAP |
-| `F5 750` Master data requires a valid tax code | บัญชีนี้ต้องมี tax code | ใส่รหัสตามกระดาษ |
+| `F5 750` Master data requires a valid tax code | บัญชีนี้ต้องมี tax code | ถ้ามีภาษี เลือกรหัสจากตาราง tax code ข้างบน ถ้าไม่มีภาษี ถามหัวหน้าบัญชีหรือฝ่ายภาษีว่าใช้รหัสไหน อย่าใส่ V7 เพื่อให้ผ่าน |
 | `F5 752` Use tax code for input tax | ต้องใช้รหัสของภาษีซื้อ | เปลี่ยนจากรหัสภาษีขายเป็น V7 หรือ D7 |
 | `KI 235` Account & requires an assignment to a CO object | บัญชีค่าใช้จ่ายยังไม่มีคนรับต้นทุน | ใส่ cost center |
 | `KI 161` Cost center &/& does not exist on &. | Cost center ใช้ไม่ได้ในวันที่นั้น | ดูช่วงวันที่ใน `KS03` แล้วถามบัญชีต้นทุน |

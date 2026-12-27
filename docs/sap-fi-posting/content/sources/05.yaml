@@ -1,5 +1,5 @@
 ds-f5: {title: "ABAP Repository: message class F5", url: "https://www.sapdatasheet.org/abap/msag/f5.html", via: sapdatasheet.org}
-ds-m8: {title: "ABAP Repository: message class M8 (Invoice Verification/Valuation)", url: "https://www.sapdatasheet.org/abap/msag/m8.html", via: sapdatasheet.org}
+ds-m8: {title: "ABAP Repository: message class M8", url: "https://www.sapdatasheet.org/abap/msag/m8.html", via: sapdatasheet.org}
 help-0370b653: {title: "SAP Help, S/4HANA Finance 1605: Entering Tax Data", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0370b6531de6b64ce10000000a174cb4.html", via: help.sap.com}
 help-2d70b653: {title: "SAP Help, S/4HANA Finance 1605: Important Accounts for Invoice Verification", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2d70b6531de6b64ce10000000a174cb4.html", via: help.sap.com}
 help-3471b653: {title: "SAP Help, S/4HANA Finance 1605: Credit Memo", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/3471b6531de6b64ce10000000a174cb4.html", via: help.sap.com}
@@ -27,6 +27,7 @@ help-8a70b653: {title: "SAP Help, S/4HANA Finance 1605: Validity of a Block", ur
 help-8d6fb653: {title: "SAP Help, S/4HANA Finance 1605: Entering Invoices with Purchase Order Reference", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/8d6fb6531de6b64ce10000000a174cb4.html", via: help.sap.com}
 help-9d71b653: {title: "SAP Help, S/4HANA Finance 1605: Processing Invoice Documents", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9d71b6531de6b64ce10000000a174cb4.html", via: help.sap.com}
 help-a580d153: {title: "SAP Help, S/4HANA Finance 1605: Document Reversal", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a580d1538cdf4608e10000000a174cb4.html", via: help.sap.com}
+help-a7ecd353: {title: "SAP Help, S/4HANA Finance 1605: Clearing Down Payments", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a7ecd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-a84bd953: {title: "SAP Help, S/4HANA Finance 1605: Payment Control Data (Accounts Payable)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a84bd953189a424de10000000a174cb4.html", via: help.sap.com}
 help-a971b653: {title: "SAP Help, S/4HANA Finance 1605: Check for Duplication of Invoice Entry", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a971b6531de6b64ce10000000a174cb4.html", via: help.sap.com}
 help-a97eb653: {title: "SAP Help, S/4HANA Finance 1605: Goods-Receipt-Based Invoice Verification", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a97eb65334e6b54ce10000000a174cb4.html", via: help.sap.com}

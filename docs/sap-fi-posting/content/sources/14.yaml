@@ -1,4 +1,7 @@
 ds-f5: {title: "ABAP Repository: message class F5", url: "https://www.sapdatasheet.org/abap/msag/f5.html", via: sapdatasheet.org}
+ds-f5a: {title: "ABAP Repository: message class F5A", url: "https://www.sapdatasheet.org/abap/msag/f5a.html", via: sapdatasheet.org}
+ds-fz: {title: "ABAP Repository: message class FZ", url: "https://www.sapdatasheet.org/abap/msag/fz.html", via: sapdatasheet.org}
+help-0184d053: {title: "SAP Help, S/4HANA Finance 1605: Withholding Tax Certificates", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0184d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
 help-0aead353: {title: "SAP Help, S/4HANA Finance 1605: Selecting Open Items", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0aead353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-0dead353: {title: "SAP Help, S/4HANA Finance 1605: Searching for Open Items", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0dead353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-10ead353: {title: "SAP Help, S/4HANA Finance 1605: Clearing Between a Customer and Vendor", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/10ead353ca9f4408e10000000a174cb4.html", via: help.sap.com}
@@ -17,8 +20,10 @@ help-3fead353: {title: "SAP Help, S/4HANA Finance 1605: Posting Residual Items",
 help-45ead353: {title: "SAP Help, S/4HANA Finance 1605: Explaining Differences", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/45ead353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-46e8d353: {title: "SAP Help, S/4HANA Finance 1605: Defining Clearing Between Customer and Vendor", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/46e8d353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-4bead353: {title: "SAP Help, S/4HANA Finance 1605: Correcting Errors", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4bead353ca9f4408e10000000a174cb4.html", via: help.sap.com}
-help-8884d053: {title: "SAP Help, S/4HANA Finance 1605: Entering Customer Payments", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/8884d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-8884d053: {title: "SAP Help, S/4HANA Finance 1605: Entering Customer Payments (Thailand)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/8884d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-91ebd353: {title: "SAP Help, S/4HANA Finance 1605: Creating Payment Advice Notes", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/91ebd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-91ecd353: {title: "SAP Help, S/4HANA Finance 1605: Payment Requests", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/91ecd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
+help-9583d053: {title: "SAP Help, S/4HANA Finance 1605: Minimum Tax Base", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9583d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
 help-96e9d353: {title: "SAP Help, S/4HANA Finance 1605: Prerequisites for Clearing", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/96e9d353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-a0e9d353: {title: "SAP Help, S/4HANA Finance 1605: Selection Criteria for Running the Program", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a0e9d353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-ab80d153: {title: "SAP Help, S/4HANA Finance 1605: Resetting Clearing", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ab80d1538cdf4608e10000000a174cb4.html", via: help.sap.com}
