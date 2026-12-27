@@ -17,7 +17,6 @@
 "BSIK": "Accounting: Secondary Index for Vendors"
 },
 "tcode": {
-"F-03": "Clear G/L Account",
 "F-44": "Clear Vendor",
 "F-53": "Post Outgoing Payments",
 "F.13": "Automatic Clearing without Currency",
