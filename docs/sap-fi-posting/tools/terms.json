@@ -17,14 +17,17 @@
 "BSIK": "Accounting: Secondary Index for Vendors"
 },
 "tcode": {
+"F-03": "Clear G/L Account",
 "F-44": "Clear Vendor",
 "F-53": "Post Outgoing Payments",
+"F.13": "Automatic Clearing without Currency",
 "F110": "Parameters for Automatic Payment",
 "FB02": "Change Document",
 "FB03": "Display Document",
 "FB08": "Reverse Document",
 "FB60": "Enter Incoming Invoices",
 "FB65": "Enter Incoming Credit Memos",
+"FBCJ": "Cash Journal",
 "FBL1N": "Vendor Line Items",
 "FBL3N": "G/L Account Line Items",
 "FBRA": "Reset Cleared Items",
