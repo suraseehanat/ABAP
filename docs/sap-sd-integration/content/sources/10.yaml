@@ -1,0 +1,38 @@
+ds-fd: {title: "ABAP Repository: message class FD (EDI Messages in FI)", url: "https://www.sapdatasheet.org/abap/msag/fd.html", via: sapdatasheet.org}
+ds-fktyp: {title: "ABAP Repository: domain FKTYP (Billing Category)", url: "https://www.sapdatasheet.org/abap/doma/fktyp.html", via: sapdatasheet.org}
+ds-ki: {title: "ABAP Repository: message class KI", url: "https://www.sapdatasheet.org/abap/msag/ki.html", via: sapdatasheet.org}
+ds-km: {title: "ABAP Repository: message class KM (Profit Center Accounting)", url: "https://www.sapdatasheet.org/abap/msag/km.html", via: sapdatasheet.org}
+ds-pctrf: {title: "ABAP Repository: data element PCTRF (Profit Center for Billing)", url: "https://www.sapdatasheet.org/abap/dtel/pctrf.html", via: sapdatasheet.org}
+ds-rassc: {title: "ABAP Repository: data element RASSC (Company ID of trading partner)", url: "https://www.sapdatasheet.org/abap/dtel/rassc.html", via: sapdatasheet.org}
+ds-rkschl: {title: "ABAP Repository: data element RKSCHL (Reference condition type)", url: "https://www.sapdatasheet.org/abap/dtel/rkschl.html", via: sapdatasheet.org}
+ds-v1: {title: "ABAP Repository: message class V1", url: "https://www.sapdatasheet.org/abap/msag/v1.html", via: sapdatasheet.org}
+ds-vf: {title: "ABAP Repository: message class VF (Billing)", url: "https://www.sapdatasheet.org/abap/msag/vf.html", via: sapdatasheet.org}
+ds-vkoiv: {title: "ABAP Repository: data element VKOIV (Sales organization for intercompany billing)", url: "https://www.sapdatasheet.org/abap/dtel/vkoiv.html", via: sapdatasheet.org}
+ds-xblnr-fi: {title: "ABAP Repository: data element XBLNR_FI (FI reference number)", url: "https://www.sapdatasheet.org/abap/dtel/xblnr_fi.html", via: sapdatasheet.org}
+ds-xkoiv: {title: "ABAP Repository: data element XKOIV (Account assignment offsetting entry in intercompany billing)", url: "https://www.sapdatasheet.org/abap/dtel/xkoiv.html", via: sapdatasheet.org}
+help-0271b653: {title: "SAP Help, S/4HANA Finance 1605: Offsetting Entries for Intercompany Business", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0271b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-0f4ad953: {title: "SAP Help, S/4HANA Finance 1605: SD Billing Document", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0f4ad953292a424de10000000a174cb4.html", via: help.sap.com}
+help-178db653: {title: "SAP Help, S/4HANA Finance 1605: Configuration (Billing Between Company Codes)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/178db6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-1e4ad953: {title: "SAP Help, S/4HANA Finance 1605: Reading Partner Profit Centers: Systematics", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/1e4ad953292a424de10000000a174cb4.html", via: help.sap.com}
+help-2962bd53: {title: "SAP Help, S/4HANA Finance 1605: Valuation of Stock Transfers", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2962bd534f22b44ce10000000a174cb4.html", via: help.sap.com}
+help-3361878155: {title: "SAP Support Content, FI and CO: IDOC", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ficontrolling/3361878155.html", via: help.sap.com}
+help-3361880158: {title: "SAP Support Content, FI and CO: Incoming Sales order in CO-PA (record type A)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ficontrolling/3361880158.html", via: help.sap.com}
+help-3362915241: {title: "SAP Support Content, SD: Checking of VPRS Pricing related customizing", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915241.html", via: help.sap.com}
+help-3362915286: {title: "SAP Support Content, SD: How to set up intercompany billing - vendor invoice via EDI scenario at SD side", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915286.html", via: help.sap.com}
+help-3363506080: {title: "SAP Support Content, PS: Inter-company Resource Related Billing", url: "https://help.sap.com/docs/SUPPORT_CONTENT/prosys/3363506080.html", via: help.sap.com}
+help-4183d053: {title: "SAP Help, S/4HANA Finance 1605: Tax Invoice Numbering (Thailand)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4183d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-5213b953: {title: "SAP Help, S/4HANA Finance 1605: Stock Transfer Using a Stock Transport Order", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/5213b953495bb44ce10000000a174cb4.html", via: help.sap.com}
+help-6c268445-s4: {title: "SAP Help, S/4HANA: Advanced Intercompany Sales", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/6c2684455628425fbc5db2d0f0721f31.html", via: help.sap.com}
+help-866cd753: {title: "SAP Help, S/4HANA Finance 1605: Substitutions for Sales Orders", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/866cd7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-e170b653: {title: "SAP Help, S/4HANA Finance 1605: Intercompany Business Processing", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/e170b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-ea70b653: {title: "SAP Help, S/4HANA Finance 1605: Working with Intercompany Stock Transfer", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ea70b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-ed70b653: {title: "SAP Help, S/4HANA Finance 1605: Prerequisites for Intercompany Business Processing", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ed70b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-f370b653: {title: "SAP Help, S/4HANA Finance 1605: Working with Intercompany Condition Types", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f370b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-f670b653: {title: "SAP Help, S/4HANA Finance 1605: Create Condition Record for Intercompany Processing", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f670b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-f970b653: {title: "SAP Help, S/4HANA Finance 1605: Working with Intercompany Sales Orders", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f970b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-fc70b653: {title: "SAP Help, S/4HANA Finance 1605: Working with Intercompany Deliveries", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/fc70b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-ff70b653: {title: "SAP Help, S/4HANA Finance 1605: Working with Intercompany Billing", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ff70b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-ff99c254: {title: "SAP Help, S/4HANA Finance 1605: Direct Postings from Financial Accounting", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ff99c254749c713be10000000a44176d.html", via: help.sap.com}
+img-ovv8: {title: "ABAP Repository: IMG activity Define Order Types For Intercompany Billing", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolsdovv8.html", via: sapdatasheet.org}
+img-ovv9: {title: "ABAP Repository: IMG activity Assign Organizational Units By Plant", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolsdovv9.html", via: sapdatasheet.org}
+img-ovva: {title: "ABAP Repository: IMG activity Define Internal Customer Number By Sales Organization", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolsdovva.html", via: sapdatasheet.org}
