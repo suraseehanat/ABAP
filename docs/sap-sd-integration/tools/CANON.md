@@ -94,7 +94,10 @@
 - `VTFL` F2 จาก LF: header copying requirement 003, item TAN กับ TANN ใช้ Data VBRK/VBRP 360, billing quantity B, pricing type G · routine ใหม่ 901 ลอกจาก 360 · ตาราง ZSD_ONE_INVOICE · message class ZSD ข้อความ 010 · แถว IV จาก LF ใช้ Reference number E
 - เลขใบแจ้งหนี้ของสอง company code ใช้ช่วงเดียวกันเพื่อให้อ่านง่าย บริษัทจริงมักแยกช่วง
 - บทที่ 12: ลงชื่อและปิดงวด 1/2027 วันศุกร์ 05.02.2027
-- คำที่ใช้: ฝ่ายวางแผน · ทีม CO · ฝ่ายบัญชีเจ้าหนี้ (คน) · ที่ส่งของ = ship-to party · ใบสั่งผลิต = production order · sales org เขียนตัวเล็กในเนื้อหา · account modification (เล่ม MM เรียก account modifier)
+- KOFK ใช้กับ CO object ตัวอื่นนอกจาก profitability segment เช่น รายการใบขายที่เก็บต้นทุนเอง · งวดปิดแล้ว (`F5 201`) ให้หัวหน้าบัญชีตัดสินว่าจะเปิดงวดหรือยกเลิกแล้วออกใหม่ · อย่าออกใบใหม่ก่อนใบยกเลิกมีเอกสารบัญชีของตัวเอง
+- 5200400 มีแถวใน `KEI2`: ไป VV100 ถ้าไม่ได้ผูก PI01 ใน `KE4I` ไม่อย่างนั้นไปช่องที่ `KE30` ไม่นับ
+- realignment (`KEND`) เปลี่ยน profit center ได้เฉพาะใน costing-based
+- คำที่ใช้: แถว = หนึ่งบรรทัดใน billing plan · รอบส่ง = schedule line · รหัสรอบส่ง = schedule line category · ปิดผลต่าง = settlement ของใบสั่งผลิต, ปิดยอด = settlement ของรายการใบขาย (`VA88`) · ใบแจ้งหนี้ระหว่างกัน = IV · user exit เป็นคำรวมของ form exit กับ customer exit · ทีม SAP ฝั่งขาย, ฝั่ง FI, ฝั่งจัดซื้อและผลิต · ฝ่ายวางแผน · ทีม CO · ฝ่ายบัญชีเจ้าหนี้ (คน) · ที่ส่งของ = ship-to party · ใบสั่งผลิต = production order · sales org เขียนตัวเล็กในเนื้อหา · account modification (เล่ม MM เรียก account modifier)
 
 ### เรื่องย่อของบทที่มีเหตุการณ์ซ้อน
 

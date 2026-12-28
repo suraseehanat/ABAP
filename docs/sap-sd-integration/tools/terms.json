@@ -87,7 +87,6 @@
 "KOMPCZ": "Account determ.communication item: Customer modifications",
 "KONV": "Conditions (Transaction Data)",
 "LIPS": "SD document: Delivery: Item data",
-"MB5SIT": "Structure Interface Stock in Transit",
 "MBEW": "Material Valuation",
 "MSKA": "Sales Order Stock",
 "PRCD_ELEMENTS": "Pricing elements of sales documents (S/4HANA), replaces KONV",
@@ -109,8 +108,7 @@
 "VBRK": "Billing Document: Header Data",
 "VBRP": "Billing Document: Item Data",
 "VBUK": "Sales Document: Header Status and Administrative Data",
-"VBUP": "Sales Document: Item Status",
-"VTFA": "Shipment Document Flow"
+"VBUP": "Sales Document: Item Status"
 },
 "tcode": {
 "0KEL": "EC-PCA: Substitutions",
@@ -195,6 +193,7 @@
 "MB03": "Display Material Document",
 "MB51": "Material Doc. List",
 "MB5B": "Stocks for Posting Date",
+"MB5SIT": "Display Stock in Transit (SAP Help 1605 aa12664b)",
 "MBBS": "Display valuated special stock",
 "MD02": "MRP - Single-item, Multi-level -",
 "MD04": "Display Stock/Requirements Situation",
@@ -215,7 +214,6 @@
 "OB52": "C FI Maintain Table T001B",
 "OB74": "C FI Maintain Table TF123",
 "OBA7": "C FI maintain table T003",
-"OBC4": "C FI Maintain Table T004V",
 "OBCA": "C FI Maintain Table T076B",
 "OBCB": "C FI Maintain Table T076I",
 "OBCD": "C FI Maintain Table T076M",
@@ -323,6 +321,7 @@
 "VOV8": "Document Type Maintenance",
 "VTAA": "Order to order copying control",
 "VTAF": "Bill. doc. to order copying control",
+"VTFA": "Order to bill copying control (a table has the same name)",
 "VTFF": "Bill to bill copying control",
 "VTFL": "Delivery to bill copying control",
 "VTLA": "Order to delivery copying control",

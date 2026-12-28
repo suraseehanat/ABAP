@@ -40,3 +40,5 @@ USEREXIT_PRICING_PREPARE_TKOMP skip  # form exit in MV45AFZZ and RV60AFZZ (SAP H
 BADI_SLS_HEAD_SCR_CUS skip  # BAdI, additional tab pages in the sales document header (SAP Help 1605 6564b653)
 BADI_SLS_ITEM_SCR_CUS skip  # BAdI, additional tab pages in the sales document item (SAP Help 1605 6564b653)
 LE_SHP_DELIVERY_PROC skip  # BAdI for delivery processing (interface IF_EX_LE_SHP_DELIVERY_PROC in the repository)
+VTFA tcode    # Order to bill copying control (a table has the same name)
+MB5SIT tcode  # Display Stock in Transit (SAP Help 1605 aa12664b)
