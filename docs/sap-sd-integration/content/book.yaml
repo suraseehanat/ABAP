@@ -1,0 +1,32 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "คู่มือ SAP SD เชื่อมโมดูล"
+subtitle: "ใบขายหนึ่งใบไปถึงบัญชี ต้นทุน คลัง และการผลิตได้อย่างไร บน SAP S/4HANA Finance 1605"
+kicker: "สำหรับทีม SAP ทั้งฝั่ง functional และ ABAP ที่ต้องตามปัญหาข้ามโมดูล"
+short: "คู่มือ SAP SD เชื่อมโมดูล"
+search: "Thai-language handbook on how SAP Sales and Distribution (SD) connects to FI, CO, MM and PP on SAP S/4HANA Finance 1605: account determination, profitability, availability, make-to-order, third-party sales, down payments and reconciliation, with simulated SAP GUI screens."
+edition: "ฉบับร่าง ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605 (งานขายเป็น SAP ERP 6.0 EHP8)"
+file: "SAP-SD-Integration-Handbook-TH"            # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
+footer: "คู่มือ SAP SD เชื่อมโมดูล"
+hint: "VKOA, VFX3, account key"
+menu: [Edit, Goto, System, Help]     # เมนูของจอ sapgui ที่ไม่ได้ใส่ menu: เอง
+system: "S4D (1) 100"                # มุมขวาล่างของจอ sapgui
+user: "SDUSER03"                     # ผู้ใช้ตัวอย่าง
+parts:
+  - {start: "01", title: "ใบขายกับบัญชี", sub: "ภาค 1"}
+  - {start: "06", title: "ใบขายกับของ", sub: "ภาค 2"}
+  - {start: "09", title: "การขายที่มีเงื่อนไขพิเศษ", sub: "ภาค 3"}
+  - {start: "11", title: "ดูแลจุดเชื่อมต่อ", sub: "ภาค 4"}
+cover:                               # จอบนปก เขียนแบบเดียวกับบล็อก sapgui แต่ไม่มี caption
+  tcode: "VF03"
+  title: "Billing Document 90003466"
+  menu: [Billing document, Edit, Goto, Settings, System, Help]
+  body:
+    - rows:
+        - [{l: "Payer", v: "200002", w: 10}, {v: "Thonburi Workspace Supply", w: 28}]
+        - [{l: "Billing Date", v: "16.12.2026", w: 11}]
+    - table:
+        cols: [{h: "Item", w: 5}, {h: "Condition", w: 22}, {h: "Value", w: 12, r: true}, {h: "ActKy", w: 7}, {h: "G/L Account", w: 12}]
+        rows:
+          - ["10", "PR00 Price", "29,000.00", "ERL", "4100100"]
+          - ["10", "K007 Discount", "1,450.00-", "ERS", "4190100"]
+          - ["10", "MWST Output tax", "1,928.50", "MWS", "2140100"]

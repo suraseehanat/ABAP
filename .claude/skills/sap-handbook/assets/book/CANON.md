@@ -62,6 +62,8 @@ BOM: ตู้ 1 PC = โครง 1 + กุญแจ 1 + กล่อง 1 · 
 
 เลขที่เล่ม FI ใช้แล้ว (รายละเอียดอยู่ใน `docs/sap-fi-posting/tools/CANON.md`): FI 1900000438, 1900000441, 1700000015, 100000216, 1500000071, 100000218 · ผู้ขาย 100020 Rayong Building Care, 100021 Eastern Office Supply, 100030 Employee Advances (รหัสกลางของพนักงาน) · ใบแจ้งหนี้ RBC-6912-031, EOS-6912-114 · ใบลดหนี้ CN-6912-007 · ใบกำกับภาษี RBC-TX-6912-018 · G/L 1100100, 1150200, 1180300, 2150100, 5400100, 5400200, 5410100 · ผู้ใช้ FIUSER01
 
+เลขที่เล่ม SD เชื่อมโมดูล ใช้แล้ว (รายละเอียดอยู่ใน `docs/sap-sd-integration/tools/CANON.md`): sales order 12401 · PO ลูกค้า TWS-27-0004 · delivery 80004612, 80004613 · material document 4900000985, 4900000986 · billing 90003501, 90003506 · condition type ZPR1 และ account key ZPR (ส่วนลดปีใหม่ มกราคม 2027) · G/L 4190200 · ผู้ใช้ SDUSER03
+
 เลขที่เล่ม Asset Accounting ใช้แล้วอยู่ใน `docs/sap-aa-guide/tools/CANON.md` เช่น ผู้ขาย 100010 ถึง 100013 และ FI 1900000451 ขึ้นไป ถ้าไม่มีโฟลเดอร์นี้ใน branch ที่ใช้อยู่ ดูด้วย `git log --all --oneline -- docs/sap-aa-guide/tools/CANON.md`
 
 ## เลขบัญชี G/L ตัวอย่าง

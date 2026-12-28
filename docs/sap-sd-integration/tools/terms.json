@@ -1,0 +1,46 @@
+{
+"msg": {
+"F5 102": "Customer & is not defined in company code &",
+"F5 201": "Posting period & & is not open",
+"F5 351": "Account & & is blocked for posting",
+"F5 506": "G/L account & is not defined in company code &",
+"F5 702": "Balance in transaction currency",
+"F5 808": "Field & is a required field for G/L account & &",
+"FS 217": "No taxes on sales/purch.are allowed for account & &, & is not allowed",
+"VF 051": "Document & saved (error in account determination)"
+},
+"table": {
+"C001": "Cust.Grp/MaterialGrp/AcctKey",
+"C002": "Cust.Grp/Account Key",
+"C003": "Material Grp/Acct Key",
+"C004": "General",
+"C005": "Acct Key",
+"KOMKCV": "Account Determination Communication Header",
+"KOMKCZ": "Account determ.communication header: Customer modifications",
+"KOMPCZ": "Account determ.communication item: Customer modifications",
+"KONV": "Conditions (Transaction Data)",
+"PRCD_ELEMENTS": "Pricing elements of sales documents (S/4HANA), replaces KONV"
+},
+"tcode": {
+"BP": "Maintain Business Partner",
+"FBL5N": "Customer Line Items",
+"FD01": "Create Customer (Accounting)",
+"FD05": "Block Customer (Accounting)",
+"FS00": "G/L acct master record maintenance",
+"KE4I": "View maintenance VV2_T258I_V",
+"OB40": "C FI Maintain Table T030",
+"OB52": "C FI Maintain Table T001B",
+"OBYC": "C FI Table T030",
+"OV34": "View V_T687 Account Key",
+"OV50": "Comparison of master data for cust.",
+"SE11": "ABAP Dictionary Maintenance",
+"SE16": "Data Browser",
+"V.21": "Log of Collective Run",
+"VF02": "Change Billing Document",
+"VF03": "Display Billing Document",
+"VF11": "Cancel Billing Document",
+"VFX3": "List Blocked Billing Documents",
+"VK11": "Create Condition",
+"VKOA": "Accnt Determination"
+}
+}
