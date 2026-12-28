@@ -42,7 +42,7 @@ edges:
 
 ## เริ่มดูจากปลายทาง
 
-ใบขาย 12401 ขาย FG-CABINET-001 จำนวน 20 PC ให้ Thonburi Workspace Supply (200002) คีย์วันที่ 04.01.2027 ตัดสต็อกและวางบิลวันที่ 20.01.2027 ใบแจ้งหนี้เคยค้างหนึ่งวันด้วยเรื่องอื่น (บทที่ 3) รูปนี้คือหลังเข้าบัญชีแล้ว ดูจาก `ACDOCA` ตารางของ 1605 ที่เก็บบัญชีกับต้นทุนไว้ในแถวเดียวกัน [@help-5850cd57]
+ใบขาย 12401 ขาย FG-CABINET-001 จำนวน 20 PC ให้ Thonburi Workspace Supply (200002) คีย์วันที่ 04.01.2027 ขอข้ามไปดูตอนที่ใบนี้เดินครบแล้ว คือตัดสต็อกและวางบิลวันที่ 20.01.2027 และเข้าบัญชีวันถัดมา (ช้าไปหนึ่งวันเพราะอะไร ดูบทที่ 3) บรรทัดบัญชีดูจาก `ACDOCA` ตารางของ 1605 ที่เก็บบัญชีกับต้นทุนไว้ในแถวเดียวกัน [@help-5850cd57]
 
 ```sapgui
 id: ch01-acdoca
@@ -94,7 +94,7 @@ nodes:
   - {id: pc, at: [0, 2], t: "ทะเบียน profit center", s: "CEPC-SEGMENT", k: start}
   - {id: hd, at: [1, 0], t: "หัวใบขาย", s: "company code\nที่ออกใบแจ้งหนี้", k: sd}
   - {id: it, at: [1, 1], t: "รายการในใบขาย", s: "plant\nprofit center", k: sd}
-  - {id: iv, at: [2, 0], t: "ใบแจ้งหนี้", s: "VBRP-PRCTR", k: sd}
+  - {id: iv, at: [2, 0], t: "ใบแจ้งหนี้", s: "VBRK-BUKRS\nVBRP-PRCTR", k: sd}
   - {id: dl, at: [2, 1], t: "ใบส่งของ", s: "LIPS-PRCTR", k: sd}
   - {id: rev, at: [3, 0], t: "รายได้ ส่วนลด", s: "ลงตอนวางบิล", k: fi}
   - {id: cos, at: [3, 1], t: "ต้นทุนขาย", s: "ลงตอนตัดสต็อก", k: fi}
@@ -118,9 +118,9 @@ edges:
 | Controlling area 1000 | company code 1000 (`TKA02-KOKRS` ตั้งใน `OX19`) | ไม่มี |
 | Operating concern 1000 | controlling area 1000 (`TKA01-ERKRS` ตั้งใน `KEKK`) | ไม่มี |
 | Profit center 1000 | วัสดุใน plant ที่ส่งของ (`MARC-PRCTR`) [@help-836cd753] | คนคีย์, substitution, CO object (อธิบายใต้ตาราง) |
-| Segment CABINET | ทะเบียนของ profit center (`CEPC-SEGMENT`) [@help-6b63c753] | เปลี่ยน profit center หรือเขียน BAdI [@help-6b63c753] |
+| Segment CABINET | ทะเบียนของ profit center (`CEPC-SEGMENT`) [@help-6b63c753] | เปลี่ยน profit center หรือเขียน BAdI (จุดที่ SAP เปิดให้ใส่โค้ด บทที่ 11) [@help-6b63c753] |
 | Profitability segment | ลูกค้า สินค้า plant และค่าอื่นของรายการ | คนคีย์เติมค่าได้ [@help-1566b653] |
-| Credit control area 1000 | company code 1000 (`T001-KKBER` ตั้งใน `OB38`) | user exit, sales area หรือทะเบียนผู้จ่ายเงิน |
+| Credit control area 1000 | company code 1000 (`T001-KKBER` ตั้งใน `OB38`) | โค้ดที่บริษัทใส่เอง (user exit), sales area หรือทะเบียนผู้จ่ายเงิน |
 
 **Controlling area** คือขอบเขตที่ทำบัญชีต้นทุนร่วมกัน ที่นี่รวม company code 1000 กับ 2000 ส่วน **operating concern** คือขอบเขตของ CO-PA ซึ่งกำหนดว่าแยกดูกำไรตามอะไรได้บ้าง สองตัวนี้ตั้งครั้งเดียวตอนเปิดบริษัท คนคีย์ใบขายไม่เคยเห็น
 
@@ -134,7 +134,7 @@ edges:
 
 - **คนคีย์** พิมพ์ทับที่ Goto > Item > Account assignment [@help-1566b653]
 - **Substitution** คือกฎที่ทีม CO ตั้งให้ระบบแทนค่าเอง ใช้เมื่อบริษัทอยากแบ่งกำไรตามทีมขายหรือช่องทาง ไม่ใช่ตามสินค้า [@help-866cd753] เขียนกฎใน `0KEM` แล้วเปิดใช้ทีละ controlling area ใน `0KEL` ตัวแรกเป็นเลขศูนย์ ถ้าพิมพ์ตัว O จะไปผิดจอ
-- **CO object** คือสิ่งที่รับต้นทุนหรือรายได้จริงใน CO เช่น ใบสั่งผลิต ถ้ารายการมี CO object ระบบใช้ profit center ของ object นั้น [@help-0e4bd953] ที่ชนะได้อีกชั้นมีแค่ substitution ฝั่ง FI หรือ CO ซึ่งเป็นคนละชุดกับกฎของใบขายข้อบน [@help-094ad953] CO object ของ 12401 คือ profitability segment ซึ่งมี profit center เป็นค่าหนึ่งในชุดอยู่แล้ว [@help-a46cd753]
+- **CO object** คือสิ่งที่รับต้นทุนหรือรายได้จริงใน CO เช่น ใบสั่งผลิต ถ้ารายการมี CO object ระบบใช้ profit center ของ object นั้น [@help-0e4bd953] หลังจากนั้นมีแค่ substitution ฝั่ง FI หรือ CO ที่ยังแทนค่าได้อีก กฎชุดนี้ตั้งแยกจากกฎของใบขายในข้อบน [@help-094ad953] CO object ของ 12401 คือ profitability segment ซึ่งมี profit center เป็นค่าหนึ่งในชุดอยู่แล้ว [@help-a46cd753]
 
 ข้อสุดท้ายทำให้พลาดกันบ่อย คนแก้เปลี่ยนช่อง Profit Center แล้ว แต่ profitability segment ยังถือค่าเดิม ขั้นที่ 3 จึงให้ดูสองที่
 
@@ -163,7 +163,7 @@ edges:
 
 ### Credit control area เอกสาร SAP บอกลำดับไม่ตรงกัน
 
-**Credit control area** คือหน่วยที่คุมวงเงินเครดิต ระบบหาจากสี่ที่ คือ user exit (`EXIT_SAPFV45K_001`), sales area, ทะเบียนผู้จ่ายเงิน และ company code แล้วใช้ค่าแรกที่เจอ เอกสาร SAP สองหน้าที่เราเปิดตรงกันว่า user exit มาก่อนและ company code มาท้ายสุด ที่ไม่ตรงกันคือสองที่ตรงกลาง หน้าของ 1605 ให้ distribution channel ซึ่งน่าจะหมายถึง sales area มาก่อน [@help-5b8cc953] หน้าของ S/4HANA ให้ทะเบียนผู้จ่ายเงินมาก่อน และบอกว่าเหมือนใน ERP [@help-f90419f1-s4]
+**Credit control area** คือหน่วยที่คุมวงเงินเครดิต ระบบหาจากสี่ที่ คือ user exit (`EXIT_SAPFV45K_001` บทที่ 11), sales area, ทะเบียนผู้จ่ายเงิน และ company code แล้วใช้ค่าแรกที่เจอ User exit มาก่อนเสมอ company code มาท้ายสุด ส่วน sales area กับทะเบียนผู้จ่ายเงิน เอกสาร SAP บอกไม่ตรงกันว่าใครมาก่อน หน้าของ 1605 ให้ distribution channel ซึ่งน่าจะหมายถึง sales area มาก่อน [@help-5b8cc953] หน้าของ S/4HANA ให้ทะเบียนผู้จ่ายเงินมาก่อน และบอกว่าเหมือนใน ERP [@help-f90419f1-s4]
 
 บริษัทตัวอย่างเว้นว่างทั้งสองที่ จึงได้ 1000 จาก company code 1000 ถ้าบริษัทคุณใส่ไว้ทั้งคู่ ให้ทดสอบโดยใส่คนละค่าใน `KNVV-KKBER` กับ `TVTA-KKBER` สร้างใบขาย แล้วอ่าน `VBAK-KKBER` ผลต่อการตรวจเครดิตอยู่ในบทที่ 2
 
@@ -182,7 +182,7 @@ edges:
 
 - **12404 ได้ 1300 เพราะ plant** TG-LOCK-001 ที่ plant 1100 มีไว้ขาย จึงเป็น profit center 1300 ส่วนที่ plant 1000 เป็นชิ้นส่วนของตู้ จึงเป็น profit center 1000 เปลี่ยน plant ในใบขาย ต้องดู profit center ซ้ำ
 - **12402 ผิดแล้วไม่เห็นในรายงาน segment** profit center 1000 กับ 1200 อยู่ใน CABINET ทั้งคู่ คนที่ดูแค่ระดับ segment จึงไม่มีทางรู้ว่ายอดอยู่ผิดสาย
-- **CO object ของทั้งสามใบคือ profitability segment** รวมถึง 12402 ที่ผลิตตามสั่ง เพราะบริษัทตัวอย่างตั้งไม่ให้รายการใบขายเก็บต้นทุนเอง ถ้าบริษัทคุณตั้งให้เก็บ CO object จะเป็นรายการใบขาย (บทที่ 7)
+- **CO object ของทั้งสามใบคือ profitability segment** รวมถึง 12402 ที่ผลิตตามสั่ง เพราะบริษัทตัวอย่างตั้งไม่ให้รายการใบขายเก็บต้นทุนเอง ถ้าบริษัทคุณตั้งให้เก็บต้นทุน ตัวรายการจะเป็น CO object เอง (บทที่ 7)
 
 ## ขั้นที่ 1 ตามจากยอดที่ผิดกลับไปหาต้นทาง
 
@@ -211,7 +211,7 @@ notes:
 
 ย้อนต่ออีกสองจอ `VA03` ใบขาย 12402 รายการ 10 เลือก Goto > Item > Account assignment ได้ profit center 1000 ส่วน `MM03` ของ FG-CABINET-C01 ที่ plant 1000 ก็ได้ 1000 เหมือนกัน
 
-ค่าผิดเริ่มที่ทะเบียนวัสดุ วันที่ 05.01.2027 มีคนเปิดตู้รุ่นนี้โดยลอกจาก FG-CABINET-001 ค่า 1000 จึงติดมาด้วย วันที่ 06 ใบขายหยิบไปใช้ วันที่ 07 ใบสั่งผลิตหยิบไปอีกใบ เพราะระบบเสนอค่าจากวัสดุที่ผลิต [@help-896cd753] พอวันที่ 11 เบิกชิ้นส่วนด้วยเอกสารวัสดุ 4900000979 ค่าของ 7,410.00 ก็ลงที่ profit center 1000
+ค่าผิดเริ่มที่ทะเบียนวัสดุ วันที่ 05.01.2027 มีคนเปิดตู้รุ่นนี้โดยลอกจาก FG-CABINET-001 ค่า 1000 จึงติดมาด้วย วันที่ 06 ใบขายหยิบไปใช้ วันที่ 07 ใบสั่งผลิตก็ได้ 1000 ตามไปด้วย เพราะระบบเสนอค่าจากวัสดุที่ผลิต [@help-896cd753] พอวันที่ 11 เบิกชิ้นส่วนด้วยเอกสารวัสดุ 4900000979 ค่าของ 7,410.00 ก็ลงที่ profit center 1000
 
 เรื่องของคุณอาจไม่เหมือน 12402 ให้เทียบค่าในใบขายกับทะเบียนวัสดุก่อน ผลออกได้สี่แบบ และแก้คนละที่
 
@@ -279,7 +279,7 @@ head:
   - rows:
       - [{l: Item, v: "10", w: 6, ro: true}, {l: Order quantity, v: "8", w: 8, ro: true, d: PC}]
       - [{l: Material, v: FG-CABINET-C01, w: 18, ro: true}, {v: Steel cabinet made to order, w: 32, ro: true}]
-tabs: [Shipping, Billing Document, Conditions, Account assignment, Schedule lines]
+tabs: [Shipping, Billing Document, Conditions, Account assignment, Schedule Lines]
 active: 3
 body:
   - rows:
@@ -334,7 +334,7 @@ notes:
 | เจอตอนไหน | ทำกับเอกสารขาย | ยอดที่ลงบัญชีแล้ว |
 |---|---|---|
 | ยังไม่เบิกของเข้าใบสั่งผลิต | แก้ `MM02` `VA02` และ `CO02` ครบทั้งสามที่ | ยังไม่มี |
-| เบิกแล้ว ยังไม่ส่งของ | แก้ `MM02` กับ `VA02` แบบบทนี้ | อยู่ที่เดิมจนปิดใบสั่งผลิต |
+| เบิกแล้ว ยังไม่ส่งของ | แก้ `MM02` กับ `VA02` แบบบทนี้ | อยู่กับ profit center เดิม แม้ปิดผลต่างแล้ว |
 | มีใบส่งของ ยังไม่ตัดสต็อก | ลบใบส่งของ แก้ `MM02` กับ `VA02` แล้วทำใบส่งของใหม่ | เหมือนแถวบน |
 | ตัดสต็อกแล้ว ยังไม่วางบิล | ยกเลิกการตัดสต็อกด้วย `VL09` ก่อนแก้ทะเบียนวัสดุ แล้วทำแบบแถวบน | ใบเดิมกับใบยกเลิกหักกันเองใน profit center เดิม |
 | วางบิลและเข้าบัญชีแล้ว | ใบแจ้งหนี้แก้ได้แค่ข้อความกับการพิมพ์ [@help-976fb653] ต้องยกเลิก ทำแบบแถวบน แล้วออกใบใหม่ หรือคงใบเดิมไว้ | ถ้าคงใบไว้ ฝ่ายบัญชีลงรายการย้าย โดยใส่ profitability segment ที่มี profit center ถูกต้อง |
@@ -343,7 +343,7 @@ notes:
 
 มีเครื่องมือของ SAP สองตัวที่คนมักนึกถึง แต่แก้เรื่องนี้ไม่ได้
 
-- **Realignment (`KEND`)** แก้ข้อมูลวิเคราะห์การขายในรายการที่ลงแล้วได้ เช่น customer group แต่ห้ามแตะ company code, profit center และ segment เพราะใช้ทำงบ [@help-5850cd57]
+- **Realignment (`KEND`)** แก้ข้อมูลวิเคราะห์การขายในรายการที่ลงแล้วได้ เช่น customer group แต่ในบรรทัดบัญชีแก้ company code, profit center และ segment ไม่ได้ เพราะใช้ทำงบ ที่แก้ profit center ได้มีแค่ CO-PA แบบ costing-based (บทที่ 5) [@help-5850cd57] ส่วนรายงาน profit center อ่านจากบรรทัดบัญชี จึงยังผิดเหมือนเดิม
 - **Profit center reorganization** ย้ายวัสดุ ใบขาย และใบสั่งผลิตทีละมาก ๆ ได้ แต่ไม่แก้ใบแจ้งหนี้และไม่ย้ายรายได้กับต้นทุน [@help-00e05314] ทำย้อนหลังไม่ได้ และต้องตั้งเป็นโครงการแยก [@help-39afe8e1]
 
 ## ข้อความที่อาจเจอ
@@ -352,7 +352,7 @@ notes:
 
 | ข้อความ | แปลว่า | ใครแก้ ที่ไหน |
 |---|---|---|
-| `V1 109` Profit center &1 is not defined on &2 for plant &3 | ในใบขาย profit center ใช้กับ plant นี้ไม่ได้ ณ วันที่ตรวจ มักหมดช่วงที่ใช้ได้ หรือไม่ได้ผูกกับ company code ของ plant | ทีม CO แก้ช่วงวันที่หรือ company code ใน `KE52` |
+| `V1 109` Profit center &1 is not defined on &2 for plant &3 | profit center ใช้กับ plant นี้ไม่ได้ ณ วันที่ตรวจ มักหมดช่วงที่ใช้ได้ หรือไม่ได้ผูกกับ company code ของ plant | ทีม CO แก้ช่วงวันที่หรือ company code ใน `KE52` |
 | `KM 183` No postings can be made to profit center &1 in company code &2 | ลงบัญชีไม่ได้ เพราะ profit center ไม่ได้เปิดให้ company code นี้ | ทีม CO ผูก company code ให้ใน `KE52` |
 | `KI 156` &2 &1 belong to profit center &3 instead of &4. | profit center ที่พิมพ์ไม่ตรงกับของ CO object | ทีม CO ตัดสินว่าฝั่งไหนถูก แล้วแก้ฝั่งที่ผิด |
 | `V1 736` Credit control area for company code & is not permitted | user exit, sales area หรือทะเบียนผู้จ่ายเงินให้ credit control area ที่ company code นี้ไม่ได้อนุญาต | ทีม SAP ดู `T001CM` |

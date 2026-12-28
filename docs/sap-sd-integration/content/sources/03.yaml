@@ -11,10 +11,13 @@ help-0570b653: {title: "SAP Help, S/4HANA Finance 1605: Display Log for a Billin
 help-0600be53: {title: "SAP Help, S/4HANA Finance 1605: Creating a Customer Master Record Centrally", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0600be532789b44ce10000000a174cb4.html", via: help.sap.com}
 help-0b1a2b54: {title: "SAP Help, S/4HANA Finance 1605: Current Settings", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0b1a2b54baafe10ce10000000a44538d.html", via: help.sap.com}
 help-146bd053: {title: "SAP Help, S/4HANA Finance 1605: Maintaining Tax Accounts for Tax Codes", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/146bd0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-2a70b653: {title: "SAP Help, S/4HANA Finance 1605: Canceling Billing Documents", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2a70b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
 help-3361880403: {title: "SAP Support Content, FI and CO: Change cost element category", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ficontrolling/3361880403.html", via: help.sap.com}
 help-3362914891: {title: "SAP Support Content, SD: FAQ in Accounting document creation from SD (SD-FI Interface)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362914891.html", via: help.sap.com}
 help-3362915134: {title: "SAP Support Content, SD: SD Account Determination Troubleshooting Guide - unexpected accounts", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915134.html", via: help.sap.com}
 help-3362915164: {title: "SAP Support Content, SD: Debugging hints for Error RW022 and F5702", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915164.html", via: help.sap.com}
+help-3362915424: {title: "SAP Support Content, SD: FAQ in SD-BIL-IV - Processing of billing documents", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915424.html", via: help.sap.com}
+help-3362915448: {title: "SAP Support Content, SD: Invoice Cancellation in closed posting period", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915448.html", via: help.sap.com}
 help-3362915467: {title: "SAP Support Content, SD: F5 351 Account is blocked for posting", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915467.html", via: help.sap.com}
 help-3362915480: {title: "SAP Support Content, SD: Add new field for account determination", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915480.html", via: help.sap.com}
 help-3362915489: {title: "SAP Support Content, SD: Wrong GL account is determined during collective billing creation", url: "https://help.sap.com/docs/SUPPORT_CONTENT/sd/3362915489.html", via: help.sap.com}
