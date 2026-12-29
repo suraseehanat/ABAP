@@ -1,0 +1,44 @@
+{
+"msg": {
+"BK 003": "Document is posted under number &",
+"BS 007": "\"&\" is not allowed (&)",
+"BS 013": "System status & is active (&)",
+"KD 205": "Maintain the settlement rule of the sender",
+"KD 208": "The sender is statistical - not to be settled",
+"KD 213": "Either the sender is already settled, or there is nothing to settle",
+"KD 261": "Sender is opened or closed - settlement not possible",
+"KI 235": "Account & requires an assignment to a CO object",
+"KO 107": "Order was created with number &",
+"KO 115": "Balance of & is not zero",
+"KO 188": "Statistical order may not contain a settlement rule",
+"KO 438": "No profit center entered, although profit center accounting is active"
+},
+"table": {
+"ACDOCA": "Universal Journal Entry Line Items (S/4HANA)",
+"AUAK": "Document Header for Settlement",
+"AUFK": "Order master data",
+"COBK": "CO Object: Document Header",
+"COBRB": "Distribution Rules Settlement Rule Order Settlement",
+"COEP": "CO Object: Line Items (by Period)",
+"JEST": "Individual Object Status"
+},
+"tcode": {
+"FB08": "Reverse Document",
+"FS00": "G/L acct master record maintenance",
+"KA01": "Create Cost Element",
+"KA06": "Create Secondary Cost Element",
+"KB11N": "Enter Manual Repostings of Costs",
+"KB61": "Enter Reposting of CO Line Items",
+"KB64": "Reverse Reposting of CO Line Items",
+"KO01": "Create Internal Order",
+"KO02": "Change Order",
+"KO88": "Actual Settlement: Order",
+"KO8B": "Display Settlement Document",
+"KO8G": "Act. Settlment: Int.-/Maint. Orders",
+"KOB1": "Orders: Actual Line Items",
+"KOK5": "Master Data List Internal Orders",
+"KS01": "Create cost center",
+"KSB1": "Cost Centers: Actual Line Items",
+"S_ALR_87012993": "Orders: Actual/plan/variance"
+}
+}
