@@ -7,3 +7,9 @@ LTMC          # Migration Cockpit, deprecated in favour of the Fiori app Migrate
 LTMOM         # Migration Object Modeler
 SCC1N         # Transport copies within one system, replaces SCC1 in S/4HANA
 RM01 skip     # storage location ตัวอย่าง ชื่อไปตรงกับ T-code
+CO88H         # Settlement of production orders, SAP HANA version of CO88 (named in the 1605 help)
+ACDOCP table  # Universal Journal: Plan Line Items (from S/4HANA 1610)
+COSP_BAK table  # CO totals external postings, table behind the view COSP (S/4HANA)
+COSS_BAK table  # CO totals internal postings, table behind the view COSS (S/4HANA)
+CE11000 table # CO-PA actual line items of operating concern 1000 (generated per system)
+KALC tcode    # Cost Flow Message, reconciliation ledger of ECC

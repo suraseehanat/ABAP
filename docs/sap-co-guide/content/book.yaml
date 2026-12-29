@@ -4,7 +4,7 @@ subtitle: "ตามเงินหนึ่งบาทจากบัญชี
 kicker: "สำหรับบัญชีต้นทุนและทีม SAP ที่ดูแล CO"
 short: "คู่มือ SAP CO"
 search: "Thai-language handbook on SAP Controlling (CO) on SAP S/4HANA Finance 1605: cost centers, internal orders, allocations, product costing, production order variances, profit centers and profitability analysis, with simulated SAP GUI screens."
-edition: "บทตัวอย่าง ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605"
+edition: "ฉบับแรก ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605"
 file: "SAP-CO-Handbook-TH"            # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
 footer: "คู่มือ SAP CO ต้นทุนและกำไร"
 hint: "KO01, KO88, KOB1"

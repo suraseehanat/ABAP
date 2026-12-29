@@ -1,0 +1,34 @@
+help-ab01fd52: {title: "SAP Help, S/4HANA Finance 1605: Control Parameters in Cost Object Controlling", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ab01fd5299eccb20e10000000a441470.html", via: help.sap.com}
+help-42154353: {title: "SAP Help, S/4HANA Finance 1605: Period-End Closing in Product Cost by Order: Scenario", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4215435310cfd873e10000000a4450e5.html", via: help.sap.com}
+help-2dd74b53: {title: "SAP Help, S/4HANA Finance 1605: Sequence of Steps in Cost Object Controlling: Scenario", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2dd74b530f57ff4fe10000000a44176d.html", via: help.sap.com}
+help-c2de3853: {title: "SAP Help, S/4HANA Finance 1605: Variance Calculation", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/c2de385313e57d77e10000000a441470.html", via: help.sap.com}
+help-5c35d852: {title: "SAP Help, S/4HANA Finance 1605: Settlement in Product Cost by Order or Period", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/5c35d85275c8d142e10000000a4450e5.html", via: help.sap.com}
+help-00ccd853: {title: "SAP Help, S/4HANA Finance 1605: Distribution Rule (Cost Object Controlling)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/00ccd8530439414de10000000a174cb4.html", via: help.sap.com}
+help-ebfe8c53: {title: "SAP Help, S/4HANA Finance 1605: Work in Process in Product Cost by Order", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ebfe8c53d7d8ec23e10000000a174cb4.html", via: help.sap.com}
+help-48cad853: {title: "SAP Help, S/4HANA Finance 1605: Checking the Results Analysis Key in Product Cost by Order or Period", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/48cad8530439414de10000000a174cb4.html", via: help.sap.com}
+help-09d26953: {title: "SAP Help, S/4HANA Finance 1605: Costing Sheet", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/09d269533d4ee047e10000000a441470.html", via: help.sap.com}
+help-ebc64252: {title: "SAP Help, S/4HANA Finance 1605: Transaction Codes in Cost Object Controlling", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ebc64252eaa43507e10000000a441470.html", via: help.sap.com}
+help-ae160453: {title: "SAP Help, S/4HANA Finance 1605: Calculating Overhead", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ae1604533b8a8d4ae10000000a441470.html", via: help.sap.com}
+help-86230d53: {title: "SAP Help, S/4HANA Finance 1605: Calculating Work in Process", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/86230d53eba81d71e10000000a423f68.html", via: help.sap.com}
+help-a91a0453: {title: "SAP Help, S/4HANA Finance 1605: Calculating Variances", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a91a04533b8a8d4ae10000000a441470.html", via: help.sap.com}
+help-d19f0253: {title: "SAP Help, S/4HANA Finance 1605: Performing Settlement", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d19f0253e90e2e6be10000000a44538d.html", via: help.sap.com}
+help-fcc7d853: {title: "SAP Help, S/4HANA Finance 1605: Costing Object Controlling from an Accounting Point of View", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/fcc7d8530439414de10000000a174cb4.html", via: help.sap.com}
+help-f3d0c754: {title: "SAP Help, S/4HANA Finance 1605: Defining Accounts for Splitting Price Differences", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f3d0c7548342b109e10000000a423f68.html", via: help.sap.com}
+help-4687d053: {title: "SAP Help, S/4HANA Finance 1605: Settlement Methods", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4687d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-4f87d053: {title: "SAP Help, S/4HANA Finance 1605: Carrying Out Settlement", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4f87d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
+help-28e6c353-ecc: {title: "SAP Help, SAP ERP: Postprocessing Goods Movements", url: "https://help.sap.com/docs/SAP_ERP/15f6005df5a343d096f63b554e47e14a/28e6c353b677b44ce10000000a174cb4.html", via: help.sap.com}
+help-2504b753-ecc: {title: "SAP Help, SAP ERP: Decoupling Processes Carried out During Confirmation", url: "https://help.sap.com/docs/SAP_ERP/bfece09273bd474d82fdd97bae070c25/2504b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-1f04b753-ecc: {title: "SAP Help, SAP ERP: Cost Determination Error Processing", url: "https://help.sap.com/docs/SAP_ERP/bfece09273bd474d82fdd97bae070c25/1f04b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-ef03b753-ecc: {title: "SAP Help, SAP ERP: Delivery to Stock: Updates in the Order", url: "https://help.sap.com/docs/SAP_ERP/bfece09273bd474d82fdd97bae070c25/ef03b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-2801b753-ecc: {title: "SAP Help, SAP ERP: Technical Completion of a Production Order", url: "https://help.sap.com/docs/SAP_ERP/bfece09273bd474d82fdd97bae070c25/2801b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-6c5c6cd3-s4: {title: "SAP Help, S/4HANA: Product Cost for Subcontracting", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5e23dc8fe9be4fd496f8ab556667ea05/6c5c6cd309e44ab0b5bdff0af61a4609.html", via: help.sap.com}
+ds-kj: {title: "ABAP Repository: message class KJ", url: "https://www.sapdatasheet.org/abap/msag/kj.html", via: sapdatasheet.org}
+ds-kv: {title: "ABAP Repository: message class KV", url: "https://www.sapdatasheet.org/abap/msag/kv.html", via: sapdatasheet.org}
+ds-kd: {title: "ABAP Repository: message class KD", url: "https://www.sapdatasheet.org/abap/msag/kd.html", via: sapdatasheet.org}
+ds-ka: {title: "ABAP Repository: message class KA", url: "https://www.sapdatasheet.org/abap/msag/ka.html", via: sapdatasheet.org}
+ds-ru: {title: "ABAP Repository: message class RU", url: "https://www.sapdatasheet.org/abap/msag/ru.html", via: sapdatasheet.org}
+ds-statu-zeit: {title: "ABAP Dictionary: data element STATU_ZEIT (Status Control)", url: "https://www.sapdatasheet.org/abap/dtel/statu_zeit.html", via: sapdatasheet.org}
+ds-aufidat2: {title: "ABAP Dictionary: data element AUFIDAT2 (Technical completion date)", url: "https://www.sapdatasheet.org/abap/dtel/aufidat2.html", via: sapdatasheet.org}
+ds-aufk: {title: "ABAP Dictionary: AUFK", url: "https://www.sapdatasheet.org/abap/tabl/aufk.html", via: sapdatasheet.org}
+ds-afpo: {title: "ABAP Dictionary: AFPO", url: "https://www.sapdatasheet.org/abap/tabl/afpo.html", via: sapdatasheet.org}
+ds-abkat: {title: "ABAP Dictionary: domain ABKAT (Category for Variance/Results Analysis)", url: "https://www.sapdatasheet.org/abap/doma/abkat.html", via: sapdatasheet.org}
