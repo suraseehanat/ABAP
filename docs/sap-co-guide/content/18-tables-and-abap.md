@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 04 | ต้นทุนจริง | `ACDOCA` | `ACDOCA` |
 | 11 | ต้นทุนจริงแบบ statistical คือลงไว้ดู ไม่ใช่ผู้รับตัวจริง | `ACDOCA` ในคอลัมน์แยก และ `COEP` อีกชุดเพื่อให้โปรแกรมเก่าอ่านได้ | `ACDOCA` |
-| ตัวอื่น เช่น 01 แผน 05 เป้า 31 ผลต่าง | ยอดที่ไม่ใช่ของจริง | `COEP`, `COSP_BAK`, `COSS_BAK` | ยอดรายงวดจาก `COSP`, `COSS` ทีละบรรทัดจาก `COEP` ยกเว้นแผนซึ่งอยู่ใน `COEJ` |
+| ตัวอื่น เช่น 01 แผน 05 เป้า 31 ผลต่าง | ยอดที่ไม่ใช่ของจริง | `COEP`, `COSP_BAK`, `COSS_BAK` | ยอดรายงวดจาก `COSP`, `COSS` ทีละบรรทัดจาก `COEP` ยกเว้นแผนซึ่งอยู่ใน `COEJ` ส่วนผลต่างแยกตามสาเหตุกับ WIP ของใบสั่งผลิตอ่านจาก `COSB` |
 
 ตารางนี้มาจากเอกสารของ S/4HANA 1511 [@simpl-1511] ซึ่งใช้โครงข้อมูลบัญชีชุดเดียวกัน เอกสารของ 1605 เองบอกสั้นกว่า คือ `COEP` ถูกแทนด้วย view เฉพาะบาง value type ส่วน `COSP` กับ `COSS` ถูกแทนด้วย view ชื่อเดียวกัน และของเดิมถูกเก็บไว้ในตารางที่ลงท้ายด้วย _BAK [@help-872f6152]
 
@@ -136,7 +136,7 @@ START-OF-SELECTION.
 
 ### ขั้นที่ 3 ตรวจสิทธิ์เอง
 
-SELECT ไม่ตรวจสิทธิ์ให้ ถ้าไม่เขียน คนที่เปิด `KSB1` ของฝ่ายอื่นไม่ได้จะเห็นเงินเดือนของทุกฝ่ายผ่านโปรแกรมนี้ โค้ดใช้ authorization object (ชุดช่องที่ระบบใช้ตรวจสิทธิ์) ชื่อ K_REPO_CCA ซึ่งคุมรายงานของ cost center กิจกรรม 28 คือแสดงรายการทีละบรรทัด [@help-4f98aa53] แถวไหนไม่มีสิทธิ์ก็ตัดออกแล้วบอกด้วย `KB 144` "Due to missing authorization, not all the data can be displayed." [@ds-kb] ต้องบอกเสมอ เพราะยอดรวมที่เหลือไม่ใช่ยอดเต็ม
+SELECT ไม่ตรวจสิทธิ์ให้ ถ้าไม่เขียน คนที่เปิด `KSB1` ของฝ่ายอื่นไม่ได้จะเห็นเงินเดือนของทุกฝ่ายผ่านโปรแกรมนี้ โค้ดใช้ authorization object (ชุดช่องที่ระบบใช้ตรวจสิทธิ์) ชื่อ K_REPO_CCA ซึ่งคุมรายงานของ cost center ค่า 28 ในช่อง ACTVT คือแสดงรายการทีละบรรทัด [@help-4f98aa53] แถวไหนไม่มีสิทธิ์ก็ตัดออกแล้วบอกด้วย `KB 144` "Due to missing authorization, not all the data can be displayed." [@ds-kb] ต้องบอกเสมอ เพราะยอดรวมที่เหลือไม่ใช่ยอดเต็ม
 
 บางบริษัทให้สิทธิ์ผ่าน K_CCA แทน กรณีนั้นตรวจแค่ K_REPO_CCA จะได้คำตอบผิด ให้ถามทีมที่ดูแล role ก่อนว่าบริษัทใช้ตัวไหน ความต่างของสองตัวอยู่ในหัวข้อสิทธิ์ท้ายบท
 
@@ -154,7 +154,7 @@ SELECT ไม่ตรวจสิทธิ์ให้ ถ้าไม่เข
 
 ```sapgui
 id: ch18-alv
-caption: ผลของ ZCO_CC_ITEMS ของ cost center 1040 งวด 3/2027 สิบเจ็ดบรรทัด รวม 302,400.00
+caption: ผลของ ZCO_CC_ITEMS (ผูกกับ T-code ZCO_ITEMS) ของ cost center 1040 งวด 3/2027 สิบเจ็ดบรรทัด รวม 302,400.00
 tcode: ZCO_ITEMS
 title: "Cost Center Items by Document"
 menu: [List, Edit, Goto, Views, Settings, System, Help]
@@ -234,7 +234,7 @@ edges:
   - [post, end, "", {o: b, i: t}]
 ```
 
-INSERT ทำก่อน BAPI เพราะฐานข้อมูลล็อกแถวนั้นไว้จนกว่าจะ commit [@abap-750-insert] ถ้ามีสองคนกดพร้อมกัน คนที่สองต้องรอ แล้วติด key ซ้ำก่อนได้ลงเอกสาร แถวที่ INSERT ยังถอยได้ และ BAPI ก็ไม่ commit เอง คนเรียกเป็นคนตัดสิน [@help-4d5b102b-ecc] สองอย่างจึงอยู่หรือหายไปด้วยกัน
+INSERT ทำก่อน BAPI เพราะฐานข้อมูลล็อกแถวนั้นไว้จนกว่าจะ commit [@abap-750-insert] ถ้ามีสองคนกดพร้อมกัน คนที่สองต้องรอ แล้วติด key ซ้ำก่อนได้ลงเอกสาร แถวที่ INSERT ยังถอยได้ และ BAPI ก็ไม่ commit เอง คนเรียกเป็นคนตัดสิน แต่ BAPI เขียนข้อมูลผ่าน update task [@help-4d5b102b-ecc] ซึ่งปกติทำงานแยกจากโปรแกรมหลัง commit ถ้าขั้นนั้นพัง เอกสารจะไม่เกิดแต่แถวใน log ยังอยู่ และรอบหน้าโปรแกรมจะบอกว่าไฟล์นี้ลงแล้ว โค้ดจึงสั่ง SET UPDATE TASK LOCAL ก่อน INSERT ให้ BAPI เขียนอยู่ใน database LUW เดียวกับแถวใน log สองอย่างจึงอยู่หรือหายไปด้วยกัน
 
 ### ขั้นที่ 3 เขียนโปรแกรม
 
@@ -252,7 +252,8 @@ DATA: gt_line TYPE STANDARD TABLE OF string,
       gt_ret  TYPE STANDARD TABLE OF bapiret2,
       gs_log  TYPE zco_hours_log,
       gv_doc  TYPE bapidochdrp-doc_no,
-      gv_bad  TYPE abap_bool.
+      gv_bad  TYPE abap_bool,
+      gs_end  TYPE bapiret2.
 
 START-OF-SELECTION.
   " 1 ไฟล์นี้เคยลงแล้วหรือยัง
@@ -297,6 +298,7 @@ START-OF-SELECTION.
   ENDIF.
 
   " 4 จองรหัสไฟล์ ลงเอกสาร แล้ว commit ครั้งเดียว
+  SET UPDATE TASK LOCAL.    " ให้ BAPI เขียนใน database LUW เดียวกับ INSERT
   gs_log = VALUE #( file_id = p_id  budat = p_budat  ernam = sy-uname  erdat = sy-datum ).
   INSERT zco_hours_log FROM @gs_log.
   IF sy-subrc <> 0.
@@ -315,8 +317,14 @@ START-OF-SELECTION.
   ENDIF.
   gs_log-co_belnr = gv_doc.
   UPDATE zco_hours_log FROM @gs_log.
-  CALL FUNCTION 'BAPI_TRANSACTION_COMMIT' EXPORTING wait = abap_true.
-  WRITE: / 'Posted CO document', gv_doc.
+  CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'
+    EXPORTING wait   = abap_true
+    IMPORTING return = gs_end.
+  IF gs_end-type CA 'EA'.
+    WRITE: / 'Update failed, check the log table and KB23N', gs_end-message(100).
+  ELSE.
+    WRITE: / 'Posted CO document', gv_doc.
+  ENDIF.
 
 FORM show_return.
   LOOP AT gt_ret INTO DATA(ls_ret).
@@ -342,7 +350,7 @@ ENDFORM.
 
 ในระบบทดสอบ กลับรายการ 500000214 ด้วย `KB24N` ก่อน ยอดของ 1020 จะเปลี่ยนจาก −800.00 เป็น 81,400.00 ไฟล์ที่ถูกต้องต้องได้เอกสารเดียวใต้บัญชี 9430200 Maintenance hours เดบิต 1010 ยอด 75,200.00 (376 ชั่วโมง) กับ 1030 ยอด 7,000.00 (35 ชั่วโมง) เครดิต 1020 ยอด 82,200.00 (411 ชั่วโมง)
 
-เรื่องงวดที่ล็อกต้องลองจริง เพราะมีสองชั้น `OKP1` ล็อกแยกตามรายการธุรกิจของ CO [@help-00fed653] ชั่วโมงซ่อมคือ RKL [@help-3fbbd653] และงวดของ FI ก็ถูกตรวจด้วย [@help-276e8854] ในระบบจริงบัญชีต้นทุนล็อกแถว RKL ของงวด 3 ในวันนี้ (บทที่ 17) ไฟล์ที่มาช้าจึงต้องไม่ผ่าน โปรแกรมไม่ควรเปลี่ยน posting date ให้เอง ให้หยุดแล้วให้บัญชีต้นทุนตัดสินว่าจะขอเปิดงวดหรือลงงวดถัดไป เรายังยืนยันไม่ได้ว่าข้อความของงวดที่ล็อกใน CO คือเลขใด ให้จดจากการลองครั้งนี้
+เรื่องงวดที่ล็อกต้องลองจริง เพราะมีสองชั้น `OKP1` ล็อกแยกตามรายการธุรกิจของ CO [@help-00fed653] ชั่วโมงซ่อมคือ RKL [@help-3fbbd653] และงวดของ FI ก็ถูกตรวจด้วย [@help-276e8854] ในระบบจริงบัญชีต้นทุนล็อกแถว RKL ของงวด 3 ในวันนี้ (บทที่ 17) ไฟล์ที่มาช้าจึงต้องไม่ผ่าน โปรแกรมไม่ควรเปลี่ยนวันที่ลงบัญชีให้เอง ให้หยุดแล้วให้บัญชีต้นทุนตัดสินว่าจะขอเปิดงวดหรือลงงวดถัดไป เรายังยืนยันไม่ได้ว่าข้อความของงวดที่ล็อกใน CO คือเลขใด ให้จดจากการลองครั้งนี้
 
 ในตาราง RETURN ที่ BAPI ส่งกลับ ชนิด E กับ A คือไม่ผ่าน W คือคำเตือน S คือสำเร็จ และช่อง ROW ชี้กลับไปหาแถวในไฟล์ ไล่ลองตามนี้
 
@@ -451,7 +459,7 @@ Substitution สร้างที่ `GGB1` เปิดใช้ที่ `OKC
 | ฟิลด์เพิ่มในทะเบียน cost center | Customer exit COOMKS01 | `EXIT_SAPLKMA1_001` และ `EXIT_SAPLKMA1_002` [@help-ab0ad553] |
 | ตรวจใบสั่งงานตามกติกาของบริษัท | Customer exit COOPA_01 | `EXIT_SAPLRKIO_001` ทะเบียน `EXIT_SAPLRKIO_002` ตอนทำรายการ [@ds-img-coopa01; @help-1c42de53] |
 | คุมว่าใครแก้และใครรัน cycle ไหน | Customer exit SAPMKAL1 และ SAPMKGA2 | `EXIT_SAPMKAL1_001` และ `EXIT_SAPMKGA2_001` [@ds-img-cycle] |
-| ให้ราคาชั่วโมงใน `KB21N` มาจากที่อื่น | BAdI EXT_VALUATION_IAA | method GET [@ds-img-extval] |
+| ให้ราคาต่อชั่วโมงใน `KB21N` มาจากที่อื่น | BAdI EXT_VALUATION_IAA | method GET [@ds-img-extval] |
 | จำกัดผู้รับที่โอนแก้ด้วย `KB61` | BAdI KB6X_CUST_CHECK | method CHECK_AUTHORITY ได้ผู้รับเดิมและใหม่ [@ds-if_ex_kb6x_cust_check] |
 | ตรวจ account assignment ด้วยโค้ด | BAdI CHECK_COBL_ADDON | method CHECK ได้โครงสร้าง COBL [@ds-if_ex_check_cobl_addon] |
 
@@ -466,7 +474,7 @@ BAdI สองตัวท้ายรู้หน้าที่จากชื
 | K_ORDER | ทะเบียน แผน งบ และรายงานของใบสั่งงาน เช่น action 0011 release และ 1502 แก้งบ [@help-c651d753] | RESPAREA, AUFART, AUTHPHASE, CO_ACTION, KSTAR |
 | K_VRGNG | ลงรายการจริงและรันปันส่วน แยกตามรายการธุรกิจ | KOKRS, CO_VRGNG, ACTVT |
 
-ชื่อและฟิลด์มาจากหน้าความปลอดภัยของ 1605 [@help-4f98aa53] พื้นที่รับผิดชอบ (RESPAREA) คือ cost center หรือกลุ่มใน standard hierarchy ถ้าให้สิทธิ์ที่กลุ่ม สิทธิ์ลงไปถึงทุกตัวข้างใต้ แต่ใช้กับการปันส่วนแผนและการลงรายการจริงไม่ได้ [@help-c30e0252] คนที่ดู cost center ของตัวเองได้จึงไม่ได้แปลว่าลง `KB21N` ได้ ถ้าโปรแกรมติดสิทธิ์โดยไม่รู้ว่าขาดอะไร ให้ผู้ใช้คนนั้นเปิด `SU53` ทันทีหลังเจอ error
+ชื่อและฟิลด์มาจากหน้าความปลอดภัยของ 1605 [@help-4f98aa53] พื้นที่รับผิดชอบ (RESPAREA) คือ cost center หรือกลุ่มในลำดับชั้นมาตรฐาน ถ้าให้สิทธิ์ที่กลุ่ม สิทธิ์ลงไปถึงทุกตัวข้างใต้ แต่ใช้กับการปันส่วนแผนและการลงรายการจริงไม่ได้ [@help-c30e0252] คนที่ดู cost center ของตัวเองได้จึงไม่ได้แปลว่าลง `KB21N` ได้ ถ้าโปรแกรมติดสิทธิ์โดยไม่รู้ว่าขาดอะไร ให้ผู้ใช้คนนั้นเปิด `SU53` ทันทีหลังเจอ error
 
 ## กับดักที่ทำให้ตัวเลขผิดโดยไม่มี error
 
