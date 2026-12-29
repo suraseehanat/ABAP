@@ -32,3 +32,4 @@ ds-ga: {title: "ABAP Repository: message class GA", url: "https://www.sapdatashe
 ds-kf: {title: "ABAP Repository: message class KF", url: "https://www.sapdatasheet.org/abap/msag/kf.html", via: sapdatasheet.org}
 ds-ke: {title: "ABAP Repository: message class KE", url: "https://www.sapdatasheet.org/abap/msag/ke.html", via: sapdatasheet.org}
 ds-t811s: {title: "ABAP Dictionary: T811S", url: "https://www.sapdatasheet.org/abap/tabl/t811s.html", via: sapdatasheet.org}
+ds-alart: {title: "ABAP Dictionary: domain ALART", url: "https://www.sapdatasheet.org/abap/doma/alart.html", via: sapdatasheet.org}

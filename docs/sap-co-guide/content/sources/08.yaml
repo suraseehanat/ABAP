@@ -24,6 +24,7 @@ help-620dd553: {title: "SAP Help, S/4HANA Finance 1605: Creating or Changing Cyc
 help-4c0dd553: {title: "SAP Help, S/4HANA Finance 1605: Iterative Processing of Cycles", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4c0dd553088f4308e10000000a174cb4.html", via: help.sap.com}
 help-a9bbf851: {title: "SAP Help, S/4HANA Finance 1605: Executing Periodic Repostings or Periodic Allocations Online", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a9bbf8516599a160e10000000a44176d.html", via: help.sap.com}
 help-1c610b52: {title: "SAP Help, S/4HANA Finance 1605: Results of Periodic Repostings or Periodic Allocations", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/1c610b52ea0d9b60e10000000a44176d.html", via: help.sap.com}
+help-930dd553: {title: "SAP Help, S/4HANA Finance 1605: Displaying Messages", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/930dd553088f4308e10000000a174cb4.html", via: help.sap.com}
 help-9f0dd553: {title: "SAP Help, S/4HANA Finance 1605: Displaying Receiver Lists", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9f0dd553088f4308e10000000a174cb4.html", via: help.sap.com}
 ds-ki: {title: "ABAP Repository: message class KI", url: "https://www.sapdatasheet.org/abap/msag/ki.html", via: sapdatasheet.org}
 help-420ed553: {title: "SAP Help, S/4HANA Finance 1605: Executing Reports", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/420ed553088f4308e10000000a174cb4.html", via: help.sap.com}

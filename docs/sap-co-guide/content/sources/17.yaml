@@ -18,8 +18,6 @@ help-1bba4c53: {title: "SAP Help, S/4HANA Finance 1605: Revaluating at Actual Pr
 help-3787c754: {title: "SAP Help, S/4HANA Finance 1605: Segments", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/3787c754a379b209e10000000a423f68.html", via: help.sap.com}
 help-38114653: {title: "SAP Help, S/4HANA Finance 1605: G/L Account Master Data", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/381146531c9eac48e10000000a423f68.html", via: help.sap.com}
 help-814ed753: {title: "SAP Help, S/4HANA Finance 1605: Parallel Valuation Methods in Controlling", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/814ed7531a4d424de10000000a174cb4.html", via: help.sap.com}
-help-2a0fd553: {title: "SAP Help, S/4HANA Finance 1605: Selecting Value Types", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2a0fd553088f4308e10000000a174cb4.html", via: help.sap.com}
-help-1e0fd553: {title: "SAP Help, S/4HANA Finance 1605: Executing Line Item Reports Online", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/1e0fd553088f4308e10000000a174cb4.html", via: help.sap.com}
 help-fdb40152: {title: "SAP Help, S/4HANA Finance 1605: Executing Periodic Repostings/Allocations in the Background", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/fdb401520f019c33e10000000a44538d.html", via: help.sap.com}
 help-a9bbf851: {title: "SAP Help, S/4HANA Finance 1605: Executing Periodic Repostings or Periodic Allocations Online", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a9bbf8516599a160e10000000a44176d.html", via: help.sap.com}
 help-395bd852: {title: "SAP Help, S/4HANA Finance 1605: Internal Order Settlement to One Receiver", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/395bd85213071742e10000000a44176d.html", via: help.sap.com}
@@ -32,7 +30,7 @@ help-7f5cd353: {title: "SAP Help, S/4HANA Finance 1605: Schedule Manager", url: 
 help-914ed753: {title: "SAP Help, S/4HANA Finance 1605: Closing Cockpit", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/914ed7531a4d424de10000000a174cb4.html", via: help.sap.com}
 help-af0dd553: {title: "SAP Help, S/4HANA Finance 1605: Segment Adjustments in Closed Periods", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/af0dd553088f4308e10000000a174cb4.html", via: help.sap.com}
 help-7c8e84e9-s4: {title: "SAP Help, S/4HANA: Manage Posting Periods by Business Transaction Type and Closing Step", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/09d5264e467d4491a82a32335a52e45f/7c8e84e9fa9f47739c3d260354b20c9e.html", via: help.sap.com}
+help-4410d553: {title: "SAP Help, S/4HANA Finance 1605: Cumulative Processing of Cycles", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4410d553088f4308e10000000a174cb4.html", via: help.sap.com}
 ds-ga: {title: "ABAP Repository: message class GA", url: "https://www.sapdatasheet.org/abap/msag/ga.html", via: sapdatasheet.org}
 ds-f5: {title: "ABAP Repository: message class F5", url: "https://www.sapdatasheet.org/abap/msag/f5.html", via: sapdatasheet.org}
 ds-ki: {title: "ABAP Repository: message class KI", url: "https://www.sapdatasheet.org/abap/msag/ki.html", via: sapdatasheet.org}
-ds-kb: {title: "ABAP Repository: message class KB", url: "https://www.sapdatasheet.org/abap/msag/kb.html", via: sapdatasheet.org}

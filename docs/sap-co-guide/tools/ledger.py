@@ -108,7 +108,12 @@ def items(c, full=False):
     s = sum(x[5] for x in r)
     if full:
         for st, x, a, v in A:
-            if x == c and st not in ("primary", "repost"): s += v; print(f"31.03.2027  {DOCNO[st]:<17}{a} {G[a]:<26}{f2(v):>13}  {st}")
+            if x == c and st not in ("primary", "repost"):
+                s += v
+                if v < 0 and st in ("distribution", "assessment"):   # the sender shows one credit line per receiver
+                    for r2 in (SQM if st == "distribution" else EMP): w = -next(q for t, y, b, q in A if t == st and y == r2 and b == a); print(f"31.03.2027  {DOCNO[st]:<17}{a} {G[a]:<26}{f2(w):>13}  CTR {r2}  {st}")
+                    continue
+                print(f"31.03.2027  {DOCNO[st]:<17}{a} {G[a]:<26}{f2(v):>13}  {st}")
     print(f"{'total':<56}{f2(s):>13}")
 DOCNO = {"order": "400000139", "distribution": "600000031", "assessment": "600000032", "activity": "500000207/214"}
 def alloc(kind):
@@ -244,7 +249,7 @@ def main(a):
     elif k == "rates": rates()
     elif k == "std": showstd("new" if len(a) > 1 else "old")
     elif k == "reval": reval()
-    elif k == "order": order(a[1])
+    elif k == "order": order(a[1] if len(a) > 1 and a[1] in ORD else sys.exit("ledger.py order " + " | ".join(ORD)))
     elif k in ("varsum", "budget", "copa", "pc", "recon", "docs", "check"): globals()[k]()
     elif k == "fi": showfi()
     else: sys.exit(__doc__)

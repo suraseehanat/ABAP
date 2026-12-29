@@ -37,3 +37,4 @@ ds-km: {title: "ABAP Repository: message class KM", url: "https://www.sapdatashe
 ds-ks: {title: "ABAP Repository: message class KS", url: "https://www.sapdatasheet.org/abap/msag/ks.html", via: sapdatasheet.org}
 ds-glt2: {title: "ABAP Repository: message class GLT2", url: "https://www.sapdatasheet.org/abap/msag/glt2.html", via: sapdatasheet.org}
 ds-pcrch: {title: "ABAP Dictionary: domain PCRCH (Active components of EC-PCA)", url: "https://www.sapdatasheet.org/abap/doma/pcrch.html", via: sapdatasheet.org}
+ds-prctr: {title: "ABAP Repository: data element PRCTR (Profit Center)", url: "https://www.sapdatasheet.org/abap/dtel/prctr.html", via: sapdatasheet.org}

@@ -43,3 +43,5 @@ help-f70bd553: {title: "SAP Help, S/4HANA Finance 1605: Standard Planning Layout
 simpl-1511: {title: "SAP, Simplification List for SAP S/4HANA 1511 FPS02 (PDF)", url: "https://help.sap.com/doc/pdfa4322f56824ae221e10000000a4450e5/1511%20002/en-US/SIMPL_OP1511_FPS02.pdf", via: help.sap.com}
 simpl-1709: {title: "SAP, Simplification List for SAP S/4HANA 1709 (PDF)", url: "https://help.sap.com/doc/4698ca4ad85a4a24994b2016f366cc77/1709%20000/en-US/SIMPL_OP1709.pdf", via: help.sap.com}
 help-0b0bd553: {title: "SAP Help, S/4HANA Finance 1605: Activity-Independent and Activity-Dependent Cost Planning", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0b0bd553088f4308e10000000a174cb4.html", via: help.sap.com}
+help-ad3ad253: {title: "SAP Help, S/4HANA Finance 1605: Planner Profiles", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ad3ad253913e4608e10000000a174cb4.html", via: help.sap.com}
+help-fc318953: {title: "SAP Help, S/4HANA Finance 1605: Actual Price Calculations", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/fc318953d7363d58e10000000a174cb4.html", via: help.sap.com}

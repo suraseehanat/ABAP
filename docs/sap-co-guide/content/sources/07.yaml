@@ -38,3 +38,4 @@ help-17da7c73-s4: {title: "SAP Help, S/4HANA: Project Budget Item", url: "https:
 ds-bp: {title: "ABAP Repository: message class BP", url: "https://www.sapdatasheet.org/abap/msag/bp.html", via: sapdatasheet.org}
 ds-ko: {title: "ABAP Repository: message class KO", url: "https://www.sapdatasheet.org/abap/msag/ko.html", via: sapdatasheet.org}
 ds-co-wrttp: {title: "ABAP Dictionary: domain CO_WRTTP", url: "https://www.sapdatasheet.org/abap/doma/co_wrttp.html", via: sapdatasheet.org}
+simpl-1709: {title: "SAP, Simplification List for SAP S/4HANA 1709 (PDF)", url: "https://help.sap.com/doc/4698ca4ad85a4a24994b2016f366cc77/1709%20000/en-US/SIMPL_OP1709.pdf", via: help.sap.com}

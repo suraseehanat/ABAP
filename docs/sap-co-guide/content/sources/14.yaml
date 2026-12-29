@@ -21,4 +21,4 @@ help-36537c57-s4: {title: "SAP Help, S/4HANA: Production Cost Analysis", url: "h
 ds-kv: {title: "ABAP Repository: message class KV", url: "https://www.sapdatasheet.org/abap/msag/kv.html", via: sapdatasheet.org}
 ds-kn: {title: "ABAP Repository: message class KN", url: "https://www.sapdatasheet.org/abap/msag/kn.html", via: sapdatasheet.org}
 ds-cosb: {title: "ABAP Dictionary: COSB", url: "https://www.sapdatasheet.org/abap/tabl/cosb.html", via: sapdatasheet.org}
-ds-abkat: {title: "ABAP Dictionary: domain ABKAT", url: "https://www.sapdatasheet.org/abap/doma/abkat.html", via: sapdatasheet.org}
+ds-abkat: {title: "ABAP Dictionary: domain ABKAT (Category for Variance/Results Analysis)", url: "https://www.sapdatasheet.org/abap/doma/abkat.html", via: sapdatasheet.org}
