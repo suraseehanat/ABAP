@@ -113,6 +113,7 @@ START-OF-SELECTION.
       cl_salv_table=>factory( IMPORTING r_salv_table = DATA(lo_alv)
                               CHANGING  t_table      = lt_item ).
       lo_alv->get_functions( )->set_all( ).
+      lo_alv->get_columns( )->get_column( 'DOCNO' )->set_medium_text( 'Document' ).
       lo_alv->get_aggregations( )->add_aggregation( 'HSL' ).
       lo_alv->display( ).
     CATCH cx_static_check INTO DATA(lx_alv).
@@ -154,7 +155,7 @@ SELECT ไม่ตรวจสิทธิ์ให้ ถ้าไม่เข
 
 ```sapgui
 id: ch18-alv
-caption: ผลของ ZCO_CC_ITEMS (ผูกกับ T-code ZCO_ITEMS) ของ cost center 1040 งวด 3/2027 สิบเจ็ดบรรทัด รวม 302,400.00
+caption: ผลของ ZCO_CC_ITEMS (ผูกกับ T-code ZCO_ITEMS) ของ cost center 1040 งวด 3/2027 สิบเจ็ดบรรทัด รวม 302,400.00 แสดงเฉพาะคอลัมน์ที่ใช้เทียบ
 tcode: ZCO_ITEMS
 title: "Cost Center Items by Document"
 menu: [List, Edit, Goto, Views, Settings, System, Help]
@@ -234,7 +235,7 @@ edges:
   - [post, end, "", {o: b, i: t}]
 ```
 
-INSERT ทำก่อน BAPI เพราะฐานข้อมูลล็อกแถวนั้นไว้จนกว่าจะ commit [@abap-750-insert] ถ้ามีสองคนกดพร้อมกัน คนที่สองต้องรอ แล้วติด key ซ้ำก่อนได้ลงเอกสาร แถวที่ INSERT ยังถอยได้ และ BAPI ก็ไม่ commit เอง คนเรียกเป็นคนตัดสิน แต่ BAPI เขียนข้อมูลผ่าน update task [@help-4d5b102b-ecc] ซึ่งปกติทำงานแยกจากโปรแกรมหลัง commit ถ้าขั้นนั้นพัง เอกสารจะไม่เกิดแต่แถวใน log ยังอยู่ และรอบหน้าโปรแกรมจะบอกว่าไฟล์นี้ลงแล้ว โค้ดจึงสั่ง SET UPDATE TASK LOCAL ก่อน INSERT ให้ BAPI เขียนอยู่ใน database LUW เดียวกับแถวใน log สองอย่างจึงอยู่หรือหายไปด้วยกัน
+INSERT ทำก่อน BAPI เพราะฐานข้อมูลล็อกแถวนั้นไว้จนกว่าจะ commit [@abap-750-insert] ถ้ามีสองคนกดพร้อมกัน คนที่สองต้องรอ แล้วติด key ซ้ำก่อนได้ลงเอกสาร แถวที่ INSERT ยังถอยได้ และ BAPI ก็ไม่ commit เอง คนเรียกเป็นคนตัดสิน แต่ BAPI เขียนข้อมูลผ่าน update task [@help-4d5b102b-ecc] ซึ่งปกติทำงานแยกจากโปรแกรมหลัง commit ถ้าขั้นนั้นพัง เอกสารจะไม่เกิดแต่แถวใน log ยังอยู่ และรอบหน้าโปรแกรมจะบอกว่าไฟล์นี้ลงแล้ว โค้ดจึงสั่ง SET UPDATE TASK LOCAL ก่อน INSERT ให้ BAPI เขียนอยู่ใน database LUW เดียวกับแถวใน log [@abap-750-update-local] สองอย่างจึงอยู่หรือหายไปด้วยกัน
 
 ### ขั้นที่ 3 เขียนโปรแกรม
 
@@ -294,6 +295,7 @@ START-OF-SELECTION.
     TABLES    doc_items  = gt_item  return = gt_ret.
   PERFORM show_return.
   IF p_test = abap_true OR gv_bad = abap_true.
+    WRITE: / 'Check finished, nothing posted'.
     RETURN.
   ENDIF.
 
@@ -313,6 +315,7 @@ START-OF-SELECTION.
   PERFORM show_return.
   IF gv_bad = abap_true OR gv_doc IS INITIAL.
     CALL FUNCTION 'BAPI_TRANSACTION_ROLLBACK'.
+    WRITE: / 'Rolled back, nothing posted'.
     RETURN.
   ENDIF.
   gs_log-co_belnr = gv_doc.
@@ -352,12 +355,13 @@ ENDFORM.
 
 เรื่องงวดที่ล็อกต้องลองจริง เพราะมีสองชั้น `OKP1` ล็อกแยกตามรายการธุรกิจของ CO [@help-00fed653] ชั่วโมงซ่อมคือ RKL [@help-3fbbd653] และงวดของ FI ก็ถูกตรวจด้วย [@help-276e8854] ในระบบจริงบัญชีต้นทุนล็อกแถว RKL ของงวด 3 ในวันนี้ (บทที่ 17) ไฟล์ที่มาช้าจึงต้องไม่ผ่าน โปรแกรมไม่ควรเปลี่ยนวันที่ลงบัญชีให้เอง ให้หยุดแล้วให้บัญชีต้นทุนตัดสินว่าจะขอเปิดงวดหรือลงงวดถัดไป เรายังยืนยันไม่ได้ว่าข้อความของงวดที่ล็อกใน CO คือเลขใด ให้จดจากการลองครั้งนี้
 
-ในตาราง RETURN ที่ BAPI ส่งกลับ ชนิด E กับ A คือไม่ผ่าน W คือคำเตือน S คือสำเร็จ และช่อง ROW ชี้กลับไปหาแถวในไฟล์ ไล่ลองตามนี้
+ในตาราง RETURN ที่ BAPI ส่งกลับ ชนิด E กับ A คือไม่ผ่าน W คือคำเตือน S คือสำเร็จ และช่อง ROW ชี้กลับไปหาแถวในไฟล์ (นับเฉพาะแถวที่มีข้อมูล) ไล่ลองตามนี้
 
 | ลอง | ต้องเห็น |
 |---|---|
 | แถวที่สองพิมพ์ผู้รับเป็น 1O30 (ตัวอักษร O แทนเลขศูนย์) | แถวชนิด E ที่ ROW 2 น่าจะเป็น `KI 265` แถวแรกที่ถูกก็ต้องไม่ลง |
-| ไฟล์ที่ถูก ติ๊ก Test run | ไม่มี E หรือ A และยอดของ 1020 ยังเป็น 81,400.00 |
+| แถวที่สองพิมพ์ชั่วโมงเป็น 35 H | หยุดก่อนเรียก BAPI ข้อความ Row 2: 35 H is not a number |
+| ไฟล์ที่ถูก ติ๊ก Test run | ไม่มี E หรือ A ขึ้นว่า Check finished, nothing posted และยอดของ 1020 ยังเป็น 81,400.00 |
 | ไฟล์ที่ถูก เอาติ๊กออก | ได้เลขเอกสาร CO หนึ่งเลข ยอดของ 1020 กลับมาเป็น −800.00 |
 | รันไฟล์เดิมซ้ำ | หยุดตั้งแต่ต้น บอกเลขเอกสารเดิม ยอดไม่ขยับ |
 | ล็อกรายการ RKL งวด 3 ที่ `OKP1` แล้วรันไฟล์รหัสใหม่ | ไม่ผ่าน ไม่มีเอกสาร และไม่มีแถวใหม่ใน log จดไว้ว่าติดที่ _CHECK หรือ _POST |

@@ -55,3 +55,4 @@ ds-img-cycle: {title: "ABAP Repository: IMG activity Develop Authorization Enhan
 ds-img-extval: {title: "ABAP Repository: IMG activity BAdI: Implement External Valuation of Activity Allocations", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuorksvalu.html", via: sapdatasheet.org}
 ds-if_ex_kb6x_cust_check: {title: "ABAP Repository: interface IF_EX_KB6X_CUST_CHECK", url: "https://www.sapdatasheet.org/abap/intf/if_ex_kb6x_cust_check.html", via: sapdatasheet.org}
 ds-if_ex_check_cobl_addon: {title: "ABAP Repository: interface IF_EX_CHECK_COBL_ADDON", url: "https://www.sapdatasheet.org/abap/intf/if_ex_check_cobl_addon.html", via: sapdatasheet.org}
+abap-750-update-local: {title: "ABAP Keyword Documentation 7.50: SET UPDATE TASK LOCAL", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapset_update_task_local.htm", via: help.sap.com}

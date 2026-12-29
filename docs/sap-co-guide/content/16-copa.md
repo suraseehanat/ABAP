@@ -367,7 +367,7 @@ notes:
 | ร้อยละ ผู้รับ หรือ value field ผิด | `KEU2` | รัน `KEU5` ซ้ำทั้ง cycle ระบบกลับรอบเดิมจากรายการที่ลงไว้ [@help-5d88c754] |
 | รัน `KEU5` ผิดงวด | `KEU5` ใส่งวดที่ผิด แล้วเลือก Assessment > Reverse [@help-5d88c754] | รันงวดที่ถูก |
 | ผลต่างการผลิตผิด | ใบสั่งผลิต แล้วปิดผลต่างใหม่ (บทที่ 13) | ดู VV110 อีกครั้งใน `KE24` |
-| รายได้หรือส่วนลดอยู่ผิดช่อง | `KE4I` แล้วส่งใบแจ้งหนี้ใหม่ด้วย `KE4S` | คู่มือ SAP SD เชื่อมโมดูล บทที่ 5 |
+| รายได้หรือส่วนลดอยู่ผิดช่อง | แก้ `KE4I` แล้วส่งใบแจ้งหนี้ใหม่ด้วย `KE4S` เลือก Reversal of line items ให้กลับยอดเดิมก่อน ถ้าเลือก Posting without check ยอดจะซ้ำ | คู่มือ SAP SD เชื่อมโมดูล บทที่ 5 |
 
 ### KE21N คีย์เองได้ แต่ควรเป็นทางสุดท้าย
 
@@ -380,7 +380,7 @@ notes:
 ใช้ได้เมื่อแก้ที่ต้นทางไม่ได้แล้วจริง ๆ เช่น งวดของ FI ปิดไปแล้ว แต่งวดของ CO ยังเปิดอยู่ และผู้บริหารต้องการให้รายงานของเดือนนั้นถูก ให้ใช้ record type ที่แยกไว้สำหรับรายการคีย์มือ ให้อีกคนทวน และจดเลขเอกสารกับเหตุผลไว้ในใบกระทบยอด
 
 ::: dev ตารางที่อยู่เบื้องหลัง
-- `T811C` หัวของ cycle, `T811S` segment [@ds-t811s] ใช้ร่วมกันทั้ง `KSV5`, `KSU5` และ `KEU5` ช่อง `T811C-ALART` แยกได้แค่ V distribution กับ U assessment [@ds-alart] จึงไม่บอกว่าเป็น `KSU5` หรือ `KEU5` ให้ดู segment ใน `T811S` ต่อ ถ้า `T811S-PAFLDG` (value field) หรือ `T811S-ERSCH` (PA transfer structure) มีค่า คือ cycle ที่ส่งเข้า costing-based หรือกรองด้วยชื่อ cycle
+- `T811C` หัวของ cycle, `T811S` segment [@ds-t811s] ใช้ร่วมกันทั้ง `KSV5`, `KSU5` และ `KEU5` ช่อง `T811C-ALART` แยกได้แค่ V distribution กับ U assessment [@ds-alart] จึงไม่บอกว่าเป็น `KSU5` หรือ `KEU5` ให้ดู segment ใน `T811S` ต่อ ถ้า `T811S-PAFLDG` (value field) หรือ `T811S-ERSCH` (PA transfer structure) มีค่า แปลว่าเป็น cycle ที่ส่งเข้า CO-PA แบบ costing-based จะกรองด้วยชื่อ cycle แทนก็ได้
 - `CE11000` รายการจริงของ costing-based ชื่อคือ CE1 ต่อด้วย operating concern รายการจาก `KEU5` มี VRGAR เป็น D และ cost center ผู้ส่งอยู่ในช่อง SKOST
 - `ACDOCA` ฝั่ง account-based บรรทัดของผู้รับมีบัญชี (RACCT) 9420200 และมี profitability segment ในช่อง PAOBJNR ตารางทั้งชุดอยู่ในบทที่ 18
 - `RKACSHOW` แสดงยอดที่ผู้ส่งมีอยู่และยอดที่ถูกเครดิต [@sup-3361880590]
