@@ -371,7 +371,7 @@ body:
         - [V, KOFI, "1000", "1000", "01", "03", ERS, "4190100", {v: "", n: 5}]
 status: {k: S, t: ""}
 notes:
-  - "condition type สำหรับหาบัญชี ใช้ KOFK แทนเมื่อบรรทัดผูกกับ CO object"
+  - "condition type สำหรับหาบัญชี ใช้ KOFK แทนเมื่อบรรทัดผูกกับ CO object เช่น internal order แต่ถ้าผูกกับ profitability segment อย่างเดียว ยังใช้ KOFI"
   - "กลุ่มลูกค้า 01 ในประเทศ `C001-KTGRD`"
   - "กลุ่มวัสดุ 01 สินค้าซื้อมาขายไป, 03 สินค้าสำเร็จรูป `C001-KTGRM`"
   - "ERL รายได้, ERS ส่วนลด ผูกกับ condition type ใน pricing procedure"

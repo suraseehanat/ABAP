@@ -33,3 +33,4 @@ ds-tcode-mm18: {title: "ABAP Repository: transaction MM18 Activate Planned Chang
 ds-pcdhdr: {title: "ABAP Dictionary: PCDHDR (change document header for planned changes)", url: "https://www.sapdatasheet.org/abap/tabl/pcdhdr.html", via: sapdatasheet.org}
 ds-masstab: {title: "ABAP Dictionary: MASSTAB (tables for an object in mass maintenance)", url: "https://www.sapdatasheet.org/abap/tabl/masstab.html", via: sapdatasheet.org}
 ds-planned_changes_delete: {title: "ABAP Repository: function module PLANNED_CHANGES_DELETE", url: "https://www.sapdatasheet.org/abap/func/planned_changes_delete.html", via: sapdatasheet.org}
+help-3363506002: {title: "SAP Support Content, MM: Unable to change the profit center field (Error message MM335) with transaction MM02", url: "https://help.sap.com/docs/SUPPORT_CONTENT/ldm/3363506002.html", via: help.sap.com}

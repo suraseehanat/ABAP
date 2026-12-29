@@ -18,3 +18,5 @@ help-e950d753: {title: "SAP Help, S/4HANA Finance 1605: Document Display", url: 
 help-eacfd453: {title: "SAP Help, S/4HANA Finance 1605: Balance Confirmation", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/eacfd45398184308e10000000a174cb4.html", via: help.sap.com}
 help-f0cfd453: {title: "SAP Help, S/4HANA Finance 1605: Printing Balance Confirmations", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f0cfd45398184308e10000000a174cb4.html", via: help.sap.com}
 help-f5fde154: {title: "SAP Help, S/4HANA Finance 1605: FI-AA (New): Functions", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f5fde15459e0713be10000000a44176d.html", via: help.sap.com}
+help-0270b653: {title: "SAP Help, S/4HANA Finance 1605: Processing Billing Due List", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0270b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
+help-0865b653: {title: "SAP Help, S/4HANA Finance 1605: Blocking Sales Orders", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0865b65334e6b54ce10000000a174cb4.html", via: help.sap.com}
