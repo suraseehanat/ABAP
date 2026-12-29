@@ -310,8 +310,10 @@
 "S_ALR_87012357": "Advance Return for Tax on Sales/Pur.",
 "S_P00_07000134": "Generic Withholding Tax Reporting",
 "S_P00_07000136": "Transfer Deferred Tax",
+"V23": "Sales Documents Blocked for Billing",
 "VF01": "Create Billing Document",
 "VF03": "Display Billing Document",
+"VF04": "Maintain Billing Due List",
 "VF11": "Cancel Billing Document",
 "VFX3": "List Blocked Billing Documents"
 }

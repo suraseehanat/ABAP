@@ -43,3 +43,4 @@ help-d6ecd353: {title: "SAP Help, S/4HANA Finance 1605: Transfer Posting of a Do
 help-d9ecd353: {title: "SAP Help, S/4HANA Finance 1605: Clearing Down Payment Open Items Manually", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d9ecd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
 help-dd83d053: {title: "SAP Help, S/4HANA Finance 1605: Entering Vendor Down Payments", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/dd83d0531d8b4208e10000000a174cb4.html", via: help.sap.com}
 help-dfecd353: {title: "SAP Help, S/4HANA Finance 1605: Reversing a Down Payment", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/dfecd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
+help-3361880186: {title: "SAP Support Content, FI and CO: Automatic Clearing of Open Items F.13 (SAPF124 and SAPF124E)", url: "https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361880186.html", via: help.sap.com}
