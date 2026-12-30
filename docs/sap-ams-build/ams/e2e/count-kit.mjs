@@ -106,15 +106,19 @@ export async function counting(env = {}) {
   });
 }
 /** The same with a web server in front that can misbehave: w.rule = request => ({ status }) answers instead of AMS,
- *  ({ after: ms }) keeps the answer of AMS back. */
+ *  ({ hold: () => promise }) keeps the answer of AMS back until the promise says so. */
 export async function behindProxy(env) {
   const w = await counting(env), { port } = new URL(w.url), stop = w.stop;
   w.rule = () => ({});
   const proxy = http.createServer(async (q, s) => {
-    const { status, after = 0 } = w.rule(q) ?? {};
+    const { status, hold } = w.rule(q) ?? {};
     if (status) { q.resume(); return s.writeHead(status, { 'content-type': 'text/html' }).end(`<h1>${status}</h1>`); }
-    const way = http.request({ host: 'localhost', port, path: q.url, method: q.method, headers: q.headers }, a =>
-      setTimeout(() => { s.writeHead(a.statusCode, a.headers); a.pipe(s); }, after));
+    const call = { host: 'localhost', port, path: q.url, method: q.method, headers: q.headers };
+    const way = http.request(call, async a => {
+      await hold?.();
+      s.writeHead(a.statusCode, a.headers);
+      a.pipe(s);
+    });
     way.on('error', () => s.destroy());
     q.pipe(way);
   });

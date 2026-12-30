@@ -4,6 +4,7 @@
 set -eu
 : "${DATABASE_URL:?}" "${AMS_FILES:?}" "${1:?which backup?}"
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/no-password.sh"
 
 (cd "$1" && sha256sum --check --quiet sums)
 if [ -n "$(ls -A "$AMS_FILES" 2>/dev/null)" ]; then

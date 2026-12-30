@@ -31,7 +31,10 @@ export interface InSap {
   live: boolean; error: string | null; readAt: string | null; values: Record<string, string | null>;
 }
 
-export const FREEZE_REASONS = ['รันค่าเสื่อม', 'ยกยอด', 'ปิดปี', 'user ที่ใช้เชื่อมมีปัญหา'] as const;
+export const FREEZE_REASONS = [
+  'รันค่าเสื่อม', 'ยกยอด', 'ปิดปี', 'user ที่ใช้เชื่อมมีปัญหา',
+  'SAP หยุดหรือย้ายโปรแกรม', 'ช่วงเปิดใช้ AMS',
+] as const;
 /** active: nothing is sent now. closes: the year that may
  *  be closed with this freeze, only for the reason ปิดปี. */
 export interface Freeze {

@@ -4,9 +4,12 @@ import { has, looksAfter } from '../auth.ts';
 import { addLineFile, addNote } from '../count-follow.ts';
 import { countDates, countedThings } from '../count-lists.ts';
 import { headsOf, mayFollow, maySign } from '../count-people.ts';
-import { myCount, phoneList, reportPhone } from '../count-phone.ts';
+import { myCount, phoneList } from '../count-phone.ts';
 import { roundList } from '../count-view.ts';
-import { addLines, closeRound, finishArea, openRound, roundView, signArea, startRound } from '../count.ts';
+import {
+  addLines, changeCounters, closeRound, deleteRound, finishArea, openRound, reportPhone, roundView,
+  signArea, startRound,
+} from '../count.ts';
 import { need, type Ctx, type Route } from '../http.ts';
 
 const READERS: Role[] = ['บัญชีสินทรัพย์', 'หัวหน้าแผนก', 'ผู้ดูแลพื้นที่', 'ผู้ตรวจสอบ'];
@@ -26,7 +29,8 @@ async function sightOf(c: Ctx): Promise<(...places: (Spot | null)[]) => boolean>
 }
 /** Of a thing in another area people get the name and whom to ask, as everywhere in AMS. */
 const nameOnly = (f: CountFollow): CountFollow => ({
-  ...f, want: f.want && { ...f.want, room: null }, found: { ...f.found, room: null }, files: [],
+  ...f, want: f.want && { ...f.want, room: null }, found: { ...f.found, room: null },
+  serialNo: null, files: [],
   notes: f.notes.map(n => ({ ...n, note: 'มีบันทึกแล้ว ดูได้เฉพาะพื้นที่นั้น' })),
 });
 /** The round, with what this user may do in it. */
@@ -38,7 +42,9 @@ async function view(c: Ctx): Promise<RoundView> {
     areas: round.areas.map(a => ({ ...a, maySign: maySign(c.user, heads.get(a.location)?.costCenter) })),
     follow: round.follow.map(f => {
       const mine = mayFollow(c.user, round.plant, f);
-      return { ...(mine || sees(f.want, f.found) ? f : nameOnly(f)), mine };
+      const shown = mine || sees(f.want, f.found) ? f : nameOnly(f);
+      const files = shown.files.map(x => ({ ...x, mine: x.by === c.user.userId }));
+      return { ...shown, mine, files };
     }),
   };
 }
@@ -56,6 +62,11 @@ function open(c: Ctx) {
   const complete = Array.isArray(areas) && areas.every(a => typeof a?.location === 'string' && Array.isArray(a.counters));
   need(typeof plant === 'string' && complete, 400, 'round_areas');
   return openRound(c.db, c.user, { plant, roundNo, areas }).then(no => ({ roundNo: no }));
+}
+function counters(c: Ctx) {
+  const ids = c.body.counters;
+  need(Array.isArray(ids) && ids.every(id => typeof id === 'string'), 422, 'area_no_counter');
+  return changeCounters(c.db, c.user, c.params.no, c.params.location, ids);
 }
 /** What the form for a new round offers. */
 async function setup(c: Ctx): Promise<RoundSetup> {
@@ -82,6 +93,7 @@ async function upload(c: Ctx) {
 }
 const finish = (c: Ctx) => finishArea(c.db, c.user, c.params.no, c.params.location, c.body.phoneId);
 const close = (c: Ctx) => closeRound(c.db, c.user, c.params.no, c.body.withoutPhones === true);
+const erase = (c: Ctx) => deleteRound(c.db, c.user, c.params.no);
 const sign = (c: Ctx) => signArea(c.db, c.user, c.params.no, c.params.location);
 
 export const routes: Route[] = [
@@ -100,6 +112,11 @@ export const routes: Route[] = [
   { method: 'GET', path: '/api/rounds/:no/lines', who: READERS, run: things },
   { method: 'GET', path: '/api/rounds/:no/sap', who: READERS, run: sapDates },
   { method: 'POST', path: '/api/rounds/:no/start', who: ACCOUNTING, run: c => startRound(c.db, c.user, c.params.no) },
+  { method: 'POST', path: '/api/rounds/:no/delete', who: ACCOUNTING, run: erase },
+  {
+    method: 'POST', path: '/api/rounds/:no/areas/:location/counters',
+    who: ACCOUNTING, run: counters,
+  },
   { method: 'POST', path: '/api/rounds/:no/areas/:location/sign', who: ['หัวหน้าแผนก'], run: sign },
   { method: 'POST', path: '/api/rounds/:no/close', who: ACCOUNTING, run: close },
   { method: 'POST', path: '/api/lines/:line/notes', who: FOLLOWERS, run: c => addNote(c.db, c.user, c.params.line, c.body.note) },

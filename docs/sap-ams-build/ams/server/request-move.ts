@@ -21,6 +21,9 @@ export async function recordMove(db: Db, user: User, r: Row, item: Row, movedOn:
     room: r.to_location ? r.to_room : from.room,
     holder_no: r.type === 'ส่งมอบ' ? r.to_holder : from.holder_no,
   };
+  const accepted = r.type === 'ส่งมอบ' && item.status === 'ยังไม่ส่งมอบ';
+  // It is there already: somebody has decided in the meantime that SAP is right (conflict-steps.ts)
+  if (!accepted && PLACE.every(f => from[f] === to[f])) return;
   await db.q(
     `insert into ams_move (item_id, from_plant, from_location, from_room, from_holder,
                            to_plant, to_location, to_room, to_holder, moved_on, recorded_at, request_no)
@@ -28,7 +31,7 @@ export async function recordMove(db: Db, user: User, r: Row, item: Row, movedOn:
     [item.item_id, ...PLACE.map(f => from[f]), ...PLACE.map(f => to[f]), movedOn, now().toISOString(), r.request_no]);
   if (!newest) return;
 
-  if (r.type === 'ส่งมอบ' && item.status === 'ยังไม่ส่งมอบ') Object.assign(to, { status: 'พร้อมใช้', ready_on: movedOn });
+  if (accepted) Object.assign(to, { status: 'พร้อมใช้', ready_on: movedOn });
   await changeItem(db, item.item_id, to, user.userId);
   const payload = forSap(from, to), message = { itemId: item.item_id, effectiveOn: movedOn, requestNo: r.request_no, payload };
   if ('location' in payload) await forgetSighting(db, item.item_id);

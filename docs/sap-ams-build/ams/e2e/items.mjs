@@ -148,6 +148,9 @@ await run({
   'pc: accounting filters, reloads, reads the sum and takes the list to Excel': async () => during(await office(), async w => {
     const page = await w.open('acc.asset', '/items', { device: 'pc' });
     await see(page, '62 ชิ้น'); await see(page, 'จาก 4 เลขสินทรัพย์'); await snap(page, 'pc-list');
+    const statuses = page.locator('ui5-select[accessible-name="สถานะของชิ้น"] ui5-option');
+    assert.deepEqual(await statuses.allTextContents(),       // only what AMS can set
+      ['ยังไม่ตัดออก', 'ทุกสถานะ', 'ยังไม่ส่งมอบ', 'พร้อมใช้', 'หาไม่เจอ', 'รอตัดออก', 'ตัดออกแล้ว']);
     await tap(page, 'ถัดไป'); await see(page, '31–60 จาก 62');
     await page.locator('ui5-select[accessible-name="ที่ตั้ง"]').click(); await page.locator('ui5-option').filter({ hasText: 'PRESS' }).click();
     await see(page, '5 ชิ้น'); assert.match(page.url(), /location=PRESS/); assert.doesNotMatch(page.url(), /page=/);

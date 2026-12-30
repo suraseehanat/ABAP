@@ -94,8 +94,12 @@ export function connect(settings: () => System) {
     return rows;
   }
 
-  const newToken = async (service: string) =>
-    String((await askTwice(`${service}/`, { headers: { 'x-csrf-token': 'Fetch' } })).headers['x-csrf-token'] ?? '');
+  /** Asked for once only: with a SAP that hangs every question costs a minute, and
+   *  the message goes again in the next round anyway (server/jobs/sender.ts). */
+  const newToken = async (service: string) => {
+    const { headers } = await ask(`${service}/`, { headers: { 'x-csrf-token': 'Fetch' } });
+    return String(headers['x-csrf-token'] ?? '');
+  };
 
   async function write(service: string, set: string, entity: object): Promise<any> {
     const post = async () => {

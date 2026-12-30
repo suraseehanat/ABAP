@@ -149,10 +149,12 @@ function toLabel(r: Row, user: User): TagRow {
   };
 }
 
+// with one slash at the end, or a folder in the address would be lost: https://ams.example.com/tag
+const tagUrl = () => (process.env.AMS_TAG_URL ?? 'https://tag.example.com').replace(/\/*$/, '/');
 /** The QR of a label holds a link, so the camera of any phone opens the right
  *  page. The address is only for labels: when AMS moves to another server,
  *  this name is pointed there and no label has to be printed again. */
-export const linkOf = (tag: string) => new URL(tag, process.env.AMS_TAG_URL ?? 'https://tag.example.com/').href;
+export const linkOf = (tag: string) => new URL(tag, tagUrl()).href;
 /** Level H repairs up to 30 % of the code, burnt or dirty. margin
  *  4 is the white edge without which a camera finds no QR. */
 export const qrOf = (tag: string) =>

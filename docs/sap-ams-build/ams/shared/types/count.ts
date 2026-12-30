@@ -41,8 +41,11 @@ export interface CountScan extends Spot {
 /** The answer for one line: the result, or the code of the reason why the server did not take it. */
 export interface CountAnswer { lineId: string; result?: CountResult; hint?: string | null; refused?: string }
 export interface PhoneReport { phoneId: string; location: string; waiting: number; done: boolean }
-/** Somebody who still counts in an area, or whose phones still hold lines of it. */
-export interface PhoneAtWork { name: string; phones: number; waiting: number; heardAt: string }
+/** Somebody who still counts in an area, or whose phones still hold lines or photos of it.
+ *  pressed: he is done, and the area ends by itself when the last of them has arrived. */
+export interface PhoneAtWork {
+  name: string; phones: number; waiting: number; heardAt: string; pressed: boolean;
+}
 /** unheard: other counters of the area. Their phones have never
  *  said anything about it, so nobody knows what they hold. */
 export interface FinishAnswer { finished: boolean; waitingFor: PhoneAtWork[]; unheard: string[] }
@@ -83,12 +86,15 @@ export interface RoundMissing {
  *  happened, and what settled it (null = still open). */
 export interface CountFollow {
   lineId: string; itemId: string | null; tagNo: string | null; name: string; result: CountResult;
+  serialNo: string | null;                            // the photo of the holder has to show it
   why: string | null;                                 // somebody has to look, although the result may be ตรง
   want: Spot | null; found: Spot;
   who: string; keeperOf: { plant: string; location: string } | null;      // null = accounting follows it
   due: string | null; answer: string | null;
   request: { requestNo: string; status: string; approved: boolean } | null;
-  notes: { note: string; by: string; at: string }[]; files: { fileId: number; kind: string; mime: string }[];
+  notes: { note: string; by: string; at: string }[];
+  // by: the id of the user who added it, mine: that is the one who asks
+  files: { fileId: number; kind: string; mime: string; by: string; mine?: boolean }[];
   mine?: boolean;                                     // the user who asks may do something about it
 }
 /** Everything that was seen of one item or one find, the line that counts first. */

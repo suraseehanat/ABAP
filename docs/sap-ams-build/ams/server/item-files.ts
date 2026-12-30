@@ -1,10 +1,17 @@
 // The photos and papers of one item, also those that came with
 // a request or with a line of a count, and who may open them.
-import { INVOICE, WHOLE_PHOTO, type ItemFile, type User } from '../shared/types.ts';
+import {
+  INVOICE, ITEM_PAPERS, LABEL_PHOTO, SEEN_PHOTO, WHOLE_PHOTO, type ItemFile, type User,
+} from '../shared/types.ts';
 import type { Db } from './db.ts';
 import { readStored } from './files.ts';
 import { AppError, need } from './http.ts';
 import { findItems, maySee, maySeeMoney } from './items.ts';
+
+/** What can be added to an item, and nothing else: the kind of a file says who may open it. */
+export const ITEM_FILES = [
+  WHOLE_PHOTO, LABEL_PHOTO.old, LABEL_PHOTO.stuck, SEEN_PHOTO, ...ITEM_PAPERS,
+];
 
 /** money: may the user see amounts? An invoice tells what the item has cost. */
 export const filesOf = (db: Db, itemId: string, money: boolean) => db.q<ItemFile>(

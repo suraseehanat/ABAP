@@ -5,6 +5,7 @@ import { api, ApiError } from '../../api.ts';
 const EMPTY = { itemId: null, tagNo: null, location: null, room: null, condition: null };
 /** Adds one line and gives back its number. It has no time: there is a network here, so the server looks at its own clock. */
 async function addLine(roundNo: string, more: Partial<CountScan>): Promise<string> {
+  if (!isSecureContext) throw new ApiError('count_insecure');            // then there is no randomUUID
   const line = { lineId: crypto.randomUUID(), roundNo, ...EMPTY, countedAt: '', ...more };
   const [answer] = await api.post<CountAnswer[]>(`/rounds/${roundNo}/lines`, { lines: [line] });
   if (answer.refused) throw new ApiError(answer.refused, 409);

@@ -1,5 +1,8 @@
-// The round as the pages show it. Every number is worked out from the lines, nothing is stored twice.
-import type { CountResult, RoundArea, RoundMissing, RoundRow, RoundView } from '../shared/types.ts';
+// The round as the pages show it. Every number is worked out from the
+// lines. Only the answers of a closed round are stored (count.ts, keepAnswers).
+import type {
+  CountFollow, CountResult, RoundArea, RoundMissing, RoundRow, RoundView,
+} from '../shared/types.ts';
 import { followList } from './count-follow.ts';
 import type { Row } from './count-lines.ts';
 import { headsOf } from './count-people.ts';
@@ -21,7 +24,8 @@ export async function roundView(db: Db, no: string): Promise<RoundView> {
   if (!round) throw new AppError(404, 'round_unknown');
   round.areas = await db.q('select * from ams_count_area where round_no = $1 order by location', [no]);
   const phones = await phonesAtWork(db, no), areas = await areasOf(db, round, phones);
-  const follow = await followList(db, round);
+  // a closed round shows what stood here on its last day
+  const follow: CountFollow[] = round.closed_follow ?? await followList(db, round);
   const totals = none();
   for (const a of areas) for (const k of RESULTS) totals[k] += a.totals[k];
   const missing: RoundMissing = {

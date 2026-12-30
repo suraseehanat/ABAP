@@ -4,6 +4,7 @@ import type { CountResult, RoundArea, RoundView, User } from '../../../shared/ty
 import { api } from '../../api.ts';
 import { time, type useAction } from '../../ui.tsx';
 import { heads, Two, type Head } from './cells.tsx';
+import { CountersDialog } from './CountersDialog.tsx';
 import { FollowTable, waitsFor } from './FollowTable.tsx';
 import { joined } from './parts.tsx';
 
@@ -17,6 +18,7 @@ export function RoundSummary({ round, user, step: { busy, run }, onChange }: {
   round: RoundView; user: User; step: ReturnType<typeof useAction>; onChange: () => Promise<void>;
 }) {
   const [standIn, setStandIn] = useState<RoundArea>();
+  const [staff, setStaff] = useState<RoundArea>();    // its counters are being changed
   const accounting = user.roles.some(r => r.role === 'บัญชีสินทรัพย์');
   const number = (n: number) => round.lockedAt ? n : '-';                // nothing is known before the list is locked
   const act = (a: RoundArea, step: 'finish' | 'sign') => run(async () => {
@@ -40,6 +42,8 @@ export function RoundSummary({ round, user, step: { busy, run }, onChange }: {
               <span>{stateOf(a, round)}</span>
               {accounting && a.atWork.length > 0 &&
                 <Button design="Transparent" onClick={() => setStandIn(a)}>จบพื้นที่แทนคนนับ</Button>}
+              {accounting && round.status === 'กำลังนับ' && !a.finishedAt &&
+                <Button design="Transparent" onClick={() => setStaff(a)}>เปลี่ยนคนนับ</Button>}
               {a.maySign && round.status === 'ตามของ' && !a.signedBy && !openIn(a, round) &&
                 <Button disabled={busy} onClick={() => act(a, 'sign')}>เซ็นรับผล {a.location}</Button>}
             </Two></TableCell>
@@ -55,6 +59,8 @@ export function RoundSummary({ round, user, step: { busy, run }, onChange }: {
       {!followFirst && follow}
       {standIn && <StandIn area={standIn} busy={busy}
         onClose={() => setStandIn(undefined)} onEnd={() => act(standIn, 'finish')} />}
+      {staff && <CountersDialog round={round} area={staff}
+        onClose={() => setStaff(undefined)} onSaved={onChange} />}
     </div>
   );
 }
@@ -68,7 +74,9 @@ function stateOf(a: RoundArea, round: RoundView) {
   if (a.finishedAt) return `จบเมื่อ ${time(a.finishedAt)}`;
   if (round.status === 'เตรียม') return 'ยังไม่เริ่ม';
   const left = a.expected - a.counted;
-  const state = left ? `เหลือ ${left} ชิ้น` : a.expected ? 'ครบแล้ว รอคนนับกดจบ' : 'ไม่มีของในรายการ';
+  const pressed = a.atWork.length > 0 && a.atWork.every(p => p.pressed);
+  const state = left ? `เหลือ ${left} ชิ้น` : !a.expected ? 'ไม่มีของในรายการ'
+    : pressed ? 'ครบแล้ว รอโทรศัพท์ส่งให้ครบ' : 'ครบแล้ว รอคนนับกดจบ';
   return joined([state, ...a.atWork.map(p => {
     const phones = p.phones > 1 ? ` (${p.phones} เครื่อง)` : '';
     return (p.waiting ? `${p.name} ยังไม่ได้ส่ง ${p.waiting} รายการ` : `${p.name} กำลังนับ`) + phones;

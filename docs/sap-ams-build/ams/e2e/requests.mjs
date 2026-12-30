@@ -240,11 +240,11 @@ await run({
   }),
 
   'a late confirmation goes into the history only': inCompany(async w => {
-    const move = room => approved(w, 'press.keeper', 'prod.head',
-      { type: 'ย้ายที่', itemIds: ['M-000008'], to: { location: 'PRESS', room } });
-    await (await w.as('press.keeper')).post(`/requests/${await move('P-01')}/confirm`);
-    const second = await move('P-02');
-    const keeper = await w.open('press.keeper', `/receipts?no=${second}`);
+    const move = (location, room) => approved(w, 'press.keeper', 'prod.head',
+      { type: 'ย้ายที่', itemIds: ['M-000008'], to: { location, room } });
+    await (await w.as('press.keeper')).post(`/requests/${await move('PRESS', 'P-01')}/confirm`);
+    const second = await move('WELD', 'W-02');
+    const keeper = await w.open('weld.keeper', `/receipts?no=${second}`);
     await write(keeper, 'came', '05.01.2027');
     await keeper.locator('#came').press('Tab');
     await see(keeper, 'เกิน 30 วันแล้ว');

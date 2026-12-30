@@ -3,13 +3,15 @@
 import { UNDER_CONSTRUCTION } from '../shared/sap.ts';
 import type { Item, ItemStatus, SapAsset, User } from '../shared/types.ts';
 import { seesMoney, sight } from './auth.ts';
-import { now } from './clock.ts';
+import { now, today } from './clock.ts';
 import { audit, type Db } from './db.ts';
 
 // One row per item, with the SAP number that is open today and the newest plan row of the main area.
 // In this book an item has one number at a time: when there should be more, all parts of AMS take
 // the newest. A retired item keeps its last one, the head of its department still has to find it.
-const SELECT = `
+// The keeper is whoever has the role today, by the rule of loadUser (auth.ts).
+// day is the place of today among the parameters, for example $2.
+const select = (day: string) => `
   select i.*, k.name as keeper_name,
          l.company_code, l.asset_no, l.sub_no,
          s.asset_class, s.description, s.cost_center, s.plant as sap_plant, s.location as sap_location, s.room as sap_room,
@@ -23,12 +25,14 @@ const SELECT = `
                      where (a.company_code, a.asset_no, a.sub_no) = (l.company_code, l.asset_no, l.sub_no)
                        and a.area = c.main_area and a.value_type = 'plan' order by a.value_date desc limit 1) s on true
   left join lateral (select u.name from ams_user_role r join ams_user u using (user_id)
-                     where r.role = 'ผู้ดูแลพื้นที่' and r.plant = i.plant and r.location = i.location and r.valid_to is null
+                     where r.role = 'ผู้ดูแลพื้นที่' and r.plant = i.plant
+                       and r.location = i.location and u.active
+                       and r.valid_from <= ${day} and (r.valid_to is null or r.valid_to >= ${day})
                      order by u.user_id limit 1) k on true`;
 type Row = Record<string, any>;
 
 export const findItems = (db: Db, where = 'true', params: unknown[] = [], tail = 'order by i.item_id') =>
-  db.q<Row>(`${SELECT} where ${where} ${tail}`, params);
+  db.q<Row>(`${select(`$${params.length + 1}`)} where ${where} ${tail}`, [...params, today()]);
 export const itemRow = async (db: Db, itemId: string): Promise<Row | undefined> =>
   (await findItems(db, 'i.item_id = $1', [itemId]))[0];
 export const itemByTag = async (db: Db, tag: string): Promise<Row | undefined> =>

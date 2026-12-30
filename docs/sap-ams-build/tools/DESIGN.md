@@ -30,10 +30,10 @@
 
 | ไฟล์ | ให้อะไร |
 |---|---|
-| `db/001` ถึง `005` | ตารางทั้งหมด ตามเล่ม Asset Accounting เพิ่ม `ams_user`, `ams_session`, `opened_by/opened_at/locked_at/closed_at`, `finished_by`, `note`, `created_at`, `mime/path` ช่องและตารางที่โมดูลเพิ่มเองอยู่ใน `db/011_requests` `012_labels` `013_count` `015_sync` `016_sender` `017_missing` (ไม่มี 014) |
+| `db/001` ถึง `005` | ตารางทั้งหมด ตามเล่ม Asset Accounting เพิ่ม `ams_user`, `ams_session`, `opened_by/opened_at/locked_at/closed_at`, `finished_by`, `note`, `created_at`, `mime/path` ช่องและตารางที่โมดูลเพิ่มเองอยู่ใน `db/011_requests` `012_labels` `013_count` `015_sync` `016_sender` `017_missing` `018_closed_round` (ไม่มี 014) |
 | `server/index.ts` `demo.ts` `migrate.ts` | เปิดโปรแกรม (`AMS_SCENE`, `AMS_JOBS=1`, `HOST`, `PORT`) · `npm run demo` · `npm run migrate` ด้วยเจ้าของตาราง |
 | `server/sap/check.ts` | `npm run check-sap -- 1000 200012-0 2027-01-11` ลองสี่บริการกับ SAP ที่ `SAP_URL` ชี้ จำลองหรือจริงก็ได้ อ่านอย่างเดียว การแก้ส่งแบบ test run ด้วยห้องเดิม จึงไม่ถึง BAPI ค่าที่ตั้งผิดได้ `FAIL  the settings of AMS` บรรทัดเดียว ยังไม่ถาม SAP |
-| `server/clock.ts` `db.ts` `http.ts` `auth.ts` | นาฬิกา ฐานข้อมูล (PGlite หรือ PostgreSQL จริง `db.tx` ซ้อนกันได้ ตัวในคือ savepoint) router ล็อกอิน สิทธิ์ (`sight`, `looksAfter`, `leads`, `holds`, `seesMoney`) คำตอบ JSON ทุกครั้งมี header `date` ตามนาฬิกาของ AMS |
+| `server/clock.ts` `db.ts` `http.ts` `auth.ts` | นาฬิกา ฐานข้อมูล (PGlite หรือ PostgreSQL จริง `db.tx` ซ้อนกันได้ ตัวในคือ savepoint) router ล็อกอิน (scrypt N 16384 r 8 p 5 ตาม OWASP เปลี่ยนค่าแล้วรหัสเดิมใช้ไม่ได้ ล็อกอินสำเร็จทุกครั้งลบ session ที่หมดอายุ) สิทธิ์ (`sight`, `looksAfter`, `leads`, `holds`, `seesMoney`) คำตอบ JSON ทุกครั้งมี header `date` ตามนาฬิกาของ AMS |
 | `server/routes/auth.ts` `routes/index.ts` | ล็อกอิน · รวม route ของทุกโมดูลเป็นรายการเดียว ใช้ทั้งโปรแกรมและชุดทดสอบ |
 | `server/items.ts` `item-values.ts` `item-files.ts` `history.ts` | `findItems`, `itemRow`, `itemByTag`, `toItem`, `maySee`, `accountStatus`, `changeItem` · เลข SAP และยอดของของ · ไฟล์ของของ · ประวัติจากทุกตาราง |
 | `server/outbox.ts` | `enqueue(db, {kind, itemId, effectiveOn, requestNo, payload})` คนอื่นใส่คิวผ่านตัวนี้เท่านั้น |
@@ -41,8 +41,8 @@
 | `shared/types.ts` | รวมจาก `shared/types/{basics,items,requests,labels,count,sync,sender}.ts` import ที่เดียวเหมือนเดิม |
 | `shared/{tag,room,count,sap,day}.ts` | กติกาที่จอกับ server ใช้ร่วมกัน เลขป้าย ชื่อห้อง ผลการนับ เมื่อไรถือว่า AMS กับ SAP ตรงกัน วันที่ |
 | `shared/messages.ts` `shared/sap-messages.ts` | คำไทยของทุก code · ความหมายของคำตอบ SAP ใครแก้ ระบบทำอะไรต่อ |
-| `web/App.tsx` `Shell.tsx` `Boundary.tsx` `Login.tsx` `router.ts` `pages.ts` `ui.tsx` `Ask.tsx` `api.ts` | กรอบจอ เมนู การเปลี่ยนหน้า ชิ้นส่วนกลาง (`Page`, `Strip`, `Waiting`, `Empty`, `Card`, `Back`, `useLoad`, `useAction`, `day`, `time`, `tone`) กล่องคำถาม หน้าที่ล้มขณะวาดเหลือข้อความกับปุ่มเปิดใหม่ แถบบนกับเมนูยังอยู่ · `tone` รับเฉพาะคำใน `TONES` เพิ่มสถานะแล้วไม่ใส่ที่นั่น `npm run typecheck` จะไม่ผ่าน · `day` รับทั้งวันที่และเวลา (เวลาแปลงเป็นวันของไทยก่อน) · จอแคบกว่า 960 px ทุกปุ่มสูงอย่างน้อย 44 px ปุ่มในแถบกับกล่องคำถาม 48 px |
-| `test/world.ts` `test/proxy.ts` | AMS ใหม่หนึ่งชุดต่อหนึ่งไฟล์ทดสอบ `world(routes, วันเวลา)` แล้ว `(await w.as('weld.keeper')).get('/items')` · ตัวกลางที่ทำคำตอบของ SAP เสีย |
+| `web/App.tsx` `Shell.tsx` `Boundary.tsx` `Login.tsx` `router.ts` `pages.ts` `ui.tsx` `Ask.tsx` `api.ts` | กรอบจอ เมนู การเปลี่ยนหน้า ชิ้นส่วนกลาง (`Page`, `Strip`, `Waiting`, `Empty`, `Card`, `Back`, `useLoad`, `useAction`, `day`, `time`, `tone`) กล่องคำถาม ออกจากระบบแล้วคนถัดไปเริ่มที่หน้าแรก · session หมดขณะเปิด dialog อยู่ `useAction` ส่งสัญญาณ `ams-ask` แล้วฟอร์มล็อกอินขึ้นทับ dialog เอง สิ่งที่กรอกยังอยู่ · 429 ที่ไม่มี code ของ AMS ได้คำของตัวเอง (`too_many`) แต่ `ApiError.code` ยังเป็น `server` โทรศัพท์จึงส่งแถวเดิมใหม่ · หน้าที่ล้มขณะวาดเหลือข้อความกับปุ่มเปิดใหม่ แถบบนกับเมนูยังอยู่ · `tone` รับเฉพาะคำใน `TONES` เพิ่มสถานะแล้วไม่ใส่ที่นั่น `npm run typecheck` จะไม่ผ่าน · `day` รับทั้งวันที่และเวลา (เวลาแปลงเป็นวันของไทยก่อน) · จอแคบกว่า 960 px ทุกปุ่มสูงอย่างน้อย 44 px ปุ่มในแถบกับกล่องคำถาม 48 px |
+| `test/world.ts` `test/proxy.ts` | AMS ใหม่หนึ่งชุดต่อหนึ่งไฟล์ทดสอบ `world(routes, วันเวลา)` แล้ว `(await w.as('weld.keeper')).get('/items')` แต่ละคนล็อกอินครั้งเดียว และอีกครั้งเมื่อหมดกะ · ตัวกลางที่ทำคำตอบของ SAP เสีย |
 | `e2e/world.mjs` | SAP จำลอง + AMS + เบราว์เซอร์จริง `world(ฉาก)`, `open(user, path, {device, height, label, name, clock, scripts, at})`, `snap(page, ชื่อ)`, `run({ชื่อ: ฟังก์ชัน})` เวลาที่อยู่ระหว่างสองฉากใช้ `world(ฉาก, {play: async p => …})` p มีฐานข้อมูลกับทุกฟังก์ชันของ `story/helpers.ts` นาฬิกาของเบราว์เซอร์อยู่ที่เวลาของฉากเสมอ `snap` แบบ `fullPage` ยืดจอก่อน ปุ่มจึงอยู่ท้ายภาพ สคริปต์จบเมื่อไร (จบเอง error หรือโดนหยุด) โปรแกรมที่เปิดไว้จบตาม |
 | `story/seed.ts` | บริษัทวันเปิดใช้ 11.01.2027 ผู้ใช้ทุกคนรหัสผ่าน `demo` |
 
@@ -54,11 +54,11 @@
 | sap-write | `abap/src/zcl_ams_asset_change*`, `zcl_ams_change_message*`, `zif_ams_change_sap`, `zcl_ams_change_sap`, `zcx_ams_change`, `zams_message*` (ตาราง function group และ update function), `zams.msag`, `zcl_zams_change_v1_*`, BAPI จำลองใน `abap/sim/bapi/`, `mock-sap/change.mjs`, `test/mock-change.test.ts` | 05, 06, 09 |
 | items | `server/routes/items.ts`, `server/{todo,history,item-files,item-values}.ts`, `web/pages/items/**`, `test/items.test.ts`, `e2e/items.mjs` | 11, 12 |
 | requests | `server/{requests,request-rules,request-move,request-steps,request-view}.ts`, `server/routes/requests.ts`, `db/011`, `web/pages/requests/**`, `test/requests.test.ts`, `e2e/requests.mjs` | 13 |
-| labels | `server/labels.ts`, `server/routes/labels.ts`, `db/012`, `web/Scanner.tsx`, `web/pages/labels/**`, `test/labels.test.ts`, `e2e/{labels,label}.mjs` | 14, 15 |
-| count | `server/count.ts`, `server/count-{open,lines,effects,follow,people,phone,view,lists}.ts`, `server/routes/count.ts`, `shared/count.ts`, `db/013`, `web/pages/count/**`, `web/offline/**`, `web/public/**`, `vite.config.ts` (`files.json`), `test/count{,-rules}.test.ts`, `e2e/{count,hall,count-kit}.mjs` | 16, 17, 18 |
+| labels | `server/labels.ts`, `server/routes/labels.ts`, `db/012`, `web/Scanner.tsx` (หน้าที่ไม่มีช่องพิมพ์เลขส่งคำของตัวเองทาง `words`), `web/pages/labels/**`, `test/labels.test.ts`, `e2e/{labels,label}.mjs` | 14, 15 |
+| count | `server/count.ts`, `server/count-{open,lines,effects,follow,people,phone,view,lists}.ts`, `server/routes/count.ts`, `shared/count.ts`, `db/{013,018}`, `web/pages/count/**`, `web/offline/**`, `web/public/**`, `vite.config.ts` (`files.json`), `test/count{,-rules,-changes}.test.ts`, `e2e/{count,hall,rounds,count-kit}.mjs` | 16, 17, 18 |
 | sync | `server/sap/**`, `server/jobs/{runs,copy,changes,sync,codes,values,period,remind,scheduler}.ts`, `server/routes/{sync,codes,values}.ts`, `shared/{room,sap}.ts`, `db/{015,017}`, `web/pages/sync/**`, `test/{sap,sync,values,answers}.test.ts`, `e2e/sync.mjs` | 03, 04, 07, 08, 10, 19 |
 | sender | `server/jobs/sender.ts`, `server/{outbox,outbox-rules,outbox-steps,outbox-view,freezes,conflicts,conflict-steps,conflict-view}.ts`, `server/routes/{outbox,conflicts}.ts`, `shared/sap-messages.ts`, `db/016`, `web/pages/sender/**`, `test/{sender,conflicts}.test.ts`, `e2e/sender.mjs` | 09, 18, 19 |
-| story | `story/{scenes,helpers,spring,year,count,forklift,picture}.ts`, `e2e/year.mjs`, `test/{acceptance,roles}.test.ts`, `ops/**`, `server/migrate.ts` | 19, 20 |
+| story | `story/{scenes,helpers,spring,year,count,forklift,picture}.ts`, `e2e/year.mjs`, `test/{acceptance,roles,backup}.test.ts`, `ops/**`, `server/migrate.ts` | 19, 20 |
 
 ## สัญญาระหว่าง AMS กับ SAP
 
@@ -111,7 +111,7 @@
 
 env: `SAP_PORT` (8000) `SAP_USER` `SAP_PASSWORD` `SAP_DAY` (2027-01-11) `SAP_PAGE` (10) `SAP_ZEROS=1` (ไม่ตัดศูนย์) `SAP_DOWN=1` `SAP_CA` `SAP_TLS_KEY` `SAP_TLS_CERT` (HTTPS กับใบรับรอง) `ABAP_OUTPUT` `HOST` บรรทัดแรกเมื่อพร้อม: `simulated SAP on <port>`
 
-ฝั่ง AMS: `SAP_URL` `SAP_CLIENT` `SAP_USER` `SAP_PASSWORD` หรือ `SAP_CERT` กับ `SAP_KEY` (X.509) อ่านใหม่ทุกครั้งก่อนเรียก ตัวอย่างครบอยู่ใน `ops/ams.env.example` ใบรับรองกับกุญแจต้องตั้งทั้งคู่ ไม่ตั้งรหัสผ่านแล้วใช้ `demo` ให้เองเฉพาะเมื่อไม่มี `SAP_URL` หรือชี้มาที่ localhost ค่าที่ตั้งผิดได้ `SapError` ชนิด `login` โดยไม่ถาม SAP ไฟล์ที่หาไม่เจอได้ `unreachable`
+ฝั่ง AMS: `SAP_URL` `SAP_CLIENT` `SAP_USER` `SAP_PASSWORD` หรือ `SAP_CERT` กับ `SAP_KEY` (X.509) อ่านใหม่ทุกครั้งก่อนเรียก ตัวอย่างครบอยู่ใน `ops/ams.env.example` ใบรับรองกับกุญแจต้องตั้งทั้งคู่ ไม่ตั้งรหัสผ่านแล้วใช้ `demo` ให้เองเฉพาะเมื่อไม่มี `SAP_URL` หรือชี้มาที่ localhost ค่าที่ตั้งผิดได้ `SapError` ชนิด `login` โดยไม่ถาม SAP ไฟล์ที่หาไม่เจอได้ `unreachable` · `AMS_TAG_URL` มีหรือไม่มี / ปิดท้ายก็ได้ · งานสำรองมีไฟล์ของตัวเองตาม `ops/backup.env.example` รหัสผ่านใน `DATABASE_URL` ไม่ขึ้นบนบรรทัดคำสั่ง (`ops/no-password.sh`)
 
 ## ข้อเท็จจริงที่ค้นมาแล้วและกระทบโค้ด
 
@@ -142,7 +142,7 @@ env: `SAP_PORT` (8000) `SAP_USER` `SAP_PASSWORD` `SAP_DAY` (2027-01-11) `SAP_PAG
 | ฟังก์ชัน | ไฟล์ | ใครเรียก |
 |---|---|---|
 | `createRequest(db, user, {type, reason, itemIds, to})` → `requestNo` · `approve(db, user, no)` · `reject(db, user, no, reason)` · `cancel(db, user, no)` · `confirm(db, user, no, movedOn?)` · `postRetirement(db, user, no, {sapDocNo, fiscalYear, effectiveOn})` | `server/requests.ts` | story, count (อ่านเฉพาะตาราง) |
-| `openRound(db, user, {plant, roundNo?, areas: [{location, counters}]})` → `roundNo` · `startRound` · `addLines(db, user, no, lines)` (ไม่โยน error รายแถว ดู `refused` ในคำตอบ) · `finishArea(db, user, no, location, phoneId?)` · `signArea` · `closeRound(db, user, no, withoutPhones?)` · `roundView(db, no)` | `server/count.ts` | story |
+| `openRound(db, user, {plant, roundNo?, areas: [{location, counters}]})` → `roundNo` · `startRound` · `addLines(db, user, no, lines)` (ไม่โยน error รายแถว ดู `refused` ในคำตอบ) · `finishArea(db, user, no, location, phoneId?)` · `reportPhone(db, user, no, {phoneId, location, waiting, done})` → `{finished}` · `changeCounters(db, user, no, location, counters)` · `deleteRound(db, user, no)` · `signArea` · `closeRound(db, user, no, withoutPhones?)` · `roundView(db, no)` | `server/count.ts` | story |
 | `reserveTags(db, user, {group, count, reservedFor})` · `printTags(db, user, tags, reason)` · `reprintTag` · `closeTag` | `server/labels.ts` | story |
 | `sap.asset(key, day)` · `sap.assets(company, day)` · `sap.values(company, area, year, period)` · `sap.codes()` · `sap.change(change)` · `sap.changeResult(id)` · class `SapError {kind, message, id?, no?}` kind: `unreachable, login, service, not_found, no_permission, no_location, no_plan, refused` | `server/sap/index.ts` | sync, sender |
 | `readAll(db, missingIsTrue?: string[])` · `readOne(db, key)` · `readCodes(db, missingIsTrue?: string[])` · `confirmPeriod` → `readPosted(db, {company, year, period})` → `publishPeriod` · `overdue(db)` เรื่องที่ค้างเกินเวลา | `server/jobs/*.ts` | story, route |
@@ -161,12 +161,31 @@ env: `SAP_PORT` (8000) `SAP_USER` `SAP_PASSWORD` `SAP_DAY` (2027-01-11) `SAP_PAG
 | GET `/api/requests?box=mine,approve,receive,all` · GET `/api/requests/:no` · POST `/api/requests` · POST `/api/requests/:no/{approve,reject,cancel,confirm,post}` · GET `/api/people?q=` · GET `/api/request-items?q=` | ตามตารางสิทธิ์ | requests |
 | GET `/api/labels?state=free,printed,all&q=` · POST `/api/labels/reserve` · POST `/api/labels/print` · POST `/api/labels/:tag/close` · GET `/api/labels/:tag/qr` | ผู้ดูแลพื้นที่ บัญชีสินทรัพย์จองและปิดเลขได้ | labels |
 | GET `/api/count` พื้นที่ของฉันกับของที่ฉันถือ · GET `/api/rounds/:no/list` · POST `/api/rounds/:no/lines` · POST `/api/rounds/:no/phone` · POST `/api/rounds/:no/areas/:location/finish` · POST `/api/lines/:line/files?kind=&key=` | คนนับ ผู้ดูแลพื้นที่ ผู้ถือครอง ฟังก์ชันตรวจเอง | count |
-| GET/POST `/api/rounds` · GET `/api/rounds/setup` · GET `/api/rounds/:no` · GET `/api/rounds/:no/{lines,sap}` · POST `/api/rounds/:no/{start,close}` · POST `/api/rounds/:no/areas/:location/sign` · POST `/api/lines/:line/notes` | บัญชีทำ หัวหน้าแผนกเซ็น ผู้ดูแลพื้นที่กับผู้ตรวจสอบดู ปิดรอบตอนโทรศัพท์ยังค้างต้องส่ง `withoutPhones: true` | count |
+| GET/POST `/api/rounds` · GET `/api/rounds/setup` · GET `/api/rounds/:no` · GET `/api/rounds/:no/{lines,sap}` · POST `/api/rounds/:no/{start,close,delete}` · POST `/api/rounds/:no/areas/:location/{counters,sign}` · POST `/api/lines/:line/notes` | บัญชีทำ หัวหน้าแผนกเซ็น ผู้ดูแลพื้นที่กับผู้ตรวจสอบดู ปิดรอบตอนโทรศัพท์ยังค้างต้องส่ง `withoutPhones: true` | count |
 | POST `/api/items/:id/refresh` · GET/POST `/api/sync` (`{what: 'codes'}`, `{missingIsTrue: [ชื่อ]}`) · GET `/api/events` | อ่านใหม่ได้ทุกคนที่เห็นของ สั่งอ่านทั้งบริษัทเฉพาะผู้ดูแลระบบ AMS บัญชีกับผู้ตรวจสอบดู | sync |
 | GET/POST `/api/rooms` · GET `/api/codes` · POST `/api/codes/open` | ผู้ดูแลระบบ AMS ผู้ตรวจสอบดูได้ | sync |
 | GET/POST `/api/periods` · POST `/api/periods/publish` | บัญชีสินทรัพย์ ผู้ตรวจสอบดูได้ | sync |
 | GET `/api/outbox?status=&from=&to=&page=` · GET `/api/outbox/:id` · GET `/api/outbox/:id/sap` ค่าใน SAP ตอนนี้ (`live: false` พร้อม `error` เช่น `sap_no_permission` เมื่อเป็นค่าของรอบอ่านก่อน) · POST `/api/outbox/:id/{retry,cancel}` (retry กับ `{effectiveOn}` หรือ `{newNumber: true}` ได้รายการใหม่) · GET/POST `/api/freezes` · POST `/api/freezes/:id/release` | ผู้ดูแลระบบ AMS บัญชีกับผู้ตรวจสอบดูได้ | sender |
 | GET `/api/conflicts` · POST `/api/conflicts/:id/{see,decide}` | ผู้ดูแลพื้นที่ หัวหน้าแผนก บัญชีกับผู้ตรวจสอบดูได้ | sender |
+
+### กติกาของรอบนับที่จอกับ server ต้องเข้าใจตรงกัน
+
+- **พื้นที่จบเองได้** ทุกคนกดจบแล้วและโทรศัพท์รายงานว่าไม่มีอะไรค้าง server จบพื้นที่ให้ `POST …/phone` ตอบ `{finished}` ส่วน `pressed` ใน `PhoneAtWork` บอกว่าคนนั้นกดแล้ว เหลือแค่ส่งของที่ค้าง
+- **เปลี่ยนคนนับ** `POST …/areas/:location/counters {counters}` คือรายชื่อใหม่ทั้งชุด ทำได้จนพื้นที่นั้นจบ คนที่นับที่นั่นแล้วหรือโทรศัพท์เคยรายงานแล้วเอาออกไม่ได้ (`counter_has_counted` ชื่ออยู่ใน `detail`) server ไม่รู้เรื่องโทรศัพท์ที่ไม่เคยรายงาน แถวของคนที่ถูกเอาออกได้ `not_counter` และไม่ส่งใหม่เอง จอจึงบอกให้ถามก่อน
+- **ลบรอบ** `POST …/delete` ได้เฉพาะ เตรียม หลังจากนั้นได้ `round_started` รอบใหม่ได้เลขเดิม
+- **คำขอที่ตอบเรื่องได้** หาไม่เจอ ต้องเป็นตัดออก ผิดที่ ต้องเป็นย้ายที่ หรือตัดออก เพราะของที่รอตัดออกย้ายไม่ได้แล้ว คำขอที่เสร็จก่อนล็อกไม่นับ ใบตัดออกมีแค่วัน ไม่มีเวลา จึงดูว่าของอยู่ในรายการที่ล็อกไหม
+- **หลักฐาน** วิธี รูป ที่ไม่มีที่ตั้ง ต้องมีไฟล์ชนิด `รูปจากผู้ถือครอง` (`no_photo`) และอย่างน้อยหนึ่งรูปคนอื่นเป็นคนส่ง (`own_photo`) จอดู `files[].mine`
+- **รอบที่ปิดแล้วไม่เปลี่ยนอีก** `closeRound` เก็บรายการที่ต้องตามพร้อมคำตอบ กับวันที่ของทุกเลข SAP ลง `closed_follow` กับ `closed_dates` รอบที่ปิดก่อนมี `db/018` ยังคำนวณสด
+- **http ธรรมดา** `/count` ขึ้น `count_insecure` ตั้งแต่เปิดหน้า
+
+### คำขอ ไฟล์ และรอบอ่านที่ล็อกอินไม่ผ่าน
+
+- ย้ายหรือส่งมอบไปที่ตั้งที่มีห้อง ต้องส่ง `room` มาด้วย เป็นชื่อห้อง หรือ null เมื่อตั้งใจไม่ระบุ ไม่มีช่องนี้เลยได้ 422 `request_room` server ตรวจเป็นข้อสุดท้าย จอเตือนก่อนส่งแล้วหนึ่งครั้ง
+- ไม่มีใครอนุมัติได้เพราะ AMS ยังไม่รู้ cost center ของของ ได้ 409 `request_no_cost_center` ถ้ารู้แล้วแต่ไม่มีหัวหน้า ได้ `request_no_approver`
+- ยืนยันรับของที่อยู่ปลายทางนั้นอยู่แล้ว คำขอเสร็จโดยไม่มีแถวใหม่ใน `ams_move`
+- ชนิดไฟล์ของของต้องอยู่ใน `ITEM_FILES` (`server/item-files.ts`) นอกนั้น 400 `item_file_kind` เพราะชนิดบอกว่าใครเปิดได้
+- รอบอ่านที่ล้มด้วย `sap_login` ก่อนเปิดโปรแกรมครั้งนี้ นับว่ายังไม่ได้ทำ จึงเริ่มเองหนึ่งครั้งหลังเปิด AMS ใหม่
+- token ของการเขียนขอครั้งเดียวต่อรายการ ไม่ได้คำตอบให้รอรอบส่งถัดไป
 
 ### เมื่อหายพร้อมกันหลายตัว
 

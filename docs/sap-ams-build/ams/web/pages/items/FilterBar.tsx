@@ -8,7 +8,10 @@ import { useLoad } from '../../ui.tsx';
 
 export type Filter = Record<string, string>;
 export const EVERY = 'ทุกสถานะ';
-const STATUS = ['ยังไม่ตัดออก', EVERY, 'ยังไม่ส่งมอบ', 'พร้อมใช้', 'ส่งซ่อม', 'ให้ยืม', 'หาไม่เจอ', 'รอตัดออก', 'ตัดออกแล้ว'];
+/** Only what AMS can set. ส่งซ่อม and ให้ยืม are names so far, no page sets them yet. */
+const STATUS = [
+  'ยังไม่ตัดออก', EVERY, 'ยังไม่ส่งมอบ', 'พร้อมใช้', 'หาไม่เจอ', 'รอตัดออก', 'ตัดออกแล้ว',
+];
 const NONE: Places = { plants: [], locations: [], categories: [] };
 
 interface ChoiceProps { label: string; value: string; options: [string, string][]; onChoose: (value: string) => void }

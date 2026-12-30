@@ -53,6 +53,7 @@ export interface ValueTotal {
 export const WHOLE_PHOTO = 'รูปทั้งเครื่อง';
 /** A paper with an amount on it: open only to people who may see amounts. */
 export const INVOICE = 'ใบกำกับภาษี';
+export const ITEM_PAPERS = ['ใบรับมอบ', INVOICE, 'เล่มทะเบียนรถ', 'ใบรับซาก'];
 export interface ItemFile {
   fileId: number; kind: string; mime: string; takenOn: string | null; docNo: string | null; docDate: string | null;
   addedBy: string; addedAt: string;

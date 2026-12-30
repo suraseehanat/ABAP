@@ -56,7 +56,10 @@ async function ask(c: Ctx) {
   const no = await createRequest(c.db, c.user, {
     type: text(type) as Asking, reason: text(reason), plannedOn, itemIds: Array.isArray(itemIds) ? itemIds.map(String) : [],
     to: {
-      plant: text(to?.plant) || undefined, location: orNull(to?.location), room: orNull(to?.room), holderNo: orNull(to?.holderNo),
+      plant: text(to?.plant) || undefined, location: orNull(to?.location),
+      holderNo: orNull(to?.holderNo),
+      // no word about the room is not the same as no room
+      room: to?.room === undefined ? undefined : orNull(to.room),
     },
   });
   if (type === 'ตัดออก') readAgain(c, no).catch(console.error);

@@ -7,6 +7,7 @@ import type { Db } from './db.ts';
 import { addFile } from './files.ts';
 import { AppError, need } from './http.ts';
 
+const dayOf = (time: string) => `(${time}::timestamptz at time zone 'Asia/Bangkok')::date`;
 // the sample company gives the keepers until the end of the month
 const DAYS = 4;
 const RETIRED = 'ตัดออกแล้ว';
@@ -15,7 +16,7 @@ const RETIRED = 'ตัดออกแล้ว';
  *  is in doubt. An answered line stays in the list with its answer. */
 export async function followList(db: Db, round: Row): Promise<CountFollow[]> {
   const rows = await db.q(
-    `select l.*, coalesce(i.tag_no, l.tag_no) as tag, i.name, i.status, i.plant, i.location,
+    `select l.*, coalesce(i.tag_no, l.tag_no) as tag, i.name, i.serial_no, i.status, i.plant, i.location,
             e.item_id is not null as listed, e.location as want_location, e.room as want_room, w.*,
             q.request_no, q.status as request_status, q.approved_by, ${FILES} as files, ${NOTES} as notes
      from ams_count_last l
@@ -31,17 +32,24 @@ export async function followList(db: Db, round: Row): Promise<CountFollow[]> {
   return [...lines.filter(l => !l.answer), ...lines.filter(l => l.answer)];
 }
 const FILES = `(
-  select coalesce(json_agg(json_build_object('fileId', f.file_id, 'kind', f.kind, 'mime', f.mime) order by f.file_id), '[]')
+  select coalesce(json_agg(json_build_object('fileId', f.file_id, 'kind', f.kind, 'mime', f.mime,
+                                              'by', f.added_by) order by f.file_id), '[]')
   from ams_file f join ams_count_line x using (line_id) where (x.round_no, x.thing) = (l.round_no, l.thing))`;
 const NOTES = `(
   select coalesce(json_agg(json_build_object('note', n.note, 'by', u.name, 'at', n.noted_at) order by n.note_id desc), '[]')
   from ams_count_note n join ams_user u on u.user_id = n.noted_by where n.line_id = l.line_id)`;
-/** The request that settles a line: a write-off for what is lost, a move for what stands somewhere else.
- *  A handover changes neither. What was finished before the lock has nothing to do with this round. */
+/** The request that settles a line: a write-off for what is lost, a move for what stands somewhere
+ *  else, or a write-off too, because then nobody can move it any more. A handover changes neither.
+ *  What was finished before the lock has nothing to do with this round. A write-off has no hour,
+ *  only a day. But whatever is on the locked list was not written off yet at that moment. */
 const REQUEST = `(
   select r.request_no, r.status, r.approved_by from ams_request_item x join ams_request r using (request_no)
-  where x.item_id = l.item_id and r.type <> 'ส่งมอบ' and (l.result <> 'หาไม่เจอ' or r.type = 'ตัดออก')
-    and (r.status in ('รออนุมัติ', 'รอบัญชี') or (r.status = 'เสร็จ' and coalesce(r.confirmed_at, r.approved_on) >= $2))
+  where x.item_id = l.item_id and case l.result when 'หาไม่เจอ' then r.type = 'ตัดออก'
+                                                when 'ผิดที่' then r.type in ('ย้ายที่', 'ตัดออก')
+                                                else r.type <> 'ส่งมอบ' end
+    and (r.status in ('รออนุมัติ', 'รอบัญชี')
+      or r.status = 'เสร็จ' and coalesce(r.confirmed_at >= $2,
+                                         e.item_id is not null or r.approved_on > ${dayOf('$2')}))
   order by r.approved_by is null, r.request_no desc limit 1)`;
 
 /** Three reasons to look again at something that was seen. The item is written
@@ -67,7 +75,8 @@ function toFollow(r: Row, plant: string, keepers: Map<string, string>, due: stri
   const keeper = at && (keepers.get(`${at.plant} ${at.location}`) ?? `ผู้ดูแลพื้นที่ ${at.location} ยังไม่มี`);
   return {
     lineId: r.line_id, itemId: r.item_id, tagNo: r.tag, name: r.name ?? r.note ?? 'ของที่มีป้ายแต่ไม่อยู่ในระบบ',
-    result: r.result, why: r.written_off ? WRITTEN_OFF : r.two_places ? TWO_PLACES : r.no_photo ? NO_PHOTO : null,
+    serialNo: r.serial_no, result: r.result,
+    why: r.written_off ? WRITTEN_OFF : r.two_places ? TWO_PLACES : r.no_photo ? NO_PHOTO : null,
     want: r.listed ? wanted(r) : null, found: found(r),
     who: keeper ?? 'บัญชีสินทรัพย์', keeperOf: at, due, answer: answerOf(r, plant),
     request: r.request_no ? { requestNo: r.request_no, status: r.request_status, approved: !!r.approved_by } : null,
@@ -76,10 +85,11 @@ function toFollow(r: Row, plant: string, keepers: Map<string, string>, due: stri
 }
 const wanted = (r: Row) => ({ location: r.want_location, room: r.want_room });
 const found = (r: Row) => ({ location: r.found_location, room: r.found_room });
-/** One matter, one person: the keeper of the item. Nobody looks
- *  after what is not in the books, so that goes to accounting. */
-const keeperOf = (r: Row, plant: string): CountFollow['keeperOf'] => !r.item_id || r.status === RETIRED ? null
-  : r.listed ? { plant, location: r.want_location } : { plant: r.plant, location: r.location };
+/** One matter, one person: the keeper of the item, also when it has been written off meanwhile.
+ *  Nobody looks after what was not in the books at the lock, so that goes to accounting. */
+const keeperOf = (r: Row, plant: string): CountFollow['keeperOf'] =>
+  r.listed ? { plant, location: r.want_location }
+    : !r.item_id || r.status === RETIRED ? null : { plant: r.plant, location: r.location };
 /** What settles a line, in words. A recount that found the item needs none: then the result is ตรง. */
 function answerOf(r: Row, plant: string): string | null {
   if (r.written_off) return null;

@@ -5,13 +5,21 @@ import { TAG_GROUPS, type TagRow } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
 import { Ask } from '../../Ask.tsx';
 
+/** "From ... to" only when all of them are ours. Somebody who reserves at the same moment may have got
+ *  one in between. */
+function numbers(tags: string[]) {
+  const [first, last] = [tags[0], tags.at(-1)!].map(tag => Number(tag.slice(-4)));
+  return last - first === tags.length - 1 ? `ตั้งแต่ ${tags[0]} ถึง ${tags.at(-1)}` : `คือ ${tags.join(', ')}`;
+}
+
 export function ReserveDialog({ onClose, onDone }: { onClose: () => void; onDone: (text: string) => void }) {
   const [group, setGroup] = useState('MC');
   const [count, setCount] = useState('1');
   const [reservedFor, setReservedFor] = useState('');
   const reserve = async () => {
     const { tags } = await api.post<{ tags: string[] }>('/labels/reserve', { group, count: Number(count), reservedFor });
-    onDone(tags.length === 1 ? `จองเลข ${tags[0]} แล้ว` : `จองแล้ว ${tags.length} เลข ตั้งแต่ ${tags[0]} ถึง ${tags.at(-1)}`);
+    onDone(tags.length === 1 ? `จองเลข ${tags[0]} แล้ว`
+      : `จองแล้ว ${tags.length} เลข ${numbers(tags)}`);
   };
   return (
     <Ask title="จองเลขใหม่" ok="จอง" ready={!!reservedFor.trim()} onOk={reserve} onClose={onClose}>

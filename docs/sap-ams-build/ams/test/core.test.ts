@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { scryptSync } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { today } from '../server/clock.ts';
+import { setNow, today } from '../server/clock.ts';
 import { changeItem, findItems, itemRow, toItem } from '../server/items.ts';
-import { loadUser, login } from '../server/auth.ts';
+import { hashPassword, loadUser, login } from '../server/auth.ts';
 import { openDb, type Db } from '../server/db.ts';
 import { enqueue } from '../server/outbox.ts';
 import { world } from './world.ts';
@@ -30,6 +31,26 @@ test('a route opens only for its role, and nobody gets in without a login', asyn
 test('a user without a password of AMS cannot log on here with any word', async () => {
   await w.db.q(`update ams_user set password_hash = null where user_id = 'auditor'`);
   for (const word of ['', 'demo', 'no such user', 'null']) assert.equal(await login(w.db, 'auditor', word), null, word);
+});
+test('a password typed into the table as it is lets nobody in, and it is no breakdown either', async () => {
+  for (const typed of ['demo', 'demo:demo']) {
+    await w.db.q(`update ams_user set password_hash = $1 where user_id = 'auditor'`, [typed]);
+    const { status, body } = await (await w.as('auditor')).post('/login', { userId: 'auditor', password: 'demo' });
+    assert.deepEqual([status, body.error], [401, 'login_failed'], typed);
+  }
+});
+test('a password costs as much as OWASP asks for scrypt with this memory', async () => {
+  const slow = scryptSync('demo', 'aa', 32, { N: 16384, r: 8, p: 5 }).toString('hex');
+  assert.equal(await hashPassword('demo', 'aa'), `aa:${slow}`);
+});
+test('a login clears away the sessions that are over', async () => {
+  const count = async () => (await w.db.q('select 1 from ams_session')).length;
+  await w.as('press.keeper');
+  assert.ok(await count() > 1);
+  setNow('2027-01-12T08:00:00+07:00');
+  await w.as('acc.asset');
+  assert.equal(await count(), 1);
+  setNow('2027-01-11T08:00:00+07:00');
 });
 test('whoever logs off cannot go on with the old cookie', async () => {
   const user = await w.as('acc.asset');

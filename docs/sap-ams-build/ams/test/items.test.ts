@@ -52,6 +52,10 @@ test('search finds a part of a Thai word, a tag, a serial number and a SAP numbe
   assert.deepEqual(await names('acc.asset', 'q=%25'), []);                     // % is a character, not a wildcard
   assert.equal((await get('acc.asset', '/items?q=500003-0')).body.total, 50);
 });
+test('a number is found as the pages write it, with the company in front', async () => {
+  for (const q of ['1000 / 200012-0', '1000/200012', ' 1000 /  000000200012-0000'])
+    assert.deepEqual(await names('acc.asset', 'q=' + encodeURIComponent(q)), ['M-000012'], q);
+});
 test('a search of a thousand words is cut, and what the database cannot read is a wrong question', async () => {
   const start = Date.now();
   assert.equal((await get('staff.061', `/items?q=${'x+'.repeat(1000)}`)).status, 200);
@@ -66,6 +70,13 @@ test('the list is sorted as in a Thai dictionary and its pages hold every item o
   assert.equal(new Set(items.map(i => i.itemId)).size, 62);
   assert.equal(items[0].name, 'เก้าอี้สำนักงาน');
   assert.equal(items.at(-1)!.name, 'อาคารโรงงานระยอง');
+});
+test('a blank counts in the order of names: a word on its own comes before a longer word', async () => {
+  const call = (all: Record<string, string>) => Promise.all(Object.entries(all).map(([id, name]) =>
+    w.db.q('update ams_item set name = $2 where item_id = $1', [id, name])));
+  await call({ 'M-000008': 'ตู้ ข', 'M-000009': 'ตู้ก' });
+  assert.deepEqual(await names('acc.asset', `q=${encodeURIComponent('ตู้')}`), ['M-000008', 'M-000009']);
+  await call({ 'M-000008': 'เครื่องตัดเหล็ก 3 เมตร', 'M-000009': 'เครื่องพับเหล็ก 100 ตัน' });
 });
 test('everybody gets the list of what he may see in full', async () => {
   const expected = {
@@ -133,6 +144,21 @@ test('a label of another area tells what it is, where it stands and whom to ask'
   const say = async (tag: string) => (await get('weld.keeper', '/tags/' + tag)).body.error;
   assert.deepEqual([await say('TC-MC-0013'), await say('TC-MC-9999'), await say('hello')], ['tag_reserved', 'tag_unknown', 'bad_number']);
 });
+test('the keeper of an item is who looks after it today, and nobody who has left', async () => {
+  const keeper = async () => (await get('acc.asset', '/items/M-000012')).body.keeper;
+  const role = (from: string, to: string | null) => w.db.q(
+    `update ams_user_role set valid_from = $1, valid_to = $2 where user_id = 'weld.keeper'`, [from, to]);
+  await role('2027-01-11', '2027-01-12');
+  assert.equal(await keeper(), 'ผู้ดูแลพื้นที่เชื่อม', 'his last day');
+  await role('2027-01-11', '2027-01-11');
+  assert.equal(await keeper(), '-', 'over since yesterday');
+  await role('2027-01-13', null);
+  assert.equal(await keeper(), '-', 'he starts tomorrow');
+  await role('2027-01-11', null);
+  await w.db.q(`update ams_user set active = false where user_id = 'weld.keeper'`);
+  assert.equal(await keeper(), '-', 'he has left the company');
+  await w.db.q(`update ams_user set active = true where user_id = 'weld.keeper'`);
+});
 test('the photo of the whole machine is open to all, every other file only to those who see the item', async () => {
   const keeper = await w.as('weld.keeper'), kind = (k: string) => `/items/M-000012/files?kind=${encodeURIComponent(k)}`;
   const about = '&doc_no=EW-6912-0045&doc_date=2026-12-08';
@@ -147,6 +173,8 @@ test('the photo of the whole machine is open to all, every other file only to th
   for (const type of ['text/html', 'constructor', 'image/png'])                   // the last one is a JPEG that says it is a PNG
     assert.equal((await keeper.post(kind('รูปป้าย'), PHOTO, type)).body.error, 'bad_file', type);
   assert.deepEqual([(await keeper.get('/files/99999')).status, (await keeper.get('/files/abc')).status], [404, 404]);
+  // an invoice under a name of its own would be open to people who may not see amounts
+  assert.equal((await keeper.post(kind('ใบกำกับภาษี 2'), PDF, 'application/pdf')).body.error, 'item_file_kind');
 });
 test('an invoice tells what the item has cost, so only people who may see amounts can open it', async () => {
   const invoice = `/items/M-000045/files?kind=${encodeURIComponent('ใบกำกับภาษี')}`;

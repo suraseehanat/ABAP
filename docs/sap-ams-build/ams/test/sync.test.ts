@@ -438,3 +438,21 @@ test('the list of what waits too long', async () => {
     'the five teams that are back, and 1050 once with its two periods, but not 1060 that begins next year');
   assert.ok(of('ยังไม่มีของใน AMS')!.count > 0);
 });
+test('SAP refused the login this morning: after the repair and a new start AMS reads again by itself, once', async () => {
+  const refuse = (time: string) => w.db.q(
+    `insert into ams_sync_log (started_at, finished_at, mode, error)
+     select $1::timestamptz, $1::timestamptz, mode, 'sap_login: 401' from unnest(array['master', 'codes']) mode`,
+    [`2028-02-04T${time}:00+07:00`]);
+  const both = async () => [await due(w.db, 'master'), await due(w.db, 'codes')];
+  await refuse('05:00');
+  setNow('2028-02-04T09:00:00+07:00');
+  assert.deepEqual(await both(), [false, false], 'AMS does not ask again by itself, SAP would lock the user');
+  const stop = start(w.db), runs = `select distinct mode from ams_sync_log where started_at >= '2028-02-04T09:00:00+07:00'
+                                      and finished_at is not null`;
+  for (let i = 0; i < 100 && (await w.db.q(runs)).length < 2; i++) await new Promise(ok => setTimeout(ok, 50));
+  stop();
+  assert.equal((await w.db.q(runs)).length, 2);
+  await refuse('09:10');
+  setNow('2028-02-04T11:00:00+07:00');
+  assert.deepEqual(await both(), [false, false], 'refused again: a person first');
+});

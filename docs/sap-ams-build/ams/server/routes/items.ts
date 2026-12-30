@@ -9,7 +9,7 @@ import type { Db } from '../db.ts';
 import { addFile } from '../files.ts';
 import { historyOf } from '../history.ts';
 import { AppError, need, type Ctx, type Route } from '../http.ts';
-import { fileFor, filesOf } from '../item-files.ts';
+import { fileFor, filesOf, ITEM_FILES } from '../item-files.ts';
 import { sapNumbers, totalValue, valuesOf } from '../item-values.ts';
 import { changeItem, findItems, itemByTag, itemRow, maySee, maySeeMoney, toItem } from '../items.ts';
 import { enqueue } from '../outbox.ts';
@@ -18,7 +18,8 @@ import { todo } from '../todo.ts';
 
 type Row = Record<string, any>;
 const PAGE = 30, RETIRED = 'ตัดออกแล้ว';
-const thai = new Intl.Collator('th');                 // เก้าอี้ sorts under ก, not every database can do that
+// เก้าอี้ sorts under ก, not every database can do that. In Thai a blank counts only when we say so
+const thai = new Intl.Collator('th', { ignorePunctuation: false });
 const placeOf = (r: Row) => ({ plant: r.plant, location: r.location, holderNo: r.holder_no });
 
 async function find(c: Ctx, full = true): Promise<Row> {
@@ -42,8 +43,10 @@ function filter(query: URLSearchParams) {
   const status = query.get('status');
   if (status === 'ยังไม่ตัดออก') where.push(`i.status <> ${$(RETIRED)}`);
   else if (status) where.push(`i.status = ${$(status)}`);
+  // the pages write 1000 / 200012-0, with the company in front
+  const typed = (query.get('q') ?? '').slice(0, 100).replace(/(^|\s)\w{4}\s*\/\s*(?=\d)/g, '$1');
   // every word is one more question for the database, and a thousand of them would keep it busy for a minute
-  for (const word of (query.get('q') ?? '').slice(0, 100).split(/\s+/).filter(Boolean)) {
+  for (const word of typed.split(/\s+/).filter(Boolean)) {
     // 000000200012-0000 is 200012-0
     const sapNo = word.toUpperCase().replace(/^0+(?=.)/, '').replace(/-0+(?=\d)/, '-');
     where.push(`(strpos(lower(concat_ws(' ', i.name, i.tag_no, i.serial_no, i.item_id)), ${$(word.toLowerCase())}) > 0
@@ -162,7 +165,8 @@ async function upload(c: Ctx) {
   const r = await find(c), kind = c.query.get('kind') ?? '';
   const docNo = c.query.get('doc_no') || null, docDate = c.query.get('doc_date') || null;
   need(mayDo(c.user, r).attach, 403, 'no_right');
-  need(kind && kind.length <= 40 && (docNo?.length ?? 0) <= 40, 400, 'item_bad_value');
+  need(ITEM_FILES.includes(kind), 400, 'item_file_kind');
+  need((docNo?.length ?? 0) <= 40, 400, 'item_bad_value');
   need(!docDate || isDay(docDate), 400, 'item_bad_date');
   const file = { itemId: r.item_id, kind, docNo, docDate };
   return { fileId: await addFile(c.db, file, c.req.headers['content-type'] ?? '', c.body, c.user.userId) };

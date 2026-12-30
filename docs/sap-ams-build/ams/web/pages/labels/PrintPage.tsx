@@ -66,7 +66,7 @@ export function PrintPage({ user }: PageProps) {
           <TagTable labels={data.labels} chosen={mayPrint ? chosen : null} onChoose={setChosen} onClose={setDialog} />
           {mayPrint && (
             <aside className="card">
-              <Title>ตัวอย่างขนาดจริง</Title>
+              <Title>ตัวอย่างก่อนพิมพ์</Title>
               {chosen.length ? <Sheet labels={chosen} paper={paper} /> : <Label>เลือกป้ายจากรายการ</Label>}
             </aside>
           )}

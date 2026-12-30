@@ -44,6 +44,8 @@
 .count-round-head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
 .count-round-head p { flex-basis: 100%; margin: 0; line-height: 1.6; }
 .count-summary { display: grid; gap: 1rem; min-width: 0; padding: .5rem 0; }
+/* a narrow window puts the last columns under the row, each with its name. An empty one would be a name only */
+.count-summary ui5-table-cell[_popin]:empty { display: none; }
 .count-two { display: grid; justify-items: start; line-height: 1.6; }
 .count-two ui5-link { line-height: 1.8; }
 .count-two small { color: var(--sapContent_LabelColor); font-size: .875rem; }

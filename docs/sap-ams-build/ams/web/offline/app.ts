@@ -3,7 +3,14 @@ import { ApiError } from '../api.ts';
 
 let kept: Promise<void> | undefined;
 /** Once in the life of a page is enough. */
-export const keepApp = () => kept ??= copyFiles().catch(() => { kept = undefined; throw new ApiError('app_not_kept'); });
+export const keepApp = () => kept ??= copyFiles().catch(async () => {
+  kept = undefined;                                   // the next list tries again
+  if (!await olderCopy()) throw new ApiError('app_not_kept');
+});
+/** The page is stored after its files, and only then the old files are deleted. So a page that is there
+ *  opens, whatever went wrong this time. */
+const olderCopy = async () =>
+  await navigator.serviceWorker?.getRegistration() && await caches.match('/');
 
 /** Copies the version that is on the server now. Called with the list, because then the counter is about to leave the network. */
 async function copyFiles() {

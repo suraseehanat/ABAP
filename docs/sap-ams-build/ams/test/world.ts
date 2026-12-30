@@ -29,8 +29,11 @@ export async function world(routes: Route[] = [], at = '2027-01-11T08:00:00+07:0
   const server = createServer(db, [...auth, ...routes]);
   await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  // The check of a password is slow on purpose (server/auth.ts),
+  // so everybody logs on once, and again when his shift is over
+  const cookies = new Map<string, string>();
   const as = async (userId: string) => {
-    let cookie = '';
+    let cookie = cookies.get(userId) ?? '';
     const call = async (method: string, path: string, body?: unknown, type = 'application/json'): Promise<Answer> => {
       const res = await fetch(url + '/api' + path, {
         method, headers: { 'x-ams': '1', cookie, ...(method === 'POST' ? { 'content-type': type } : {}) },
@@ -40,7 +43,11 @@ export async function world(routes: Route[] = [], at = '2027-01-11T08:00:00+07:0
       const text = await res.text();
       return { status: res.status, body: text.startsWith('{') || text.startsWith('[') ? JSON.parse(text) : text };
     };
-    await call('POST', '/login', { userId, password: PASSWORD });
+    if ((await call('GET', '/me')).status === 401) {
+      cookie = '';
+      await call('POST', '/login', { userId, password: PASSWORD });
+      cookies.set(userId, cookie);
+    }
     return { get: (p: string) => call('GET', p), post: (p: string, b?: unknown, t?: string) => call('POST', p, b, t) };
   };
   return { db, url, as, stop: async () => { server.closeAllConnections(); server.close(); await db.close(); } };

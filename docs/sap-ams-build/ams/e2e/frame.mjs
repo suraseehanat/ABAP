@@ -1,5 +1,6 @@
 // What all pages share: the bar that stays when a page falls, buttons for a thumb, the day in Thailand.
 import assert from 'node:assert/strict';
+import { button, login, logout } from './count-kit.mjs';
 import { run, see, snap, tap, world } from './world.mjs';
 
 const during = async (w, test) => { try { await test(w); } finally { await w.stop(); } };
@@ -52,6 +53,46 @@ await run({
     await page.unroute('**/api/todo');
     await tap(page, 'เปิดหน้านี้ใหม่'); await see(page, 'ไม่มีงานค้าง');
   }),
+  'phone: the session ends while a dialog is open, and what was typed is still there': async () =>
+    during(await world('golive'), async w => {
+      const page = await w.open('weld.keeper', '/items/M-000012');
+      await tap(page, 'แก้ข้อมูล');
+      const name = page.locator('#name input');
+      await name.fill('เครื่องเชื่อมจุด ใหม่');
+      await page.context().clearCookies();
+      await button(page, 'บันทึก');
+      await see(page, 'ล็อกอินใหม่'); await snap(page, 'login-over-dialog');
+      await button(page, 'ไว้ทีหลัง');
+      await button(page, 'บันทึก');                    // no, better now
+      await login(page, 'weld.keeper');
+      await page.locator('#p').waitFor({ state: 'detached' });
+      assert.equal(await name.inputValue(), 'เครื่องเชื่อมจุด ใหม่');
+      await button(page, 'บันทึก');
+      await name.waitFor({ state: 'detached' });
+      await see(page, 'เครื่องเชื่อมจุด ใหม่');
+      assert.equal(await page.getByText('หมดเวลาล็อกอินแล้ว').count(), 0);
+    }),
+  'phone: whoever logs on after somebody else starts on the first page': async () =>
+    during(await world('golive'), async w => {
+      const page = await w.open('acc.asset', '/sap/values');
+      await see(page, 'มูลค่า');
+      await logout(page);
+      await login(page, 'weld.keeper');
+      await see(page, 'งานของฉัน');
+      assert.equal(new URL(page.url()).pathname, '/');
+      assert.equal(await page.getByText('บทบาทของคุณเปิดหน้านี้ไม่ได้').count(), 0);
+    }),
+  'phone: too many people log on at once, and nobody thinks his password is wrong': async () =>
+    during(await world('golive'), async w => {
+      const page = await w.open('', '/');
+      const nginx = { status: 429, contentType: 'text/html', body: '<h1>429</h1>' };
+      await page.route('**/api/login', route => route.fulfill(nginx));
+      await login(page, 'weld.keeper');
+      await see(page, 'พร้อมกัน'); await snap(page, 'login-too-many');
+      assert.equal(await page.getByText('ระบบมีปัญหา').count(), 0);
+      await page.unroute('**/api/login');
+      await button(page, 'เข้าสู่ระบบ'); await see(page, 'งานของฉัน');
+    }),
   'phone: every button in the hall is big enough for a thumb': async () => {
     let found = [];
     for (const [scene, user] of [['approved', 'weld.keeper'], ['counting', 'count.a']])

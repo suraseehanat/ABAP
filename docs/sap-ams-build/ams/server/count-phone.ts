@@ -2,7 +2,7 @@
 import type { CountList, HeldItem, MyCount, MyRound, PhoneAtWork, PhoneReport, User } from '../shared/types.ts';
 import { looksAfter } from './auth.ts';
 import { now } from './clock.ts';
-import { areaOf, isId, lockRound, type Row } from './count-lines.ts';
+import type { Row } from './count-lines.ts';
 import type { Db } from './db.ts';
 import { AppError, need } from './http.ts';
 
@@ -55,7 +55,8 @@ export async function phoneList(db: Db, user: User, no: string): Promise<CountLi
     items: await db.q(
       `select e.item_id as "itemId", i.tag_no as "tagNo", i.name, i.serial_no as "serialNo", e.location, e.room,
               e.holder_no as "holderNo", e.item_status as "itemStatus", e.room_matters as "roomMatters",
-              e.item_id in (select item_id from ams_count_last where round_no = $1 and result <> 'หาไม่เจอ') as seen
+              e.item_id in (select item_id from ams_count_last where round_no = $1
+                              and result <> 'หาไม่เจอ' and item_id is not null) as seen
        from ams_count_expected e join ams_item i using (item_id) where e.round_no = $1 order by e.item_id`, [no]),
     finds: await db.q(
       `select line_id as "lineId", note, found_location as location, found_room as room from ams_count_last
@@ -63,14 +64,7 @@ export async function phoneList(db: Db, user: User, no: string): Promise<CountLi
   };
 }
 
-/** A phone tells what it still holds for an area. The server
- *  cannot know about lines in a hall without signal. */
-export const reportPhone = (db: Db, user: User, no: string, p: PhoneReport) => db.tx(async t => {
-  const area = areaOf(await lockRound(t, no, 'กำลังนับ', 'ตามของ'), p.location);
-  need(isId(p.phoneId) && Number.isInteger(p.waiting) && p.waiting >= 0, 400, 'line_bad');
-  // a keeper who looks again holds up nobody
-  if (area.counter.includes(user.userId)) await writePhone(t, user, no, p);
-});
+/** What a phone still holds for an area, as it says itself (reportPhone in count.ts). */
 export const writePhone = (db: Db, user: User, no: string, p: PhoneReport) => db.q(
   `insert into ams_count_phone values ($1, $2, $3, $4, $5, $6, $7)
    on conflict (round_no, location, phone_id) do update
@@ -79,7 +73,8 @@ export const writePhone = (db: Db, user: User, no: string, p: PhoneReport) => db
 
 /** People who still count in an area, or whose phones still hold lines of it. */
 export const phonesAtWork = (db: Db, no: string) => db.q<PhoneAtWork & { location: string }>(
-  `select p.location, u.name, count(*) as phones, sum(p.waiting) as waiting, max(p.heard_at) as "heardAt"
+  `select p.location, u.name, count(*) as phones, sum(p.waiting) as waiting,
+          max(p.heard_at) as "heardAt", bool_and(p.done) as pressed
    from ams_count_phone p join ams_user u using (user_id)
    where p.round_no = $1 and (p.waiting > 0 or not p.done) group by p.location, u.user_id order by p.location, u.name`, [no]);
 /** Counters of an area whose phones have never said anything about it. Either they did not

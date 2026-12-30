@@ -2,7 +2,7 @@
 import '@ui5/webcomponents-icons/dist/print.js';
 import { Button, Text } from '@ui5/webcomponents-react';
 import { useState } from 'react';
-import { say } from '../../../shared/messages.ts';
+import { MESSAGES, say } from '../../../shared/messages.ts';
 import { tagFromScan } from '../../../shared/tag.ts';
 import { LABEL_PHOTO, type TagRow } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
@@ -12,6 +12,9 @@ import { Scanner, signal } from '../../Scanner.tsx';
 import { Card, Page, Strip, useAction } from '../../ui.tsx';
 import { photoPath } from './ProofForm.tsx';
 import { Sheet, sheetReady } from './Sheet.tsx';
+
+/** Here is no field for the number either. When the camera does not help, the photo alone has to do. */
+const words = (code: string) => MESSAGES[`copy_${code}`] ?? say('copy_camera');
 
 export function NewCopy({ label, error: loadError, onDone }: { label: TagRow; error?: string; onDone: () => void }) {
   const [step, setStep] = useState<'print' | 'scan' | 'photo'>('print');
@@ -53,7 +56,8 @@ export function NewCopy({ label, error: loadError, onDone }: { label: TagRow; er
     <Page error={wrong || error || loadError} footer={
       step === 'photo' && <PhotoButton main onPhoto={save}>ถ่ายรูปหลังติด</PhotoButton>}>
       {step === 'scan'
-        ? <Scanner onRead={check} onProblem={code => { setWrong(say(code)); setStep('photo'); }} />
+        ? <Scanner onRead={check} words={words}
+          onProblem={code => { setWrong(words(code)); setStep('photo'); }} />
         : <Card title={wrong ? 'ถ่ายรูปป้ายที่ติดแล้ว' : 'ป้ายถูกเครื่อง'}>
           <Text>ถ่ายให้เห็นเลขป้ายกับ serial number ในรูปเดียว ถ้าอยู่ห่างกัน ให้เห็นเลขป้ายกับตัวเครื่อง</Text>
         </Card>}

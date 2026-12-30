@@ -17,12 +17,15 @@ export interface ScannerProps {
   onProblem?: (code: string) => void;
   /** Keep the picture but do not report labels, for example while a sheet is open. */
   paused?: boolean;
+  /** The words for a code. A page without a field for the number must not ask people to type it. */
+  words?: (code: string) => string;
 }
 
 const pause = (ms: number) => new Promise(ok => setTimeout(ok, ms));
 
 export function Scanner(props: ScannerProps) {
   const video = useRef<HTMLVideoElement>(null);
+  const { words = say } = props;
   const page = useRef(props);                         // the loop below lives longer than one drawing of the page
   page.current = props;
   const [open, setOpen] = useState(false);
@@ -62,13 +65,13 @@ export function Scanner(props: ScannerProps) {
 
   const flip = () => switchTorch(torch!.track, !torch!.on)
     .then(() => setTorch({ ...torch!, on: !torch!.on }), () => setTorch(null));   // a lamp that fails takes its button along
-  const hint = !open ? 'กำลังเปิดกล้อง' : slow ? 'ยังอ่านไม่ได้ ขยับเข้าใกล้ หรือพิมพ์เลขป้าย' : 'ให้ QR อยู่ในกรอบ';
+  const hint = !open ? 'กำลังเปิดกล้อง' : slow ? words('camera_slow') : 'ให้ QR อยู่ในกรอบ';
   return (
     <div className="scanner">
       <video ref={video} playsInline muted />
       {problem ? (
         <div className="off">
-          <span role="alert">{say(problem)}</span>
+          <span role="alert">{words(problem)}</span>
           <Button onClick={() => setAttempt(attempt + 1)}>เปิดกล้องอีกครั้ง</Button>
         </div>
       ) : <>

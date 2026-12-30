@@ -18,6 +18,8 @@
   position: absolute; inset: 0; padding: 1rem; background: #111; text-align: center;
   display: grid; gap: 1rem; place-content: center; justify-items: center;
 }
+/* the hint may take a second line, the torch keeps its name */
+.scanner p ui5-button { flex: none; }
 /* gloves */
 .scanner ui5-button, .scanner + .typed ui5-button, .scanner + .typed ui5-input { height: 3rem; }
 .scanner + .typed ui5-button { min-width: 5rem; }

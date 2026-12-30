@@ -38,10 +38,11 @@ export function App() {
 
   const page = PAGES.find(p => match(p.path, path));
   const El = page?.el;
-  const leave = () => logout().then(() => setUser(null));
+  // whoever logs on next starts on the first page, not on the last page of somebody else
+  const leave = () => logout().then(() => { go('/', true); setUser(null); });
   return (
     <Shell user={user} title={page?.title ?? 'AMS'} path={path} onLogout={leave}>
-      {expired && <LoginAgain onLogin={enter} />}
+      <LoginAgain needed={expired} onLogin={enter} />
       {!El ? <Page><Empty title="ไม่มีหน้านี้" hint="ที่อยู่เว็บอาจพิมพ์ผิด หรือหน้านี้ถูกย้าย" /></Page>
         : !mayOpen(page!, user)
           ? <Page><Empty title="บทบาทของคุณเปิดหน้านี้ไม่ได้" hint="ถ้าต้องใช้ แจ้งผู้ดูแลระบบ AMS" /></Page>

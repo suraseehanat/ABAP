@@ -238,6 +238,12 @@ test('writing: one token for many changes, a new one when it is too old', async 
   const { holder_no, ...sent } = move;                 // null is not sent: SAP Gateway takes no null for a text
   assert.deepEqual(bodies[0], { ...sent, effective_on: `/Date(${Date.UTC(2027, 1, 15)})/` });
 });
+test('writing: the token is asked for once, so a SAP that hangs costs a message one time limit and not two', async () => {
+  let asked = 0;
+  const silent = await standIn((_, res) => { asked++; res.destroy(); });
+  await fails(silent.sap.change(move), 'unreachable');
+  assert.equal(asked, 1);
+});
 test('writing: a refusal carries class and number of the message, and nothing is sent twice', async () => {
   const locked = await writer(res => send(res, 400, refusal('AA/003', 'Asset 200012-0 is being processed')));
   await assert.rejects(locked.sap.change(move),

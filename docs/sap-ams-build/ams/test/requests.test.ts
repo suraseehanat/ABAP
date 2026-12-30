@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { setNow } from '../server/clock.ts';
-import { itemRow } from '../server/items.ts';
+import { changeItem, itemRow } from '../server/items.ts';
 import { routes } from '../server/routes/requests.ts';
 import { world } from './world.ts';
 
@@ -21,11 +21,14 @@ before(async () => {
             '2027-02-11T05:00:00+07:00'::timestamptz
      from ams_sap_link join ams_item using (item_id) group by 1, 2, 3`);
   await w.db.q(`select setval('ams_request_no', 14)`);
+});
+// back to this morning, and a login of a later day has cleared away the sessions of today
+beforeEach(async () => {
+  setNow('2027-02-11T09:00:00+07:00');
   const users = ['weld.keeper', 'press.keeper', 'office.keeper', 'prod.head', 'office.head',
     'acc.asset', 'staff.061', 'staff.074'];
   [weld, press, office, head, officeHead, accounting, staff61, staff74] = await Promise.all(users.map(w.as));
 });
-beforeEach(() => setNow('2027-02-11T09:00:00+07:00'));
 after(() => w.stop());
 
 const move = (itemIds: string[], location: string, room: string | null = null) =>
@@ -65,6 +68,8 @@ test('the welding machine moves from W-01 to W-02 as in the handbook', async () 
   assert.deepEqual(trail, [{ field: 'room', old_value: 'W-01', new_value: 'W-02', changed_by: 'weld.keeper' }]);
 });
 
+// The next three tests prove the locks (for update in server/requests.ts) only on a real PostgreSQL, see
+// TEST_DATABASE_URL in README.md. PGlite has one connection: there they pass without any lock as well
 test('a second confirmation changes nothing, whether pressed twice or by two people at once', async () => {
   const no = await approved(weld, move(['M-000005'], 'PRESS', 'P-01'));
   const both = await Promise.all([press.post(`/requests/${no}/confirm`), press.post(`/requests/${no}/confirm`)]);
@@ -132,6 +137,34 @@ test('another plant is refused, and so is a place that does not exist or changes
   assert.equal((await press.post('/requests', noSuchDay)).body.error, 'request_bad_day');
   assert.equal((await press.post('/requests', move([], 'WELD'))).body.error, 'request_incomplete');
   assert.equal((await press.post('/requests', move(['M-999999'], 'WELD'))).body.error, 'item_not_found');
+});
+
+test('a request without a word about the room is refused, no room at all has to be said on purpose', async () => {
+  const ask = async (to: object) => (await press.post('/requests', { ...move(['M-000009'], 'PRESS'), to })).body;
+  assert.equal((await ask({ location: 'PRESS' })).error, 'request_room');
+  assert.equal((await ask({ plant: '1100', location: 'WH01' })).error, 'request_other_plant', 'this one first, as before');
+  const { requestNo: no } = await ask({ location: 'PRESS', room: null });
+  assert.equal((await press.post(`/requests/${no}/cancel`)).status, 200);
+});
+test('nobody can approve what has no cost center in AMS yet, and the message says that this is the reason', async () => {
+  // a machine accounting has not entered yet, together with one that has a number
+  await w.db.q(`insert into ams_item (item_id, name, status, plant, location, room)
+                values ('M-000099', 'เครื่องเจียร', 'พร้อมใช้', '1000', 'PRESS', 'P-02')`);
+  const ask = async (...ids: string[]) => (await press.post('/requests', move(ids, 'PRESS', 'P-01'))).body;
+  const { error, detail } = await ask('M-000009', 'M-000099');
+  assert.deepEqual([error, detail], ['request_no_cost_center', { itemId: 'M-000099' }]);
+  await w.db.q(`update ams_user set active = false where user_id = 'prod.head'`);
+  assert.equal((await ask('M-000009')).error, 'request_no_approver', 'here the head is missing, not the cost center');
+  await w.db.q(`update ams_user set active = true where user_id = 'prod.head'`);
+});
+test('the thing stands there already when its request is received: no second line in its history', async () => {
+  const no = await approved(press, move(['M-000009'], 'PRESS', 'P-01'));
+  // meanwhile somebody has decided that SAP is right (server/conflict-steps.ts)
+  await changeItem(w.db, 'M-000009', { room: 'P-01' }, 'press.keeper');
+  const done = (await press.post(`/requests/${no}/confirm`)).body;
+  assert.deepEqual([done.status, done.items[0].room], ['เสร็จ', 'P-01']);
+  assert.deepEqual(await w.db.q('select 1 from ams_move where request_no = $1', [no]), []);
+  assert.deepEqual(await messages(no), []);
 });
 
 test('a laptop changes hands: the holder asks, the new holder confirms in person', async () => {

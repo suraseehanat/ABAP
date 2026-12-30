@@ -48,25 +48,36 @@ async function destination(db: Db, n: NewRequest, items: Row[]) {
   const holderNo = n.type === 'ส่งมอบ' ? n.to?.holderNo ?? null : null;
   need(items.every(i => i.plant === (n.to?.plant ?? plant)), 422, 'request_other_plant');
   need(location || holderNo, 422, 'request_no_destination');
-  need(await placeExists(db, plant, location, room), 422, 'request_place_unknown');
+  const rooms = await roomsOf(db, plant, location);
+  need(rooms && (!room || rooms.includes(room)), 422, 'request_place_unknown');
   // a handover gives the item to somebody else, or a new machine to its area. Whoever only
   // wants another place for it has to ask for ย้ายที่, or the area there would never be asked
   const changes = (i: Row) => n.type === 'ส่งมอบ' ? i.holder_no !== holderNo || i.status === 'ยังไม่ส่งมอบ'
     : i.location !== location || i.room !== room;
   need(items.every(changes), 422, 'request_nothing_changes');
+  // a move must not take the room away in silence: whoever wants none says so with null
+  need(n.to?.room !== undefined || !rooms!.length, 422, 'request_room');
   return { to_plant: plant, to_location: location, to_room: room, to_holder: holderNo };
 }
-async function placeExists(db: Db, plant: string, location: string | null, room: string | null) {
-  if (!location) return true;
+/** undefined: this location is not in use. */
+async function roomsOf(
+  db: Db, plant: string, location: string | null,
+): Promise<string[] | undefined> {
+  if (!location) return [];
   const place = await db.one(
     `select array(select r.room from ams_room r where (r.plant, r.location) = (l.plant, l.location)) as rooms
      from ams_ref_location l where (l.plant, l.location) = ($1, $2) and l.status = 'ใช้อยู่'`, [plant, location]);
-  return place && (!room || place.rooms.includes(room));
+  return place?.rooms;
 }
 /** A request nobody can approve or receive would wait for ever, so it is not accepted. */
 async function somebodyCanFinish(db: Db, user: User, to: Row, items: Row[]) {
   const people = (await everybody(db)).filter(p => p.active);
-  need(people.some(p => mayDecide(p, user.userId, items)), 409, 'request_no_approver');
+  if (!people.some(p => mayDecide(p, user.userId, items))) {
+    // the cost center comes with the first reading of the SAP number, and it says who decides
+    const unknown = items.find(i => !i.cost_center);
+    need(!unknown, 409, 'request_no_cost_center', { itemId: unknown?.item_id });
+    throw new AppError(409, 'request_no_approver');
+  }
   if (to.type === 'ตัดออก') return;
   need(people.some(p => mayReceive(p, to)), 409, to.to_holder ? 'request_holder_unknown' : 'request_no_receiver');
 }

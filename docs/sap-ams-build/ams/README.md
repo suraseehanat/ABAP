@@ -100,7 +100,7 @@ SAP จริงต้องตั้ง `SAP_USER` กับ `SAP_PASSWORD` ห
 node e2e/year.mjs
 ```
 
-มีอีกเจ็ดชุด คือ `items` `requests` `labels` `count` `hall` `sync` `sender` ใส่ `SHOTS=โฟลเดอร์` เพื่อเก็บภาพจอ
+มีอีกเก้าชุด คือ `frame` `items` `requests` `labels` `count` `hall` `rounds` `sync` `sender` ใส่ `SHOTS=โฟลเดอร์` เพื่อเก็บภาพจอ
 
 ## โฟลเดอร์
 
@@ -124,4 +124,4 @@ node e2e/year.mjs
 
 1. สร้างฐานข้อมูลด้วย `ops/database.sql` แล้ว `npm run migrate` แล้ว `ops/roles.sql`
 2. ใส่ข้อมูลชุดแรกด้วยสคริปต์ของบริษัทเอง เล่มนี้ไม่มีให้ ถ้ายังไม่ใส่ จะไม่มีใครล็อกอินได้และรายการของจะว่าง ดูลำดับตารางจากฟังก์ชัน `seed` ใน `story/seed.ts` คือ บริษัท โรงงานกับที่ตั้ง ห้อง ผู้ใช้กับบทบาท เลขป้าย ของ แล้วจึงเลข SAP
-3. ตั้งค่าตาม `ops/ams.env.example` แล้วเปิดด้วย `npm start`
+3. ตั้งค่าตาม `ops/ams.env.example` แล้วเปิดด้วย `npm start` งานสำรองใช้ไฟล์แยก ดู `ops/backup.env.example`

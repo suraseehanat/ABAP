@@ -27,6 +27,8 @@ test('numbers go on after the ones that came with the import, each group for its
   const screens = await post('acc.asset', '/reserve', { group: 'IT', count: 2, reservedFor: 'จอภาพ' });
   assert.deepEqual(screens.body.tags, ['TC-IT-0018', 'TC-IT-0019']);
 });
+// PGlite runs one transaction after the other, so only a real
+// PostgreSQL (TEST_DATABASE_URL, see README.md) proves this one
 test('many people at once never get the same number', async () => {
   const users = await Promise.all(['weld.keeper', 'press.keeper', 'acc.asset', 'office.keeper'].map(w.as));
   const ask = { group: 'FN', count: 7, reservedFor: 'เก้าอี้' };
@@ -151,6 +153,11 @@ test('a number in use cannot be closed', async () => {
 test('the QR holds the link and nothing else, with a white edge of 4 squares', async () => {
   assert.equal(linkOf('TC-MC-0012'), 'https://tag.example.com/TC-MC-0012');
   assert.equal(tagFromScan(linkOf('TC-MC-0012')), 'TC-MC-0012');
+  for (const url of ['https://ams.example.com/tag', 'https://ams.example.com/tag/']) {
+    process.env.AMS_TAG_URL = url;
+    assert.equal(linkOf('TC-MC-0012'), 'https://ams.example.com/tag/TC-MC-0012', url);
+  }
+  delete process.env.AMS_TAG_URL;
   assert.match(await qrOf('TC-MC-0012'), /viewBox="0 0 41 41"/);           // 33 squares and 4 on each side: 20.5 mm
   const res = await (await w.as('staff.061')).get('/labels/TC-MC-0012/qr');
   assert.match(res.body, /^<svg/);

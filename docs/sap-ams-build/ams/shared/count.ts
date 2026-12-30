@@ -13,7 +13,7 @@ export const roomMatters = (room: string | null, itemsOfTheNumber: number) =>
  *  a photo or a paper: the item exists, and there is nothing to compare. */
 export function judge(want: (Spot & { roomMatters: boolean }) | undefined, seen: Spot): CountResult {
   if (!want) return 'นอกทะเบียน';
-  if (seen.location === null) return 'ตรง';
+  if (seen.location == null) return 'ตรง';            // null, or left out by whoever calls the API
   return seen.location === want.location && (!want.roomMatters || seen.room === want.room) ? 'ตรง' : 'ผิดที่';
 }
 

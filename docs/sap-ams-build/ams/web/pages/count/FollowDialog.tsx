@@ -1,5 +1,6 @@
 import { Button, Dialog, Input, Label, Option, Select, Title } from '@ui5/webcomponents-react';
 import { useState } from 'react';
+import { say } from '../../../shared/messages.ts';
 import { COUNT_FILE, type CountFollow, type RoundView, type Spot, type User } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
 import { go } from '../../router.ts';
@@ -46,6 +47,7 @@ export function FollowDialog({ round, lines, user, onClose, onChange }: {
         </>}
         <Card rows={[
           ['เลขป้าย', f.tagNo ?? 'ไม่มีป้าย'],
+          ['Serial number', f.serialNo ?? undefined],             // to compare with the photo
           ['ในรายการ', f.want ? place(f.want) : 'ไม่อยู่ในรายการ'],
           ['เจอที่', f.found.location ? place(f.found) : 'ไม่มีใครเห็น'],
           ['คนตาม', f.who],
@@ -84,11 +86,13 @@ function Ways({ f, roundNo, user, run, onAsk, onDone }: {
     : <Button onClick={() => go(`/requests/new?type=${encodeURIComponent(type)}&item=${f.itemId}`)}>ขอ{type}</Button>;
   const fromPhoto = () => run(() => confirmItem(roundNo, f.itemId!, { method: 'รูป', recountOf: f.lineId }).then(onDone));
   const returned = (file: File) => run(() => attach(f.lineId, COUNT_FILE.returned, file).then(onDone));
-  const hasPhoto = f.files.some(x => x.kind === COUNT_FILE.holder);
+  const photos = f.files.filter(x => x.kind === COUNT_FILE.holder);
   return (
     <div className="count-ways">
       {f.result === 'หาไม่เจอ' && keeper && <>
-        {hasPhoto && <Button design="Emphasized" onClick={fromPhoto}>รูปถูกต้อง บันทึกว่าเจอ</Button>}
+        {photos.some(p => !p.mine) &&
+          <Button design="Emphasized" onClick={fromPhoto}>รูปถูกต้อง บันทึกว่าเจอ</Button>}
+        {photos.length > 0 && photos.every(p => p.mine) && <p>{say('own_photo')}</p>}
         <Button onClick={() => onAsk('paper')}>ยืนยันด้วยเอกสาร</Button>
         {ask('ตัดออก')}
       </>}

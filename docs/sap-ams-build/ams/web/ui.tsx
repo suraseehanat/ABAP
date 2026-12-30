@@ -3,7 +3,7 @@ import { Bar, BusyIndicator, Button, IllustratedMessage, Label, MessageStrip, Te
 import '@ui5/webcomponents-fiori/dist/illustrations/NoData.js';
 import '@ui5/webcomponents-icons/dist/nav-back.js';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { messageOf } from './api.ts';
+import { ApiError, messageOf } from './api.ts';
 import { go } from './router.ts';
 
 /** Loads data for a page and can load it again. The old data stays on the screen while the new is on its way. */
@@ -28,10 +28,16 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = []) {
 export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const fail = (e: unknown) => {
+    setError(messageOf(e));
+    // somebody waits for this: when a dialog covers the bar, the login comes by itself (LoginAgain)
+    if (e instanceof ApiError && e.code === 'login_needed') dispatchEvent(new Event('ams-ask'));
+  };
   const run = async (action: () => Promise<unknown>) => {
     if (busy) return false;
     setBusy(true); setError('');
-    try { await action(); return true; } catch (e) { setError(messageOf(e)); return false; } finally { setBusy(false); }
+    try { await action(); return true; } catch (e) { fail(e); return false; }
+    finally { setBusy(false); }
   };
   return { busy, error, run, clear: () => setError('') };
 }

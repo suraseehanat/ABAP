@@ -1,12 +1,20 @@
 // Small parts of the counting pages.
 import { Button, FileUploader } from '@ui5/webcomponents-react';
 import type { ReactNode } from 'react';
+import { say } from '../../../shared/messages.ts';
 import type { User } from '../../../shared/types.ts';
 import { send } from '../../offline/send.ts';
-import { Strip, useAction } from '../../ui.tsx';
+import type { PageDef, PageProps } from '../../pages.ts';
+import { Page, Strip, useAction } from '../../ui.tsx';
 import { useOnline, useQueue, type Queue } from './kept.ts';
 
 export const joined = (parts: unknown[], by = ' · ') => parts.filter(Boolean).join(by);
+
+/** Over plain http a browser gives no camera, keeps no copy of the app and makes no number for a line.
+ *  Whoever wants to count has to know that at the door, not after the first scan. */
+export const onlyHttps = (Counting: PageDef['el']) => (props: PageProps) => isSecureContext
+  ? <Counting {...props} />
+  : <Page><Strip design="Negative">{say('count_insecure')}</Strip></Page>;
 
 /** A paper from the computer: a photo or a PDF. */
 export function PickFile({ children, onPick }: { children: ReactNode; onPick: (file: File) => void }) {

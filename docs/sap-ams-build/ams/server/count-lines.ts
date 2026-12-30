@@ -1,7 +1,9 @@
 // Takes the lines of the phones. A line may come twice, late
 // and in any order. It is stored once and never changed.
 import { isBuilding, judge } from '../shared/count.ts';
-import type { CountAnswer, CountScan, RoundStatus, User } from '../shared/types.ts';
+import {
+  COUNT_FILE, type CountAnswer, type CountScan, type RoundStatus, type User,
+} from '../shared/types.ts';
 import { looksAfter } from './auth.ts';
 import { now } from './clock.ts';
 import { foundAgain, recordMissing, takeSignatureOff } from './count-effects.ts';
@@ -67,7 +69,7 @@ async function addLine(db: Db, user: User, round: Row, s: CountScan): Promise<Co
   const at = timeOf(s, round), earlier = await lineBefore(db, round, s, item);
   need(!s.recountOf || earlier, 409, 'line_bad');
   if (area.finished_at) await checkSomebodyElse(db, user, area, s, item, at);
-  if (!s.location) await checkEvidence(db, s, earlier);
+  if (!s.location) await checkEvidence(db, user, s, earlier);
 
   // Does this line take the place of the earlier one? Yes when the user says so, and when the earlier
   // one was a find that had no item yet. And once the area is finished, a second look is always a
@@ -161,11 +163,14 @@ async function checkSomebodyElse(
   need(at <= area.finished_at && !phones!.empty, 409, 'same_counter');
 }
 
-/** "I have it at home" on the telephone is no evidence. A photo
- *  of the label is, or a paper such as a repair receipt. */
-async function checkEvidence(db: Db, s: CountScan, earlier?: Row) {
+/** "I have it at home" on the telephone is no evidence. A photo of the label from the holder is,
+ *  or a paper such as a repair receipt. Whoever has sent the photo is not the one who checks it. */
+async function checkEvidence(db: Db, user: User, s: CountScan, earlier?: Row) {
   if (s.method === 'เอกสาร') return need(s.note, 409, 'no_paper');
-  need(earlier && await db.one('select 1 from ams_file where line_id = $1', [earlier.line_id]), 409, 'no_photo');
+  const photos = await db.q('select added_by from ams_file where line_id = $1 and kind = $2',
+    [earlier?.line_id, COUNT_FILE.holder]);
+  need(photos.length, 409, 'no_photo');
+  need(photos.some(p => p.added_by !== user.userId), 409, 'own_photo');
 }
 
 /** What the counter should know about something that is not on the list. */

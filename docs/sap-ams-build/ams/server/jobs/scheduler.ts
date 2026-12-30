@@ -9,6 +9,9 @@ import { closeLeftOver } from './runs.ts';
 import { sendRound } from './sender.ts';
 import { readAll } from './sync.ts';
 
+// when start() was called. Whatever was wrong with the login before may be repaired now
+let programStart = '';
+
 /** The daily readings are due from 05:00 in Thailand until
  *  one has come to an end, also when AMS was off at 05:00. */
 export async function due(db: Db, mode: 'master' | 'codes'): Promise<boolean> {
@@ -17,8 +20,11 @@ export async function due(db: Db, mode: 'master' | 'codes'): Promise<boolean> {
   const last = await db.one(
     `select started_at, error from ams_sync_log where mode = $1 and started_at >= $2 and finished_at is not null
         and error is distinct from 'sync_crashed' order by run_id desc limit 1`, [mode, five.toISOString()]);
-  // SAP was not there: ask again an hour later. Every other failure needs a person first.
-  return !last || (String(last.error).startsWith('sap_unreachable') && last.started_at < anHourAgo);
+  // SAP was not there: ask again an hour later. SAP did not let AMS in: ask again after the
+  // next start, never before, or SAP would lock the user. Every other failure needs a person first.
+  const why = String(last?.error);
+  return !last || (why.startsWith('sap_unreachable') && last.started_at < anHourAgo)
+    || (why.startsWith('sap_login') && last.started_at < programStart);
 }
 
 /** Has nobody looked into the queue since the last quarter of an hour began? */
@@ -42,6 +48,7 @@ async function quietly(job: () => Promise<unknown>) {
 /** Looks at the clock every minute. While a tick is still working
  *  the next one is left out. Gives back how to stop it. */
 export function start(db: Db): () => void {
+  programStart = now().toISOString();
   let busy = false;
   const look = async (first = false) => {
     if (busy) return;

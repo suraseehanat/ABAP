@@ -181,6 +181,11 @@ test('a freeze stops everything without counting a try, until a person releases 
   assert.equal(released.releasedBy, 'ผู้ดูแลระบบ AMS');
 });
 
+test('the queue can also wait because SAP stands still or AMS has just begun', async () => {
+  const admin = await w.as('ams.admin');
+  for (const reason of ['SAP หยุดหรือย้ายโปรแกรม', 'ช่วงเปิดใช้ AMS'])
+    assert.equal((await admin.post('/freezes', { reason })).status, 200, reason);
+});
 test('two senders that meet the same trouble write one freeze', async () => {
   await Promise.all([freeze(w.db, 'x'), freeze(w.db, 'x')]);
   assert.equal((await w.db.q(`select 1 from ams_freeze where reason = 'x'`)).length, 1);

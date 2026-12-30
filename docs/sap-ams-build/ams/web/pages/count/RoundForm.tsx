@@ -12,16 +12,17 @@ export function RoundForm({ round, onClose, onSaved }: {
   const setup = useLoad(() => api.get<RoundSetup>(`/rounds/setup?plant=${plant}`), [plant]);
   const [counters, setCounters] = useState<Record<string, string[]>>(
     Object.fromEntries(round?.areas.map(a => [a.location, a.counters]) ?? []));
-  const [without, setWithout] = useState<string[]>([]);                  // areas that are left out, normally none
+  const [ticked, setTicked] = useState<Record<string, boolean>>({});     // by hand
   const { busy, error, run } = useAction();
   const areas = setup.data?.areas ?? [];
+  /** Nobody has touched it: then as the round was saved. A new round starts with all areas. */
+  const counted = (l: string) => ticked[l] ?? (!round || round.areas.some(a => a.location === l));
 
   const save = () => run(async () => {
-    const chosen = areas.map(a => a.location).filter(l => !without.includes(l));
+    const chosen = areas.map(a => a.location).filter(counted);
     const body = { plant, roundNo: round?.roundNo, areas: chosen.map(l => ({ location: l, counters: counters[l] ?? [] })) };
     onSaved((await api.post<{ roundNo: string }>('/rounds', body)).roundNo);
   });
-  const toggle = (l: string) => setWithout(without.includes(l) ? without.filter(x => x !== l) : [...without, l]);
   return (
     <Dialog open headerText={round ? `พื้นที่และคนนับของ ${round.roundNo}` : 'เปิดรอบตรวจนับ'} onClose={onClose} footer={
       <div className="ask-buttons">
@@ -37,9 +38,10 @@ export function RoundForm({ round, onClose, onSaved }: {
         <p>เลือกคนนับพื้นที่ละสองคน อย่างน้อยหนึ่งคนมาจากแผนกอื่น</p>
         {areas.map(({ location: l, items }) => (
           <div key={l} className="count-area-form">
-            <CheckBox checked={!without.includes(l)} text={`${l} ${items} ชิ้น`} accessibleName={`นับพื้นที่ ${l}`}
-              onChange={() => toggle(l)} />
-            <Counters location={l} people={setup.data!.people} chosen={counters[l] ?? []} disabled={without.includes(l)}
+            <CheckBox text={`${l} ${items} ชิ้น`} accessibleName={`นับพื้นที่ ${l}`} checked={counted(l)}
+              onChange={() => setTicked({ ...ticked, [l]: !counted(l) })} />
+            <Counters location={l} people={setup.data!.people} chosen={counters[l] ?? []}
+              disabled={!counted(l)}
               onChange={names => setCounters(all => ({ ...all, [l]: names }))} />
           </div>
         ))}
@@ -47,7 +49,7 @@ export function RoundForm({ round, onClose, onSaved }: {
     </Dialog>
   );
 }
-const Counters = ({ location, people, chosen, disabled, onChange }: {
+export const Counters = ({ location, people, chosen, disabled, onChange }: {
   location: string; people: RoundSetup['people']; chosen: string[]; disabled: boolean; onChange: (names: string[]) => void;
 }) => (
   <MultiComboBox accessibleName={`คนนับ ${location}`} placeholder="เลือกคนนับ" disabled={disabled} selectedValues={chosen}

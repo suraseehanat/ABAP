@@ -86,5 +86,8 @@ function Ended({ user, location, answer }: { user: User; location: string; answe
     </Strip>}
   </>;
   const who = answer.waitingFor.map(p => p.waiting ? `${p.name} ส่งอีก ${p.waiting} รายการ` : p.name).join(', ');
-  return <Strip design="Critical">ส่วนของคุณจบแล้ว รอ {who} พื้นที่จะจบเมื่อเขากดจบพื้นที่เหมือนกัน</Strip>;
+  // whoever has pressed already only has to send the rest, and the server ends the area then
+  const next = answer.waitingFor.every(p => p.pressed) ? 'พื้นที่จะจบเองเมื่อส่งครบ'
+    : 'พื้นที่จะจบเมื่อเขากดจบพื้นที่เหมือนกัน';
+  return <Strip design="Critical">ส่วนของคุณจบแล้ว รอ {who} {next}</Strip>;
 }

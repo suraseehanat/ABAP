@@ -5,6 +5,8 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { loadUser } from '../server/auth.ts';
+import { changeCounters, deleteRound, openRound } from '../server/count.ts';
 import { openDb, type Db } from '../server/db.ts';
 import { play } from '../story/scenes.ts';
 import { world } from './world.ts';
@@ -38,7 +40,7 @@ const FORBIDDEN = [
   `update ams_user_role set role = 'บัญชีสินทรัพย์'`, `insert into ams_user (user_id, name) values ('x', 'x')`,
   `update ams_user set password_hash = null`, `update ams_move set moved_on = '2027-01-01'`, 'delete from ams_audit',
   `update ams_count_line set result = 'ตรง'`, 'delete from ams_item', `update ams_item set item_id = 'M-9'`,
-  'delete from ams_outbox', `update ams_sap_link set asset_no = '000000000001'`, 'drop table ams_file', 'create table x (y int)',
+  'delete from ams_outbox', 'delete from ams_count_expected', `update ams_sap_link set asset_no = '000000000001'`, 'drop table ams_file', 'create table x (y int)',
 ];
 test('AMS cannot give rights, rewrite history or change tables', only, async () => {
   for (const sql of FORBIDDEN) await assert.rejects(web.q(sql), /permission denied|must be owner/, sql);
@@ -51,6 +53,11 @@ test('AMS can do all its work: the whole year of the story, from the first readi
   const queue = await web.q(
     `select status, count(*)::int as n from ams_outbox where effective_on >= '2027-11-25' group by 1 order by 2`);
   assert.deepEqual(queue.map(r => r.n), [1, 1, 11]);
+  // what the story does not need: a round with other counters, and then no round at all
+  const accounting = (await loadUser(web, 'acc.asset'))!;
+  const no = await openRound(web, accounting, { plant: '1100', areas: [{ location: 'WH01', counters: ['count.a'] }] });
+  await changeCounters(web, accounting, no, 'WH01', ['count.b']);
+  await deleteRound(web, accounting, no);
 });
 test('reports read everything but passwords and logins', only, async () => {
   assert.equal((await reader.one('select count(*)::int as n from ams_count_last'))!.n, 62);

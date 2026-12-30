@@ -1,6 +1,6 @@
 // Login and rights. The built-in login keeps the book runnable;
 // a company replaces login() with its own single sign-on.
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import { promisify } from 'node:util';
 import type { Item, Role, User, UserRole } from '../shared/types.ts';
@@ -10,17 +10,22 @@ import type { Db } from './db.ts';
 const HOURS = 10;                                     // one shift and a bit
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 
-// slow on purpose: whoever steals the table can try only a few passwords in a second
-const slowHash = promisify<string, string, number, Buffer>(scrypt);
+// Slow on purpose: whoever steals the table can try only a few passwords in a second. These are the
+// values OWASP asks for with 16 MB of memory. After a change of them no old password fits any more
+const COST: ScryptOptions = { N: 16384, r: 8, p: 5 };
+const scryptHash = promisify<string, string, number, ScryptOptions, Buffer>(scrypt);
+const slowHash = (password: string, salt: string) => scryptHash(password, salt, 32, COST);
 export async function hashPassword(password: string, salt = randomBytes(16).toString('hex')) {
-  return `${salt}:${(await slowHash(password, salt, 32)).toString('hex')}`;
+  return `${salt}:${(await slowHash(password, salt)).toString('hex')}`;
 }
 async function matches(password: string, stored: string) {
-  const [salt, want] = stored.split(':');
-  return timingSafeEqual(await slowHash(password, salt, 32), Buffer.from(want, 'hex'));
+  const [salt, hex = ''] = stored.split(':');
+  const is = await slowHash(password, salt), want = Buffer.from(hex, 'hex');
+  // another length: that is no hash, for example a password somebody has typed into the table
+  return want.length === is.length && timingSafeEqual(is, want);
 }
 /** For a name nobody has: the same work as for a real one, or the time would tell which names exist. */
-const NOBODY = await hashPassword(randomBytes(32).toString('hex'));
+const NOBODY = `${randomBytes(16).toString('hex')}:${randomBytes(32).toString('hex')}`;
 
 /** A new session for the right password, otherwise null. The
  *  browser gets the token, the database only its hash. */
@@ -32,6 +37,9 @@ export async function login(db: Db, userId: string, password: string): Promise<s
   await db.q('insert into ams_session values ($1, $2, $3)', [hash(token), u.user_id, end.toISOString()]);
   return token;
 }
+/** Nobody logs off when he only closes the browser, and then his row would stay here for ever. */
+export const clearSessions = (db: Db) =>
+  db.q('delete from ams_session where expires_at <= $1', [now().toISOString()]);
 export const logout = (db: Db, req: IncomingMessage) =>
   db.q('delete from ams_session where token_hash = $1', [hash(cookie(req))]);
 export function cookieFor(token: string) {

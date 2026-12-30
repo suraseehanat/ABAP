@@ -138,6 +138,9 @@ await run({
     const { page } = await openWithCamera(w, 'weld.keeper', '/scan');
     await tap(page, 'เปิดไฟฉาย'); await see(page, 'ปิดไฟฉาย'); assert.equal(await page.evaluate('torch'), true);
     await tap(page, 'ปิดไฟฉาย'); await see(page, 'เปิดไฟฉาย'); assert.equal(await page.evaluate('torch'), false);
+    const button = page.locator('.scanner p ui5-button'), { width } = await button.boundingBox();
+    await see(page, 'ยังอ่านไม่ได้', 15_000); await snap(page, 'scan-slow'); // now it is needed
+    assert.equal((await button.boundingBox()).width, width, 'the hint has cut the button');
     const plain = await w.open('weld.keeper', '/scan'); await see(plain, READY);
     assert.equal(await plain.getByText('เปิดไฟฉาย').count(), 0);
   }),
@@ -150,6 +153,17 @@ await run({
     assert.equal(await page.getByText('เครื่องนี้ไม่มีกล้อง').count(), 0, 'the old reason is still there');
     await page.locator('#tag input').fill('TC-MC-12'); await tap(page, 'เปิด'); await see(page, 'เลขป้ายไม่ครบ');
     await page.locator('#tag input').fill(' tc-mc-0012 '); await tap(page, 'เปิด'); await at(page, '/items/M-000012');
+  }),
+  'the QR reader cannot be loaded: that is the network, not the camera': inCompany(async w => {
+    const { page, show } = await openWithCamera(w, 'weld.keeper', '/');
+    await page.route('**/assets/zxing-*', route => route.abort());
+    await page.locator('.shell ui5-button[icon="bar-code"]').click();
+    await see(page, 'โหลดตัวอ่าน QR ไม่ได้'); await snap(page, 'scan-no-reader');
+    assert.equal(await page.getByText('เปิดกล้องไม่ได้').count(), 0);
+    await page.waitForFunction('live() === 0');
+    await page.unroute('**/assets/zxing-*');
+    await tap(page, 'เปิดกล้องอีกครั้ง'); await see(page, READY);
+    await show('TC-MC-0012'); await at(page, '/items/M-000012');
   }),
   'a link from the phone camera opens the item, and back does not open it again': inCompany(async w => {
     const page = await w.open('weld.keeper', '/items/M-000007');
@@ -186,6 +200,21 @@ await run({
     const { body } = await (await w.as('weld.keeper')).get('/labels?q=TC-MC-0015');
     assert.deepEqual([body.labels[0].copyNo, body.labels[0].print], [1, 'again']);
     await tap(page, 'พิมพ์แล้ว'); await see(page, 'ใบที่ 1 11.01.2027');
+  }),
+  'somebody else reserves at the same moment: each number is told': inCompany(async w => {
+    const page = await w.open('weld.keeper', '/labels', { device: 'pc' });
+    await see(page, 'TC-MC-0013');
+    const reserve = async tags => {
+      await page.route('**/api/labels/reserve', route => route.fulfill({ json: { tags } }));
+      await tap(page, 'จองเลขใหม่');
+      await page.locator('#for input').fill('พัดลม');
+      await tap(page, 'จอง');
+    };
+    await reserve(['TC-MC-0024', 'TC-MC-0026']);
+    await see(page, 'จองแล้ว 2 เลข คือ TC-MC-0024, TC-MC-0026');
+    await snap(page, 'labels-not-in-a-row');
+    await reserve(['TC-MC-0027', 'TC-MC-0028']);
+    await see(page, 'จองแล้ว 2 เลข ตั้งแต่ TC-MC-0027 ถึง TC-MC-0028');
   }),
   'an A4 page holds 44 labels': inCompany(async w => {
     await (await w.as('office.keeper')).post('/labels/reserve', { group: 'FN', count: 50, reservedFor: 'เก้าอี้ห้องประชุมใหญ่' });
@@ -226,6 +255,13 @@ await run({
     await tap(page, 'ติดแล้ว สแกนป้ายใหม่'); await show('TC-MC-0005');
     await see(page, 'ป้ายที่สแกนคือ TC-MC-0005 ไม่ใช่ TC-MC-0012'); await snap(page, 'reprint-other');
     await page.reload(); await see(page, 'ป้ายใบที่ 2');                                     // the phone was locked: go on here
+    // no camera, and no field for the number: the photo alone has to do
+    await page.evaluate(() => { window.refuse = 'NotFoundError'; });
+    await tap(page, 'ติดแล้ว สแกนป้ายใหม่');
+    await see(page, 'สแกนป้ายที่ติดแล้วไม่ได้ ถ่ายรูปให้เห็นเลขป้ายแทน');
+    await see(page, 'ถ่ายรูปป้ายที่ติดแล้ว'); await snap(page, 'reprint-no-camera');
+    assert.equal(await page.getByText('พิมพ์เลขป้าย').count(), 0);
+    await page.reload(); await see(page, 'ป้ายใบที่ 2');
     await tap(page, 'ติดแล้ว สแกนป้ายใหม่'); await show('TC-MC-0012');
     await see(page, 'ป้ายถูกเครื่อง'); await snap(page, 'reprint-right');
     await shoot('ถ่ายรูปหลังติด'); await see(page, 'ติดป้าย TC-MC-0012 ใบที่ 2 แล้ว'); await snap(page, 'reprint-done');

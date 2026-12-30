@@ -4,7 +4,9 @@ import { say } from '../shared/messages.ts';
 export class ApiError extends Error {
   code: string; detail: any; status: number;
   constructor(code: string, status = 0, detail?: unknown) {
-    super(say(code));
+    // 429 without a code of ours: the web server in front takes only so many calls at once. It gets words of
+    // its own, but the code stays server, because with that a phone sends its lines again (offline/send.ts).
+    super(say(status === 429 && code === 'server' ? 'too_many' : code));
     this.code = code; this.status = status; this.detail = detail;
   }
 }

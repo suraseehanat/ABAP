@@ -1,5 +1,6 @@
 import { Button, Title } from '@ui5/webcomponents-react';
 import { useState } from 'react';
+import { MESSAGES, say } from '../../../shared/messages.ts';
 import type { CountListItem, User } from '../../../shared/types.ts';
 import { messageOf } from '../../api.ts';
 import { keptList } from '../../offline/list.ts';
@@ -12,6 +13,9 @@ import { LastScan } from './LastScan.tsx';
 import { itemsOf, missing, readLabel, roomLabel } from './lines.ts';
 import { NoLabel } from './NoLabel.tsx';
 import { joined, QueueStrip } from './parts.tsx';
+
+/** When the camera does not help, the way out here is the button ไม่มีป้าย, not a field for the number. */
+const words = (code: string) => MESSAGES[`count_${code}`] ?? say(code);
 
 /** The camera stays on, and every label gives its result at once. Only the last one is shown, large. */
 export function ScanRoom({ user, work, refresh }: { user: User; work: Work; refresh: () => Promise<unknown> }) {
@@ -67,7 +71,7 @@ export function ScanRoom({ user, work, refresh }: { user: User; work: Work; refr
           <Button design="Transparent" onClick={leave}>เปลี่ยนห้อง</Button>
         </div>
         <QueueStrip user={user} short />
-        <Scanner onRead={read} paused={!!byHand} />
+        <Scanner onRead={read} paused={!!byHand} words={words} />
         {problem && <Strip design="Negative">{problem}</Strip>}
         {shown && <LastScan key={shown.itemId ?? shown.tagNo ?? shown.lineId} user={user} work={work} line={shown}
           again={last!.again} onLine={line => count(line).catch(fail)} onWrong={() => setByHand({ insteadOf: shown })} />}

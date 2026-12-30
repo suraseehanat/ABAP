@@ -3,7 +3,7 @@
 //   npx vite build --outDir ../dist-count && AMS_DIST=$PWD/dist-count node e2e/hall.mjs
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   behindProxy, button, counting, emptyCache, enter, hold, login, logout, NO, phone, photo, shoot, START, stored, wait, words,
@@ -117,17 +117,24 @@ await run({
     await noLabel(page, 'เครื่องเจียร หนึ่ง');
     await noLabel(page, 'เครื่องเจียร สอง');
     await see(page, 'เก็บไว้ในโทรศัพท์ 3 รายการ กับ 2 รูป');
-    w.rule = q => q.url.includes('/files') ? { after: 2500 } : {};
+    const arrived = Promise.withResolvers(), told = Promise.withResolvers();
+    const hold1 = () => { arrived.resolve(); return told.promise; };
+    w.rule = q => q.url.includes('/files') ? { hold: hold1 } : {};
     await page.context().setOffline(false);
+    await arrived.promise;                            // AMS has the first photo, the phone does not know
     await see(page, 'กำลังส่ง 2 รูป');
-    const tab = await page.context().newPage();       // the first photo is on its way when somebody else takes the phone
+    const tab = await page.context().newPage();       // and now somebody else takes the phone
     await tab.goto(w.front + '/items');
     await logout(tab);
     await login(tab, 'count.b');
-    await see(tab, 'ค้นหาและรายการ');
+    await tab.locator('#me').waitFor();
     await page.waitForFunction(() => document.querySelector('#me')?.tooltip === 'คนนับ ข');
-    await wait(3000);
-    assert.deepEqual((await stored(page, 'photos')).map(p => [p.userId, p.refused]), [['count.a', undefined]]);
+    const photos = async () => (await stored(page, 'photos')).map(p => [p.userId, p.refused]);
+    assert.equal((await photos()).length, 2);
+    told.resolve();
+    for (let n = 0; n < 100 && (await photos()).length === 2; n++) await wait(100);
+    await wait(500);                                  // the second one would go out at once
+    assert.deepEqual(await photos(), [['count.a', undefined]]);
     assert.equal((await w.linesOf('TC-MC-0012'))[0].countedBy, 'คนนับ ก');
   }),
 
@@ -206,6 +213,32 @@ await run({
     assert.equal((await w.round()).totals['ตรง'], 1);
   }),
 
+  'the last thing that is missing is a photo: nobody has to press again': inRound(behindProxy, async w => {
+    const [a, b] = await Promise.all(['count.a', 'count.b'].map(u => phone(w, u, '/count')));
+    for (const page of [a, b]) await enter(page, 'WELD', 'W-01');
+    w.rule = q => q.url.includes('/files') ? { status: 500 } : {};
+    await noLabel(b, 'เครื่องเจียร');
+    const end = async page => {
+      await button(page, 'เปลี่ยนห้อง');
+      await button(page, 'จบพื้นที่ WELD');
+      await button(page, 'จบพื้นที่');
+    };
+    await end(b);
+    await see(b, 'รอ คนนับ ก พื้นที่จะจบเมื่อเขากดจบพื้นที่เหมือนกัน');
+    await button(b, 'ส่งตอนนี้');                      // in vain, but now AMS knows of the photo
+    await wait(500);
+    await end(a);
+    await see(a, 'รอ คนนับ ข ส่งอีก 1 รายการ พื้นที่จะจบเองเมื่อส่งครบ');
+    await snap(a, 'phone-waits-for-photo');
+    const area = async () => (await w.round()).areas.find(x => x.location === 'WELD');
+    assert.equal((await area()).finishedAt, null);
+    w.rule = () => ({});
+    await button(b, 'ส่งตอนนี้');
+    await gone(b, /^ยังไม่ได้ส่ง/);
+    await wait(500);
+    assert.ok((await area()).finishedAt, 'the area has ended by itself');
+  }),
+
   'the area is finished while photos still wait, and the page says so': inRound(behindProxy, async w => {
     const page = await phone(w, 'count.a', '/count');
     await enter(page, 'WELD', 'W-01');
@@ -250,6 +283,61 @@ await run({
       assert.ok(await page.evaluate(() => document.querySelector('script[type=module]').src.includes('NEWVERSION')));
     })();
   },
+
+  'an older copy of the app opens too, so nobody is alarmed': inRound(behindProxy, async w => {
+    const page = await phone(w, 'count.a', '/count');
+    await see(page, 'รายการในโทรศัพท์ 61 ชิ้น');
+    let asked = 0;
+    w.rule = q => {
+      if (q.url !== '/files.json') return {};
+      asked++;
+      return { status: 500 };
+    };
+    await page.reload();
+    await see(page, 'รายการในโทรศัพท์ 61 ชิ้น');
+    await page.locator('.count-loaded ui5-button:not([disabled])').waitFor();
+    assert.equal(asked, 1);
+    assert.doesNotMatch(await words(page), /หน้านี้จะเปิดไม่ได้/);
+    await emptyCache(page);
+    await page.context().setOffline(true);
+    await page.reload();
+    await enter(page, 'WELD', 'W-01');
+  }),
+
+  'over plain http nobody starts to count, and the page says why': inRound(behindProxy, async w => {
+    const { address } = Object.values(networkInterfaces()).flat()
+      .find(a => !a.internal && a.family === 'IPv4');
+    w.front = w.front.replace('localhost', address);  // as a phone in the hall would open it
+    const page = await w.open('count.a', '/count', { at: w.front });
+    await login(page, 'count.a');
+    for (const path of ['/count', `/count/${NO}/WELD?room=W-01`]) {
+      await go(page, path);
+      await see(page, 'ตรวจนับได้เฉพาะเมื่อเปิด AMS ผ่าน https');
+      await snap(page, 'phone-plain-http');
+      assert.doesNotMatch(await words(page), /61 ชิ้น|ไม่มีป้าย/);
+    }
+  }),
+
+  'without a camera the counting page names the button that is there': inRound(counting, async w => {
+    const init = () => {
+      const works = navigator.mediaDevices.getUserMedia;
+      window.refuse = 'NotFoundError';
+      navigator.mediaDevices.getUserMedia = async () => {
+        if (window.refuse) throw new DOMException('no', window.refuse);
+        return works();
+      };
+    };
+    const page = await phone(w, 'count.a', '/count', { init });
+    await enter(page, 'WELD', 'W-01');
+    await see(page, 'เครื่องนี้ไม่มีกล้อง กด ไม่มีป้าย');
+    await snap(page, 'phone-no-camera');
+    assert.doesNotMatch(await words(page), /พิมพ์เลขป้าย/);
+    await page.evaluate(() => { window.refuse = ''; });
+    await button(page, 'เปิดกล้องอีกครั้ง');
+    await see(page, 'ยังอ่านไม่ได้', 15_000);           // eight seconds without a label
+    await snap(page, 'phone-slow');
+    assert.doesNotMatch(await words(page), /พิมพ์เลขป้าย/);
+  }),
 
   'a full phone opens a new version all the same': async () => {
     const { dir, newVersion } = ownDist();

@@ -2,13 +2,14 @@
 import '@ui5/webcomponents-icons/dist/camera.js';
 import { Button, DatePicker, FileUploader, Input, Label, Option, Select } from '@ui5/webcomponents-react';
 import { useState } from 'react';
-import { INVOICE, LABEL_PHOTO, WHOLE_PHOTO, type ItemFile, type ItemPage } from '../../../shared/types.ts';
+import {
+  INVOICE, ITEM_PAPERS as PAPERS, LABEL_PHOTO, WHOLE_PHOTO, type ItemFile, type ItemPage,
+} from '../../../shared/types.ts';
 import { api } from '../../api.ts';
 import { shrink } from '../../photo.ts';
 import { Card, day, Empty, Strip, useAction, useLoad, Waiting } from '../../ui.tsx';
 
 const PHOTOS = [WHOLE_PHOTO, LABEL_PHOTO.stuck];
-const PAPERS = ['ใบรับมอบ', INVOICE, 'เล่มทะเบียนรถ', 'ใบรับซาก'];
 
 export function FileTab({ item, onAdded }: { item: ItemPage; onAdded: () => void }) {
   const { data, error, again } = useLoad(() => api.get<ItemFile[]>(`/items/${item.itemId}/files`));

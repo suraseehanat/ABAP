@@ -1,4 +1,6 @@
 // Chooses who reads the QR: the browser itself where it can, otherwise zxing, which comes with the UI5 library.
+import { ApiError } from '../../api.ts';
+
 export type Read = (picture: HTMLCanvasElement) => Promise<string | null>;
 
 /** The reader of the browser (Chrome on Android, on a Mac). TypeScript does not know it yet. */
@@ -26,7 +28,8 @@ function middle(found: { rawValue: string; boundingBox: DOMRect }[], centre: num
 }
 
 async function withZxing(): Promise<Read> {
-  const { readQr } = await import('./zxing.ts');
+  const { readQr } = await import('./zxing.ts')       // a file of its own, so the network can fail here
+    .catch(() => { throw new ApiError('reader_lost'); });
   return async picture => {
     const { data, width, height } = picture.getContext('2d')!.getImageData(0, 0, picture.width, picture.height);
     const grey = new Uint8ClampedArray(width * height);

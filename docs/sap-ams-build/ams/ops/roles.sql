@@ -17,6 +17,8 @@ grant insert, update on ams_tag, ams_request, ams_request_item, ams_file, ams_co
   ams_count_phone to ams_web;
 -- replaced as a whole: the areas of a round before it starts, the amounts of a period that is confirmed again
 grant insert, update, delete on ams_count_area, ams_period to ams_web;
+-- a round opened by mistake. Once it has started, its list and its lines hold on to it
+grant delete on ams_count_round to ams_web;
 grant insert, delete on ams_session to ams_web;
 grant insert on ams_room to ams_web;
 -- Only these fields. This book has no page that enters new things and their SAP numbers:
