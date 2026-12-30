@@ -1,5 +1,6 @@
-// Plants, locations and cost centers come from SAP. The tables are small, so they are read whole and compared.
-// A new code waits until the administrator opens it. A code that disappears is closed and stays: old moves still name it.
+// Plants, locations and cost centers come from SAP. The tables are small, so
+// they are read whole and compared. A new code waits until the administrator
+// opens it. A code that disappears is closed and stays: old moves still name it.
 import { now } from '../clock.ts';
 import { audit, type Db } from '../db.ts';
 import { AppError } from '../http.ts';
@@ -7,7 +8,8 @@ import { sap } from '../sap/index.ts';
 import { closeRun, openRun, tooMany, work, type Run } from './runs.ts';
 
 type Row = Record<string, string | null>;
-interface CodeTable { name: string; key: string[]; code: string[] }     // code: what people choose, without its dates
+// code: what people choose, without its dates
+interface CodeTable { name: string; key: string[]; code: string[] }
 const PLANT: CodeTable = { name: 'ams_ref_plant', key: ['plant'], code: ['plant'] };
 const LOCATION: CodeTable = { name: 'ams_ref_location', key: ['plant', 'location'], code: ['plant', 'location'] };
 const COST_CENTER: CodeTable = {

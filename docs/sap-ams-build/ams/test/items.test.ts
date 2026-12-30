@@ -6,7 +6,7 @@ import type { Item, ItemFile, SapValue, Todo } from '../shared/types.ts';
 import { assetKey } from '../story/seed.ts';
 import { differences } from '../web/pages/items/compare.ts';
 import { sentence } from '../web/pages/items/history.ts';
-import { world } from './world.ts';
+import { PDF, PHOTO, world } from './world.ts';
 
 // number, class, cost center, location, room, holder, tag, cost, book value 31.12.2026, plan 31.12.2027
 type Copy = [string, string, string, string | null, string | null, string | null, string | null, number, number, number];
@@ -51,6 +51,13 @@ test('search finds a part of a Thai word, a tag, a serial number and a SAP numbe
     assert.deepEqual(await names('acc.asset', 'q=' + encodeURIComponent(q)), ['M-000012'], q);
   assert.deepEqual(await names('acc.asset', 'q=%25'), []);                     // % is a character, not a wildcard
   assert.equal((await get('acc.asset', '/items?q=500003-0')).body.total, 50);
+});
+test('a search of a thousand words is cut, and what the database cannot read is a wrong question', async () => {
+  const start = Date.now();
+  assert.equal((await get('staff.061', `/items?q=${'x+'.repeat(1000)}`)).status, 200);
+  assert.ok(Date.now() - start < 2000);
+  const { status, body } = await get('staff.061', '/items?q=%00');
+  assert.deepEqual([status, body.error], [400, 'bad_value']);
 });
 test('the list is sorted as in a Thai dictionary and its pages hold every item once', async () => {
   const pages = await Promise.all([1, 2, 3, 4].map(p => get('acc.asset', `/items?page=${p}`)));
@@ -119,16 +126,27 @@ test('a label of another area tells what it is, where it stands and whom to ask'
 test('the photo of the whole machine is open to all, every other file only to those who see the item', async () => {
   const keeper = await w.as('weld.keeper'), kind = (k: string) => `/items/M-000012/files?kind=${encodeURIComponent(k)}`;
   const about = '&doc_no=EW-6912-0045&doc_date=2026-12-08';
-  const whole = (await keeper.post(kind('รูปทั้งเครื่อง'), Buffer.from('jpeg'), 'image/jpeg')).body.fileId;
-  const invoice = (await keeper.post(kind('ใบกำกับภาษี') + about, Buffer.from('pdf'), 'application/pdf')).body.fileId;
+  const whole = (await keeper.post(kind('รูปทั้งเครื่อง'), PHOTO, 'image/jpeg')).body.fileId;
+  const invoice = (await keeper.post(kind('ใบกำกับภาษี') + about, PDF, 'application/pdf')).body.fileId;
   assert.equal((await get('office.keeper', '/items/M-000012')).body.photo, whole);
   assert.equal((await get('office.keeper', `/files/${whole}`)).status, 200);
   assert.equal((await get('office.keeper', `/files/${invoice}`)).status, 403);
   assert.deepEqual((await keeper.get('/items/M-000012/files')).body.map((f: ItemFile) => [f.kind, f.docNo, f.docDate]),
     [['ใบกำกับภาษี', 'EW-6912-0045', '2026-12-08'], ['รูปทั้งเครื่อง', null, null]]);
   assert.equal((await (await w.as('auditor')).post(kind('รูปป้าย'), Buffer.from('x'), 'image/jpeg')).status, 403);
-  assert.equal((await keeper.post(kind('รูปป้าย'), Buffer.from('x'), 'text/html')).body.error, 'bad_file');
+  for (const type of ['text/html', 'constructor', 'image/png'])                   // the last one is a JPEG that says it is a PNG
+    assert.equal((await keeper.post(kind('รูปป้าย'), PHOTO, type)).body.error, 'bad_file', type);
   assert.deepEqual([(await keeper.get('/files/99999')).status, (await keeper.get('/files/abc')).status], [404, 404]);
+});
+test('an invoice tells what the item has cost, so only people who may see amounts can open it', async () => {
+  const invoice = `/items/M-000045/files?kind=${encodeURIComponent('ใบกำกับภาษี')}`;
+  const { fileId } = (await (await w.as('acc.asset')).post(invoice, PDF, 'application/pdf')).body;
+  const opens = async (user: string) => {
+    const kinds = (await get(user, '/items/M-000045/files')).body.map((f: ItemFile) => f.kind);
+    return [kinds.length, (await get(user, `/files/${fileId}`)).body.error];
+  };
+  for (const user of ['staff.061', 'ams.admin']) assert.deepEqual(await opens(user), [0, 'item_no_money'], user);
+  for (const user of ['office.keeper', 'office.head', 'auditor']) assert.deepEqual(await opens(user), [1, undefined], user);
 });
 test('a correction leaves a trail, goes to SAP when SAP keeps the field, and can be sent twice', async () => {
   const keeper = await w.as('weld.keeper');
@@ -140,6 +158,15 @@ test('a correction leaves a trail, goes to SAP when SAP keeps the field, and can
     { field: 'warranty_end', old_value: null, new_value: '2027-12-31', changed_by: 'weld.keeper' }]);
   assert.deepEqual(await w.db.q(`select kind, payload from ams_outbox`), [{ kind: 'เลขป้ายและ serial number', payload: { serial_no: 'MG-2212-141' } }]);
   assert.equal((await keeper.get('/items/M-000005')).body.sending, 'รอส่ง');
+});
+test('a serial number too long for SAP stays in AMS, and the one that waits is not sent either', async () => {
+  const keeper = await w.as('weld.keeper'), waits = `select payload from ams_outbox where status = 'รอส่ง'`;
+  await keeper.post('/items/M-000005', { serialNo: { was: 'MG-2212-141', now: 'MG-2212-1144' } });
+  assert.deepEqual((await w.db.q(waits)).map(m => m.payload), [{ serial_no: 'MG-2212-1144' }]);
+  await keeper.post('/items/M-000005', { serialNo: { was: 'MG-2212-1144', now: 'MG-2212-114-REV-B-0001' } });
+  assert.deepEqual(await w.db.q(waits), []);
+  await keeper.post('/items/M-000005', { serialNo: { was: 'MG-2212-114-REV-B-0001', now: 'MG-2212-141' } });
+  await w.db.q(`delete from ams_outbox where status = 'ยกเลิก'`);
 });
 test('only the four fields can be corrected, everything else needs a request', async () => {
   const change = { status: { was: 'พร้อมใช้', now: 'ตัดออกแล้ว' }, room: { was: 'W-01', now: 'W-02' }, constructor: { now: 'x' } };
@@ -156,6 +183,7 @@ test('a correction is refused with a reason', async () => {
   assert.equal(await say('weld.keeper', 'M-000012', { name: { was: 'เครื่องเชื่อมจุด 35 kVA', now: '  ' } }), 'item_name_needed');
   assert.equal(await say('weld.keeper', 'M-000012', { warrantyEnd: { was: null, now: '2027-02-30' } }), 'item_bad_date');
   assert.equal(await say('weld.keeper', 'M-000012', { serialNo: { was: 'SW35-2611-078', now: 'S'.repeat(31) } }), 'item_bad_value');
+  assert.equal(await say('weld.keeper', 'M-000012', { name: { was: 'เครื่องเชื่อมจุด 35 kVA', now: { a: 1 } } }), 'item_bad_value');
   assert.equal(await say('weld.keeper', 'M-000007', { name: { was: 'x', now: 'y' } }), 'item_hidden');
   assert.equal(await say('acc.asset', 'M-000012', {}), 'no_right');
   assert.equal(await say('weld.keeper', 'M-999999', {}), 'item_not_found');
@@ -189,9 +217,9 @@ test('the history is one line of time in words, newest first', async () => {
 test('events of SAP are told in words, with numbers and dates as people write them', () => {
   const say = (kind: string, field: string | null, from: string | null, to: string | null, amount: string | null = null) =>
     sentence({ kind, field, from, to, amount, on: '2027-03-01', at: null, ref: '200012-0', note: null, by: null, source: 'SAP' });
-  assert.equal(say('ที่ตั้งเปลี่ยน', 'room', 'W-02', 'W-01'), 'ห้อง ใน SAP เปลี่ยนจาก W-02 เป็น W-01');
+  assert.equal(say('ที่ตั้งเปลี่ยน', 'room', 'W-02', 'W-01'), 'ห้องใน SAP เปลี่ยนจาก W-02 เป็น W-01');
   assert.equal(say('cost center เปลี่ยน', 'cost_center', '0000001010', '0000001030'), 'cost center ใน SAP เปลี่ยนจาก 1010 เป็น 1030');
-  assert.equal(say('จำนวนเปลี่ยน', 'quantity', '50.000', '45.000'), 'จำนวน ใน SAP เปลี่ยนจาก 50 เป็น 45');
+  assert.equal(say('จำนวนเปลี่ยน', 'quantity', '50.000', '45.000'), 'จำนวนใน SAP เปลี่ยนจาก 50 เป็น 45');
   assert.equal(say('มีมูลค่า', 'first_acq_date', null, '2027-03-10', '360000.00'), 'มีมูลค่า ราคาทุน 360,000.00 บาท');
   assert.equal(say('มีมูลค่า', 'first_acq_date', null, '2027-03-10'), 'มีมูลค่า');                      // for a holder
 });
@@ -220,6 +248,7 @@ test('a request waits for the head, then for the destination, and the asker alwa
   await w.db.q(`update ams_request set approved_by = 'prod.head', approved_on = '2027-01-12' where request_no = 'RQ-2027-0020'`);
   assert.deepEqual([await waiting('prod.head'), await waiting('press.keeper')], [[], ['รับมอบของ 1']]);
   assert.deepEqual(await waiting('weld.keeper'), ['คำขอของฉัน รอปลายทางรับของ 1']);
+  assert.match(sentence((await get('weld.keeper', '/items/M-000005/history')).body.find((l: any) => l.ref === 'RQ-2027-0020')), /สถานะ รอรับของ$/);
 });
 test('conflicts, counting and SAP problems reach the people who can solve them', async () => {
   await w.db.q(`insert into ams_conflict (item_id, field, ams_value, sap_value, found_at) values
@@ -230,6 +259,9 @@ test('conflicts, counting and SAP problems reach the people who can solve them',
   await w.db.q(`insert into ams_count_area (round_no, location, counter) values ('CR-2027-01', 'WELD', '{count.a,count.b}')`);
   await w.db.q(`insert into ams_count_expected values ('CR-2027-01', 'M-000012', 'WELD', 'W-01', null, 'พร้อมใช้'), ('CR-2027-01', 'M-000005', 'WELD', 'W-01', null, 'พร้อมใช้')`);
   assert.deepEqual(await waiting('count.a'), ['ตรวจนับพื้นที่ WELD 2']);
+  await w.db.q(`insert into ams_count_area (round_no, location, counter) values ('CR-2027-01', 'PAINT', '{count.c}')`);
+  assert.deepEqual(await waiting('count.c'), ['PAINT นับครบแล้ว เหลือกดจบพื้นที่ null'], 'no number: there is only the button to press');
+  await w.db.q(`delete from ams_count_area where location = 'PAINT'`);
   assert.deepEqual(await waiting('office.head'), ['ตรวจข้อมูลที่ไม่ตรงกับ SAP 1']);
   assert.deepEqual((await get('weld.keeper', '/todo')).body[0], { title: 'ตรวจข้อมูลที่ไม่ตรงกับ SAP', path: '/conflicts', count: 1, urgent: true });
   assert.deepEqual(await waiting('ams.admin'), ['ที่ตั้งใหม่จาก SAP รอเปิดใช้ 1']);      // the one of the test above
@@ -241,6 +273,8 @@ test('conflicts, counting and SAP problems reach the people who can solve them',
                 select gen_random_uuid(), 'CR-2027-01', item_id, case item_id when 'M-000005' then 'หาไม่เจอ' else 'ตรง' end, 'count.a', now(), now()
                 from ams_count_expected`);
   assert.ok((await waiting('weld.keeper')).includes('ตามของที่นับแล้วไม่ตรง 1'));
+  await w.db.q(`update ams_count_expected set holder_no = '10000061' where item_id = 'M-000005'`);
+  assert.deepEqual(await waiting('staff.061'), ['ถ่ายรูปของที่คุณถือ ตอนนับไม่มีใครเห็น 1']);
   assert.equal((await waiting('prod.head')).some((t: string) => t.startsWith('เซ็น')), false);      // first the missing one
   await w.db.q(`insert into ams_count_line (line_id, round_no, item_id, result, counted_by, counted_at, received_at, recount_of)
                 select gen_random_uuid(), round_no, item_id, 'ตรง', 'count.b', now(), now(), line_id from ams_count_line where result = 'หาไม่เจอ'`);

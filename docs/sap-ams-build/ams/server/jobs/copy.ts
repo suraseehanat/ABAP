@@ -14,7 +14,8 @@ export const shortName = (assetNo: string, subNo: string) => `${assetNo.replace(
 /** Readers compare and write one after the other. The screens go on reading. */
 export const lockCopy = (t: Db) => t.q('lock table ams_sap_asset in share row exclusive mode');
 
-/** The newest plan row of each asset, whatever its day: on 1 January the plan moves on to the end of the next year. */
+/** The newest plan row of each asset, whatever its day: on 1
+ *  January the plan moves on to the end of the next year. */
 export async function lastPlans(t: Db, onlyAssetNo: string | null = null): Promise<Map<string, CopyRow>> {
   const rows = await t.q<CopyRow>(
     `select distinct on (company_code, asset_no, sub_no) a.* from ams_sap_asset a join ams_company using (company_code)

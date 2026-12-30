@@ -23,7 +23,15 @@ TABLES = {
     "ZAMS_SIM_LOCK": ("Simulation: who has an asset open", KEY, "GUNAME CHAR 12"),
     "ZAMS_SIM_CLOSED": ("Simulation: fields closed by the screen layout", "ANLKL CHAR 8, FIELDNAME CHAR 30", "LAYOUT CHAR 4"),
 }
-DATA_ELEMENTS = {"BUKRS": "CHAR 4", "ANLN1": "CHAR 12", "ANLN2": "CHAR 4", "SYDATUM": "DATS 8", "SYUZEIT": "TIMS 6"}
+DATA_ELEMENTS = {                             # those of the table ZAMS_MESSAGE and of the structures ZAMS_S_* in abap/src
+    "BUKRS": "CHAR 4", "ANLN1": "CHAR 12", "ANLN2": "CHAR 4", "SYDATUM": "DATS 8", "SYUZEIT": "TIMS 6", "ADATU": "DATS 8",
+    "BDATU": "DATS 8", "DEAKT": "DATS 8", "DZUGDAT": "DATS 8", "AFABG": "DATS 8", "IVDAT_ANLA": "DATS 8", "BUDAT": "DATS 8",
+    "DATAB": "DATS 8", "DATBI": "DATS 8", "ANLKL": "CHAR 8", "TXA50_ANLT": "CHAR 50", "INVNR_ANLA": "CHAR 25",
+    "AM_SERNR": "CHAR 18", "INVZU_ANLA": "CHAR 15", "ANEQS": "NUMC 1", "KOSTL": "CHAR 10", "KOKRS": "CHAR 4", "KTEXT": "CHAR 20",
+    "WERKS_D": "CHAR 4", "NAME1": "CHAR 30", "STORT": "CHAR 10", "TEXT40": "CHAR 40", "RAUMNR": "CHAR 8", "PERNR_D": "NUMC 8",
+    "AFASL": "CHAR 4", "NDJAR": "NUMC 3", "NDPER": "NUMC 3", "AFABE_D": "NUMC 2", "GJAHR": "NUMC 4", "POPER": "NUMC 3",
+    "KANSW": "CURR 13.2", "WAERS": "CUKY 5",
+}
 MESSAGES = {
     "00": {"058": "Entry &1 &2 &3 does not exist in &4 (check entry)"},
     "AA": {"001": "Asset &1 &2 not in company code &3", "003": "Asset &1 &2 &3 is being processed by user &4",
@@ -64,8 +72,9 @@ for name in TABLES:
     (folder / f"{name.lower()}.tabl.xml").write_text(make_tables.xml(name), encoding="utf-8")
 for name, kind in DATA_ELEMENTS.items():
     datatype, length = kind.split()
+    length, _, decimals = length.partition(".")
     values = {"ROLLNAME": name, "DDLANGUAGE": "E", "DDTEXT": name, "DTELMASTER": "E", "DATATYPE": datatype,
-              "LENG": f"{int(length):06}"}
+              "LENG": f"{int(length):06}", **({"DECIMALS": f"{int(decimals):06}"} if decimals else {})}
     file(name, "DTEL", "   <DD04V>\n" + tags(values, 4) + "   </DD04V>\n")
 for name, texts in MESSAGES.items():
     message_class(name, texts)

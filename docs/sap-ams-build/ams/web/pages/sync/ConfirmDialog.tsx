@@ -23,7 +23,7 @@ export function ConfirmDialog({ period, amounts, classes, onClose, onDone }: {
   });
   return (
     <Dialog open headerText={`ยืนยันงวด ${periodName(period)}`} onClose={onClose} footer={
-      <div className="sync-buttons">
+      <div className="ask-buttons">
         <Button onClick={onClose}>ยกเลิก</Button>
         <Button design="Emphasized" disabled={busy || !good} onClick={save}>
           {busy ? 'กำลังบันทึก' : 'ยืนยันและอ่านจาก SAP'}

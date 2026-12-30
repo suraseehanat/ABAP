@@ -217,7 +217,7 @@ await run({
     };
     await page.locator('#q input').fill('เชื่อม'); await tap(page, 'ค้นหา');
     await see(page, 'ชุดเชื่อม MIG'); await snap(page, 'reprint-find');
-    await tap(page, 'เครื่องเชื่อมจุด 35 kVA'); await see(page, 'พิสูจน์ว่าเป็นชิ้นนี้'); await snap(page, 'reprint-proof');
+    await tap(page, 'เครื่องเชื่อมจุด 35 kVA'); await see(page, 'ยืนยันว่าเป็นเครื่องนี้'); await snap(page, 'reprint-proof');
     await page.locator('#serial input').fill('SW35-2611-079'); await shoot('ถ่ายรูปป้ายเดิม'); await see(page, 'ถ่ายใหม่');
     await tap(page, 'ออกป้ายใบที่ 2'); await see(page, 'Serial number ไม่ตรง'); await snap(page, 'reprint-wrong');
     await page.locator('#serial input').fill('SW35-2611-078'); await tap(page, 'ออกป้ายใบที่ 2'); await see(page, 'ลอกใบเดิม');

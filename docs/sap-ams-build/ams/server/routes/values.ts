@@ -11,7 +11,8 @@ function keyOf({ body }: Ctx): PeriodKey {
   return p;
 }
 
-/** With amounts: confirm the period, then read it. Without: only read it again. The page asks how the reading goes on. */
+/** With amounts: confirm the period, then read it. Without: only
+ *  read it again. The page asks how the reading goes on. */
 async function confirm(c: Ctx) {
   const p = keyOf(c);
   if (c.body.amounts) await confirmPeriod(c.db, c.user, p, c.body.amounts);

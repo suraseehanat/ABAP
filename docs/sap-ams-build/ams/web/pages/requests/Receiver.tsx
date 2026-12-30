@@ -7,7 +7,7 @@ import { Strip, useAction } from '../../ui.tsx';
 import type { Target } from './Destination.tsx';
 
 export function Receiver({ target, onChange }: { target: Target; onChange: (t: Target) => void }) {
-  const choose = (toArea: boolean) => onChange({ ...target, toArea, location: undefined });    // the usual place is another one
+  const choose = (toArea: boolean) => onChange({ ...target, toArea, location: undefined, room: undefined });
   return (
     <>
       <Label required>ส่งมอบให้</Label>

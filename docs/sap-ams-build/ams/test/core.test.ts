@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { today } from '../server/clock.ts';
 import { changeItem, findItems, itemRow, toItem } from '../server/items.ts';
-import { loadUser } from '../server/auth.ts';
+import { loadUser, login } from '../server/auth.ts';
+import { openDb, type Db } from '../server/db.ts';
 import { enqueue } from '../server/outbox.ts';
 import { world } from './world.ts';
 
@@ -22,6 +23,42 @@ test('a route opens only for its role, and nobody gets in without a login', asyn
   assert.equal((await (await w.as('acc.asset')).get('/accounts')).status, 200);
   assert.equal((await (await w.as('weld.keeper')).get('/accounts')).body.error, 'no_right');
   assert.equal((await fetch(w.url + '/api/accounts')).status, 401);
+});
+test('a user without a password of AMS cannot log on here with any word', async () => {
+  await w.db.q(`update ams_user set password_hash = null where user_id = 'auditor'`);
+  for (const word of ['', 'demo', 'no such user', 'null']) assert.equal(await login(w.db, 'auditor', word), null, word);
+});
+test('whoever logs off cannot go on with the old cookie', async () => {
+  const user = await w.as('acc.asset');
+  assert.equal((await user.get('/me')).body.name, 'บัญชีสินทรัพย์');
+  await user.post('/logout');
+  assert.equal((await user.get('/me')).body.error, 'login_needed');
+});
+test('a body that is no object is refused before anybody reads it', async () => {
+  const post = async (body: string) => (await fetch(w.url + '/api/login', {
+    method: 'POST', body, headers: { 'x-ams': '1', 'content-type': 'application/json' } })).json();
+  for (const body of ['null', '5', '{']) assert.deepEqual(await post(body), { error: 'bad_json' }, body);
+});
+test('a tx inside a tx can fail alone', async () => {
+  const add = (db: Db, room: string) => db.q(`insert into ams_room values ('1000', 'WELD', $1)`, [room]);
+  await w.db.tx(async t => {
+    await add(t, 'W-08');
+    await t.tx(async part => { await add(part, 'W-09'); await add(part, 'W-09'); }).catch(() => { });      // twice the same
+    await add(t, 'W-10');
+  });
+  const rooms = await w.db.q(`select room from ams_room where location = 'WELD' order by 1`);
+  assert.deepEqual(rooms.map(r => r.room), ['W-01', 'W-02', 'W-08', 'W-10']);
+});
+const only = { skip: !process.env.TEST_DATABASE_URL && 'needs TEST_DATABASE_URL' };
+test('PostgreSQL is started again: AMS goes on with a new connection', only, async () => {
+  const end = 'select pg_terminate_backend(pid) from pg_stat_activity where pid <> pg_backend_pid() and datname = current_database()';
+  const other = await openDb(process.env.TEST_DATABASE_URL);
+  await other.q('select 1');
+  await w.db.q(end);                                  // the idle connection of other
+  await new Promise(ok => setTimeout(ok, 100));
+  await assert.rejects(other.tx(async t => { await w.db.q(end); await new Promise(ok => setTimeout(ok, 100)); await t.q('select 1'); }));
+  assert.equal((await other.q('select 1')).length, 1);
+  await other.close();
 });
 test('someone from another area gets the name and the keeper, nothing else', async () => {
   const row = (await itemRow(w.db, 'M-000012'))!;

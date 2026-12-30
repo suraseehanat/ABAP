@@ -44,7 +44,8 @@ test('AMS cannot give rights, rewrite history or change tables', only, async () 
   for (const sql of FORBIDDEN) await assert.rejects(web.q(sql), /permission denied|must be owner/, sql);
 });
 test('AMS can do all its work: the whole year of the story, from the first reading to the queue in December', only, async () => {
-  // what the story does by hand, because it has no page: goods received, another SAP number, the next request number
+  // what the story does by hand, because it has no page: goods
+  // received, another SAP number, the next request number
   await w.db.q('grant insert on ams_item, ams_sap_link to ams_web; grant update on sequence ams_request_no to ams_web');
   await play(web, 'closed-sent', 'golive');
   const queue = await web.q(

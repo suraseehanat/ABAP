@@ -23,13 +23,13 @@ export function ValuesPage({ user }: PageProps) {
   const { data, error, again } = useLoad(() => api.get<PeriodPage>('/periods'));
   const action = useAction();
   usePoll(data?.periods.some(p => p.run?.running), again);
-  if (!data) return <Page error={error}>{error ? <Button onClick={again}>ลองใหม่</Button> : <Waiting />}</Page>;
+  if (!data) return <Page><Waiting error={error} again={again} /></Page>;
 
   const view = data.periods.find(p => periodName(p) === chosen) ?? data.periods[0];
   const accounting = user.roles.some(r => r.role === 'บัญชีสินทรัพย์');
   const send = (path: string, p: PeriodKey) => action.run(async () => { await api.post(path, keyOf(p)); await again(); });
   const correct = (v: PeriodView) =>
-    setForm({ period: keyOf(v), amounts: Object.fromEntries(v.lines.map(l => [l.assetClass, l.confirmed])) });
+    setForm({ period: keyOf(v), amounts: Object.fromEntries(v.lines.map(l => [l.assetClass, money(l.confirmed)])) });
   const done = (p: PeriodKey) => { setForm(null); setChosen(periodName(p)); again(); };
   return (
     <Page wide error={action.error || error} footer={accounting && view && <>
@@ -79,7 +79,7 @@ function Period({ view: v }: { view: PeriodView }) {
         ['สถานะ', <ObjectStatus state={COLOUR[v.status]}>{running ? 'กำลังอ่าน' : v.status}</ObjectStatus>],
         ['มูลค่า ณ วันที่', day(v.valueDate)],
         ['ขอบเขต', `Company code ${v.company} · area ${v.area}`],
-        ['บัญชียืนยัน', `${time(v.confirmedAt)} โดย ${v.confirmedBy}`],
+        ['บัญชียืนยัน', `${time(v.confirmedAt)} โดย${v.confirmedBy}`],
         ['อ่านจาก SAP', time(v.readAt)],
         ['เผยแพร่', time(v.publishedAt)],
       ]} /></div>
@@ -111,12 +111,12 @@ function Lines({ view: v }: { view: PeriodView }) {
   ];
   return (
     <section className="card sync-block">
-      <Title level="H5">ค่าเสื่อมของงวด แยกตามกลุ่ม</Title>
+      <Title>ค่าเสื่อมของงวด แยกตามกลุ่ม</Title>
       <Table overflowMode="Popin" headerRow={
         <TableHeaderRow>
           <TableHeaderCell minWidth="12rem">กลุ่ม</TableHeaderCell>
           <TableHeaderCell width="6rem" horizontalAlign="End">ทะเบียน</TableHeaderCell>
-          <TableHeaderCell minWidth="9rem" horizontalAlign="End">อ่านได้</TableHeaderCell>
+          <TableHeaderCell minWidth="9rem" horizontalAlign="End">ยอดที่อ่าน</TableHeaderCell>
           <TableHeaderCell minWidth="9rem" horizontalAlign="End">บัญชียืนยัน</TableHeaderCell>
           <TableHeaderCell minWidth="9rem" horizontalAlign="End">ต่าง</TableHeaderCell>
         </TableHeaderRow>}>

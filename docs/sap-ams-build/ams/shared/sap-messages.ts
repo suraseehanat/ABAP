@@ -1,8 +1,10 @@
-// What an answer of SAP means, in Thai: what has happened, what to do next, who has to do it, and what the sender does.
-// The key is message class and number. A text of SAP is never compared, it changes with the language of the login.
+// What an answer of SAP means, in Thai: what has happened, what to do next, who
+// has to do it, and what the sender does. The key is message class and number.
+// A text of SAP is never compared, it changes with the language of the login.
 export interface Meaning {
   what: string; next: string; who: string;
-  /** again: by itself in the next round. stop: every other message would fail as well. person: repair, then send again.
+  /** again: by itself in the next round. stop: every other message would fail as
+   *  well, so somebody has to release the queue. person: repair, then send again.
    *  anew: SAP will never take this one, it needs another day or another number. */
   then: 'again' | 'stop' | 'person' | 'anew';
 }
@@ -19,6 +21,12 @@ const NO_RIGHT: Meaning = {
 const OUR_FAULT: Meaning = {
   what: 'AMS ส่งข้อมูลผิดรูปแบบ', who: PROGRAM, then: 'person', next: 'ส่งข้อความเต็มให้ทีมที่ดูแลโปรแกรม แก้แล้วจึงส่งซ้ำ',
 };
+/** The answer did not come from our program in SAP: it is switched
+ *  off, it broke down, or something in between answered. */
+const SERVICE: Meaning = {
+  what: 'บริการของ AMS ใน SAP ไม่พร้อม', who: 'ทีม ABAP', then: 'again',
+  next: 'ระบบลองส่งเองทุกรอบ ถ้าเกินหนึ่งชั่วโมงแล้วยังไม่ผ่าน ส่งข้อความเต็มให้ทีม ABAP',
+};
 const MEANING: Record<string, Meaning> = {
   'AA 001': {
     what: 'ไม่มีเลขสินทรัพย์นี้ในบริษัทนี้', who: ACCOUNTING, then: 'person',
@@ -29,7 +37,8 @@ const MEANING: Record<string, Meaning> = {
     next: 'โทรหาคนที่มีชื่อในข้อความเต็มให้ปิดจอ แล้วส่งซ้ำ',
   },
   'AA 048': NO_RIGHT,
-  '/IWFND/CM_CONSUMER 101': NO_RIGHT,                 // S_SERVICE: SAP Gateway refuses before our ABAP is asked
+  // S_SERVICE: SAP Gateway refuses before our ABAP is asked
+  '/IWFND/CM_CONSUMER 101': NO_RIGHT,
   '00 058': {
     what: 'ไม่มีที่ตั้งนี้ใน plant ของทะเบียน', who: ACCOUNTING, then: 'person',
     next: 'ถ้าของย้ายข้าม plant ให้บัญชีแก้ plant ใน SAP ก่อน ถ้าไม่ใช่ ให้ทีม SAP เพิ่มรหัสที่ตั้ง แล้วส่งซ้ำ',
@@ -49,7 +58,7 @@ const MEANING: Record<string, Meaning> = {
     next: 'ให้ทีม SAP ดูว่าช่องนี้ถูกปิดไว้หรือไม่ แล้วส่งซ้ำ',
   },
   'ZAMS 005': {
-    what: 'เลขรายการนี้เคยใช้กับทะเบียนใบอื่น', who: ADMIN, then: 'anew', next: 'ส่งใหม่เพื่อให้ได้เลขรายการใหม่',
+    what: 'เลขรายการนี้เคยใช้กับการแก้ครั้งอื่นแล้ว', who: ADMIN, then: 'anew', next: 'ส่งใหม่เพื่อให้ได้เลขรายการใหม่',
   },
   // what AMS finds out by itself, SAP has not said anything
   no_answer: {
@@ -60,9 +69,7 @@ const MEANING: Record<string, Meaning> = {
     what: 'SAP ไม่รับการล็อกอินของ AMS', who: RIGHTS, then: 'stop',
     next: 'ให้ทีมสิทธิ์ตรวจ user AMSRFC01 จากนั้นเริ่ม AMS ใหม่ แล้วปลดงดส่ง',
   },
-  service: {
-    what: 'บริการของ AMS ใน SAP ไม่พร้อม', who: 'ทีม ABAP', then: 'person', next: 'ส่งข้อความเต็มให้ทีม ABAP แก้แล้วจึงส่งซ้ำ',
-  },
+  service: SERVICE,
   closed_year: CLOSED_YEAR,
 };
 const UNKNOWN: Meaning = {
@@ -70,7 +77,9 @@ const UNKNOWN: Meaning = {
   next: 'ส่งข้อความเต็มให้ทีม SAP แก้ต้นเหตุ แล้วส่งซ้ำ',
 };
 
-/** code: "AA 003", or one of our own words. */
-export const meaningOf = (code: string): Meaning => MEANING[code] ?? UNKNOWN;
-/** The code of the last answer. Without a message of SAP it stands at the front of the text: "no_answer: ECONNRESET ..." */
+/** code: "AA 003", or one of our own words. A message of SAP
+ *  Gateway itself (/IWFND/...) means that our program never ran. */
+export const meaningOf = (code: string): Meaning => MEANING[code] ?? (code.startsWith('/IW') ? SERVICE : UNKNOWN);
+/** The code of the last answer. Without a message of SAP it stands
+ *  at the front of the text: "no_answer: ECONNRESET ..." */
 export const codeOf = (sapMsg: string | null, lastError: string | null) => sapMsg ?? lastError?.split(':')[0] ?? '';

@@ -1,4 +1,6 @@
-// The queue to SAP for the administrator. Accounting and the auditor see the same pages and cannot press anything.
+// The queue to SAP for the administrator. Accounting and
+// the auditor see the same pages and cannot press anything.
+import { isDay } from '../../shared/day.ts';
 import type { Role } from '../../shared/types.ts';
 import { addFreeze, listFreezes, releaseFreeze } from '../freezes.ts';
 import type { Ctx, Route } from '../http.ts';
@@ -6,8 +8,9 @@ import { cancelMessage, sendAgain, sendAnew } from '../outbox-steps.ts';
 import { inSap, outboxMessage, outboxPage } from '../outbox-view.ts';
 
 const ADMIN: Role[] = ['ผู้ดูแลระบบ AMS'], READERS: Role[] = [...ADMIN, 'บัญชีสินทรัพย์', 'ผู้ตรวจสอบ'];
-const id = (c: Ctx) => /^\d{1,15}$/.test(c.params.id) ? Number(c.params.id) : 0;       // 0 is never the number of a message
-const day = (v: string | null) => v && /^\d{4}-\d\d-\d\d$/.test(v) && new Date(v).toJSON()?.startsWith(v) ? v : null;
+// 0 is never the number of a message
+const id = (c: Ctx) => /^\d{1,15}$/.test(c.params.id) ? Number(c.params.id) : 0;
+const day = (v: string | null) => isDay(v) ? v : null;
 
 const list = ({ db, query }: Ctx) => outboxPage(db, {
   status: query.get('status') || null, from: day(query.get('from')), to: day(query.get('to')),

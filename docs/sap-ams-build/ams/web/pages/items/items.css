@@ -35,7 +35,6 @@
 .item-history { list-style: none; margin: 0; display: grid; gap: .75rem; font-size: .875rem; line-height: 1.6; }
 .item-history li { display: grid; grid-template-columns: 6rem 1fr; }
 .item-history small { display: block; }
-.unbroken { white-space: nowrap; }
 .item-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
 .item-files a { display: grid; gap: .25rem; align-content: start; font-size: .875rem; line-height: 1.6; }
 .item-files b { font-family: var(--sapFontBoldFamily); }

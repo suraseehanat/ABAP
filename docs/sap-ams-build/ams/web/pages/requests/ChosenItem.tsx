@@ -12,7 +12,7 @@ interface Props { chosen: Chosen; type: Asking; stay: string[]; onStay: (ids: st
 export const ChosenItem = ({ chosen: { main, parts }, type, stay, onStay, onRemove }: Props) => (
   <section className="card chosen">
     <div>
-      <Title level="H5" wrappingType="Normal">{main.item.name}</Title>
+      <Title wrappingType="Normal">{main.item.name}</Title>
       <small>{main.item.tagNo ?? 'ไม่มีป้าย'} · {place(main.at)}{main.at.holderNo && ` · ผู้ถือ ${main.at.holderNo}`}</small>
     </div>
     <Button icon="decline" design="Transparent" tooltip={`เอา ${main.item.name} ออก`} onClick={onRemove} />

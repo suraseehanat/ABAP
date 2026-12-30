@@ -36,7 +36,7 @@
      <SPRSL>E</SPRSL>
      <ARBGB>ZAMS</ARBGB>
      <MSGNR>005</MSGNR>
-     <TEXT>Message &amp;1 was already used for asset &amp;2 &amp;3</TEXT>
+     <TEXT>Message &amp;1 was already used for another change of asset &amp;2 &amp;3</TEXT>
     </T100>
     <T100>
      <SPRSL>E</SPRSL>

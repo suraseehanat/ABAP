@@ -1,6 +1,7 @@
-// Codes belong to SAP, here they can only be opened. Rooms belong to AMS, because SAP takes any text as a room.
+// Codes belong to SAP, here they can only be opened. Rooms
+// belong to AMS, because SAP takes any text as a room.
 import { ROOM_LENGTH, roomName, roomSound } from '../../shared/room.ts';
-import type { CodePage, Room } from '../../shared/types.ts';
+import type { CodePage, Role, Room } from '../../shared/types.ts';
 import { now, today } from '../clock.ts';
 import { audit, type Db } from '../db.ts';
 import { AppError, need, type Ctx, type Route } from '../http.ts';
@@ -71,9 +72,10 @@ const addRoom = ({ db, body, user }: Ctx) => db.tx(async t => {
   return { room };
 });
 
+const ADMIN: Role[] = ['ผู้ดูแลระบบ AMS'], READERS: Role[] = [...ADMIN, 'ผู้ตรวจสอบ'];
 export const routes: Route[] = [
-  { method: 'GET', path: '/api/codes', who: ['ผู้ดูแลระบบ AMS'], run: codes },
-  { method: 'POST', path: '/api/codes/open', who: ['ผู้ดูแลระบบ AMS'], run: open },
-  { method: 'GET', path: '/api/rooms', who: ['ผู้ดูแลระบบ AMS'], run: c => rooms(c.db) },
-  { method: 'POST', path: '/api/rooms', who: ['ผู้ดูแลระบบ AMS'], run: addRoom },
+  { method: 'GET', path: '/api/codes', who: READERS, run: codes },
+  { method: 'POST', path: '/api/codes/open', who: ADMIN, run: open },
+  { method: 'GET', path: '/api/rooms', who: READERS, run: c => rooms(c.db) },
+  { method: 'POST', path: '/api/rooms', who: ADMIN, run: addRoom },
 ];

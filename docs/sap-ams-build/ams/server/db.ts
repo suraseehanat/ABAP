@@ -1,4 +1,5 @@
-// PostgreSQL. With DATABASE_URL the server of the company, without it a PostgreSQL that runs inside this program (PGlite).
+// PostgreSQL. With DATABASE_URL the server of the company,
+// without it a PostgreSQL that runs inside this program (PGlite).
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -8,7 +9,7 @@ export interface Db {
   q<T = Row>(sql: string, params?: unknown[]): Promise<T[]>;
   /** The first row, or undefined. */
   one<T = Row>(sql: string, params?: unknown[]): Promise<T | undefined>;
-  /** Everything in fn is stored together or not at all. */
+  /** Everything in fn is stored together or not at all. Inside another tx it can fail alone. */
   tx<T>(fn: (db: Db) => Promise<T>): Promise<T>;
   close(): Promise<void>;
 }
@@ -18,37 +19,29 @@ const PARSE: Record<number, (v: string) => unknown> = {
   1082: v => v, 1184: v => new Date(v).toISOString(), 1700: v => v, 20: Number,
 };
 
-const wrap = (run: (sql: string, params: unknown[]) => Promise<{ rows: any[] }>, rest: Pick<Db, 'tx' | 'close'>): Db => ({
+type Run = (sql: string, params: unknown[]) => Promise<{ rows: any[] }>;
+const wrap = (run: Run, rest: Pick<Db, 'tx' | 'close'>): Db => ({
   q: async (sql, params = []) => (await run(sql, params)).rows,
   one: async (sql, params = []) => (await run(sql, params)).rows[0],
   ...rest,
 });
-const nested = (run: Parameters<typeof wrap>[0]): Db => {
-  const db: Db = wrap(run, { tx: fn => fn(db), close: async () => { } });   // a tx inside a tx joins it
+/** The database inside a transaction. A tx in a tx is a
+ *  savepoint: when it fails, only its own changes are undone. */
+function nested(run: Run): Db {
+  const db: Db = wrap(run, {
+    close: async () => { },
+    tx: async fn => {
+      await run('savepoint part', []);
+      try { return await fn(db); }
+      catch (e) { await run('rollback to savepoint part', []); throw e; }
+      finally { await run('release savepoint part', []); }
+    },
+  });
   return db;
-};
+}
 
 export async function openDb(url = process.env.DATABASE_URL, dataDir = process.env.AMS_DATA): Promise<Db> {
-  if (url) {
-    const pg = (await import('pg')).default;
-    for (const [oid, parse] of Object.entries(PARSE)) pg.types.setTypeParser(+oid, parse as (v: string) => any);
-    const pool = new pg.Pool({ connectionString: url });
-    return wrap((s, p) => pool.query(s, p as any[]), {
-      close: () => pool.end(),
-      tx: async fn => {
-        const c = await pool.connect();
-        try {
-          await c.query('begin');
-          const out = await fn(nested((s, p) => c.query(s, p as any[])));
-          await c.query('commit');
-          return out;
-        } catch (e) {
-          await c.query('rollback');
-          throw e;
-        } finally { c.release(); }
-      },
-    });
-  }
+  if (url) return onServer(url);
   const { PGlite } = await import('@electric-sql/pglite');
   const { btree_gist } = await import('@electric-sql/pglite/contrib/btree_gist');
   const lite = await PGlite.create({ dataDir, extensions: { btree_gist }, parsers: PARSE as any });
@@ -57,9 +50,35 @@ export async function openDb(url = process.env.DATABASE_URL, dataDir = process.e
     tx: fn => lite.transaction(t => fn(nested((s, p) => t.query(s, p)))) as Promise<any>,
   });
 }
+async function onServer(url: string): Promise<Db> {
+  const pg = (await import('pg')).default;
+  for (const [oid, parse] of Object.entries(PARSE)) pg.types.setTypeParser(+oid, parse as (v: string) => any);
+  const pool = new pg.Pool({ connectionString: url });
+  // PostgreSQL was started again. The question on this
+  // connection fails, but without a listener Node would end AMS
+  pool.on('error', e => console.error('PostgreSQL:', e.message));
+  pool.on('connect', c => c.on('error', () => { }));
+  return wrap((s, p) => pool.query(s, p as any[]), {
+    close: () => pool.end(),
+    tx: async fn => {
+      const c = await pool.connect();
+      try {
+        await c.query('begin');
+        const out = await fn(nested((s, p) => c.query(s, p as any[])));
+        await c.query('commit');
+        return out;
+      } catch (e) {
+        // the connection may be gone, and its transaction with it
+        await c.query('rollback').catch(() => { });
+        throw e;
+      } finally { c.release(); }
+    },
+  });
+}
 
-/** Runs the scripts in db/ that this database has not seen yet, in the order of their names. When there are none, nothing is
- *  written: in production AMS logs on with a user who may not change tables (ops/roles.sql). */
+/** Runs the scripts in db/ that this database has not seen yet, in the order
+ *  of their names. When there are none, nothing is written: in production
+ *  AMS logs on with a user who may not change tables (ops/roles.sql). */
 export async function migrate(db: Db, dir = join(import.meta.dirname, '../db')) {
   if (!(await db.one(`select to_regclass('ams_migration') as found`))!.found)
     await db.q('create table ams_migration (name varchar(60) primary key, applied_at timestamptz not null default now())');

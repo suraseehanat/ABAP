@@ -3,9 +3,8 @@ import { Button, Input, Label, SegmentedButton, SegmentedButtonItem } from '@ui5
 import { useState } from 'react';
 import { LABEL_PHOTO, type ItemPage, type PrintReason, type TagRow } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
-import { sendPhoto } from '../../photo.ts';
+import { PhotoButton } from '../../PhotoButton.tsx';
 import { Card, Page, place, useAction, useLoad } from '../../ui.tsx';
-import { PhotoButton } from './PhotoButton.tsx';
 
 export const photoPath = (l: TagRow, kind: string) => `/items/${l.itemId}/files?kind=${encodeURIComponent(kind)}`;
 
@@ -21,14 +20,14 @@ export function ProofForm({ label, onPrinted }: { label: TagRow; onPrinted: () =
   const print = () => run(async () => {
     // printing first: it checks the proof, and asked again after a lost answer it is still the same copy
     await api.post('/labels/print', { tags: [label.tagNo], reason, serialNo, witness });
-    if (photo && needsPhoto) await sendPhoto(photoPath(label, LABEL_PHOTO.old), photo);
+    if (photo && needsPhoto) await api.upload(photoPath(label, LABEL_PHOTO.old), photo);
     onPrinted();
   });
   return (
     <Page error={error} busy={busy} footer={
       <Button design="Emphasized" disabled={!ready || busy} onClick={print}>ออกป้ายใบที่ {label.copyNo + 1}</Button>}>
       <Card title={label.name!} rows={[['เลขป้าย', label.tagNo], ['ที่ตั้ง', place(label)]]} />
-      <Card title="พิสูจน์ว่าเป็นชิ้นนี้">
+      <Card title="ยืนยันว่าเป็นเครื่องนี้">
         <div className="tag-steps">
           {label.hasSerial ? <>
             <Label for="serial" required>Serial number ที่อ่านจากเครื่อง</Label>
@@ -48,7 +47,7 @@ export function ProofForm({ label, onPrinted }: { label: TagRow; onPrinted: () =
             <SegmentedButtonItem data-reason="หลุด" selected={reason === 'หลุด'}>หลุดหาย</SegmentedButtonItem>
           </SegmentedButton>
           {needsPhoto &&
-            <PhotoButton onPhoto={p => run(async () => setPhoto(await p))}>{photo ? 'ถ่ายใหม่' : 'ถ่ายรูปป้ายเดิม'}</PhotoButton>}
+            <PhotoButton onPhoto={async p => setPhoto(p)}>{photo ? 'ถ่ายใหม่' : 'ถ่ายรูปป้ายเดิม'}</PhotoButton>}
           {needsPhoto && photo && <img src={URL.createObjectURL(photo)} alt="ป้ายเดิม" />}
         </div>
       </Card>

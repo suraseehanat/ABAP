@@ -9,23 +9,29 @@ import { changes, lost, type Change } from './changes.ts';
 import { lastPlans, lockCopy, nameOf, shortName, writeCopy, type CopyRow } from './copy.ts';
 import { closeRun, openRun, tooMany, work, type Run } from './runs.ts';
 
-/** The daily run over all companies. It never throws for a failed reading: the row it gives back says what went wrong. */
-export const readAll = async (db: Db, missingIsTrue = false) => readRegister(db, await openRun(db, 'master'), missingIsTrue);
+/** The daily run over all companies. It never throws for a failed
+ *  reading: the row it gives back says what went wrong. */
+export const readAll = async (db: Db, missingIsTrue = false) =>
+  readRegister(db, await openRun(db, 'master'), missingIsTrue);
 
 /** missingIsTrue: the administrator has checked in SAP that the assets are really gone. */
-export const readRegister = (db: Db, run: Run, missingIsTrue = false): Promise<SyncRunRow> => work(db, run, async () => {
+export const readRegister = (
+  db: Db, run: Run, missingIsTrue = false,
+): Promise<SyncRunRow> => work(db, run, async () => {
   const rows: CopyRow[] = [];
   for (const c of await db.q('select company_code, main_area from ams_company order by company_code'))
     for (const asset of await sap.assets(c.company_code, today())) rows.push({ ...asset, area: c.main_area });
   await db.tx(async t => {
     await lockCopy(t);
     const before = await lastPlans(t), missing = await missingIn(t, run, before, rows);
-    if (!missingIsTrue && tooMany(missing.gone.length, missing.of)) throw new AppError(409, 'sync_gone', names(missing.gone));
+    if (!missingIsTrue && tooMany(missing.gone.length, missing.of))
+      throw new AppError(409, 'sync_gone', names(missing.gone));
     await store(t, run, before, rows, missing.gone.map(lost));
   });
 });
 
-/** One asset, because somebody looks at it now. Compared and written down like the daily run, or the morning would miss it. */
+/** One asset, because somebody looks at it now. Compared and written
+ *  down like the daily run, or the morning would miss it. */
 export async function readOne(db: Db, key: AssetKey): Promise<void> {
   const run = await openRun(db, 'single', shortName(key.assetNo, key.subNo));
   const { error } = await work(db, run, async () => {
@@ -39,14 +45,17 @@ export async function readOne(db: Db, key: AssetKey): Promise<void> {
   if (error) throw new AppError(502, error.split(':')[0]);
 }
 
-/** Writes the events, the new copy, the conflicts and the end of the run. rows still say what SAP answered. */
+/** Writes the events, the new copy, the conflicts and the
+ *  end of the run. rows still say what SAP answered. */
 async function store(t: Db, run: Run, before: Map<string, CopyRow>, rows: CopyRow[], gone: Change[]) {
-  // Somebody may have read one asset again while this run was waiting for SAP. That answer is newer, so it stays.
+  // Somebody may have read one asset again while this run
+  // was waiting for SAP. That answer is newer, so it stays.
   const mine = rows.filter(r => !(before.get(nameOf(r))?.read_at > run.startedAt));
   const events = [...mine.flatMap(r => changes(before.get(nameOf(r)), r)), ...gone];
   await writeCopy(t, mine.map(r => ({ ...r, value_type: 'plan', read_at: run.startedAt })));
   await t.q(
-    `insert into ams_sap_event (company_code, asset_no, sub_no, kind, field, old_value, new_value, event_date, amount, run_id)
+    `insert into ams_sap_event (company_code, asset_no, sub_no, kind, field, old_value, new_value,
+                                event_date, amount, run_id)
      select company_code, asset_no, sub_no, kind, field, old_value, new_value, event_date, amount, $2
      from jsonb_populate_recordset(null::ams_sap_event, $1::jsonb)`, [JSON.stringify(events), run.runId]);
   await compareWithItems(t, run.runId);

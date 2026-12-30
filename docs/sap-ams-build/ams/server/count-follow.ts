@@ -7,20 +7,24 @@ import type { Db } from './db.ts';
 import { addFile } from './files.ts';
 import { AppError, need } from './http.ts';
 
-const DAYS = 4;                                       // the sample company gives the keepers until the end of the month
+// the sample company gives the keepers until the end of the month
+const DAYS = 4;
 const RETIRED = 'ตัดออกแล้ว';
 
-/** The lines to follow, the open ones first. An answered line stays in the list with its answer. */
+/** The lines to follow, the open ones first: what is not ตรง, and what
+ *  is in doubt. An answered line stays in the list with its answer. */
 export async function followList(db: Db, round: Row): Promise<CountFollow[]> {
   const rows = await db.q(
     `select l.*, coalesce(i.tag_no, l.tag_no) as tag, i.name, i.status, i.plant, i.location,
-            e.item_id is not null as listed, e.location as want_location, e.room as want_room,
+            e.item_id is not null as listed, e.location as want_location, e.room as want_room, w.*,
             q.request_no, q.status as request_status, q.approved_by, ${FILES} as files, ${NOTES} as notes
      from ams_count_last l
      left join ams_count_expected e using (round_no, item_id)
      left join ams_item i using (item_id)
      left join lateral ${REQUEST} q on true
-     where l.round_no = $1 and l.result <> 'ตรง' order by l.counted_at, l.item_id`, [round.round_no, round.locked_at]);
+     left join lateral ${DOUBT} w on true
+     where l.round_no = $1 and (l.result <> 'ตรง' or w.written_off or w.two_places or w.no_photo)
+     order by l.counted_at, l.item_id`, [round.round_no, round.locked_at]);
   const keepers = await keepersOf(db);
   const due = dueDay(round);
   const lines = rows.map(r => toFollow(r, round.plant, keepers, due));
@@ -32,34 +36,53 @@ const FILES = `(
 const NOTES = `(
   select coalesce(json_agg(json_build_object('note', n.note, 'by', u.name, 'at', n.noted_at) order by n.note_id desc), '[]')
   from ams_count_note n join ams_user u on u.user_id = n.noted_by where n.line_id = l.line_id)`;
-/** The request that settles a line: a write-off for what is lost, a move for what stands somewhere else. A handover changes
- *  neither. What was finished before the lock has nothing to do with this round. */
+/** The request that settles a line: a write-off for what is lost, a move for what stands somewhere else.
+ *  A handover changes neither. What was finished before the lock has nothing to do with this round. */
 const REQUEST = `(
   select r.request_no, r.status, r.approved_by from ams_request_item x join ams_request r using (request_no)
   where x.item_id = l.item_id and r.type <> 'ส่งมอบ' and (l.result <> 'หาไม่เจอ' or r.type = 'ตัดออก')
     and (r.status in ('รออนุมัติ', 'รอบัญชี') or (r.status = 'เสร็จ' and coalesce(r.confirmed_at, r.approved_on) >= $2))
   order by r.approved_by is null, r.request_no desc limit 1)`;
 
+/** Three reasons to look again at something that was seen. The item is written
+ *  off as lost already. Or two people saw it in two places: it was moved during
+ *  the count, or there are two labels, and a third person has to go there. Or the
+ *  photo that takes the place of the scan is still on a phone, or was never sent. */
+const DOUBT = `(
+  select exists (select 1 from ams_request_item x join ams_request r using (request_no)
+                 where x.item_id = l.item_id and x.found_again and r.status = 'รอบัญชี') as written_off,
+         l.recount_of is null and count(distinct x.counted_by) = 2
+           and count(distinct (x.found_location, case when e.room_matters then x.found_room end)) > 1 as two_places,
+         l.item_id is not null and l.confirm_method = 'รูป' and not exists (
+           select 1 from ams_file f join ams_count_line y using (line_id)
+           where (y.round_no, y.thing) = (l.round_no, l.thing)) as no_photo
+  from ams_count_line x
+  where (x.round_no, x.item_id) = (l.round_no, l.item_id) and x.found_location is not null
+    and not exists (select 1 from ams_count_line again where again.recount_of = x.line_id))`;
+const WRITTEN_OFF = 'เห็นของแล้ว แต่อนุมัติตัดออกไปแล้ว ให้คนขอยกเลิกคำขอ', TWO_PLACES = 'สองคนเห็นคนละที่ ให้คนที่สามไปดู';
+const NO_PHOTO = 'ยืนยันด้วยรูป แต่รูปยังไม่มาถึง ให้คนนับเปิดหน้าตรวจนับจนส่งครบ หรือให้คนอื่นไปนับซ้ำ';
+
 function toFollow(r: Row, plant: string, keepers: Map<string, string>, due: string | null): CountFollow {
+  const at = keeperOf(r, plant);
+  const keeper = at && (keepers.get(`${at.plant} ${at.location}`) ?? `ผู้ดูแลพื้นที่ ${at.location} ยังไม่มี`);
   return {
     lineId: r.line_id, itemId: r.item_id, tagNo: r.tag, name: r.name ?? r.note ?? 'ของที่มีป้ายแต่ไม่อยู่ในระบบ',
-    result: r.result, ...spots(r), want: r.listed ? spots(r).want : null,
-    who: followerOf(r, plant, keepers), due, answer: answerOf(r, plant),
+    result: r.result, why: r.written_off ? WRITTEN_OFF : r.two_places ? TWO_PLACES : r.no_photo ? NO_PHOTO : null,
+    want: r.listed ? wanted(r) : null, found: found(r),
+    who: keeper ?? 'บัญชีสินทรัพย์', keeperOf: at, due, answer: answerOf(r, plant),
     request: r.request_no ? { requestNo: r.request_no, status: r.request_status, approved: !!r.approved_by } : null,
     notes: r.notes, files: r.files,
   };
 }
-const spots = (r: Row) => ({
-  want: { location: r.want_location, room: r.want_room }, found: { location: r.found_location, room: r.found_room },
-});
-/** One matter, one person. Nobody looks after what is not in the books, so that goes to accounting. */
-function followerOf(r: Row, plant: string, keepers: Map<string, string>): string {
-  if (!r.item_id || r.status === RETIRED) return 'บัญชีสินทรัพย์';
-  const [at, location] = r.listed ? [plant, r.want_location] : [r.plant, r.location];
-  return keepers.get(`${at} ${location}`) ?? `ผู้ดูแลพื้นที่ ${location} ยังไม่มี`;
-}
+const wanted = (r: Row) => ({ location: r.want_location, room: r.want_room });
+const found = (r: Row) => ({ location: r.found_location, room: r.found_room });
+/** One matter, one person: the keeper of the item. Nobody looks
+ *  after what is not in the books, so that goes to accounting. */
+const keeperOf = (r: Row, plant: string): CountFollow['keeperOf'] => !r.item_id || r.status === RETIRED ? null
+  : r.listed ? { plant, location: r.want_location } : { plant: r.plant, location: r.location };
 /** What settles a line, in words. A recount that found the item needs none: then the result is ตรง. */
 function answerOf(r: Row, plant: string): string | null {
+  if (r.written_off) return null;
   if (r.approved_by) return `${r.request_no} อนุมัติแล้ว`;
   if (r.files.some((f: Row) => f.kind === COUNT_FILE.returned)) return 'คืนเจ้าของแล้ว';
   if (r.item_id && !r.listed && r.plant === plant && r.status !== RETIRED) return 'เป็นของในทะเบียน AMS แล้ว';
@@ -74,18 +97,22 @@ function dueDay(round: Row): string | null {
 // ---------- what people add to a line
 async function lineOf(db: Db, lineId: string): Promise<Row> {
   const line = isId(lineId) && await db.one(
-    `select l.*, r.plant, r.status, e.holder_no, e.location as want_location, e.room as want_room
-     from ams_count_line l join ams_count_round r using (round_no) left join ams_count_expected e using (round_no, item_id)
+    `select l.*, i.plant, i.location, i.status, r.plant as round_plant, r.status as round_status,
+            e.item_id is not null as listed, e.location as want_location, e.holder_no
+     from ams_count_line l join ams_count_round r using (round_no)
+     left join ams_count_expected e using (round_no, item_id) left join ams_item i using (item_id)
      where l.line_id = $1`, [lineId]);
   if (!line) throw new AppError(404, 'line_unknown');
-  need(line.status !== 'ปิดแล้ว', 409, 'round_closed');
   return line;
 }
-const follows = (u: User, r: Row) => mayFollow(u, r.plant, spots(r));
+const mustBeOpen = (line: Row) => need(line.round_status !== 'ปิดแล้ว', 409, 'round_closed');
+const follows = (u: User, r: Row) =>
+  mayFollow(u, r.round_plant, { keeperOf: keeperOf(r, r.round_plant), found: found(r) });
 
 /** Where somebody looked and whom he asked. */
 export async function addNote(db: Db, user: User, lineId: string, note: string) {
   const line = await lineOf(db, lineId);
+  mustBeOpen(line);
   const words = String(note ?? '').trim();
   need(follows(user, line), 403, 'not_follower');
   need(words && words.length <= 200, 422, 'note_missing');
@@ -94,9 +121,11 @@ export async function addNote(db: Db, user: User, lineId: string, note: string) 
 }
 
 export interface LineFile { kind: string; key: string | null; mime: string; data: Buffer }
-/** A photo or a paper for a line. key is made by the phone: the same photo sent twice is stored once. */
+/** A photo or a paper for a line. key is made by the phone: the same photo sent twice is stored once. The
+ *  photo of a counter is welcome after the end of the round too: the line it proves has counted already. */
 export const addLineFile = (db: Db, user: User, lineId: string, f: LineFile): Promise<number> => db.tx(async t => {
   const line = await lineOf(t, lineId);
+  if (f.kind !== COUNT_FILE.seen) mustBeOpen(line);
   need(mayAttach(user, line, f.kind), 403, 'not_follower');
   need(!f.key || isId(f.key), 400, 'line_bad');
   const known = f.key && await t.one('select file_id from ams_file where phone_key = $1', [f.key]);

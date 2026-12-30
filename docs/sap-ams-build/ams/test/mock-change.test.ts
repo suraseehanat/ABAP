@@ -104,7 +104,9 @@ test('the same message twice at the same moment is saved once', async () => {
 test('an ID that was used for another change is refused', async () => {
   const other = message('200009-0', 'MOVE', '2027-02-15', { room: 'P-02' });
   assert.deepEqual(await refusal({ ...other, message_id: moved.message_id }),
-    [400, 'ZAMS/005', `Message ${moved.message_id} was already used for asset 200012 0`]);
+    [400, 'ZAMS/005', `Message ${moved.message_id} was already used for another change of asset 200012 0`]);
+  assert.deepEqual(await refusal({ ...moved, room: 'W-07' }),
+    [400, 'ZAMS/005', `Message ${moved.message_id} was already used for another change of asset 200012 0`]);
 });
 
 test('a location without a room empties the room, a field that is not named stays', async () => {
@@ -139,6 +141,14 @@ test('a place that is older than the newest interval goes to a person', async ()
   await send(message('200007-0', 'MOVE', '2027-02-15', { room: 'P-02' }));
   assert.deepEqual(await refusal(message('200007-0', 'MOVE', '2027-02-14', { room: 'P-03' })),
     [400, 'ZAMS/003', 'Asset 200007 0 has a newer interval from 2027-02-15, change from 2027-02-14 not possible']);
+});
+
+test('that the day has the place already is not enough, when the asset stands somewhere else since then', async () => {
+  await send(message('200006-0', 'MOVE', '2027-02-14', { room: 'P-05' }));
+  await send(message('200006-0', 'MOVE', '2027-02-15', { room: 'P-06' }));
+  assert.equal((await refusal(message('200006-0', 'MOVE', '2027-02-14', { room: 'P-05' })))[1], 'ZAMS/003');
+  const { d } = await send(message('200006-0', 'MOVE', '2027-02-14', { location: 'PRESS' }));       // the same on both days
+  assert.deepEqual([d.done, d.written], ['X', '']);
 });
 
 test('label, serial number and count change the record and leave the intervals alone', async () => {

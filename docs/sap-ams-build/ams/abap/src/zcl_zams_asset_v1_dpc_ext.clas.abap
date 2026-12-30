@@ -21,8 +21,8 @@ CLASS zcl_zams_asset_v1_dpc_ext IMPLEMENTATION.
 
   METHOD assetset_get_entityset.
     TRY.
-        DATA(lo_filter) = NEW zcl_ams_filter( io_tech_request_context->get_filter( ) ).
-        DATA(lv_company_code) = CONV anla-bukrs( lo_filter->value( 'COMPANY_CODE' ) ).
+        DATA(lo_filter) = NEW zcl_ams_filter( io_tech_request_context ).
+        DATA(lv_company_code) = CONV anla-bukrs( lo_filter->value( iv_property = 'COMPANY_CODE' iv_length = 4 ) ).
         DATA(lv_key_date) = CONV anlz-adatu( lo_filter->value( 'KEY_DATE' ) ).   " 20270216 or 20270216000000
         lo_filter->nothing_left( ).
 

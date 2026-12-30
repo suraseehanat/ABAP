@@ -10,9 +10,10 @@ import { changes } from '../server/jobs/changes.ts';
 import { readCodes } from '../server/jobs/codes.ts';
 import { overdue, workingDay } from '../server/jobs/remind.ts';
 import { openRun } from '../server/jobs/runs.ts';
-import { due, tick } from '../server/jobs/scheduler.ts';
+import { due, start, tick } from '../server/jobs/scheduler.ts';
 import { readAll, readOne } from '../server/jobs/sync.ts';
 import { routes as codeRoutes } from '../server/routes/codes.ts';
+import { routes as requestRoutes } from '../server/routes/requests.ts';
 import { routes } from '../server/routes/sync.ts';
 import type { SapEventRow } from '../shared/types.ts';
 import { assetKey } from '../story/seed.ts';
@@ -31,7 +32,7 @@ before(async () => {
     sapProcess.on('exit', () => no(new Error('the simulated SAP did not start')));
   });
   sapUrl = `http://127.0.0.1:${port}`;
-  w = await world([...routes, ...codeRoutes], '2027-01-12T05:00:00+07:00');
+  w = await world([...routes, ...codeRoutes, ...requestRoutes], '2027-01-12T05:00:00+07:00');
 });
 after(async () => { sapProcess.kill(); await w.stop(); });
 beforeEach(() => { process.env.SAP_URL = sapUrl; });
@@ -93,6 +94,15 @@ test('one asset: compared like the daily run, so the morning has nothing left to
   assert.equal((await w.db.one(`select count(*)::int as n from ams_sap_event where kind = 'ที่ตั้งเปลี่ยน'`))!.n, 1, 'pressed twice, told once');
   await morning('2027-02-03');
   assert.equal((await readAll(w.db)).changedCount, 0);
+});
+
+test('whoever asks for a retirement makes AMS read the asset again: the head decides on the costs of today', async () => {
+  const keeper = await w.as('press.keeper'), body = { type: 'ตัดออก', reason: 'ขาย', itemIds: ['M-000006'] };
+  const { requestNo } = (await keeper.post('/requests', body)).body;
+  const read = `select error from ams_sync_log where mode = 'single' and about = '200006-0' and finished_at is not null`;
+  for (let i = 0; i < 100 && !await w.db.one(read); i++) await new Promise(ok => setTimeout(ok, 20));
+  assert.deepEqual(await w.db.one(read), { error: null });
+  await keeper.post(`/requests/${requestNo}/cancel`);
 });
 
 /** Stands between AMS and SAP and lets a test spoil or delay the answers. */
@@ -272,7 +282,8 @@ test('who may do what', async () => {
   const may = async (user: string, method: 'get' | 'post', path: string, body = {}) => (await (await w.as(user))[method](path, body as any)).status;
   for (const path of ['/sync', '/events']) assert.deepEqual([await may('weld.keeper', 'get', path), await may('auditor', 'get', path)], [403, 200]);
   assert.equal(await may('acc.asset', 'post', '/sync'), 403);
-  for (const path of ['/codes', '/rooms']) assert.equal(await may('acc.asset', 'get', path), 403);
+  for (const path of ['/codes', '/rooms'])
+    assert.deepEqual([await may('acc.asset', 'get', path), await may('auditor', 'get', path)], [403, 200]);
   assert.equal(await may('weld.keeper', 'post', '/rooms', { plant: '1000', location: 'WELD', room: 'X' }), 403);
   assert.equal(await may('press.keeper', 'post', '/items/M-000012/refresh'), 403, 'not his area');
   assert.equal(await may('weld.keeper', 'post', '/items/M-999999/refresh'), 404);
@@ -286,18 +297,28 @@ test('the clock: due from 05:00, caught up after a restart, not twice, and again
   assert.equal(await at('04:59'), false);
   assert.equal(await at('05:00'), true);
   assert.equal(await at('09:40'), true, 'AMS was off at 05:00');
-  const quarter = await tick(w.db, 0);
+  await tick(w.db);
   assert.deepEqual([await at('09:41'), await at('09:41', 'codes')], [false, false]);
-  assert.equal(await tick(w.db, quarter), quarter, 'the same quarter of an hour');
+  await tick(w.db);
   assert.equal((await w.db.one(`select count(*)::int as n from ams_sync_log where mode = 'master' and started_at > '2028-01-31T22:00:00Z'`))!.n, 1);
 
   setNow('2028-02-02T05:00:00+07:00');
-  await sim('down', { on: true }); await tick(w.db, 0); await sim('down', { on: false });
+  await sim('down', { on: true }); await tick(w.db); await sim('down', { on: false });
   assert.equal(await due(w.db, 'master'), false);
   setNow('2028-02-02T06:00:30+07:00');
   assert.equal(await due(w.db, 'master'), true, 'an hour later SAP is asked again');
-  await tick(w.db, 0);
+  await tick(w.db);
   assert.equal(await due(w.db, 'master'), false);
+});
+test('AMS was stopped in the middle of the reading: at the next start it reads again at once', async () => {
+  setNow('2028-02-03T05:00:05+07:00');
+  const left = await openRun(w.db, 'master');
+  setNow('2028-02-03T05:01:00+07:00');
+  const stop = start(w.db), read = `select error from ams_sync_log where mode = 'master' and run_id > $1 and finished_at is not null`;
+  for (let i = 0; i < 100 && !await w.db.one(read, [left.runId]); i++) await new Promise(ok => setTimeout(ok, 50));
+  stop();
+  assert.deepEqual(await w.db.one(read, [left.runId]), { error: null });
+  assert.equal((await w.db.one('select error from ams_sync_log where run_id = $1', [left.runId]))!.error, 'sync_crashed');
 });
 test('the list of what waits too long', async () => {
   assert.equal(workingDay('2027-01-31', 5), '2027-02-05');

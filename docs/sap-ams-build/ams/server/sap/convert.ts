@@ -1,4 +1,5 @@
-// The only place where values of SAP become values of AMS. The rest of AMS never sees a cut zero or a /Date(...)/.
+// The only place where values of SAP become values of AMS.
+// The rest of AMS never sees a cut zero or a /Date(...)/.
 import { SapError } from './error.ts';
 
 type Raw = Record<string, any>;                       // one entity as SAP Gateway sends it
@@ -7,11 +8,13 @@ export const zeros = (v: string, length: number) => /^\d+$/.test(v) ? v.padStart
 const code = (v: string | null, length: number) => v ? zeros(v, length) : null;
 /** An empty field of SAP is a blank, in AMS it is null. */
 const text = (v: string | null) => v?.trim() || null;
-/** /Date(1800489600000)/ is midnight in UTC, whatever the clock of this server says. "No date" arrives as null. */
+/** /Date(1800489600000)/ is midnight in UTC, whatever the
+ *  clock of this server says. "No date" arrives as null. */
 const day = (v: string | null) => v ? new Date(Number(/-?\d+/.exec(v)![0])).toISOString().slice(0, 10) : null;
 export const sapDay = (iso: string | null | undefined) => iso ? `/Date(${Date.parse(iso)})/` : null;
 
-/** Amounts stay text, so that no satang is lost, and always have the same number of places, so that they can be compared. */
+/** Amounts stay text, so that no satang is lost, and always have
+ *  the same number of places, so that they can be compared. */
 function decimal(d: Raw, field: string, places = 2): string {
   const [, whole, part = ''] = /^(-?\d+)(?:\.(\d*))?$/.exec(d[field]) ?? [];
   if (whole === undefined || part.length > places) throw new SapError('service', `${field} is not an amount: ${d[field]}`);
@@ -47,10 +50,12 @@ export const toPlant = (d: Raw) => ({
 export const toLocation = (d: Raw) => ({ plant: d.plant as string, location: d.location as string, name: d.name as string });
 export const toCostCenter = (d: Raw) => ({
   controlling_area: d.controlling_area as string, cost_center: zeros(d.cost_center, 10),
-  valid_to: day(d.valid_to), valid_from: day(d.valid_from), name: d.name as string,       // 9999-12-31 is part of the key
+  // 9999-12-31 is part of the key
+  valid_to: day(d.valid_to), valid_from: day(d.valid_from), name: d.name as string,
 });
 
-/** What AMS wants to change in one asset. fields says which columns are meant: "room" with an empty room empties the room. */
+/** What AMS wants to change in one asset. fields says which columns
+ *  are meant: "room" with an empty room empties the room. */
 export interface Change {
   message_id: string; kind: 'MOVE' | 'TAG' | 'COUNT'; company_code: string; asset_no: string; sub_no: string;
   effective_on: string; fields: string;
@@ -61,7 +66,8 @@ export interface Change {
 export const fromChange = (c: Change) => Object.fromEntries(Object.entries(
   { ...c, effective_on: sapDay(c.effective_on), counted_on: sapDay(c.counted_on) }).filter(([, v]) => v));
 
-/** done: SAP has read the asset again and it says what we wanted. written: something really had to be changed. */
+/** done: SAP has read the asset again and it says what we
+ *  wanted. written: something really had to be changed. */
 export interface ChangeResult { done: boolean; written: boolean; changedAt: string | null }
 export const toResult = (d: Raw): ChangeResult =>
   ({ done: d.done === 'X', written: d.written === 'X', changedAt: d.changed_at || null });

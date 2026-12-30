@@ -7,8 +7,6 @@
 @media screen { .tag-choose .tag-sheet { max-height: 60vh; overflow: auto; padding: 1px; } }
 .tag-purpose { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .tag-purpose ui5-button { flex: none; }
-.tag-question { display: grid; gap: .5rem; min-width: min(22rem, 80vw); padding: .5rem 0; }
-.tag-question ui5-input, .tag-question ui5-select { width: 100%; }
 
 /* the steps of พิมพ์ป้ายแทน on the phone */
 .tag-steps { display: grid; gap: .5rem; margin-top: .5rem; }

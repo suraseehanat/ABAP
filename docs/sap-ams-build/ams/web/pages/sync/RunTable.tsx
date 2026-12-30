@@ -10,8 +10,8 @@ export const RunTable = ({ runs }: { runs: SyncRunRow[] }) => (
     <TableHeaderRow>
       <TableHeaderCell width="4.5rem">รอบ</TableHeaderCell>
       <TableHeaderCell width="9.5rem">เริ่ม</TableHeaderCell>
-      <TableHeaderCell minWidth="13rem">อ่านอะไร</TableHeaderCell>
-      <TableHeaderCell width="5.5rem" horizontalAlign="End">อ่านได้</TableHeaderCell>
+      <TableHeaderCell minWidth="13rem">สิ่งที่อ่าน</TableHeaderCell>
+      <TableHeaderCell width="7rem" horizontalAlign="End">จำนวนที่อ่าน</TableHeaderCell>
       <TableHeaderCell width="5.5rem" horizontalAlign="End">เปลี่ยน</TableHeaderCell>
       <TableHeaderCell minWidth="22rem">ผล</TableHeaderCell>
     </TableHeaderRow>}>

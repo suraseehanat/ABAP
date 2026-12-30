@@ -101,6 +101,9 @@ await run({
     await button(page, 'อ่านรหัสจาก SAP ใหม่').click();
     await see(page, 'มีที่ตั้งใหม่รอเปิดใช้ 1 รหัส'); await see(page, 'เปลี่ยนชื่อจาก Welding area เป็น Welding hall');
     await fits(page); await snap(page, 'codes', { fullPage: true });
+    const auditor = await w.open('auditor', '/codes', { device: 'pc' });
+    await see(auditor, 'Bangna yard'); await snap(auditor, 'codes-auditor');
+    assert.equal(await auditor.locator('main ui5-button, footer').count(), 0, 'he looks, the administrator works');
     await page.getByRole('row').filter({ hasText: 'WH02' }).getByRole('button', { name: 'เพิ่มห้อง' }).click();
     await page.locator('#room input').fill('yard-01'); await button(page, 'เพิ่มห้อง').last().click();
     await cell(page, 'YARD-01').waitFor();

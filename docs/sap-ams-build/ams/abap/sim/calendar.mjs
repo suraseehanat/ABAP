@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const { columns, changes } = JSON.parse(readFileSync(new URL('company.json', import.meta.url), 'utf8'));
 const db = () => globalThis.abap.context.databaseConnections.DEFAULT;
-const quote = v => typeof v === 'number' ? v : `'${String(v).replaceAll("'", "''")}'`;
+const quote = v => v === null ? 'NULL' : typeof v === 'number' ? v : `'${String(v).replaceAll("'", "''")}'`;
 let next = 0;
 /** The day it is in the simulated SAP, as 20270111. */
 export let today = '';

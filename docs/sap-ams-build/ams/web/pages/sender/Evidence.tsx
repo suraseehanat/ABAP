@@ -1,9 +1,9 @@
 // What was seen at the thing, with photos, and what the decision will do. When neither side fits, it says where to go on.
 import { Button, Title } from '@ui5/webcomponents-react';
 import { SEEN_PHOTO, type ConflictCase } from '../../../shared/types.ts';
-import { sendPhoto } from '../../photo.ts';
+import { api } from '../../api.ts';
+import { PhotoButton } from '../../PhotoButton.tsx';
 import { Strip, time } from '../../ui.tsx';
-import { PhotoButton } from '../count/parts.tsx';
 import { GoLink } from '../items/GoLink.tsx';
 import { valueText } from './differ.ts';
 
@@ -11,12 +11,12 @@ export function Evidence({ conflict: c, asking, onAgain, onPhoto }: {
   conflict: ConflictCase; asking: boolean; onAgain: () => void; onPhoto: () => Promise<void>;
 }) {
   const add = async (photo: Blob) => {
-    await sendPhoto(`/items/${c.itemId}/files?kind=${encodeURIComponent(SEEN_PHOTO)}`, photo);
+    await api.upload(`/items/${c.itemId}/files?kind=${encodeURIComponent(SEEN_PHOTO)}`, photo);
     await onPhoto();
   };
   return (
     <section className="card differ-look">
-      <Title level="H5">ผลการไปดูของ</Title>
+      <Title>ผลที่ไปดูมา</Title>
       <div className="differ-seen">
         <b>{valueText(c, c.seen!.value)}</b>
         <small>{c.seen!.by} {time(c.seen!.at)}</small>
@@ -27,8 +27,8 @@ export function Evidence({ conflict: c, asking, onAgain, onPhoto }: {
         ))}
       </div>}
       {asking && <Meaning conflict={c} />}
-      {asking && <div className="queue-buttons">
-        <Button design="Transparent" onClick={onAgain}>ดูใหม่</Button>
+      {asking && <div className="ask-buttons">
+        <Button design="Transparent" onClick={onAgain}>ไปดูอีกครั้ง</Button>
         <PhotoButton onPhoto={add}>ถ่ายรูปเก็บไว้</PhotoButton>
       </div>}
     </section>

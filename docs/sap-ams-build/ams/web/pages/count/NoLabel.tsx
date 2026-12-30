@@ -2,9 +2,10 @@ import { Button, Dialog, Input, Label, List, ListItemStandard } from '@ui5/webco
 import { useState } from 'react';
 import type { CountListItem, User } from '../../../shared/types.ts';
 import type { KeptLine } from '../../offline/store.ts';
+import { PhotoButton } from '../../PhotoButton.tsx';
 import type { Work } from './kept.ts';
 import { lineFor } from './lines.ts';
-import { joined, PhotoButton } from './parts.tsx';
+import { joined } from './parts.tsx';
 
 const MOST = 6;
 function find(items: CountListItem[], text: string) {
@@ -13,30 +14,35 @@ function find(items: CountListItem[], text: string) {
   return words.length ? items.filter(has) : [];
 }
 
-/** For a label that is gone or cannot be read, and for things nobody knows. A photo takes the place of the scan. */
-export function NoLabel({ open, user, work, onLine, onClose }: {
-  open: boolean; user: User; work: Work; onLine: (line: KeptLine, photo: Blob) => Promise<void>; onClose: () => void;
+/** For a label that is gone or cannot be read, and for things nobody knows. A photo takes the place of the scan.
+ *  insteadOf: the line was wrong, this thing is another one. What is said here takes its place. */
+export function NoLabel({ open, insteadOf, user, work, onLine, onClose }: {
+  open: boolean; insteadOf?: KeptLine; user: User; work: Work;
+  onLine: (line: KeptLine, photo: Blob) => Promise<void>; onClose: () => void;
 }) {
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<CountListItem | 'new'>();
   const item = picked === 'new' ? undefined : picked;
+  const others = work.list.items.filter(i => i.itemId !== insteadOf?.itemId);
   function close() {
     setText('');
     setPicked(undefined);
     onClose();
   }
   async function save(photo: Blob) {
-    await onLine(lineFor(user, work, item, { method: 'รูป', note: item ? undefined : text.trim() }), photo);
+    const note = item ? undefined : text.trim();
+    await onLine(lineFor(user, work, item, { method: 'รูป', note, recountOf: insteadOf?.lineId }), photo);
     close();
   }
   return (
-    <Dialog open={open} stretch headerText="ของที่ไม่มีป้าย" onClose={close} footer={
-      <div className="count-buttons">
+    <Dialog open={open} stretch headerText={insteadOf ? 'ไม่ใช่ชิ้นนี้' : 'ของที่ไม่มีป้าย'} onClose={close} footer={
+      <div className="ask-buttons">
         <Button onClick={picked ? () => setPicked(undefined) : close}>{picked ? 'กลับ' : 'ปิด'}</Button>
         {picked && <PhotoButton main onPhoto={save} disabled={!text.trim()}>ถ่ายรูปแล้วบันทึก</PhotoButton>}
       </div>}>
       <div className="count-ask">
-        {!picked && <Search items={work.list.items} text={text} onText={setText} onPick={setPicked} />}
+        {insteadOf && !picked && <p>บันทึก {insteadOf.name} ผิด ของที่อยู่ตรงหน้าคือชิ้นไหน</p>}
+        {!picked && <Search items={others} text={text} onText={setText} onPick={setPicked} />}
         {picked === 'new' && <Describe text={text} onText={setText} />}
         {item && <>
           <b>{item.name}</b>

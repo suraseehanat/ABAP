@@ -1,10 +1,12 @@
 // What the counting pages read from the phone. They never wait for the server: it only refreshes what lies here.
 import { useEffect, useState } from 'react';
 import type { User } from '../../../shared/types.ts';
-import { messageOf } from '../../api.ts';
+import { noAnswer } from '../../api.ts';
 import { keptList, loadList } from '../../offline/list.ts';
 import { problem, send } from '../../offline/send.ts';
 import { areaKey, keepArea, newArea, onChange, phone, type KeptArea, type KeptLine, type KeptList } from '../../offline/store.ts';
+import { go } from '../../router.ts';
+import { useAction } from '../../ui.tsx';
 
 /** Reads something from the phone, and again whenever a line, a photo or a list has changed. */
 export function useKept<T>(read: () => Promise<T>, deps: unknown[] = []): T | undefined {
@@ -31,8 +33,8 @@ export function useOnline() {
 }
 
 export interface Refusal { id: string; name: string; why: string }
-/** others: lines of somebody who used this phone before and has to log in again. */
-export interface Queue { waiting: number; photos: number; others: number; refused: Refusal[]; problem: string }
+/** others: who used this phone before, one name for each line that waits until he logs in again. */
+export interface Queue { waiting: number; photos: number; others: string[]; refused: Refusal[]; problem: string }
 /** What still has to go to the server, and what the server did not take. */
 export const useQueue = (user: User) => useKept<Queue>(async () => {
   const db = await phone();
@@ -41,7 +43,7 @@ export const useQueue = (user: User) => useKept<Queue>(async () => {
   const mine = lines.filter(l => l.userId === user.userId);
   return {
     waiting: mine.filter(l => l.state === 'waiting').length,
-    others: lines.filter(l => l.state === 'waiting' && l.userId !== user.userId).length,
+    others: lines.filter(l => l.state === 'waiting' && l.userId !== user.userId).map(l => l.userName),
     photos: photos.filter(p => !p.refused).length,
     refused: [
       ...mine.filter(l => l.refused).map(l => ({ id: l.lineId, name: `${l.name} ${l.location ?? ''}`, why: l.refused! })),
@@ -51,23 +53,40 @@ export const useQueue = (user: User) => useKept<Queue>(async () => {
   };
 }, [user.userId]);
 
-export interface Work { list: KeptList; area: KeptArea; lines: KeptLine[] }
-/** One area of a round with everything counted on this phone. The list is read again from the server when there is one. */
-export function useWork(user: User, no: string, location: string) {
-  const [error, setError] = useState('');
-  const work = useKept(async (): Promise<Work | null> => {
-    const list = await keptList(no);
-    if (!list) return null;
-    const db = await phone();
-    const lines = (await db.getAll('lines')).filter(l => l.roundNo === no).sort((a, b) => a.countedAt.localeCompare(b.countedAt));
-    return { list, lines, area: await db.get('areas', areaKey(no, location)) ?? newArea(no, location, user.userId) };
-  }, [no, location]);
-  const refresh = () => loadList(no).then(() => setError(''), e => setError(messageOf(e)));
-  useEffect(() => { refresh(); }, [no]);
-  return { work, error, refresh };
+/** The list on this phone, null when there is none. It is read again whenever there is a network, and with it the clock is
+ *  compared again. load is for the button and says when that fails. For refresh the list that is here will do as well. */
+export function useList(user: User, no: string) {
+  const list = useKept(async () => await keptList(user, no) ?? null, [user.userId, no]);
+  const { busy, error, run } = useAction();
+  const load = () => run(() => loadList(user, no));
+  const refresh = () => run(() => loadList(user, no).catch(async e => {
+    if (!noAnswer(e) || !await keptList(user, no)) throw e;
+  }));
+  useEffect(() => {
+    refresh();
+    addEventListener('online', refresh);
+    return () => removeEventListener('online', refresh);
+  }, [user.userId, no]);
+  return { list, busy, error, load, refresh };
 }
-/** Changes where the counter stands. Whoever works in an area again has not finished it. */
-export async function moveTo(user: User, area: KeptArea, to: Partial<KeptArea>) {
-  await keepArea({ ...area, userId: user.userId, done: false, ...to });
+
+export type ListOnPhone = ReturnType<typeof useList>;
+
+/** One area of a round with everything counted on this phone. room: where the counter stands, undefined = still at the door. */
+export interface Work { list: KeptList; area: KeptArea; lines: KeptLine[]; room?: string }
+export const useWork = (user: User, no: string, location: string) => useKept(async (): Promise<Work | null> => {
+  const list = await keptList(user, no);
+  if (!list) return null;
+  const db = await phone();
+  const lines = (await db.getAll('lines')).filter(l => l.roundNo === no).sort((a, b) => a.countedAt.localeCompare(b.countedAt));
+  return { list, lines, area: await db.get('areas', areaKey(no, location, user.userId)) ?? newArea(no, location, user.userId) };
+}, [user.userId, no, location]);
+
+/** The room stands in the address: a reload comes back to it, and a second tab cannot move the counter to another one. */
+export const openRoom = ({ list, area }: Work, room?: string) =>
+  go(`/count/${list.roundNo}/${area.location}` + (room === undefined ? '' : `?room=${encodeURIComponent(room)}`));
+/** Whoever works in an area again has not finished it. */
+export async function atWork(user: User, area: KeptArea, walked = area.walked) {
+  await keepArea({ ...area, walked, done: false });
   send(user).catch(() => { });
 }

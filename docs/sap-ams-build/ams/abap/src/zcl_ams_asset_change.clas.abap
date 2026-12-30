@@ -30,6 +30,7 @@ CLASS zcl_ams_asset_change DEFINITION PUBLIC CREATE PUBLIC.
       RETURNING VALUE(rs_change) TYPE ty_change
       RAISING   zcx_ams_change.
     METHODS find_asset
+      IMPORTING iv_day          TYPE anlz-adatu
       RETURNING VALUE(rs_asset) TYPE zif_ams_change_sap=>ty_asset
       RAISING   zcx_ams_change.
     METHODS check_place IMPORTING is_asset TYPE zif_ams_change_sap=>ty_asset RAISING zcx_ams_change.
@@ -75,9 +76,10 @@ CLASS zcl_ams_asset_change IMPLEMENTATION.
     ENDIF.
 
     " 1 What does SAP have now?
-    DATA(ls_asset) = find_asset( ).
-    " 2 Equal already: nothing to write
-    DATA(lv_write) = xsdbool( mo_message->different_field( ls_asset ) IS NOT INITIAL ).
+    DATA(ls_asset) = find_asset( rs_change-effective_on ).
+    " 2 Equal already, on this day and in the last interval: nothing to write
+    DATA(lv_write) = xsdbool( mo_message->different_field( ls_asset ) IS NOT INITIAL
+                           OR mo_message->different_field( find_asset( ls_asset-last_from ) ) IS NOT INITIAL ).
     IF lv_write = abap_true.
       " 3 Check what the BAPI may not check, 4 change
       check_place( ls_asset ).
@@ -97,7 +99,7 @@ CLASS zcl_ams_asset_change IMPLEMENTATION.
     rs_asset = mo_sap->find_asset( iv_company_code = ls_change-company_code
                                    iv_asset_no     = ls_change-asset_no
                                    iv_sub_no       = ls_change-sub_no
-                                   iv_key_date     = ls_change-effective_on ).
+                                   iv_key_date     = iv_day ).
     IF rs_asset IS INITIAL.
       RAISE EXCEPTION TYPE zcx_ams_change MESSAGE e001(aa)
         WITH |{ ls_change-asset_no ALPHA = OUT }| |{ ls_change-sub_no ALPHA = OUT }| ls_change-company_code.
@@ -136,6 +138,7 @@ CLASS zcl_ams_asset_change IMPLEMENTATION.
 
   METHOD save.
     rs_done = CORRESPONDING #( mo_message->change ).
+    rs_done-new_values = mo_message->new_values.
     rs_done-written = iv_written.
     rs_done-saved_by = sy-uname.
     rs_done-saved_on = sy-datum.
@@ -155,7 +158,7 @@ CLASS zcl_ams_asset_change IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD check_result.
-    DATA(lv_field) = mo_message->different_field( find_asset( ) ).
+    DATA(lv_field) = mo_message->different_field( find_asset( mo_message->change-effective_on ) ).
     IF lv_field IS INITIAL.
       RETURN.
     ENDIF.

@@ -5,6 +5,7 @@ import {
 import { useState } from 'react';
 import type { CodePage, CodeStatus, CostCenterCode, LocationCode, Room } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
+import type { PageProps } from '../../pages.ts';
 import { go } from '../../router.ts';
 import { Page, Strip, time, useAction, useLoad, Waiting } from '../../ui.tsx';
 import { usePoll } from './poll.ts';
@@ -13,40 +14,43 @@ import './sync.css';
 import { failure } from './words.ts';
 
 const NEW: CodeStatus = 'ใหม่ รอเปิดใช้', CLOSED: CodeStatus = 'ปิดไม่ให้เลือก';
-const Status = ({ status, onOpen }: { status: CodeStatus; onOpen: () => void }) => (
+const Status = ({ status, onOpen }: { status: CodeStatus; onOpen?: () => void }) => (
   <div className="sync-row">
     <ObjectStatus state={status === NEW ? 'Critical' : status === CLOSED ? 'None' : 'Positive'}>{status}</ObjectStatus>
-    {status === NEW && <Button onClick={onOpen}>เปิดใช้</Button>}
+    {onOpen && status === NEW && <Button onClick={onOpen}>เปิดใช้</Button>}
   </div>
 );
 const load = async () => ({ codes: await api.get<CodePage>('/codes'), rooms: await api.get<Room[]>('/rooms') });
 
-export function CodesPage() {
+/** The auditor sees the same lists without the buttons. */
+export function CodesPage({ user }: PageProps) {
   const { data, error, again } = useLoad(load);
   const [place, setPlace] = useState<LocationCode | null>(null);
   const action = useAction();
   const running = data?.codes.lastRun?.running;
+  const admin = user.roles.some(r => r.role === 'ผู้ดูแลระบบ AMS');
   usePoll(running, again);
-  if (!data) return <Page error={error}>{error ? <Button onClick={again}>ลองใหม่</Button> : <Waiting />}</Page>;
+  if (!data) return <Page><Waiting error={error} again={again} /></Page>;
 
   const { codes, rooms } = data;
   const send = (path: string, body: object) => action.run(async () => { await api.post(path, body); await again(); });
   const open = (code: object) => send('/codes/open', code);
   return (
-    <Page wide error={action.error || error} footer={
+    <Page wide error={action.error || error} footer={admin &&
       <Button disabled={running || action.busy} onClick={() => send('/sync', { what: 'codes' })}>
         {running ? 'กำลังอ่าน' : 'อ่านรหัสจาก SAP ใหม่'}
       </Button>}>
       <LastRun codes={codes} />
       {codes.plants.filter(p => p.status === NEW).map(p => (
         <section key={p.plant} className="card sync-bar">
-          <span>โรงงานใหม่จาก SAP {p.plant} {p.name}</span><Button onClick={() => open({ plant: p.plant })}>เปิดใช้</Button>
+          <span>โรงงานใหม่จาก SAP {p.plant} {p.name}</span>
+          {admin && <Button onClick={() => open({ plant: p.plant })}>เปิดใช้</Button>}
         </section>
       ))}
-      <Locations rows={codes.locations} rooms={rooms} onRoom={setPlace}
-        onOpen={l => open({ plant: l.plant, location: l.location })} />
+      <Locations rows={codes.locations} rooms={rooms} onRoom={admin ? setPlace : undefined}
+        onOpen={admin ? l => open({ plant: l.plant, location: l.location }) : undefined} />
       <CostCenters rows={codes.costCenters}
-        onOpen={c => open({ controllingArea: c.controllingArea, costCenter: c.costCenter })} />
+        onOpen={admin ? c => open({ controllingArea: c.controllingArea, costCenter: c.costCenter }) : undefined} />
       {place && <RoomDialog place={place} rooms={rooms.filter(r => r.plant === place.plant && r.location === place.location)}
         onClose={() => setPlace(null)} onDone={() => { setPlace(null); again(); }} />}
     </Page>
@@ -70,10 +74,10 @@ function LastRun({ codes: { lastRun: r, locations, renamed } }: { codes: CodePag
 }
 
 const Locations = ({ rows, rooms, onOpen, onRoom }: {
-  rows: LocationCode[]; rooms: Room[]; onOpen: (l: LocationCode) => void; onRoom: (l: LocationCode) => void;
+  rows: LocationCode[]; rooms: Room[]; onOpen?: (l: LocationCode) => void; onRoom?: (l: LocationCode) => void;
 }) => (
   <section className="card sync-block">
-    <Title level="H5">ที่ตั้ง ({rows.length})</Title>
+    <Title>ที่ตั้ง ({rows.length})</Title>
     <Table overflowMode="Popin" headerRow={
       <TableHeaderRow>
         <TableHeaderCell width="5rem">Plant</TableHeaderCell>
@@ -90,10 +94,10 @@ const Locations = ({ rows, rooms, onOpen, onRoom }: {
           <TableCell>{l.name}</TableCell>
           <TableCell><div className="sync-row">
             {rooms.filter(r => r.plant === l.plant && r.location === l.location).map(r => r.room).join(', ') || '-'}
-            {l.status !== CLOSED && <Button design="Transparent" onClick={() => onRoom(l)}>เพิ่มห้อง</Button>}
+            {onRoom && l.status !== CLOSED && <Button design="Transparent" onClick={() => onRoom(l)}>เพิ่มห้อง</Button>}
           </div></TableCell>
           <TableCell><Items place={l} /></TableCell>
-          <TableCell><Status status={l.status} onOpen={() => onOpen(l)} /></TableCell>
+          <TableCell><Status status={l.status} onOpen={onOpen && (() => onOpen(l))} /></TableCell>
         </TableRow>
       ))}
     </Table>
@@ -105,9 +109,9 @@ function Items({ place: l }: { place: LocationCode }) {
   return l.items ? <a href={path} onClick={e => { e.preventDefault(); go(path); }}>{l.items}</a> : 0;
 }
 
-const CostCenters = ({ rows, onOpen }: { rows: CostCenterCode[]; onOpen: (c: CostCenterCode) => void }) => (
+const CostCenters = ({ rows, onOpen }: { rows: CostCenterCode[]; onOpen?: (c: CostCenterCode) => void }) => (
   <section className="card sync-block">
-    <Title level="H5">Cost center ({rows.length})</Title>
+    <Title>Cost center ({rows.length})</Title>
     <Table overflowMode="Popin" headerRow={
       <TableHeaderRow>
         <TableHeaderCell width="8rem">รหัส</TableHeaderCell>
@@ -118,7 +122,7 @@ const CostCenters = ({ rows, onOpen }: { rows: CostCenterCode[]; onOpen: (c: Cos
         <TableRow key={c.costCenter} rowKey={c.costCenter}>
           <TableCell><b>{c.costCenter.replace(/^0+/, '')}</b></TableCell>
           <TableCell>{c.name}</TableCell>
-          <TableCell><Status status={c.status} onOpen={() => onOpen(c)} /></TableCell>
+          <TableCell><Status status={c.status} onOpen={onOpen && (() => onOpen(c))} /></TableCell>
         </TableRow>
       ))}
     </Table>

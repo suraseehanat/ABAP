@@ -21,6 +21,8 @@ CLASS ltd_reader DEFINITION INHERITING FROM zcl_ams_asset_reader FOR TESTING.
                 iv_valid_to TYPE anlz-bdatu DEFAULT '99991231'
                 iv_plan_apc TYPE anlc-kansw DEFAULT 0
                 iv_plan_dep TYPE anlc-knafa DEFAULT 0
+                iv_year     TYPE anlc-gjahr DEFAULT '2027'
+                iv_gone_on  TYPE anla-deakt OPTIONAL
                 iv_orig_no  TYPE anla-aibn1 OPTIONAL.
   PROTECTED SECTION.
     METHODS select_rows REDEFINITION.
@@ -30,8 +32,9 @@ CLASS ltd_reader DEFINITION INHERITING FROM zcl_ams_asset_reader FOR TESTING.
 ENDCLASS.
 CLASS ltd_reader IMPLEMENTATION.
   METHOD add.
-    APPEND VALUE #( asset_no = iv_asset_no sub_no = '0000' valid_to = iv_valid_to
-                    plan_apc = iv_plan_apc plan_dep = iv_plan_dep orig_no = iv_orig_no orig_sub = '0000' ) TO mt_rows.
+    APPEND VALUE #( asset_no = iv_asset_no sub_no = '0000' valid_to = iv_valid_to first_acq_date = '20191209'
+                    deactivation_date = iv_gone_on plan_year = iv_year kansw = iv_plan_apc knafa = iv_plan_dep
+                    orig_no = iv_orig_no orig_sub = '0000' ) TO mt_rows.
   ENDMETHOD.
   METHOD select_rows.
     LOOP AT mt_rows INTO DATA(ls_row) WHERE asset_no IN it_asset_no AND asset_no > iv_after_no.
@@ -51,11 +54,16 @@ CLASS ltcl_reader DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHOR
     DATA mo_reader TYPE REF TO ltd_reader.
     METHODS setup.
     METHODS teardown.
-    METHODS reason_of_read IMPORTING iv_asset_no TYPE anla-anln1 RETURNING VALUE(rv_reason) TYPE string.
+    METHODS reason_of_read
+      IMPORTING iv_asset_no      TYPE anla-anln1
+                iv_day           TYPE d DEFAULT '20270112'
+      RETURNING VALUE(rv_reason) TYPE string.
     METHODS pages_follow_the_token FOR TESTING RAISING zcx_ams_asset.
     METHODS full_last_page_has_no_token FOR TESTING RAISING zcx_ams_asset.
     METHODS plan_with_positive_dep FOR TESTING RAISING zcx_ams_asset.
     METHODS plan_with_negative_dep FOR TESTING RAISING zcx_ams_asset.
+    METHODS year_without_a_plan FOR TESTING.
+    METHODS retired_asset_needs_no_plan FOR TESTING.
     METHODS original_asset FOR TESTING RAISING zcx_ams_asset.
     METHODS unknown_asset FOR TESTING.
     METHODS no_interval_for_the_day FOR TESTING.
@@ -111,6 +119,18 @@ CLASS ltcl_reader IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_asset-plan_nbv exp = 940000 ).
   ENDMETHOD.
 
+  METHOD year_without_a_plan.
+    mo_reader->add( iv_asset_no = '000000200012' iv_year = '0000' ).
+    cl_abap_unit_assert=>assert_equals( act = reason_of_read( iv_asset_no = '000000200012' iv_day = '99991231' )
+                                        exp = zcx_ams_asset=>no_plan ).
+    cl_abap_unit_assert=>assert_initial( reason_of_read( iv_asset_no = '000000200012' iv_day = '20201231' ) ).
+  ENDMETHOD.
+
+  METHOD retired_asset_needs_no_plan.
+    mo_reader->add( iv_asset_no = '000000200005' iv_year = '0000' iv_gone_on = '20261231' ).
+    cl_abap_unit_assert=>assert_initial( reason_of_read( iv_asset_no = '000000200005' iv_day = '99991231' ) ).
+  ENDMETHOD.
+
   METHOD original_asset.
     mo_reader->add( iv_asset_no = '000000320017' iv_orig_no = '000000200015' ).
     DATA(ls_asset) = mo_reader->read( iv_company_code = '1000' iv_asset_no = '000000320017'
@@ -141,7 +161,7 @@ CLASS ltcl_reader IMPLEMENTATION.
 
   METHOD reason_of_read.
     TRY.
-        mo_reader->read( iv_company_code = '1000' iv_asset_no = iv_asset_no iv_sub_no = '0000' iv_key_date = '20270112' ).
+        mo_reader->read( iv_company_code = '1000' iv_asset_no = iv_asset_no iv_sub_no = '0000' iv_key_date = iv_day ).
       CATCH zcx_ams_asset INTO DATA(lx_asset).
         rv_reason = lx_asset->reason.
     ENDTRY.

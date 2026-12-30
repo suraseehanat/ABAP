@@ -14,9 +14,10 @@
     "test": "node --test test/*.test.ts",
     "build": "vite build",
     "mock-sap": "node mock-sap/server.mjs",
+    "check-sap": "node server/sap/check.ts",
     "migrate": "node server/migrate.ts",
     "start": "node server/index.ts",
-    "demo": "AMS_SCENE=${SCENE:-golive} node server/index.ts"
+    "demo": "node server/demo.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

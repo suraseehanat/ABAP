@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """python3 make_tables.py: writes tables/*.tabl.xml, the cut down SAP tables of the simulation.
-Name, type and length of every field are those of the real table (SE11).
+Name, type and length of every field are those of the real table (SE11), except ACDOCA: its names come from the SAP
+documentation, its types and lengths are not verified. Compare them in SE11 before you build on them.
 To simulate one more table, add it below and run this again."""
 import pathlib
 

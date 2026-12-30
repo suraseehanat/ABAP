@@ -5,7 +5,8 @@ import { now, today } from './clock.ts';
 import type { Db } from './db.ts';
 import { need } from './http.ts';
 
-/** Opens a round for a plant. Until it starts, the same call with its number changes the areas and the counters. */
+/** Opens a round for a plant. Until it starts, the same call
+ *  with its number changes the areas and the counters. */
 export const openRound = (db: Db, user: User, n: NewRound): Promise<string> => db.tx(async t => {
   need(has(user, 'บัญชีสินทรัพย์'), 403, 'no_right');
   // the lock on the plant lets two people who open at once pass one after the other

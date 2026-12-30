@@ -1,5 +1,6 @@
-// The life of a request: asked, decided, received or posted. Every step locks the request, checks who acts and what the
-// request looks like now, and writes everything that changes in one transaction.
+// The life of a request: asked, decided, received or posted. Every step locks the request, checks who
+// acts and what the request looks like now, and writes everything that changes in one transaction.
+import { isDay } from '../shared/day.ts';
 import { RETIRE_CAUSES, type NewRequest, type User } from '../shared/types.ts';
 import { has } from './auth.ts';
 import { now, today } from './clock.ts';
@@ -9,9 +10,6 @@ import { changeItem } from './items.ts';
 import { ASKINGS, askRows, cannotMove, everybody, mayDecide, mayReceive, obstacle, type Row } from './request-rules.ts';
 import { isNewest, recordMove } from './request-move.ts';
 
-const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s))
-  && new Date(s).toISOString().startsWith(s);         // 2027-02-30 is a text, not a day
-
 export const createRequest = (db: Db, user: User, n: NewRequest): Promise<string> => db.tx(async t => {
   const reason = n.reason.trim(), ids = [...new Set(n.itemIds)];
   need(ASKINGS.includes(n.type) && ids.length, 422, 'request_incomplete');
@@ -19,7 +17,8 @@ export const createRequest = (db: Db, user: User, n: NewRequest): Promise<string
   need(n.type !== 'ตัดออก' || RETIRE_CAUSES.includes(reason.split(' ')[0]), 422, 'request_cause');
   need(!n.plannedOn || isDay(n.plannedOn), 422, 'request_bad_day');
 
-  // two people may ask for the same item in the same second: the second one waits here and then finds the first request
+  // two people may ask for the same item in the same second:
+  // the second one waits here and then finds the first request
   await t.q('select 1 from ams_item where item_id = any($1) order by item_id for update', [ids]);
   const items = await askRows(t, 'i.item_id = any($1)', [ids]);
   need(items.length === ids.length, 404, 'item_not_found');
@@ -50,9 +49,10 @@ async function destination(db: Db, n: NewRequest, items: Row[]) {
   need(items.every(i => i.plant === (n.to?.plant ?? plant)), 422, 'request_other_plant');
   need(location || holderNo, 422, 'request_no_destination');
   need(await placeExists(db, plant, location, room), 422, 'request_place_unknown');
-  const changes = (i: Row) => (location && (i.location !== location || i.room !== room))
-    || (n.type === 'ส่งมอบ' && i.holder_no !== holderNo)
-    || (n.type === 'ส่งมอบ' && i.status === 'ยังไม่ส่งมอบ');        // a new machine is accepted where it stands
+  // a handover gives the item to somebody else, or a new machine to its area. Whoever only
+  // wants another place for it has to ask for ย้ายที่, or the area there would never be asked
+  const changes = (i: Row) => n.type === 'ส่งมอบ' ? i.holder_no !== holderNo || i.status === 'ยังไม่ส่งมอบ'
+    : i.location !== location || i.room !== room;
   need(items.every(changes), 422, 'request_nothing_changes');
   return { to_plant: plant, to_location: location, to_room: room, to_holder: holderNo };
 }
@@ -71,12 +71,15 @@ async function somebodyCanFinish(db: Db, user: User, to: Row, items: Row[]) {
   need(people.some(p => mayReceive(p, to)), 409, to.to_holder ? 'request_holder_unknown' : 'request_no_receiver');
 }
 
-/** The request, locked until the end of the transaction: of two people who press at once the second sees what the first did. */
+/** The request and its items, locked until the end of the transaction: of two people
+ *  who press at once the second sees what the first did. Items are always locked in
+ *  the order of their numbers, or two requests could wait for each other. */
 async function lock(db: Db, no: string) {
   const r = await db.one('select * from ams_request where request_no = $1 for update', [no]);
   if (!r) throw new AppError(404, 'request_unknown');
-  const items = await askRows(db, 'i.item_id in (select item_id from ams_request_item where request_no = $1)', [no]);
-  return { r, items };
+  const its = 'i.item_id in (select item_id from ams_request_item where request_no = $1)';
+  await db.q(`select 1 from ams_item i where ${its} order by item_id for update`, [no]);
+  return { r, items: await askRows(db, its, [no]) };
 }
 const changed = (ok: unknown) => need(ok, 409, 'request_changed');
 
@@ -123,7 +126,8 @@ export const cancel = (db: Db, user: User, no: string) => db.tx(async t => {
   await close(t, no, 'ยกเลิก', user, null);
 });
 
-/** The items have arrived. movedOn is the real day of the move. late = yes, that day is right although a newer move is known. */
+/** The items have arrived. movedOn is the real day of the move.
+ *  late = yes, that day is right although a newer move is known. */
 export const confirm = (db: Db, user: User, no: string, movedOn = today(), late = false) => db.tx(async t => {
   const { r, items } = await lock(t, no);
   need(mayReceive(user, r), 403, r.to_holder ? 'request_not_the_holder' : 'request_not_your_area');
@@ -143,7 +147,8 @@ export const confirm = (db: Db, user: User, no: string, movedOn = today(), late 
 });
 
 export interface Posting { sapDocNo: string | null; fiscalYear: number; effectiveOn: string }
-/** Accounting has retired the asset in SAP and enters the document. The number of SAP is no longer in use from that day. */
+/** Accounting has retired the asset in SAP and enters the document.
+ *  The number of SAP is no longer in use from that day. */
 export const postRetirement = (db: Db, user: User, no: string, p: Posting) => db.tx(async t => {
   const { r, items } = await lock(t, no);
   need(has(user, 'บัญชีสินทรัพย์'), 403, 'no_right');
@@ -151,6 +156,7 @@ export const postRetirement = (db: Db, user: User, no: string, p: Posting) => db
   const doc = p.sapDocNo?.trim().padStart(10, '0') || null;
   if (r.status === 'เสร็จ' && r.sap_doc_no === doc && r.posted_by === user.userId) return;
   changed(r.type === 'ตัดออก' && r.status === 'รอบัญชี');
+  need(!await foundAgain(t, no), 409, 'request_item_seen');
   const ids = items.map(i => i.item_id);
   const links = await t.q('select * from ams_sap_link where item_id = any($1) and valid_to is null', [ids]);
   need(isDay(p.effectiveOn), 422, 'request_bad_day');
@@ -165,7 +171,10 @@ export const postRetirement = (db: Db, user: User, no: string, p: Posting) => db
   await t.q('update ams_tag set closed_on = $2, closed_reason = $3 where tag_no = any($1) and closed_on is null',
     [items.map(i => i.tag_no), p.effectiveOn, `ตัดออก ${no}`]);
   for (const id of ids) await changeItem(t, id, { status: 'ตัดออกแล้ว' }, user.userId);
-  await t.q(`update ams_request set status = 'เสร็จ', posted_by = $2, effective_on = $3,
-                                    company_code = $4, fiscal_year = $5, sap_doc_no = $6 where request_no = $1`,
-    [no, user.userId, p.effectiveOn, links[0]?.company_code ?? null, doc && p.fiscalYear, doc]);
+  await t.q(`update ams_request set status = 'เสร็จ', posted_by = $2, posted_on = $3, effective_on = $4,
+                                    company_code = $5, fiscal_year = $6, sap_doc_no = $7 where request_no = $1`,
+    [no, user.userId, today(), p.effectiveOn, links[0]?.company_code ?? null, doc && p.fiscalYear, doc]);
 });
+/** Written off as lost, and then somebody saw it (server/count-lines.ts): the request has to be withdrawn. */
+const foundAgain = (db: Db, no: string) =>
+  db.one('select 1 from ams_request_item where request_no = $1 and found_again', [no]);

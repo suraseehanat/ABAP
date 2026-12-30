@@ -1,5 +1,5 @@
-// Pictures for the story, drawn by the program: a machine with its label and the plate of its maker. No camera, no photos of
-// real places, and yet the QR on them can be read.
+// Pictures for the story, drawn by the program: a machine with its label and the plate
+// of its maker. No camera, no photos of real places, and yet the QR on them can be read.
 import { crc32, deflateSync } from 'node:zlib';
 import QRCode from 'qrcode';
 import { linkOf } from '../server/labels.ts';
@@ -30,7 +30,8 @@ function write(c: Canvas, text: string, x: number, y: number, size: number) {
         box(c, x + (i * 6 + point % 5) * size, y + Math.floor(point / 5) * size, size, size, BLACK);
   }
 }
-/** The label of the company: the QR on the left, the number beside it. size: points for one square of the QR. */
+/** The label of the company: the QR on the left, the number
+ *  beside it. size: points for one square of the QR. */
 function label(c: Canvas, tag: string, x: number, y: number, size: number) {
   const { size: squares, data } = QRCode.create(linkOf(tag), { errorCorrectionLevel: 'H' }).modules, edge = 4 * size;
   box(c, x, y, (squares + 8) * size + 62 * size, (squares + 8) * size, WHITE);

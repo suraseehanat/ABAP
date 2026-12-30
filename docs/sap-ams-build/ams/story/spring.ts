@@ -1,4 +1,5 @@
-// January to March 2027: the first reading, the first month, one machine that moves, and an accountant who types it back.
+// January to March 2027: the first reading, the first month,
+// one machine that moves, and an accountant who types it back.
 import { SEEN_PHOTO } from '../shared/types.ts';
 import { decide, see } from '../server/conflict-steps.ts';
 import type { Db } from '../server/db.ts';
@@ -14,7 +15,6 @@ const MACHINE = '200012-0';                           // the spot welding machin
 
 /** 12 January, 05:00: AMS sees the register of SAP for the first time. */
 export async function firstReading(db: Db) {
-  await sim('reset');
   await sim('day', { date: '2027-01-12' });
   at('2027-01-12 05:00');
   for (const read of [readAll, readCodes]) {
@@ -30,7 +30,8 @@ export async function january(db: Db) {
   for (const [keeper, things] of Object.entries(keepers)) for (const n of things) await stickOn(db, p[keeper], n);
   await closeMonth(db, p['acc.asset'], '2027-01-13 10:00', [2026, 12], [150000, 129000, 15000, 1000, 2500]);
   await closeOldYear(db);
-  await arrives(db, p['weld.keeper'], '2027-01-20 14:00', {      // its number was reserved on 5 January, with the order
+  // its number was reserved on 5 January, with the order
+  await arrives(db, p['weld.keeper'], '2027-01-20 14:00', {
     n: 14, tag: 'TC-MC-0014', name: 'เครื่องอัดลม 15 kW', category: 'เครื่องอัดลม', serial: 'AC15-2701-052',
     plant: '1000', location: 'WELD', room: 'W-01', asset: '200013-0', reason: 'ซื้อเข้า',
   });
@@ -52,7 +53,8 @@ export async function january(db: Db) {
   await changeNumber(db, 47, '320017-0', '2027-01-20', 'โอนเพราะผิด class');
   await round(db, '2027-02-03 14:15');
   await closeMonth(db, p['acc.asset'], '2027-02-03 14:30', [2027, 1], [150000, 137000, 40000, 4000, 2500]);
-  await nextRequest(db, 15);                          // whoever asks for something in this scene gets the number of the book
+  // whoever asks for something in this scene gets the number of the book
+  await nextRequest(db, 15);
 }
 /** Accounting closes 2026. In the meantime AMS sends nothing, and afterwards no move into 2026. */
 async function closeOldYear(db: Db) {
@@ -123,7 +125,8 @@ async function cancelledOrder(db: Db) {
   for (const tag of tags) await closeTag(db, p['acc.asset'], tag, 'ยกเลิกใบขอซื้อ');
 }
 
-/** The keeper goes there, scans the label in W-02 and decides. The booth of the painting line arrives on the same day. */
+/** The keeper goes there, scans the label in W-02 and decides.
+ *  The booth of the painting line arrives on the same day. */
 export async function amsIsRight(db: Db) {
   const p = await people(db);
   const { id } = (await db.one(`select conflict_id as id from ams_conflict where status = 'รอดูของ'`))!;

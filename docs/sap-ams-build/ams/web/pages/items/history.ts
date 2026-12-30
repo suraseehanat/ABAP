@@ -1,9 +1,9 @@
 // The sentences of the history. The server sends what happened, this file says it in words.
 import type { HistoryLine } from '../../../shared/types.ts';
-import { FIELD as SAP_FIELD, shown } from '../sync/words.ts';
+import { FIELD as COPY_FIELD, shown, thai } from '../sync/words.ts';
 
 export const FIELD: Record<string, string> = {
-  ...SAP_FIELD, name: 'ชื่อ', category: 'ประเภท', warranty_end: 'วันหมดประกัน', status: 'สถานะ',
+  ...COPY_FIELD, description: 'ชื่อ', name: 'ชื่อ', category: 'ประเภท', warranty_end: 'วันหมดประกัน', status: 'สถานะ',
 };
 const value = (v: string | null, l: HistoryLine) => v ? shown(v, l.source === 'SAP' ? l.field : null) : 'ว่าง';
 const change = (l: HistoryLine) => `จาก ${value(l.from, l)} เป็น ${value(l.to, l)}`;
@@ -25,6 +25,6 @@ export function sentence(l: HistoryLine): string {
   if (l.kind.startsWith('ขอ')) return `${l.kind} เหตุผล ${l.note} สถานะ ${l.to}`;
   if (l.source === 'AMS') return l.kind;
   if (l.field && l.field in FIELD && l.kind.endsWith('เปลี่ยน'))      // without the right to see amounts: only which field
-    return `${FIELD[l.field]} ใน SAP เปลี่ยน${l.from || l.to ? change(l) : ''}`;
+    return `${thai(FIELD[l.field], 'ใน SAP เปลี่ยน')}${l.from || l.to ? change(l) : ''}`;
   return l.amount ? `${l.kind} ราคาทุน ${baht(l)}` : l.kind;
 }

@@ -1,17 +1,19 @@
 import { Button, Dialog, Input, Label, Option, Select, Title } from '@ui5/webcomponents-react';
 import { useState } from 'react';
-import { COUNT_FILE, type CountFollow, type RoundView, type User } from '../../../shared/types.ts';
+import { COUNT_FILE, type CountFollow, type RoundView, type Spot, type User } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
 import { go } from '../../router.ts';
 import { Card, place, Strip, time, useAction } from '../../ui.tsx';
 import { attach, confirmItem } from './evidence.ts';
 import { PaperDialog } from './PaperDialog.tsx';
 import { PickFile } from './parts.tsx';
+import { WrongItem } from './WrongItem.tsx';
 
 const NEXT: Record<string, string> = {
   'หาไม่เจอ': 'ถ้าเจอ ให้สแกนที่ของในหน้าตรวจนับ ถ้าอยู่นอกโรงงาน ขอรูปจากผู้ถือครองหรือใช้เอกสาร ถ้าค้นแล้วไม่พบ ให้ขอตัดออก',
   'ผิดที่': 'ถ้าจะใช้ที่ใหม่ต่อ ให้ขอย้ายที่ ถ้าไม่ ให้ยกกลับแล้วให้คนอื่นสแกนซ้ำ',
-  'นอกทะเบียน': 'สืบก่อนว่าเป็นของใคร ถ้าเป็นของบริษัท ให้รับเข้า AMS ติดป้าย แล้วสแกน ถ้าไม่ใช่ ให้คืนเจ้าของแล้วแนบหลักฐาน',
+  'นอกทะเบียน': 'สืบก่อนว่าเป็นของใคร ถ้าเป็นของบริษัท แจ้งผู้ดูแลระบบ AMS ให้เพิ่มของชิ้นนี้ แล้วติดป้ายและสแกน'
+    + ' ถ้าไม่ใช่ คืนเจ้าของแล้วแนบหลักฐาน',
 };
 
 /** Everything about one open matter: what was seen, what has been tried, and the ways to settle it. */
@@ -19,7 +21,7 @@ export function FollowDialog({ round, lines, user, onClose, onChange }: {
   round: RoundView; lines: CountFollow[]; user: User; onClose: () => void; onChange: () => Promise<void>;
 }) {
   const [id, setId] = useState(lines[0].lineId);
-  const [paper, setPaper] = useState(false);
+  const [asking, setAsking] = useState<'paper' | 'wrong'>();
   const { error, run } = useAction();
   const fresh = lines.map(l => round.follow.find(f => f.lineId === l.lineId) ?? l);
   const f = fresh.find(l => l.lineId === id)!;
@@ -31,10 +33,11 @@ export function FollowDialog({ round, lines, user, onClose, onChange }: {
   }
   return <>
     <Dialog open className="count-follow" headerText={`${f.name} ${f.result}`} onClose={onClose} footer={
-      <div className="count-buttons"><Button onClick={onClose}>ปิด</Button></div>}>
+      <div className="ask-buttons"><Button onClick={onClose}>ปิด</Button></div>}>
       <div className="count-ask">
         {error && <Strip design="Negative">{error}</Strip>}
-        {f.answer ? <Strip design="Positive">{f.answer}</Strip> : <p>{NEXT[f.result]}</p>}
+        {f.answer ? <Strip design="Positive">{f.answer}</Strip>
+          : <p>{f.why ?? (f.request ? 'รอหัวหน้าแผนกอนุมัติคำขอ' : NEXT[f.result])}</p>}
         {lines.length > 1 && <>
           <Label for="which">ชิ้นไหน</Label>
           <Select id="which" value={id} onChange={e => setId(e.detail.selectedOption.value!)}>
@@ -53,25 +56,32 @@ export function FollowDialog({ round, lines, user, onClose, onChange }: {
             {x.mime.startsWith('image/') && <img src={`/api/files/${x.fileId}`} alt="" />}{x.kind}
           </a>
         ))}</div>}
-        {may && <Ways f={f} roundNo={round.roundNo} user={user} run={run} onPaper={() => setPaper(true)} onDone={done} />}
-        <Title level="H5">บันทึกการตาม</Title>
+        {may && <Ways f={f} roundNo={round.roundNo} user={user} run={run} onAsk={setAsking} onDone={done} />}
+        <Title>บันทึกการตาม</Title>
         {may && <NewNote pieces={lines.length} onNote={note => run(() => addNote(note))} />}
         {f.notes.map((n, i) => <p key={i}>{n.note}<br /><small>{n.by} {time(n.at)}</small></p>)}
         {!f.notes.length && <p>ยังไม่มีบันทึก</p>}
       </div>
     </Dialog>
-    {paper && <PaperDialog roundNo={round.roundNo} itemId={f.itemId!} name={f.name} recountOf={f.lineId}
-      onClose={() => setPaper(false)} onSaved={done} />}
+    {asking === 'paper' && <PaperDialog roundNo={round.roundNo} itemId={f.itemId!} name={f.name} recountOf={f.lineId}
+      onClose={() => setAsking(undefined)} onSaved={done} />}
+    {asking === 'wrong' && <WrongItem f={f} roundNo={round.roundNo} onClose={() => setAsking(undefined)} onSaved={done} />}
   </>;
 }
 
 /** What can settle the matter, by its result and by who looks. */
-function Ways({ f, roundNo, user, run, onPaper, onDone }: {
-  f: CountFollow; roundNo: string; user: User; onPaper: () => void; onDone: () => Promise<void>;
+function Ways({ f, roundNo, user, run, onAsk, onDone }: {
+  f: CountFollow; roundNo: string; user: User; onAsk: (what: 'paper' | 'wrong') => void; onDone: () => Promise<void>;
   run: (action: () => Promise<unknown>) => Promise<boolean>;
 }) {
-  const keeper = user.roles.some(r => r.role === 'ผู้ดูแลพื้นที่' && (!r.location || r.location === f.want?.location));
-  const ask = (type: string) => go(`/requests/new?type=${encodeURIComponent(type)}&item=${f.itemId}`);
+  const keeps = (at: Spot | null) =>
+    user.roles.some(r => r.role === 'ผู้ดูแลพื้นที่' && (!r.location || r.location === at?.location));
+  const keeper = keeps(f.want);
+  const { request } = f;
+  /** One request at a time: the server would refuse a second one. */
+  const ask = (type: string) => request
+    ? <Button onClick={() => go(`/requests/${request.requestNo}`)}>ดูคำขอ {request.requestNo}</Button>
+    : <Button onClick={() => go(`/requests/new?type=${encodeURIComponent(type)}&item=${f.itemId}`)}>ขอ{type}</Button>;
   const fromPhoto = () => run(() => confirmItem(roundNo, f.itemId!, { method: 'รูป', recountOf: f.lineId }).then(onDone));
   const returned = (file: File) => run(() => attach(f.lineId, COUNT_FILE.returned, file).then(onDone));
   const hasPhoto = f.files.some(x => x.kind === COUNT_FILE.holder);
@@ -79,10 +89,11 @@ function Ways({ f, roundNo, user, run, onPaper, onDone }: {
     <div className="count-ways">
       {f.result === 'หาไม่เจอ' && keeper && <>
         {hasPhoto && <Button design="Emphasized" onClick={fromPhoto}>รูปถูกต้อง บันทึกว่าเจอ</Button>}
-        <Button onClick={onPaper}>ยืนยันด้วยเอกสาร</Button>
-        <Button onClick={() => ask('ตัดออก')}>ขอตัดออก</Button>
+        <Button onClick={() => onAsk('paper')}>ยืนยันด้วยเอกสาร</Button>
+        {ask('ตัดออก')}
       </>}
-      {f.result === 'ผิดที่' && keeper && <Button onClick={() => ask('ย้ายที่')}>ขอย้ายที่</Button>}
+      {f.result === 'ผิดที่' && keeper && ask('ย้ายที่')}
+      {f.itemId && f.found.location && keeps(f.found) && <Button onClick={() => onAsk('wrong')}>ไม่ใช่ชิ้นนี้</Button>}
       {f.result === 'นอกทะเบียน' && <PickFile onPick={returned}>แนบหลักฐานคืนเจ้าของ</PickFile>}
     </div>
   );

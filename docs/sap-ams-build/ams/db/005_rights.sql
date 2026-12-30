@@ -1,8 +1,10 @@
 create table ams_user (
   user_id       varchar(20) primary key,
   name          varchar(60) not null,
-  employee_no   varchar(8)  unique,                   -- the number in ANLZ-PERNR, empty for people without assets
-  password_hash varchar(200),                         -- only for the built-in login of the book, empty with the login of the company
+  -- the number in ANLZ-PERNR, empty for people without assets
+  employee_no   varchar(8)  unique,
+  -- only for the login of the book. Empty: he logs on another way
+  password_hash varchar(200),
   active        boolean     not null default true
 );
 create table ams_session (

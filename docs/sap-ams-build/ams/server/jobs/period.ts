@@ -1,4 +1,6 @@
-// What is known about a confirmed period: its amounts for each asset class, what SAP has posted, and what comes next.
+// What is known about a confirmed period: its amounts for
+// each asset class, what SAP has posted, and what comes next.
+import { UNDER_CONSTRUCTION } from '../../shared/sap.ts';
 import type { PeriodKey, PeriodLine, PeriodPage, PeriodStatus, PeriodView } from '../../shared/types.ts';
 import { today } from '../clock.ts';
 import type { Db } from '../db.ts';
@@ -10,6 +12,8 @@ export const lastDay = (p: PeriodKey) => new Date(Date.UTC(p.year, p.period, 0))
 
 type Head = Pick<PeriodView, 'area' | 'confirmedAt' | 'confirmedBy' | 'readAt' | 'publishedAt'>;
 export async function periodView(db: Db, p: PeriodKey): Promise<PeriodView | null> {
+  // the run comes first: once it says that it has ended, the amounts below are its amounts
+  const [run = null] = await findRuns(db, `mode = 'posted' and about = $1`, [label(p)]);
   const head = await db.one<Head>(
     `select area, confirmed_at as "confirmedAt", published_at as "publishedAt",
             coalesce((select name from ams_user where user_id = confirmed_by), confirmed_by) as "confirmedBy",
@@ -19,12 +23,12 @@ export async function periodView(db: Db, p: PeriodKey): Promise<PeriodView | nul
     [p.company, p.year, p.period, lastDay(p)]);
   if (!head) return null;
   const lines = await compareClasses(db, p, head.area);
-  const [run = null] = await findRuns(db, `mode = 'posted' and about = $1`, [label(p)]);
   return { ...p, ...head, valueDate: lastDay(p), status: statusOf(head, lines), run, lines };
 }
 function statusOf({ confirmedAt, readAt, publishedAt }: Head, lines: PeriodLine[]): PeriodStatus {
   if (publishedAt && publishedAt >= confirmedAt) return 'เผยแพร่แล้ว';
-  if (!readAt || readAt < confirmedAt) return 'รออ่าน';                       // also after confirming a second time
+  // also after confirming a second time
+  if (!readAt || readAt < confirmedAt) return 'รออ่าน';
   return lines.some(l => Number(l.difference) !== 0) ? 'ยอดไม่ตรง' : 'รอเผยแพร่';
 }
 /** A class that only one side knows has to show up as a difference, so this is a full join. */
@@ -37,14 +41,16 @@ const compareClasses = (db: Db, p: PeriodKey, area: string) => db.q<PeriodLine>(
               group by asset_class) posted using (asset_class)
    order by asset_class`, [p.company, area, p.year, p.period, lastDay(p)]);
 
-/** The last twelve months and one more, the period accounting has to confirm next, and the classes it has to confirm. */
+/** The last twelve months and one more, the period accounting
+ *  has to confirm next, and the classes it has to confirm. */
 export async function periodPage(db: Db): Promise<PeriodPage> {
   const company = (await db.one('select company_code from ams_company order by company_code limit 1'))!.company_code;
   const keys = await confirmed(db, company, 13), periods = [];
   for (const p of keys) periods.push((await periodView(db, p))!);
+  // no depreciation while it is built
   const classes = await db.q(
     `select distinct asset_class from ams_sap_asset where company_code = $1 and value_type = 'plan'
-        and asset_class <> '00004000' order by 1`, [company]);                 // no depreciation while it is built
+        and asset_class <> $2 order by 1`, [company, UNDER_CONSTRUCTION]);
   return { periods, next: await nextPeriod(db, company), classes: classes.map(c => c.asset_class) };
 }
 const confirmed = (db: Db, company: string, limit: number) => db.q<PeriodKey>(

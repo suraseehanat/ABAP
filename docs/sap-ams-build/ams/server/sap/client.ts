@@ -1,4 +1,5 @@
-// Talks HTTP with SAP Gateway: login, time limits, pages, the token for writing. It knows nothing about assets.
+// Talks HTTP with SAP Gateway: login, time limits, pages,
+// the token for writing. It knows nothing about assets.
 import { readFileSync } from 'node:fs';
 import http, { type OutgoingHttpHeaders } from 'node:http';
 import https from 'node:https';
@@ -16,7 +17,8 @@ interface Question { method?: 'GET' | 'POST'; headers?: OutgoingHttpHeaders; bod
 
 /** settings is asked before every call, so a renewed certificate is used without a restart. */
 export function connect(settings: () => System) {
-  const cookies = new Map<string, string>();          // the session in SAP; the token below is good for this session only
+  // the session in SAP; the token below is good for this session only
+  const cookies = new Map<string, string>();
   let token = '', loginRefused = false;
 
   async function send(path: string, { method = 'GET', headers, body, seconds = 60 }: Question) {
@@ -41,8 +43,10 @@ export function connect(settings: () => System) {
     const answer = await send(path, question)
       .catch(e => { throw new SapError('unreachable', `${e.code ?? ''} ${e.message}`.trim()); });
     if (answer.status === 401) loginRefused = true;   // a few more attempts would lock the user in SAP
-    if (/^required$/i.test(String(answer.headers['x-csrf-token']))) token = '';    // SAP does not know our token any more
+    // SAP does not know our token any more
+    if (/^required$/i.test(String(answer.headers['x-csrf-token']))) token = '';
     if (answer.status >= 300) throw sortError(question.method ?? 'GET', answer.status, answer.body);
+    if (answer.body === undefined) throw new SapError('unreachable', 'only a part of the answer arrived');
     return answer;
   }
   /** Reading twice does no harm, so a lost answer is asked for once more. */
@@ -53,13 +57,16 @@ export function connect(settings: () => System) {
 
   async function read(path: string, seconds?: number): Promise<any> {
     const { body } = await askTwice(path, { seconds });
-    if (!body?.d) throw new SapError('service', 'SAP answered without data');      // for example with the page for a login
+    // for example with the page for a login
+    if (!body?.d) throw new SapError('service', 'SAP answered without data');
     return body.d;
   }
   /** All pages of a list. It gives back every row or an error, never a part. */
   async function readList(path: string): Promise<any[]> {
-    const rows: any[] = [];
+    const rows: any[] = [], asked = new Set<string>();
     for (let next = path; next;) {
+      if (asked.has(next)) throw new SapError('service', `SAP repeats the page ${next}`);
+      asked.add(next);
       const page = await read(next);
       if (!Array.isArray(page.results)) throw new SapError('service', 'SAP answered without a list');
       rows.push(...page.results);
@@ -78,7 +85,8 @@ export function connect(settings: () => System) {
     };
     token ||= await newToken(service);
     return post().catch(async e => {
-      if (token) throw e;                             // SAP has seen the change: only the caller may decide to send it again
+      // SAP has seen the change: only the caller may decide to send it again
+      if (token) throw e;
       token = await newToken(service);
       return post();
     });
@@ -86,6 +94,8 @@ export function connect(settings: () => System) {
   return { read, readList, write };
 }
 
-const parse = (text: string) => { try { return JSON.parse(text); } catch { return null; } };
-/** SAP writes the name it knows itself by into __next. Only the path counts: the password goes to our address and no other. */
+/** null: a page of HTML, for example for a login. undefined: JSON that was cut off on the way. */
+const parse = (text: string) => { try { return JSON.parse(text); } catch { return text.startsWith('<') ? null : undefined; } };
+/** SAP writes the name it knows itself by into __next. Only the
+ *  path counts: the password goes to our address and no other. */
 const pathOf = (link: string) => { const { pathname, search } = new URL(link, 'http://sap'); return pathname + search; };

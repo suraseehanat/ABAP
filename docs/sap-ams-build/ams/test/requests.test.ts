@@ -145,6 +145,9 @@ test('a laptop changes hands: the holder asks, the new holder confirms in person
   const item = (await itemRow(w.db, 'M-000045'))!;
   assert.deepEqual([item.holder_no, item.location, item.room], ['10000074', 'OFFICE', 'B-201']);
   assert.deepEqual((await messages(no))[0].payload, { holder_no: '10000074' });      // the place is the same, so it is not sent
+  // to himself in another area: that is a move, and the area there has to be asked
+  const to = { location: 'PAINT', room: 'PT-01', holderNo: '10000074' };
+  assert.equal((await staff74.post('/requests', { ...ask, to })).body.error, 'request_nothing_changes');
 });
 
 test('a new machine is ready for use from the day the area accepts it', async () => {
@@ -208,6 +211,7 @@ test('five lost chairs of one SAP number are retired, forty-five stay', async ()
   assert.equal((await post(early)).error, 'request_before_sap_number');
   const done = await post({ sapDocNo: '100000289', effectiveOn: '2027-02-11' });
   assert.deepEqual([done.status, done.posting], ['เสร็จ', { sapDocNo: '0100000289', effectiveOn: '2027-02-11' }]);
+  assert.deepEqual([done.steps.at(-1).title, done.steps.at(-1).at], ['ลงบัญชี', '2027-02-11']);
   assert.equal((await post({ sapDocNo: '100000289', effectiveOn: '2027-02-11' })).status, 'เสร็จ');     // the answer was lost
   assert.equal((await itemRow(w.db, chairs[4]))!.status, 'ตัดออกแล้ว');
   const open = await w.db.q(`select 1 from ams_sap_link where asset_no = '000000500003' and valid_to is null`);
@@ -249,6 +253,9 @@ test('a machine is offered together with the parts fixed to it, a stranger learn
   assert.deepEqual(await find(office, 'แขนกล'), []);
   assert.equal((await find(office, 'TC-MC-0013'))[0].obstacles['ย้ายที่'], 'request_item_not_yours');
   assert.equal((await head.get('/request-items?q=x')).body.error, 'no_right');
+  const nowhere = { plant: '1000', location: 'OFFICE', room: null, holderNo: null };
+  const [held] = await find(staff61, 'TC-IT-0015'), [busy] = await find(staff74, 'TC-IT-0011');
+  assert.deepEqual([held.at, busy.at, busy.openRequest], [nowhere, nowhere, null], 'who holds it and what is asked for it is not his business');
   const people = (await weld.get('/people?q=074')).body;
   assert.deepEqual(people, [{ employeeNo: '10000074', name: 'พนักงาน 10000074' }]);
 });

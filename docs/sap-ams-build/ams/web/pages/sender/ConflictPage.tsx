@@ -36,7 +36,7 @@ export function ConflictPage({ conflict: c, error, again }: Props) {
       </Button>}
     </>}>
       <header className="card differ-head">
-        <Title level="H3" size="H4" wrappingType="Normal">{c.itemName}</Title>
+        <Title size="H4" wrappingType="Normal">{c.itemName}</Title>
         <ObjectStatus state={toneOf(c)} showDefaultIcon>{stateOf(c)}</ObjectStatus>
         <small>{[c.tagNo ?? 'ไม่มีป้าย', c.asset && `SAP ${assetNo(c.asset)}`].filter(Boolean).join(' · ')}</small>
       </header>
@@ -52,7 +52,7 @@ export function ConflictPage({ conflict: c, error, again }: Props) {
 /** What each side says, and how it came to say so. */
 const Both = ({ conflict: c }: { conflict: ConflictCase }) => (
   <section className="card differ-both">
-    <Title level="H5">{WORDS[c.about].question}</Title>
+    <Title>{WORDS[c.about].question}</Title>
     <dl>
       <dt>AMS</dt>
       <dd>

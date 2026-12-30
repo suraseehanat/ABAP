@@ -1,11 +1,14 @@
-// Items as the other modules need them: read one or many, cut to what the user may see, change with an audit trail.
+// Items as the other modules need them: read one or many,
+// cut to what the user may see, change with an audit trail.
+import { UNDER_CONSTRUCTION } from '../shared/sap.ts';
 import type { Item, ItemStatus, SapAsset, User } from '../shared/types.ts';
 import { seesMoney, sight } from './auth.ts';
 import { now } from './clock.ts';
 import { audit, type Db } from './db.ts';
 
-// one row per item with the SAP number that is open today and the newest plan row of the main area. A retired item keeps
-// its last number: the head of its department still has to find it.
+// One row per item, with the SAP number that is open today and the newest plan row of the main area.
+// In this book an item has one number at a time: when there should be more, all parts of AMS take
+// the newest. A retired item keeps its last one, the head of its department still has to find it.
 const SELECT = `
   select i.*, k.name as keeper_name,
          l.company_code, l.asset_no, l.sub_no,
@@ -26,34 +29,42 @@ type Row = Record<string, any>;
 
 export const findItems = (db: Db, where = 'true', params: unknown[] = [], tail = 'order by i.item_id') =>
   db.q<Row>(`${SELECT} where ${where} ${tail}`, params);
-export const itemRow = (db: Db, itemId: string) => findItems(db, 'i.item_id = $1', [itemId]).then(r => r[0] as Row | undefined);
-export const itemByTag = (db: Db, tag: string) => findItems(db, 'i.tag_no = $1', [tag]).then(r => r[0] as Row | undefined);
+export const itemRow = async (db: Db, itemId: string): Promise<Row | undefined> =>
+  (await findItems(db, 'i.item_id = $1', [itemId]))[0];
+export const itemByTag = async (db: Db, tag: string): Promise<Row | undefined> =>
+  (await findItems(db, 'i.tag_no = $1', [tag]))[0];
 
 /** The accounting status is worked out, never stored. The first rule that fits wins. */
 export function accountStatus(r: Row): string {
   if (r.status === 'ตัดออกแล้ว') return 'ตัดออกหรือโอนออกแล้ว';
   if (!r.asset_no) return `ยังไม่มีเลข SAP${r.no_sap_reason ? ` (${r.no_sap_reason})` : ''}`;
-  if (!r.read_at) return 'ยังไม่ได้อ่านจาก SAP';      // AMS does not know what accounting has done, and must not guess
+  // AMS does not know what accounting has done, and must not guess
+  if (!r.read_at) return 'ยังไม่ได้อ่านจาก SAP';
   if (r.deactivation_date) return 'ตัดออกหรือโอนออกแล้ว';
-  if (r.asset_class === '00004000') return 'ยังสร้างหรือติดตั้งไม่เสร็จ';
+  if (r.asset_class === UNDER_CONSTRUCTION) return 'ยังสร้างหรือติดตั้งไม่เสร็จ';
   if (!r.first_acq_date) return 'รอบัญชีลงมูลค่า';
   if (Number(r.apc) === 0) return 'ไม่มีมูลค่า';
   return 'มีมูลค่าแล้ว';
 }
 
 const sapPart = (r: Row): SapAsset | null => r.asset_no && r.read_at ? {
-  companyCode: r.company_code, assetNo: r.asset_no, subNo: r.sub_no, assetClass: r.asset_class, description: r.description,
-  costCenter: r.cost_center, plant: r.sap_plant, location: r.sap_location, room: r.sap_room, holderNo: r.sap_holder,
+  companyCode: r.company_code, assetNo: r.asset_no, subNo: r.sub_no,
+  assetClass: r.asset_class, description: r.description, costCenter: r.cost_center,
+  plant: r.sap_plant, location: r.sap_location, room: r.sap_room, holderNo: r.sap_holder,
   tagNo: r.sap_tag, serialNo: r.sap_serial, quantity: r.quantity, firstAcqDate: r.first_acq_date,
   deactivationDate: r.deactivation_date, completeness: r.completeness, readAt: r.read_at,
 } : null;
 
 /** The answer for this user. What the user may not see is not in the answer at all. */
 export function toItem(r: Row, user: User): Item {
-  const name = { itemId: r.item_id, tagNo: r.tag_no, name: r.name, status: r.status as ItemStatus, plant: r.plant, location: r.location, room: r.room, keeper: r.keeper_name ?? '-' };
+  const name = {
+    itemId: r.item_id, tagNo: r.tag_no, name: r.name, status: r.status as ItemStatus,
+    plant: r.plant, location: r.location, keeper: r.keeper_name ?? '-',
+  };
   if (!maySee(r, user)) return { ...name, room: null };
   return {
-    ...name, parentItemId: r.parent_item_id, category: r.category, serialNo: r.serial_no, holderNo: r.holder_no,
+    ...name, room: r.room, holderNo: r.holder_no,
+    parentItemId: r.parent_item_id, category: r.category, serialNo: r.serial_no,
     receivedOn: r.received_on, readyOn: r.ready_on, warrantyEnd: r.warranty_end,
     sap: sapPart(r), accountStatus: accountStatus(r),
   };
@@ -68,6 +79,7 @@ export async function changeItem(db: Db, itemId: string, to: Record<string, stri
   const was = await db.one('select * from ams_item where item_id = $1 for update', [itemId]);
   const fields = Object.keys(to).filter(f => (was![f] ?? null) !== (to[f] ?? null));
   if (!fields.length) return;
-  await db.q(`update ams_item set ${fields.map((f, i) => `${f} = $${i + 2}`).join(', ')} where item_id = $1`, [itemId, ...fields.map(f => to[f])]);
+  const set = fields.map((f, i) => `${f} = $${i + 2}`).join(', ');
+  await db.q(`update ams_item set ${set} where item_id = $1`, [itemId, ...fields.map(f => to[f])]);
   for (const f of fields) await audit(db, 'ams_item', itemId, f, was![f], to[f], by, now());
 }

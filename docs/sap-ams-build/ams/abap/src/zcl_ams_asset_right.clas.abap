@@ -1,4 +1,5 @@
-"! SELECT does not check any right. Everything AMS reads about assets passes here first.
+"! SELECT does not check any right. Before AMS gets an answer about an asset, the right to its class is checked here.
+"! Changing an asset has a check of its own in zcl_ams_change_sap.
 CLASS zcl_ams_asset_right DEFINITION PUBLIC CREATE PUBLIC.
   PUBLIC SECTION.
     "! One missing class refuses the whole company. A shorter list would look to AMS like assets that are gone.

@@ -23,5 +23,5 @@ export function fromTo(r: RequestView): [string, string][] {
 }
 export function way(r: RequestView) {
   const [from, to] = fromTo(r);
-  return to ? `${from[1]} → ${to[1]}` : `เหตุ ${r.reason}`;
+  return to ? `${from[1]} → ${to[1]}` : `ตัดออกเพราะ${r.reason.replace(' ให้', 'ให้')}`;
 }

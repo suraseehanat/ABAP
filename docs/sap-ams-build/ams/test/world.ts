@@ -1,25 +1,21 @@
-// A fresh AMS for a test: its own database inside the program, the sample company, and a server on a free port.
+// A fresh AMS for a test: its own database inside the
+// program, the sample company, and a server on a free port.
 import { mkdtempSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cookieFor, login, logout } from '../server/auth.ts';
 import { setNow } from '../server/clock.ts';
 import { migrate, openDb, type Db } from '../server/db.ts';
-import { AppError, createServer, type Route } from '../server/http.ts';
+import { createServer, type Route } from '../server/http.ts';
+import { routes as auth } from '../server/routes/auth.ts';
 import { PASSWORD, seed } from '../story/seed.ts';
 
 process.env.AMS_FILES = mkdtempSync(join(tmpdir(), 'ams-files-'));
-const auth: Route[] = [
-  { method: 'POST', path: '/api/login', who: 'public', run: async c => {
-    const token = await login(c.db, c.body.userId, c.body.password);
-    if (!token) throw new AppError(401, 'login_failed');
-    c.res.setHeader('set-cookie', cookieFor(token));
-  } },
-  { method: 'POST', path: '/api/logout', who: 'login', run: async c => { await logout(c.db, c.req); } },
-];
+/** The beginning of a photo and of a PDF. More does not have to be there for AMS to take them. */
+export const PHOTO = Buffer.from('ffd8ffe0', 'hex'), PDF = Buffer.from('%PDF-1.7');
 
-/** The sample company at 2027-01-11 08:00, or at another moment. Needs the routes of the modules under test. */
+/** The sample company at 2027-01-11 08:00, or at another
+ *  moment. Needs the routes of the modules under test. */
 export async function world(routes: Route[] = [], at = '2027-01-11T08:00:00+07:00'): Promise<{
   db: Db; url: string; stop: () => Promise<void>;
   as: (userId: string) => Promise<{ get: (path: string) => Promise<Answer>; post: (path: string, body?: unknown, type?: string) => Promise<Answer> }>;

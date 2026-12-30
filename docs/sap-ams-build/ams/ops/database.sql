@@ -1,6 +1,7 @@
 -- Once for every server, as the administrator of PostgreSQL:  psql -f ops/database.sql
 -- Then give each user a password: \password ams_owner   \password ams_web   \password ams_reader
-create role ams_owner  login;                         -- owns the tables, used only when a new version is installed
+-- owns the tables, used only when a new version is installed
+create role ams_owner  login;
 create role ams_web    login;                         -- AMS itself
 create role ams_reader login;                         -- reports and the auditor: reads, never writes
 

@@ -1,8 +1,8 @@
 // The buttons that a real SAP does not have: POST /sim/<name> with JSON. Tests and the story of the book press them.
 import { changeAsset, goTo, put, startAgain, today, whereAsset } from '../abap/sim/calendar.mjs';
 import { abap, database } from './abap.mjs';
+import { controls as writing, setUp } from './change.mjs';
 import { GatewayError } from './errors.mjs';
-import { extraControls, setUp } from './services.mjs';
 
 export const state = { down: process.env.SAP_DOWN === '1' };
 
@@ -57,7 +57,7 @@ const controls = {
     }
     return all;
   },
-  ...extraControls,
+  ...writing,
 };
 
 export async function control(name, body) {

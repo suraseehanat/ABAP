@@ -9,6 +9,9 @@ export const CLASS: Record<string, string> = {
 export const className = (c: string) => `${c.replace(/^0+/, '')} ${CLASS[c] ?? ''}`.trim();
 export const periodName = (p: { year: number; period: number }) => `${String(p.period).padStart(2, '0')}/${p.year}`;
 
+/** ที่ตั้ง + ของเครื่องเชื่อม: Thai words follow each other without a space, after Latin letters and numbers there is one. */
+export const thai = (word: string, next: string) => word + (/[ก-๙]$/.test(word) ? '' : ' ') + next;
+
 // ---------- events
 export const FIELD: Record<string, string> = {
   asset_class: 'asset class', description: 'ชื่อใน SAP', cost_center: 'cost center',
@@ -55,6 +58,7 @@ const REPAIR: Record<string, string> = {
   sap_service: 'บริการของ AMS ใน SAP ไม่พร้อม ส่งข้อความด้านล่างให้ทีม ABAP แล้วอ่านใหม่',
   sap_not_found: 'SAP ไม่มีทะเบียนที่ถาม ดูเลขสินทรัพย์หรือ company code กับบัญชีสินทรัพย์',
   sap_no_location: 'มีทะเบียนที่ไม่มีช่วงที่ตั้งของวันนี้ ให้บัญชีสินทรัพย์เปิดดูใน AS03',
+  sap_no_plan: 'SAP ยังไม่มีแผนค่าเสื่อมของปีนี้ ให้บัญชีสินทรัพย์ยกยอดเข้าปีใหม่ด้วย FAGLGVTR แล้วอ่านใหม่',
   sync_gone: 'ทะเบียนหายพร้อมกันหลายใบ จึงยังไม่ทับข้อมูลเดิม ให้ทีม SAP ดูว่า AMSRFC01 ขาดสิทธิ์ หรือทะเบียนถูกลบจริง',
   sync_incomplete: 'SAP ส่งมาไม่ครบ จึงยังไม่ทับข้อมูลเดิม ส่งข้อความด้านล่างให้ทีม ABAP',
   sync_crashed: 'โปรแกรมหยุดกลางรอบ ข้อมูลเดิมยังอยู่ อ่านใหม่ได้',

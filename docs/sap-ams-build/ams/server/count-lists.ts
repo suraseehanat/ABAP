@@ -4,7 +4,8 @@ import { today } from './clock.ts';
 import type { Row } from './count-lines.ts';
 import type { Db } from './db.ts';
 
-/** One entry per item of the list, seen or not, then the finds. Lines that were wrong stay visible behind the last one. */
+/** One entry per item of the list, seen or not, then the finds.
+ *  Lines that were wrong stay visible behind the last one. */
 export async function countedThings(db: Db, no: string): Promise<CountThing[]> {
   const items = await db.q(
     `select e.*, i.tag_no, i.name from ams_count_expected e join ams_item i using (item_id)
@@ -19,7 +20,12 @@ export async function countedThings(db: Db, no: string): Promise<CountThing[]> {
 
   const listed = new Set(items.map(i => i.item_id));
   const finds = lines.filter(l => l.last && !listed.has(l.item_id));
-  return [...items.map(i => toItem(i, lines.filter(l => l.item_id === i.item_id))), ...finds.map(f => toFind(f, lines))];
+  return [...items.map(i => toItem(i, linesOf(i, lines))), ...finds.map(f => toFind(f, lines))];
+}
+/** Without a line that counts there is nothing to show: what was seen was another thing after all. */
+function linesOf(i: Row, all: Row[]): Row[] {
+  const own = all.filter(l => l.item_id === i.item_id);
+  return own.some(l => l.last) ? own : [];
 }
 const toItem = (i: Row, lines: Row[]): CountThing => ({
   itemId: i.item_id, tagNo: i.tag_no, name: i.name, want: { location: i.location, room: i.room }, itemStatus: i.item_status,
@@ -29,7 +35,8 @@ const toFind = (f: Row, all: Row[]): CountThing => ({
   itemId: f.item_id, tagNo: f.tag, name: f.name ?? f.note ?? 'ของที่มีป้ายแต่ไม่อยู่ในระบบ', want: null, itemStatus: null,
   lines: chain(f, all).map(toLine), photos: f.photos,
 });
-/** The line, the one it counts again, and so on: the grinder with its new label, then the grinder without one. */
+/** The line, the one it counts again, and so on: the grinder
+ *  with its new label, then the grinder without one. */
 function chain(line: Row, all: Row[]): Row[] {
   const before = all.find(l => l.line_id === line.recount_of);
   return before ? [line, ...chain(before, all)] : [line];
@@ -40,8 +47,8 @@ const toLine = (l: Row): CountLine => ({
   countedBy: l.by_name, countedAt: l.counted_at, receivedAt: l.received_at, recountOf: l.recount_of,
 });
 
-/** One date for each SAP number: the last day somebody really saw an item of it. A paper is no look at the item, so a
- *  number that was only confirmed by paper keeps the date of the last count. */
+/** One date for each SAP number: the last day somebody really saw an item of it. A paper is no look
+ *  at the item, so a number that was only confirmed by paper keeps the date of the last count. */
 export async function countDates(db: Db, no: string): Promise<CountDate[]> {
   const rows = await db.q(
     `select k.company_code, k.asset_no, k.sub_no,
@@ -50,6 +57,8 @@ export async function countDates(db: Db, no: string): Promise<CountDate[]> {
      from ams_count_expected e join ams_item i using (item_id)
      join ams_sap_link k on k.item_id = e.item_id and k.valid_to is null
      left join ams_count_line l on (l.round_no, l.item_id) = (e.round_no, e.item_id)
+          and not exists (select 1 from ams_count_line x          -- a mistake: a later line says it was another thing
+                          where x.recount_of = l.line_id and x.item_id is distinct from l.item_id)
      where e.round_no = $1 group by 1, 2, 3 order by 1, 2, 3`, [no]);
   const sent = await db.q(
     `select * from ams_outbox where kind = 'ผลตรวจนับ' and payload->>'count_note' = $1 order by message_id`, [no]);

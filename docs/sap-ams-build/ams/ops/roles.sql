@@ -9,7 +9,9 @@ grant usage  on all sequences in schema public to ams_web;
 -- history: AMS adds rows and can neither change nor delete them
 grant insert on ams_move, ams_audit, ams_tag_print, ams_sap_event, ams_count_expected, ams_count_line, ams_count_note
   to ams_web;
--- what has a status, or is overwritten by the next reading from SAP
+-- What has a status, or is overwritten by the next reading from SAP. In this book one program answers the
+-- pages and reads SAP, so the pages could write the copy too (ams_sap_asset). The asset accounting handbook
+-- keeps them apart: there ams_reader is the user of the reading program, here it is the user for reports
 grant insert, update on ams_tag, ams_request, ams_request_item, ams_file, ams_conflict, ams_outbox, ams_send_round,
   ams_freeze, ams_sync_log, ams_sap_asset, ams_ref_plant, ams_ref_location, ams_ref_cost_center, ams_count_round,
   ams_count_phone to ams_web;
@@ -17,7 +19,8 @@ grant insert, update on ams_tag, ams_request, ams_request_item, ams_file, ams_co
 grant insert, update, delete on ams_count_area, ams_period to ams_web;
 grant insert, delete on ams_session to ams_web;
 grant insert on ams_room to ams_web;
--- only these fields. Things and their SAP numbers are entered by the import; a page for new goods needs insert on both tables
+-- Only these fields. This book has no page that enters new things and their SAP numbers:
+-- the first load does it as ams_owner, and a page for new goods needs insert on both tables
 grant update (tag_no, name, category, serial_no, status, plant, location, room, holder_no, ready_on, warranty_end)
   on ams_item to ams_web;
 grant update (valid_to)         on ams_sap_link to ams_web;

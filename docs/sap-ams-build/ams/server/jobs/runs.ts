@@ -1,4 +1,5 @@
-// One reading from SAP is one row in ams_sync_log, also when it fails. Of each kind only one run may be open.
+// One reading from SAP is one row in ams_sync_log, also when it fails. Of each kind only one
+// run may be open, except for single assets: many people may look at one at the same time.
 import type { SyncRunRow } from '../../shared/types.ts';
 import { now } from '../clock.ts';
 import type { Db } from '../db.ts';
@@ -18,12 +19,11 @@ export async function findRuns(db: Db, where: string, params: unknown[], limit =
 }
 
 type Mode = 'master' | 'posted' | 'single' | 'codes';
-/** Starts a run, or refuses while one of the same kind is still working. One that has been open for an hour has crashed. */
+/** Starts a run, or refuses while one of the same kind is still
+ *  working. One that has been open for an hour has crashed. */
 export async function openRun(db: Db, mode: Mode, about: string | null = null): Promise<Run> {
   const at = now();
-  await db.q(`update ams_sync_log set finished_at = $2, error = 'sync_crashed'
-              where mode = $1 and finished_at is null and started_at < $3`,
-    [mode, at.toISOString(), new Date(at.getTime() - HOUR).toISOString()]);
+  await giveUp(db, 'mode = $2 and started_at < $3', [mode, new Date(at.getTime() - HOUR).toISOString()]);
   const run = await db.one<Run>(`insert into ams_sync_log (started_at, mode, about) values ($1, $2, $3)
                                  on conflict do nothing returning run_id as "runId", started_at as "startedAt"`,
     [at.toISOString(), mode, about]);
@@ -31,12 +31,21 @@ export async function openRun(db: Db, mode: Mode, about: string | null = null): 
   return run;
 }
 
-/** The last statement of the transaction that writes the data: the data and the end of the run are stored together. */
+const giveUp = (db: Db, which: string, params: unknown[] = []) => db.q(
+  `update ams_sync_log set finished_at = $1, error = 'sync_crashed' where finished_at is null and ${which}`,
+  [now().toISOString(), ...params]);
+/** When AMS starts, a run that is still open belongs to the program
+ *  that was stopped: AMS runs only once (ops/ams.service). */
+export const closeLeftOver = (db: Db) => giveUp(db, 'true');
+
+/** The last statement of the transaction that writes the data:
+ *  the data and the end of the run are stored together. */
 export async function closeRun(t: Db, run: Run, read: number, changed: number) {
   const row = await t.one(`update ams_sync_log set finished_at = $2, read_count = $3, changed_count = $4
                            where run_id = $1 and finished_at is null returning run_id`,
     [run.runId, now().toISOString(), read, changed]);
-  if (!row) throw new AppError(409, 'sync_crashed');   // it took more than an hour and was given up, so its data is old
+  // it took more than an hour and was given up, so its data is old
+  if (!row) throw new AppError(409, 'sync_crashed');
 }
 
 /** Does the work of a run. If it fails, the reason goes into the row and the copy stays as it was. */

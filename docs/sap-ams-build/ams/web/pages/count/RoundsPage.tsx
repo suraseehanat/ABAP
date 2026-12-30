@@ -15,10 +15,10 @@ const HEADS: Head[] = [
 
 /** All rounds, the newest first. Accounting opens a new one here. */
 export function RoundsPage({ user }: PageProps) {
-  const { data, error, busy } = useLoad(() => api.get<RoundRow[]>('/rounds'));
+  const { data, error, busy, again } = useLoad(() => api.get<RoundRow[]>('/rounds'));
   const [form, setForm] = useState(false);
   const accounting = user.roles.some(r => r.role === 'บัญชีสินทรัพย์');
-  if (!data) return error ? <Page error={error}>{null}</Page> : <Waiting />;
+  if (!data) return <Page><Waiting error={error} again={again} /></Page>;
   const hint = accounting ? 'กดเปิดรอบใหม่ แล้วเลือกโรงงาน พื้นที่ และคนนับ' : 'รอบจะขึ้นที่นี่เมื่อบัญชีสินทรัพย์เปิด';
   const footer = accounting && <Button design="Emphasized" onClick={() => setForm(true)}>เปิดรอบใหม่</Button>;
   return (

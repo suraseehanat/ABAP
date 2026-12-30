@@ -7,6 +7,7 @@ import { api } from '../../api.ts';
 import type { PageProps } from '../../pages.ts';
 import { assetNo, Back, Card, day, Page, Strip, time, tone, useAction, useLoad, Waiting } from '../../ui.tsx';
 import { GoLink } from '../items/GoLink.tsx';
+import { thai } from '../sync/words.ts';
 import { AnewDialog, CancelDialog } from './MessageDialogs.tsx';
 import { ValueTable } from './ValueTable.tsx';
 import { answer, fullText, subject } from './words.ts';
@@ -15,7 +16,7 @@ export function MessagePage({ params }: PageProps) {
   const { data: m, error, again } = useLoad(() => api.get<OutboxMessage>(`/outbox/${params.id}`));
   const [asking, setAsking] = useState<'cancel' | 'anew' | null>(null);
   const action = useAction();
-  if (!m) return <Page error={error}>{error ? <Back to="/sap/outbox" /> : <Waiting />}</Page>;
+  if (!m) return <Page footer={<Back to="/sap/outbox" />}><Waiting error={error} again={again} /></Page>;
 
   const close = () => setAsking(null), refused = m.status === 'SAP ไม่รับ', open = refused || m.status === 'รอส่ง';
   const needsNewDay = refused && meaningOf(codeOf(m.sapMsg, m.lastError)).then === 'anew';
@@ -28,15 +29,15 @@ export function MessagePage({ params }: PageProps) {
       {m.mayAct && refused && !needsNewDay && <Button design="Emphasized" disabled={action.busy} onClick={retry}>ส่งซ้ำ</Button>}
     </>}>
       <header className="card queue-head">
-        <Title level="H3" size="H4" wrappingType="Normal">{subject(m)} ของ{m.itemName}</Title>
+        <Title size="H4" wrappingType="Normal">{thai(subject(m), `ของ${m.itemName}`)}</Title>
         <ObjectStatus state={tone(m.status)} showDefaultIcon>{m.status}</ObjectStatus>
-        <small>SAP {m.companyCode} / {assetNo(m)} · รายการ {m.messageId} · ลองแล้ว {m.tries} ครั้ง</small>
+        <small>SAP {m.companyCode} / {assetNo(m)} · รายการ {m.messageId} · ส่งไป {m.tries} ครั้ง</small>
       </header>
       <NextStep message={m} />
       <ValueTable message={m} />
       <Card title="ที่มาและคำตอบ" rows={[
         ['วันที่มีผล', day(m.effectiveOn)], ['เกิดจาก', <Origin message={m} />],
-        ['ลองล่าสุด', m.sentAt ? time(m.sentAt) : 'ยังไม่ได้ลอง'],
+        ['ส่งครั้งล่าสุด', m.sentAt ? time(m.sentAt) : 'ยังไม่ได้ส่ง'],
         [m.tries ? 'ข้อความเต็ม' : 'คำตอบครั้งก่อน', fullText(m)],
       ]} />
       {asking === 'cancel' && <CancelDialog message={m} onClose={close} onDone={() => { close(); again(); }} />}

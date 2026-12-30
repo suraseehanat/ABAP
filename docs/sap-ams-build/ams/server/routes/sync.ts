@@ -1,4 +1,6 @@
-// What was read from SAP and what has changed there. Reading the whole company again is for the administrator only.
+// What was read from SAP and what has changed there. Reading
+// the whole company again is for the administrator only.
+import { isDay } from '../../shared/day.ts';
 import { EVENT_KINDS, type SapEventList, type SyncPage } from '../../shared/types.ts';
 import { has } from '../auth.ts';
 import { today } from '../clock.ts';
@@ -22,7 +24,8 @@ async function runs(c: Ctx): Promise<SyncPage> {
     lastGood: last!.at, stale: !last!.at || last!.at < staleSince(), overdue: await overdue(c.db),
   };
 }
-/** Reading a company takes longer than a browser waits, so this only starts the run. The page asks how it goes on. */
+/** Reading a company takes longer than a browser waits, so
+ *  this only starts the run. The page asks how it goes on. */
 async function readNow({ db, body }: Ctx) {
   const codes = body.what === 'codes', run = await openRun(db, codes ? 'codes' : 'master');
   (codes ? readCodeTables(db, run) : readRegister(db, run, body.missingIsTrue === true)).catch(console.error);
@@ -37,12 +40,11 @@ async function refresh(c: Ctx) {
   await readOne(c.db, { companyCode: r.company_code, assetNo: r.asset_no, subNo: r.sub_no });
 }
 
-/** 2027-02-30 is a text, not a day: a computer makes 2 March out of it. */
-const realDay = (v: string | null) => v && /^\d{4}-\d\d-\d\d$/.test(v) && new Date(v).toJSON()?.startsWith(v) ? v : null;
 const NUMBER = '(e.company_code, e.asset_no, e.sub_no)';
 /** Events of the runs between two days, the newest first. The days are those of Thailand. */
 async function events(c: Ctx): Promise<SapEventList> {
-  const from = realDay(c.query.get('from')) ?? '2000-01-01', to = realDay(c.query.get('to')) ?? today();
+  const day = (name: string, otherwise: string) => { const v = c.query.get(name); return isDay(v) ? v : otherwise; };
+  const from = day('from', '2000-01-01'), to = day('to', today());
   const kind = EVENT_KINDS.find(k => k === c.query.get('kind')) ?? null;
   const page = Math.max(1, Math.trunc(Number(c.query.get('page'))) || 1);
   const chosen = `from ams_sap_event e join ams_sync_log r using (run_id)
@@ -63,7 +65,8 @@ async function events(c: Ctx): Promise<SapEventList> {
   const money = has(c.user, 'บัญชีสินทรัพย์', 'ผู้ตรวจสอบ');
   return { events: money ? found as any : found.map(withoutAmounts), total, pageSize: PAGE };
 }
-/** The administrator of AMS sees that something happened, not for how much. An amount can stand in three places. */
+/** The administrator of AMS sees that something happened,
+ *  not for how much. An amount can stand in three places. */
 const withoutAmounts = ({ amount, ...e }: Record<string, any>) =>
   e.field === 'apc' || e.field === 'nbv' ? { ...e, from: null, to: null } as any : e as any;
 

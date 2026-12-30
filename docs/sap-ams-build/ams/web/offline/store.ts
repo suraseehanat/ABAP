@@ -1,21 +1,26 @@
 // What the phone keeps until the server has it. A line is written here first, and only then the screen says it is counted.
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { CountList, CountResult, CountScan } from '../../shared/types.ts';
+import { COUNT_FILE, type CountList, type CountResult, type CountScan, type User } from '../../shared/types.ts';
 import { ApiError } from '../api.ts';
 
-/** clockOff: how many milliseconds the phone is ahead of the server. */
-export interface KeptList extends CountList { clockOff: number }
+const USER = 'ams-user';
+/** The user this phone belongs to now, also without a network. All tabs share it, like the cookie of the login. */
+export const lastUser = (): User | null => JSON.parse(localStorage.getItem(USER) ?? 'null');
+export const keepUser = (user: User) => localStorage.setItem(USER, JSON.stringify(user));
+export const dropUser = () => localStorage.removeItem(USER);
+
+/** userId: who took the list along, nobody else may read it. clockOff: how many milliseconds the phone is ahead of the server.
+ *  stays: the browser has promised not to throw anything away. */
+export interface KeptList extends CountList { userId: string; clockOff: number; stays: boolean }
 /** A line on the phone. result is what the phone thinks, until the answer of the server takes its place. */
 export interface KeptLine extends CountScan {
-  userId: string; name: string; state: 'waiting' | 'sent' | 'refused';
+  userId: string; userName: string; name: string; state: 'waiting' | 'sent' | 'refused';
   result: CountResult; hint: string | null; refused?: string;
 }
 export interface KeptPhoto { photoId: string; lineId: string; userId: string; kind: string; photo: Blob; refused?: string }
-/** Where the counter stands in an area, so that a reload brings him back to the same room. walked: rooms he went through once.
- *  told: what the server heard last about this area. */
+/** How far a counter is in an area. walked: rooms he went through once. told: what the server heard last about this area. */
 export interface KeptArea {
-  key: string; roundNo: string; location: string; userId: string;
-  room?: string; walked: string[]; done: boolean; told: string;
+  key: string; roundNo: string; location: string; userId: string; walked: string[]; done: boolean; told: string;
 }
 
 interface Phone extends DBSchema {
@@ -36,7 +41,7 @@ export const phone = () => open ??= openDB<Phone>('ams-count', 1, {
     db.createObjectStore('own');
   },
   terminated: () => { open = undefined; },            // an iPhone may cut the connection while the page sleeps: open it again
-});
+}).catch(e => { open = undefined; throw e; });        // it may work the next time
 
 const CHANGED = 'ams-phone';
 export const changed = () => dispatchEvent(new Event(CHANGED));
@@ -51,24 +56,24 @@ export async function keepLine(line: KeptLine, photo?: Blob) {
   const store = async () => {
     const tx = (await phone()).transaction(['lines', 'photos'], 'readwrite', { durability: 'strict' });
     tx.objectStore('lines').put(line);
-    if (photo) tx.objectStore('photos').put(toKeep(line, photo, COUNTED));
+    if (photo) tx.objectStore('photos').put(toKeep(line, photo, COUNT_FILE.seen));
     await tx.done;
   };
   await store().catch(full);
   changed();
 }
 type Owner = Pick<KeptLine, 'lineId' | 'userId'>;
-const COUNTED = 'รูปจากการนับ';
 const toKeep = ({ lineId, userId }: Owner, photo: Blob, kind: string): KeptPhoto =>
   ({ photoId: crypto.randomUUID(), lineId, userId, kind, photo });
-export async function keepPhoto(line: Owner, photo: Blob, kind = COUNTED) {
+export async function keepPhoto(line: Owner, photo: Blob, kind = COUNT_FILE.seen) {
   await (await phone()).put('photos', toKeep(line, photo, kind)).catch(full);
   changed();
 }
 
-export const areaKey = (no: string, location: string) => `${no} ${location}`;
+/** Two people may share a phone and an area, and each says for himself that he is done. */
+export const areaKey = (no: string, location: string, userId: string) => `${no} ${location} ${userId}`;
 export const newArea = (no: string, location: string, userId: string): KeptArea =>
-  ({ key: areaKey(no, location), roundNo: no, location, userId, walked: [], done: false, told: '' });
+  ({ key: areaKey(no, location, userId), roundNo: no, location, userId, walked: [], done: false, told: '' });
 export async function keepArea(area: KeptArea) {
   await (await phone()).put('areas', area);
   changed();
@@ -84,6 +89,16 @@ export async function phoneId(): Promise<string> {
   return id;
 }
 
+/** Lets lines and photos the server refused go to it once more, for example after accounting has added the counter. */
+export async function sendAgain(ids: string[]) {
+  const tx = (await phone()).transaction(['lines', 'photos'], 'readwrite');
+  for (const line of await tx.objectStore('lines').getAll())
+    if (ids.includes(line.lineId)) tx.objectStore('lines').put({ ...line, state: 'waiting', refused: undefined });
+  for (const p of await tx.objectStore('photos').getAll())
+    if (ids.includes(p.photoId)) tx.objectStore('photos').put({ ...p, refused: undefined });
+  await tx.done;
+  changed();
+}
 /** Throws away lines and photos the server refused. Only the counter can decide that, after he has read why. */
 export async function dropRefused(ids: string[]) {
   const tx = (await phone()).transaction(['lines', 'photos'], 'readwrite');

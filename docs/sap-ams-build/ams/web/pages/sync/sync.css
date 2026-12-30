@@ -17,7 +17,6 @@
 .sync-overdue li + li { border-top: 1px solid var(--sapList_BorderColor); }
 .sync-filter { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 .sync-filter > div { display: grid; flex: 0 1 13rem; }
-.sync-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; width: 100%; padding: .5rem 0; }
 .sync-text { margin: 0; line-height: 1.6; max-width: 32rem; }
 .sync-text + .sync-text { margin-top: .5rem; }
 .sync-amounts { display: grid; gap: .5rem; width: min(26rem, 85vw); padding: .25rem 0; }

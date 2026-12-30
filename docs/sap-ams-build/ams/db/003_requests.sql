@@ -1,7 +1,7 @@
 create table ams_request (
   request_no     varchar(15)  primary key,
   type           varchar(20)  not null check (type in ('ย้ายที่', 'ส่งมอบ', 'เปลี่ยน cost center', 'ตัดออก')),
-  status         varchar(20)  not null default 'ร่าง'
+  status         varchar(20)  not null                      -- no page of this book writes a ร่าง
                  check (status in ('ร่าง', 'รออนุมัติ', 'รอบัญชี', 'เสร็จ', 'ไม่อนุมัติ', 'ยกเลิก')),
   reason         varchar(200) not null,
   to_plant varchar(4), to_location varchar(10), to_room varchar(8), to_holder varchar(8),

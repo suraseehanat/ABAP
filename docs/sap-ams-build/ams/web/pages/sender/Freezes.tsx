@@ -3,8 +3,8 @@ import { Button, CheckBox, DateTimePicker, Label, Option, Select, Title } from '
 import { useState } from 'react';
 import { FREEZE_REASONS, type Freeze } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
+import { Ask } from '../../Ask.tsx';
 import { Strip, time } from '../../ui.tsx';
-import { Ask } from './Ask.tsx';
 
 export function Freezes({ freezes, admin, onChange }: { freezes: Freeze[]; admin: boolean; onChange: () => void }) {
   const [adding, setAdding] = useState(false);
@@ -14,7 +14,7 @@ export function Freezes({ freezes, admin, onChange }: { freezes: Freeze[]; admin
   return (
     <section className="card queue">
       <div className="queue-bar">
-        <Title level="H5">ช่วงงดส่ง</Title>
+        <Title>ช่วงงดส่ง</Title>
         {admin && <Button onClick={() => setAdding(true)}>เพิ่มช่วงงดส่ง</Button>}
       </div>
       {open.map(f => (

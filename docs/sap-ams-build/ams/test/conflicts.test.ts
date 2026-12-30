@@ -1,4 +1,5 @@
-// AMS and SAP disagree: when a conflict opens and when not, who looks, who decides, and what follows from the decision.
+// AMS and SAP disagree: when a conflict opens and when not,
+// who looks, who decides, and what follows from the decision.
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
@@ -10,6 +11,7 @@ import { sendRound } from '../server/jobs/sender.ts';
 import { readAll, readOne } from '../server/jobs/sync.ts';
 import { approve, confirm, createRequest } from '../server/requests.ts';
 import { routes } from '../server/routes/conflicts.ts';
+import { agree, same } from '../shared/sap.ts';
 import type { ConflictCase, NewRequest } from '../shared/types.ts';
 import { assetKey, itemId } from '../story/seed.ts';
 import { world } from './world.ts';
@@ -288,20 +290,47 @@ test('SAP does not answer while somebody decides: what was seen stays, the decis
   assert.equal(await keeper.decide('AMS'), 200);
 });
 
+test('moved on after somebody has looked: he has to look again, and then SAP ถูก stops the message about the move', async () => {
+  await typedOver('200012-0', '2027-04-07', { room: 'W-01' });
+  await morning('2027-04-08');
+  at('2027-04-08T09:00');
+  const keeper = as('weld.keeper', 12), open = async () => (await keeper.cases()).find(c => c.status !== 'ปิดแล้ว')!;
+  await keeper.see({ place: 'SAP', tag: 'TC-MC-0012' });
+  assert.equal((await open()).fits, 'SAP');
+  await move(12, '2027-04-08', { plant: '1000', location: 'PRESS', room: 'P-01' }, ['weld.keeper', 'prod.head', 'press.keeper']);
+  assert.deepEqual([(await open()).status, (await open()).fits], ['รอดูของ', null]);
+  assert.equal(await keeper.decide('SAP'), 'conflict_look_first');
+
+  await keeper.see({ place: 'SAP', tag: 'TC-MC-0012' });       // nobody has really moved it
+  assert.equal(await keeper.decide('SAP'), 200);
+  assert.deepEqual([(await item(12)).location, (await item(12)).room], ['WELD', 'W-01']);
+  assert.equal((await messages('200012-0')).at(-1)!.status, 'ยกเลิก', 'or SAP would hear PRESS / P-01');
+});
+test('one rule for what is the same, for the daily run and for the pages', () => {
+  assert.equal(agree('room', '101', '0101'), false, 'two different rooms for SAP, so somebody has to decide');
+  assert.equal(agree('room', null, ''), true);
+  assert.equal(agree('serial_no', 'sw35-0815', 'SW35-0815'), true);
+  assert.equal(agree('serial_no', '000815', '815'), true);
+  assert.equal(agree('serial_no', 'HP60-2503-007-MORE-THAN-18', null), true, 'it stays in AMS on purpose');
+  assert.equal(same('serial_no', 'HP60-2503-007-MORE-THAN-18', null), false);
+});
+
 test('the four lines of the handbook, and what the copy cannot know', () => {
-  const none = {
-    just_changed: false, asked: false, messages: 0, waiting: null, tried_later: null, stopped: null, last_sent: null,
-  };
-  const say = (sap: string | null, ams: string, facts: object, field = 'room') => whatNext(
-    { item_id: '', company_code: '', asset_no: '', sub_no: '', read_at: '', field, ams, sap, ...none, ...facts });
-  const sent = { messages: 1, last_sent: 'W-02' };
-  assert.equal(say('W-01', 'W-02', { messages: 1, waiting: true }), 'nothing', 'AMS has changed, the message is on its way');
-  assert.equal(say('W-01', 'W-02', {}), 'ask', 'nothing is on its way');
-  assert.equal(say('W-01', 'W-02', { just_changed: true, ...sent }), 'ask', 'somebody has changed it in SAP');
-  assert.equal(say('W-01', 'P-02', { just_changed: true, waiting: true, ...sent }), 'ask', 'both sides changed');
-  assert.equal(say('W-01', 'P-02', { asked: true }), 'nothing', 'the question is open already');
-  assert.equal(say('W-02', 'P-02', { just_changed: true, waiting: true, ...sent }), 'nothing', 'our own message changed SAP');
-  assert.equal(say('W-01', 'W-02', { tried_later: true, ...sent }), 'nothing', 'the answer of SAP is older than the message');
-  assert.equal(say(null, 'SW35', {}, 'serial_no'), 'send');
-  assert.equal(say(null, 'SW35', { just_changed: true }, 'serial_no'), 'ask', 'somebody has deleted it');
+  const none = { just_changed: false, asked: false, waiting: null, tried_later: null, stopped: null, messages: [] };
+  const say = (sap: string | null, facts: object, field = 'room') => whatNext({ field, sap, ...none, ...facts });
+  const message = (value: string | null, sent = false, tried = true) => ({ value, sent, tried });
+  const changed = { just_changed: true, waiting: true }, sent = message('W-02', true), lost = message('W-02');
+  assert.equal(say('W-01', { waiting: true, messages: [message('W-02')] }), 'nothing', 'the change of AMS is on its way');
+  assert.equal(say('W-01', {}), 'ask', 'nothing is on its way');
+  assert.equal(say('W-01', { just_changed: true, messages: [sent] }), 'ask', 'somebody has changed it in SAP');
+  assert.equal(say('W-01', { ...changed, messages: [message('P-02', false, false), sent] }), 'ask', 'both sides changed');
+  assert.equal(say('W-01', { asked: true }), 'nothing', 'the question is open already');
+  assert.equal(say('W-02', { ...changed, messages: [message('P-02'), sent] }), 'nothing', 'our own message changed SAP');
+  assert.equal(say('W-02', { ...changed, messages: [message('P-02'), lost] }), 'nothing', 'also when its answer was lost');
+  assert.equal(say('W-01', { ...changed, messages: [message('P-02'), sent, message('W-01', true)] }), 'ask',
+    'AMS sent W-01 once, but long ago');
+  assert.equal(say(null, { ...changed, messages: [message('W-02', false, false)] }), 'ask', 'emptied, and nothing was sent');
+  assert.equal(say('W-01', { tried_later: true, messages: [sent] }), 'nothing', 'the answer of SAP is older than the message');
+  assert.equal(say(null, {}, 'serial_no'), 'send');
+  assert.equal(say(null, { just_changed: true }, 'serial_no'), 'ask', 'somebody has deleted it');
 });

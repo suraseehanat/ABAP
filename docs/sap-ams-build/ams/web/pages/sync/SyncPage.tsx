@@ -18,7 +18,7 @@ export function SyncPage({ user }: PageProps) {
   const action = useAction();
   const running = data?.runs.some(r => r.running);
   usePoll(running, again);
-  if (!data) return <Page error={error}>{error ? <Button onClick={again}>ลองใหม่</Button> : <Waiting />}</Page>;
+  if (!data) return <Page><Waiting error={error} again={again} /></Page>;
 
   const newest = data.runs.find(r => r.mode === 'master');
   const gone = newest?.error?.startsWith('sync_gone') ? failure(newest.error).detail : '';
@@ -40,7 +40,7 @@ export function SyncPage({ user }: PageProps) {
       {data.overdue.length > 0 && <OverdueList rows={data.overdue} mine={user.roles.map(r => r.role)} />}
       <section className="card sync-block">
         <div className="sync-bar">
-          <Title level="H5">รอบอ่าน</Title>
+          <Title>รอบอ่าน</Title>
           <CheckBox text="ดูรอบที่อ่านทีละใบ" checked={single} onChange={e => setSingle(e.target.checked)} />
         </div>
         {data.runs.length ? <RunTable runs={data.runs} />
@@ -48,7 +48,7 @@ export function SyncPage({ user }: PageProps) {
             hint={single ? 'กดได้ที่หน้าเครื่อง' : 'รอบแรกเริ่มเองเวลา 05:00 หรือให้ผู้ดูแลระบบ AMS กดอ่าน'} />}
       </section>
       {asking && <Dialog open headerText="ทะเบียนถูกลบจาก SAP จริงหรือไม่" onClose={() => setAsking(false)} footer={
-        <div className="sync-buttons">
+        <div className="ask-buttons">
           <Button onClick={() => setAsking(false)}>ยังไม่แน่ใจ</Button>
           <Button design="Emphasized" onClick={() => read(true)}>ลบจริง อ่านต่อ</Button>
         </div>}>
@@ -71,7 +71,7 @@ function Freshness({ data }: { data: Data }) {
 /** Everybody sees who is waited for. A link is there only for the one who can do something about it. */
 const OverdueList = ({ rows, mine }: { rows: Overdue[]; mine: string[] }) => (
   <section className="card sync-block">
-    <Title level="H5">เรื่องที่ค้าง</Title>
+    <Title>เรื่องที่ค้าง</Title>
     <ul className="sync-overdue">
       {rows.map(o => (
         <li key={o.title}>

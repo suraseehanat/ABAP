@@ -16,7 +16,7 @@ export function DetailPage({ params }: PageProps) {
   const { data: r, error, busy, again, put } = useLoad(() => api.get<RequestView>(`/requests/${params.no}`));
   const action = useAction();
   const [question, setQuestion] = useState<'reject' | 'cancel' | null>(null);
-  if (!r) return <Page error={error}>{error ? <Button onClick={again}>ลองใหม่</Button> : <Waiting />}</Page>;
+  if (!r) return <Page><Waiting error={error} again={again} /></Page>;
 
   const close = () => setQuestion(null);
   const act = async (step: string, body = {}) => {
@@ -38,7 +38,7 @@ export function DetailPage({ params }: PageProps) {
   return (
     <Page error={action.error || error} busy={busy} footer={buttons}>
       <header className="card request-head">
-        <Title level="H3" size="H4">{r.type} {r.requestNo}</Title>
+        <Title size="H4">{r.type} <span className="unbroken">{r.requestNo}</span></Title>
         <ObjectStatus state={toneOf(r)} showDefaultIcon>{statusOf(r)}</ObjectStatus>
         {r.waitingFor && <span>{r.waitingFor}</span>}
       </header>
@@ -56,7 +56,7 @@ function Facts({ request: r }: { request: RequestView }) {
   return (
     <Card rows={[
       ...fromTo(r),
-      ['อยากให้ย้าย', r.plannedOn && !r.movedOn ? day(r.plannedOn) : undefined],
+      [`วันที่ขอให้${r.type === 'ส่งมอบ' ? 'ส่งมอบ' : 'ย้าย'}`, r.plannedOn && !r.movedOn ? day(r.plannedOn) : undefined],
       ['ย้ายจริง', r.movedOn ? day(r.movedOn) : undefined],
       ['เหตุผล', r.reason], ['ผู้ขอ', r.requestedName],
       ...r.numbers.map((n): [string, string] => [`SAP ${assetNo(n)}`, inWords(n)]),

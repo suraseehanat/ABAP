@@ -1,13 +1,14 @@
 // Numbers and first labels, at a PC with a label printer: reserve, choose, look at the preview, print.
 import './labels.css';
 import {
-  Button, Input, Label, MessageStrip, Option, SegmentedButton, SegmentedButtonItem, Select, Title,
+  Button, Input, Label, MessageStrip, Option, SegmentedButton, SegmentedButtonItem, Select, Text, Title,
 } from '@ui5/webcomponents-react';
 import { useState } from 'react';
 import type { TagRow } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
 import type { PageProps } from '../../pages.ts';
 import { Page, useAction, useLoad, Waiting } from '../../ui.tsx';
+import { GoLink } from '../items/GoLink.tsx';
 import { CloseDialog, ReserveDialog } from './dialogs.tsx';
 import { Sheet, sheetReady, type Paper } from './Sheet.tsx';
 import { TagTable } from './TagTable.tsx';
@@ -38,7 +39,7 @@ export function PrintPage({ user }: PageProps) {
   });
 
   return (
-    <Page wide busy={action.busy} error={action.error || error} footer={mayPrint && <>
+    <Page wide busy={action.busy} error={action.error || (data && error)} footer={mayPrint && <>
       <Select value={paper} onChange={e => setPaper(e.target.value as Paper)} accessibleName="กระดาษ">
         <Option value="roll">ม้วนป้าย 50 × 25 มม.</Option>
         <Option value="a4">กระดาษ A4 แผ่นละ 44 ใบ</Option>
@@ -49,20 +50,23 @@ export function PrintPage({ user }: PageProps) {
     </>}>
       {note && <MessageStrip design="Positive" onClose={() => setNote('')}>{note}</MessageStrip>}
       <div className="tag-bar">
-        <SegmentedButton onSelectionChange={e => setState(e.detail.selectedItems[0].dataset.state!)}>
+        <SegmentedButton accessibleName="แสดงป้าย" onSelectionChange={e => setState(e.detail.selectedItems[0].dataset.state!)}>
           {STATES.map(([key, text]) =>
             <SegmentedButtonItem key={key} data-state={key} selected={key === state}>{text}</SegmentedButtonItem>)}
         </SegmentedButton>
-        <Input type="Search" showClearIcon placeholder="ค้นเลขป้าย ชื่อ หรือ serial"
+        <Input type="Search" showClearIcon accessibleName="ค้นหาป้าย" placeholder="ค้นเลขป้าย ชื่อ หรือ serial"
           value={q} onChange={e => setQ(e.target.value)} />
         <Button onClick={() => setDialog('reserve')}>จองเลขใหม่</Button>
       </div>
-      {!data ? <Waiting /> : (
+      {mayPrint && state !== 'free' && <Text>
+        ป้ายที่พิมพ์ก่อนวันนี้เลือกไม่ได้ ถ้าไหม้หรือหลุด ใช้<GoLink to="/labels/reprint">พิมพ์ป้ายแทน</GoLink>
+      </Text>}
+      {!data ? <Waiting error={error} again={again} /> : (
         <div className="tag-choose">
           <TagTable labels={data.labels} chosen={mayPrint ? chosen : null} onChoose={setChosen} onClose={setDialog} />
           {mayPrint && (
             <aside className="card">
-              <Title level="H5">ตัวอย่างขนาดจริง</Title>
+              <Title>ตัวอย่างขนาดจริง</Title>
               {chosen.length ? <Sheet labels={chosen} paper={paper} /> : <Label>เลือกป้ายจากรายการ</Label>}
             </aside>
           )}

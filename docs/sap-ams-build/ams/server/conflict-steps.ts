@@ -1,8 +1,10 @@
 // How a conflict ends: somebody goes to the thing and looks, then the one who answers for the field decides.
+import { same } from '../shared/sap.ts';
 import type { AssetKey, Seen, User } from '../shared/types.ts';
 import { tagFromScan } from '../shared/tag.ts';
 import { leads, looksAfter } from './auth.ts';
 import { now, today } from './clock.ts';
+import { stopMessages } from './conflicts.ts';
 import { audit, type Db } from './db.ts';
 import { AppError, need } from './http.ts';
 import { changeItem } from './items.ts';
@@ -21,19 +23,20 @@ const IN_COPY: Record<string, string> = {
   location: 'sap_location', room: 'sap_room', holder_no: 'sap_holder', tag_no: 'sap_tag', serial_no: 'sap_serial',
 };
 export const valueOf = (item: Row, side: Side, field: string): string | null => item[side === 'AMS' ? field : IN_COPY[field]];
-/** SAP keeps capitals and no zeros in front of a number. */
-export const same = (a: string | null, b: string | null) => plain(a) === plain(b);
-const plain = (v: string | null) => (v ?? '').toUpperCase().replace(/^0+(?=\d+$)/, '');
 
-/** The keeper of either place: the thing may already stand in the area SAP names. The head knows who holds what. */
+/** The keeper of either place: the thing may already stand
+ *  in the area SAP names. The head knows who holds what. */
 export const maySettle = (u: User, about: string, item: Row) => about === 'ผู้ถือครอง' ? leads(u, item.cost_center)
   : looksAfter(u, { plant: item.plant, location: item.location })
     || (item.sap_location && looksAfter(u, { plant: item.sap_plant, location: item.sap_location }));
 
-interface Case { about: string; item: Row; rows: Row[] }                  // rows: one of ams_conflict for each field
-/** All open rows about the same question, locked, and the item as it is now. */
+// rows: one of ams_conflict for each field
+interface Case { about: string; item: Row; rows: Row[] }
+/** All open rows about the same question, and the item as it is now. The item is locked first,
+ *  as in a move: so two people take turns, and nobody waits for a row the other one holds. */
 async function loadCase(db: Db, user: User, id: number): Promise<Case> {
-  const one = await db.one(`select * from ams_conflict where conflict_id = $1 and status <> 'ปิดแล้ว' for update`, [id]);
+  await db.q('select 1 from ams_item where item_id = (select item_id from ams_conflict where conflict_id = $1) for update', [id]);
+  const one = await db.one(`select * from ams_conflict where conflict_id = $1 and status <> 'ปิดแล้ว'`, [id]);
   if (!one) throw new AppError(404, 'conflict_unknown');
   const about = aboutOf(one.field);
   const rows = await db.q(`select * from ams_conflict where item_id = $1 and field = any($2) and status <> 'ปิดแล้ว'
@@ -41,11 +44,13 @@ async function loadCase(db: Db, user: User, id: number): Promise<Case> {
     [one.item_id, ABOUT[about], one.decision]);
   const [item] = await askRows(db, 'i.item_id = $1', [one.item_id]);
   need(maySettle(user, about, item), 403, 'conflict_not_yours');
-  need(item.asset_no && item.status !== 'ตัดออกแล้ว', 409, 'sync_no_number');         // retired since the morning
+  // retired since the morning
+  need(item.asset_no && item.status !== 'ตัดออกแล้ว', 409, 'sync_no_number');
   return { about, item, rows };
 }
 
-/** Somebody stood in front of the thing. Seeing it again replaces what was seen before, until the decision is made. */
+/** Somebody stood in front of the thing. Seeing it again
+ *  replaces what was seen before, until the decision is made. */
 export const see = (db: Db, user: User, id: number, seen: Seen) => db.tx(async t => {
   const c = await loadCase(t, user, id), values = whatWasSeen(c, seen);
   need(!c.rows[0].decision, 409, 'conflict_decided');
@@ -82,7 +87,7 @@ export async function decide(db: Db, user: User, id: number, side: Side) {
     if (isDecided(c, side)) return;                   // a colleague was faster
     checkDecision(c, side);
     if (side === 'SAP') await takeFromSap(t, user, c, day);
-    await sendAgain(t, c, side, day);
+    await sendValues(t, c, side, day);
     for (const r of c.rows) {
       await t.q('update ams_conflict set decision = $2, decided_by = $3 where conflict_id = $1',
         [r.conflict_id, WORD[side], user.userId]);
@@ -96,7 +101,7 @@ function isDecided({ rows }: Case, side: Side) {
   return !!rows[0].decision;
 }
 export const wasSeen = (item: Row, rows: Row[], side: Side) =>
-  rows.every(r => r.seen_at && same(r.seen_value, valueOf(item, side, r.field)));
+  rows.every(r => r.seen_at && same(r.field, r.seen_value, valueOf(item, side, r.field)));
 function checkDecision({ about, item, rows }: Case, side: Side) {
   if (about !== 'ผู้ถือครอง') {
     need(rows.every(r => r.seen_at), 409, 'conflict_look_first');
@@ -108,8 +113,9 @@ function checkDecision({ about, item, rows }: Case, side: Side) {
 
 const DAY = 24 * 3600_000;
 const after = (day: string, days: number) => new Date(Date.parse(day) + days * DAY).toISOString().slice(0, 10);
-/** The later one of the last move in AMS and the first day on which SAP says what it says today. An interval begins there,
- *  and only that interval has to be corrected. SAP answers for one day at a time, so a few questions find the day. */
+/** The later one of the last move in AMS and the first day on which SAP says what it
+ *  says today. An interval begins there, and only that interval has to be corrected.
+ *  SAP answers for one day at a time, so a few questions find the day. */
 async function sinceWhen(db: Db, { about, item }: Case): Promise<string> {
   const { from } = (await db.one(
     `select greatest(valid_from, (select max(moved_on) from ams_move m where m.item_id = l.item_id)) as from
@@ -119,21 +125,24 @@ async function sinceWhen(db: Db, { about, item }: Case): Promise<string> {
     (a: Row) => ABOUT[about].map(f => a[f]).join(' / '),
     e => { throw e instanceof SapError ? new AppError(502, `sap_${e.kind}`) : e; });
   let before = from as string, since = today();
-  const now = await said(since);
-  if (await said(before) === now) return before;
+  const saidNow = await said(since);
+  if (await said(before) === saidNow) return before;
   for (let days; (days = (Date.parse(since) - Date.parse(before)) / DAY) > 1;) {
     const middle = after(before, Math.floor(days / 2));
-    if (await said(middle) === now) since = middle; else before = middle;
+    if (await said(middle) === saidNow) since = middle; else before = middle;
   }
   return since;
 }
 
-/** The item takes over what SAP says, with a line in the history of its moves and in the audit trail. */
-async function takeFromSap(t: Db, user: User, { about, item }: Case, day: string) {
+/** The item takes over what SAP says, with a line in the history of its moves and in
+ *  the audit trail. A newer message about it would write the value of AMS over it. */
+async function takeFromSap(t: Db, user: User, { about, item, rows }: Case, day: string) {
+  for (const f of ABOUT[about]) await stopMessages(t, item, f, rows[0].conflict_id, WORD.SAP);
   const to = Object.fromEntries(ABOUT[about].map(f => [f, valueOf(item, 'SAP', f)]));
   if (about === 'ที่ตั้ง') to.plant = item.sap_plant;
   await changeItem(t, item.item_id, to, user.userId).catch(e => {
-    if (!String(e.code).startsWith('23')) throw e;    // the keys of the database know every place and every label of AMS
+    // the keys of the database know every place and every label of AMS
+    if (!String(e.code).startsWith('23')) throw e;
     throw new AppError(409, 'conflict_not_in_ams');
   });
   if (!MOVES.includes(about)) return;
@@ -146,8 +155,9 @@ async function takeFromSap(t: Db, user: User, { about, item }: Case, day: string
       is.plant, is.location, is.room, is.holder_no, day, now().toISOString()]);
 }
 
-/** One message with the value of AMS, if AMS is right, and with every other field that was stopped together with it. */
-async function sendAgain(t: Db, { about, item, rows }: Case, side: Side, day: string) {
+/** One message with the value of AMS, if AMS is right, and with
+ *  every other field that was stopped together with it. */
+async function sendValues(t: Db, { about, item, rows }: Case, side: Side, day: string) {
   const stopped = await t.q(
     `select distinct name from ams_outbox, jsonb_object_keys(payload) k (name) where status = 'ยกเลิก' and conflict_id = any($1)
         and not exists (select 1 from ams_conflict c where (c.item_id, c.field) = ($2, name) and c.status <> 'ปิดแล้ว')`,

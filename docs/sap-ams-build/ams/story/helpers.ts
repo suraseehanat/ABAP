@@ -1,6 +1,7 @@
-// What the story needs around the functions of AMS: the simulated SAP with its calendar, the clock, the people, and small
-// steps for what happens outside the pages of this book: goods arrive, accounting gives a thing another SAP number.
-import { LABEL_PHOTO, type User } from '../shared/types.ts';
+// What the story needs around the functions of AMS: the simulated SAP with its
+// calendar, the clock, the people, and small steps for what happens outside the
+// pages of this book: goods arrive, accounting gives a thing another SAP number.
+import { LABEL_PHOTO, WHOLE_PHOTO, type User } from '../shared/types.ts';
 import { loadUser } from '../server/auth.ts';
 import { setNow } from '../server/clock.ts';
 import type { Db } from '../server/db.ts';
@@ -35,8 +36,8 @@ export async function people(db: Db): Promise<People> {
 function succeeded({ error }: { error: string | null }) {
   if (error) throw new Error(`A reading of the story failed: ${error}`);
 }
-/** One morning at 05:00, in the order of server/jobs/scheduler.ts: SAP is read, then the queue is sent. The story leaves
- *  out the mornings on which nothing has changed. */
+/** One morning at 05:00, in the order of server/jobs/scheduler.ts: SAP is read, then the
+ *  queue is sent. The story leaves out the mornings on which nothing has changed. */
 export async function morning(db: Db, day: string) {
   await sim('day', { date: day });
   at(`${day} 05:00`);
@@ -66,7 +67,8 @@ export async function closeMonth(db: Db, by: User, moment: string, [year, period
 /** The next request gets this number. The requests in between are not part of the story. */
 export const nextRequest = (db: Db, no: number) => db.q(`select setval('ams_request_no', $1)`, [no - 1]);
 
-/** A photo of a thing in the story, with its label and its serial number on it. It belongs to the thing or to a request. */
+/** A photo of a thing in the story, with its label and its serial
+ *  number on it. It belongs to the thing or to a request. */
 export async function photo(db: Db, by: User, n: number, file: { kind: string; requestNo?: string }, close = false) {
   const label = await db.one('select tag_no as tag, serial_no as serial from ams_item where item_id = $1', [itemId(n)]);
   await addFile(db, { ...file, itemId: file.requestNo ? null : itemId(n) }, 'image/png', picture({ ...label, close }), by.userId);
@@ -74,11 +76,11 @@ export async function photo(db: Db, by: User, n: number, file: { kind: string; r
 
 /** The label is on the thing. Two photos say so: the whole thing, and the label from near. */
 export async function stickOn(db: Db, by: User, n: number) {
-  await photo(db, by, n, { kind: 'รูปทั้งเครื่อง' });
+  await photo(db, by, n, { kind: WHOLE_PHOTO });
   await photo(db, by, n, { kind: LABEL_PHOTO.stuck }, true);
 }
-/** Goods arrive: the keeper prints the label, sticks it on, enters the thing and takes two photos. The page for this work
- *  (รับของใหม่) is not part of this book. */
+/** Goods arrive: the keeper prints the label, sticks it on, enters the thing and
+ *  takes two photos. The page for this work (รับของใหม่) is not part of this book. */
 export async function arrives(db: Db, by: User, moment: string, item: Omit<NewItem, 'received' | 'from'>) {
   const received = moment.slice(0, 10);
   at(moment);
@@ -87,7 +89,8 @@ export async function arrives(db: Db, by: User, moment: string, item: Omit<NewIt
   await stickOn(db, by, item.n);
 }
 
-/** Accounting confirms in AMS that a thing has another SAP number from a day on. The thing itself stays what it is. */
+/** Accounting confirms in AMS that a thing has another SAP
+ *  number from a day on. The thing itself stays what it is. */
 export const changeNumber = (db: Db, n: number, asset: string, from: string, reason: string) => db.tx(async t => {
   await t.q(`update ams_sap_link set valid_to = $2::date - 1 where item_id = $1 and valid_to is null`, [itemId(n), from]);
   await addLink(t, n, asset, from, reason);

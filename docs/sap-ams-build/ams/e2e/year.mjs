@@ -49,12 +49,10 @@ async function machineMoves(w) {
 
 /** The compressor in the painting area, read without a network. */
 async function countPaint(w) {
-  const page = await w.open('count.a', '/', { label: 'TC-MC-0014', name: 'เครื่องอัดลม 15 kW' });
-  await page.context().clock.install({ time: new Date('2027-11-25T14:16:00+07:00') });
-  await page.goto(w.url + '/count');
+  const page = await w.open('count.a', '/count', { label: 'TC-MC-0014', name: 'เครื่องอัดลม 15 kW' });
   await see(page, 'รายการในโทรศัพท์ 61 ชิ้น');
   await tap(page, 'PAINT');
-  await see(page, 'กำลังจะนับห้องไหน');
+  await see(page, 'เลือกห้องที่จะนับ');
   await page.context().setOffline(true);
   await tap(page, 'PT-01');
   await see(page, 'เครื่องอัดลม 15 kW', 15000);
@@ -87,16 +85,16 @@ async function until(done) {
 async function followUp(w) {
   const pc = (user, path = `/rounds/${NO}`) => w.open(user, path, { device: 'pc' });
   const holder = await w.open('staff.074', '/count');
-  await see(holder, 'ไม่มีใครเห็นตอนนับ');
+  await see(holder, 'ไม่มีใครเจอของที่คุณถืออยู่');
   await holder.locator('input[type=file][capture]').last().setInputFiles(photo);
   await see(holder, 'ส่งแล้ว 1 รูป');
 
   const office = await pc('office.keeper');
-  await see(office, 'ต้องตาม (8 ชิ้น)');
+  await see(office, 'รอคุณตาม (6 ชิ้น)');
   await snap(office, 'year-follow');
   await tap(office, 'โน้ตบุ๊ก 14 นิ้ว');
   await button(office, 'รูปถูกต้อง บันทึกว่าเจอ').click();
-  await see(office, 'ต้องตาม (7 ชิ้น)');
+  await see(office, 'รอคุณตาม (5 ชิ้น)');
   const lost = { type: 'ตัดออก', reason: 'หาย ค้นทุกพื้นที่แล้วไม่พบ', itemIds: CHAIRS };
   const { requestNo } = (await (await w.as('office.keeper')).post('/requests', lost)).body;
   await approve(w, 'office.head', requestNo);
@@ -107,6 +105,8 @@ async function followUp(w) {
   await see(weld, 'TC-MC-0014');
   await weld.locator('#location').click();
   await weld.getByRole('option', { name: /PAINT/ }).click();
+  await weld.locator('#room').click();
+  await weld.getByRole('option', { name: 'PT-01' }).click();
   await fill(weld, 'reason', 'พื้นที่พ่นสียกไปใช้ รู้จากการตรวจนับ');
   await button(weld, 'ส่งคำขอ').click();
   await see(weld, 'รออนุมัติจากหัวหน้าฝ่ายผลิต');
@@ -115,7 +115,7 @@ async function followUp(w) {
   const accounting = await pc('acc.asset');                                 // here the grinder goes back to its owner
   await tap(accounting, 'เครื่องเจียร ไม่มีป้าย');
   await accounting.locator('.count-ways ui5-file-uploader input').setInputFiles(photo);
-  await see(accounting, 'ตามครบแล้ว');
+  await see(accounting, 'ตามแล้ว (7 ชิ้น)');
   return accounting;
 }
 async function approve(w, user, no) {

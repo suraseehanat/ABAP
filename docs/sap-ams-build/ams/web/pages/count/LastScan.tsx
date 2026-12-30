@@ -8,10 +8,11 @@ import { say } from '../../../shared/messages.ts';
 import type { CountFind, CountScan, User } from '../../../shared/types.ts';
 import { send } from '../../offline/send.ts';
 import { keepPhoto, type KeptLine } from '../../offline/store.ts';
+import { PhotoButton } from '../../PhotoButton.tsx';
 import { place, time } from '../../ui.tsx';
 import type { Work } from './kept.ts';
 import { lineFor } from './lines.ts';
-import { joined, PhotoButton } from './parts.tsx';
+import { joined } from './parts.tsx';
 
 const LOOK = {
   'ตรง': ['good', 'accept'], 'ผิดที่': ['warn', 'alert'], 'นอกทะเบียน': ['warn', 'question-mark'], 'หาไม่เจอ': ['bad', 'error'],
@@ -19,8 +20,8 @@ const LOOK = {
 const CONDITIONS = ['ใช้งานอยู่', 'ไม่ได้ใช้', 'ชำรุด'] as const;
 
 /** The result of the last scan, readable from an arm's length, and what the counter can add to it. */
-export function LastScan({ user, work, line, again, onLine }: {
-  user: User; work: Work; line: KeptLine; again: boolean; onLine: (l: KeptLine) => Promise<void>;
+export function LastScan({ user, work, line, again, onLine, onWrong }: {
+  user: User; work: Work; line: KeptLine; again: boolean; onLine: (l: KeptLine) => Promise<void>; onWrong: () => void;
 }) {
   const item = work.list.items.find(i => i.itemId === line.itemId);
   const [look, icon] = line.refused ? LOOK['หาไม่เจอ'] : LOOK[line.result];
@@ -42,10 +43,13 @@ export function LastScan({ user, work, line, again, onLine }: {
     <section className={`count-result ${look}`} aria-live="polite">
       <Icon name={icon} />
       <div className="count-what">
-        <Title level="H2" size="H2">{line.refused ? 'ไม่ได้บันทึก' : line.result}</Title>
+        <Title size="H2">{line.refused ? 'ไม่ได้บันทึก' : line.result}</Title>
         {!line.refused && <PhotoButton onPhoto={take}>ถ่ายรูป</PhotoButton>}
       </div>
-      <b>{line.name}</b>
+      <div className="count-name">
+        <b>{line.name}</b>
+        {item && !line.refused && <Button design="Transparent" onClick={onWrong}>ไม่ใช่ชิ้นนี้</Button>}
+      </div>
       <small>{joined(facts)}</small>
       {line.refused ? <p>{say(line.refused)}</p> : <>
         {line.result === 'ผิดที่' && item && <p>รายการบอกว่าอยู่ {place(item)} บันทึกแล้ว ไม่ต้องยกกลับ</p>}

@@ -6,7 +6,7 @@
 
 ## เริ่ม
 
-ต้องมี Node.js 22.18 ขึ้นไป
+ต้องมี Node.js 22.18 ขึ้นไป กับ git และต้องเข้า github.com ได้ เพราะ `abap:build` ดึง open-abap-core มาจากที่นั่น
 
 ```bash
 npm ci
@@ -21,11 +21,25 @@ npm run mock-sap
 npm run demo
 ```
 
-แล้วเปิด http://localhost:8080 ข้อมูลอยู่ในหน่วยความจำ ปิดแล้วหาย
+แล้วเปิด http://localhost:8080 ข้อมูลอยู่ในหน่วยความจำ ปิดแล้วหาย เหลือแค่รูปในโฟลเดอร์ `files` ซึ่งลบทิ้งได้
+
+แบบนี้เปิดได้จากเครื่องเดียวกันเท่านั้น โทรศัพท์จะใช้กล้องและนับตอนไม่มีสัญญาณได้เมื่อเปิดผ่าน HTTPS ตัวอย่างอยู่ใน `ops/nginx.conf`
 
 ## ฉากของปี 2027
 
-`SCENE` บอกว่าจะเริ่มที่จุดไหนของเรื่อง เช่น `SCENE=followup npm run demo` นาฬิกาของ AMS กับ SAP จำลองจะไปอยู่ที่เวลานั้นเอง ใช้เวลาไม่เกินสองสามวินาที ทุกฉากยกเว้น `golive` ต้องเปิด SAP จำลองไว้
+`AMS_SCENE` บอกว่าจะเริ่มที่จุดไหนของเรื่อง ถ้าไม่ใส่คือ `golive`
+
+```bash
+AMS_SCENE=followup npm run demo
+```
+
+บน Windows ใช้ PowerShell แบบนี้
+
+```powershell
+$env:AMS_SCENE='followup'; npm run demo
+```
+
+นาฬิกาของ AMS กับ SAP จำลองจะไปอยู่ที่เวลานั้นเอง ใช้เวลาไม่เกินสองสามวินาที ทุกฉากยกเว้น `golive` ต้องเปิด SAP จำลองไว้ และทุกครั้งที่เริ่ม SAP จำลองจะกลับไปวันแรกก่อน
 
 | ฉาก | เวลา | มีอะไรแล้ว |
 |---|---|---|
@@ -40,11 +54,7 @@ npm run demo
 | `followup` | 29.11.2027 08:30 | นับจบ เหลือ 8 ชิ้นที่ต้องตาม |
 | `closed` · `closed-sent` | 01.12.2027 15:00 · 15:16 | ปิดรอบ แล้วส่งวันที่นับเข้า SAP |
 
-ให้ AMS อ่านและส่งเองตามเวลา ใส่ `AMS_JOBS=1` บน Windows ใช้ PowerShell แบบนี้
-
-```powershell
-$env:AMS_SCENE='followup'; npm start
-```
+ถ้าจะให้ AMS อ่านและส่งเองตามเวลา ใส่ `AMS_JOBS=1` เพิ่มด้วยวิธีเดียวกัน
 
 ## ผู้ใช้
 
@@ -66,10 +76,20 @@ $env:AMS_SCENE='followup'; npm start
 npm run typecheck && npm run abap:lint && npm run abap:test && npm test
 ```
 
-ชุดทดสอบใช้ PostgreSQL ที่อยู่ในโปรแกรม (PGlite) ถ้าจะลองกับ PostgreSQL จริง ให้สร้างฐานข้อมูลว่างไว้ แล้วรันทีละไฟล์ ทุกไฟล์ล้างฐานข้อมูลนั้นก่อนเริ่ม
+ชุดทดสอบใช้ PostgreSQL ที่อยู่ในโปรแกรม (PGlite) ถ้าจะลองกับ PostgreSQL จริง ให้สร้างฐานข้อมูลว่างแบบ UTF8 ด้วย user ที่สร้าง role ได้ แล้วรันทีละไฟล์ ทุกไฟล์ล้างฐานข้อมูลนั้นก่อนเริ่ม
+
+```sql
+create database ams_test encoding 'UTF8' locale 'C.UTF-8' template template0;
+```
 
 ```bash
 TEST_DATABASE_URL=postgres://postgres@localhost/ams_test node --test --test-concurrency=1 test/*.test.ts
+```
+
+ลองบริการในระบบ SAP ของตัวเอง (หรือของจำลอง) ด้วยคำสั่งนี้ อ่านอย่างเดียว ส่วนการแก้ส่งแบบ test run เลือกทะเบียนที่ยังใช้อยู่หนึ่งใบ
+
+```bash
+SAP_URL=http://localhost:8000 npm run check-sap -- 1000 200012-0 2027-01-11
 ```
 
 ทดสอบบนเบราว์เซอร์จริงต้องมี Playwright (`npm i --no-save playwright && npx playwright install chromium`) และต้อง `npm run build` ก่อน
@@ -78,7 +98,7 @@ TEST_DATABASE_URL=postgres://postgres@localhost/ams_test node --test --test-conc
 node e2e/year.mjs
 ```
 
-มีอีกหกชุด คือ `items` `requests` `labels` `count` `sync` `sender` ใส่ `SHOTS=โฟลเดอร์` เพื่อเก็บภาพจอ
+มีอีกเจ็ดชุด คือ `items` `requests` `labels` `count` `hall` `sync` `sender` ใส่ `SHOTS=โฟลเดอร์` เพื่อเก็บภาพจอ
 
 ## โฟลเดอร์
 
@@ -94,6 +114,12 @@ node e2e/year.mjs
 | `test`, `e2e` | ชุดทดสอบ |
 | `ops` | สิทธิ์ในฐานข้อมูล สำรองและกู้คืน systemd และตัวอย่าง HTTPS |
 
+โครงของบริการ (structure ใน `SE11`) อยู่ใน `abap/src` แล้ว ใช้ตอน Import > DDIC Structure ใน `SEGW` คือ `ZAMS_S_ASSET` (Asset) `ZAMS_S_POSTED_VALUE` (PostedValue) `ZAMS_S_PLANT` (Plant) `ZAMS_S_LOCATION` (Location) `ZAMS_S_COST_CENTER` (CostCenter) และ `ZAMS_S_CHANGE` (Change) ช่องวันที่ที่ไม่ใช่ key ให้ติ๊ก Nullable ทุกช่อง วันที่ว่างจึงจะส่งออกเป็น null
+
 ## ใช้จริง
 
-ก่อนใช้กับบริษัทจริง ต้องเปลี่ยนล็อกอินใน `server/auth.ts` เป็นของบริษัท และลองทั้งหมดในระบบ SAP ทดสอบก่อน ฐานข้อมูลเริ่มจาก `ops/database.sql` แล้ว `npm run migrate` แล้ว `ops/roles.sql` ค่าที่ต้องตั้งอยู่ใน `ops/ams.env.example`
+ก่อนใช้กับบริษัทจริง ต้องเปลี่ยนล็อกอินใน `server/auth.ts` เป็นของบริษัท และลองทั้งหมดในระบบ SAP ทดสอบก่อน
+
+1. สร้างฐานข้อมูลด้วย `ops/database.sql` แล้ว `npm run migrate` แล้ว `ops/roles.sql`
+2. ใส่ข้อมูลชุดแรกด้วยสคริปต์ของบริษัทเอง เล่มนี้ไม่มีให้ ถ้ายังไม่ใส่ จะไม่มีใครล็อกอินได้และรายการของจะว่าง ดูลำดับตารางจากฟังก์ชัน `seed` ใน `story/seed.ts` คือ บริษัท โรงงานกับที่ตั้ง ห้อง ผู้ใช้กับบทบาท เลขป้าย ของ แล้วจึงเลข SAP
+3. ตั้งค่าตาม `ops/ams.env.example` แล้วเปิดด้วย `npm start`

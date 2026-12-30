@@ -1,8 +1,9 @@
-// The year 2027 of the sample company, up to a scene. Everything goes through the functions the screens use, with the people
-// who do it and the days of the asset accounting handbook. AMS_SCENE=<name> npm start plays it into an empty database.
+// The year 2027 of the sample company, up to a scene. Everything goes through the
+// functions the screens use, with the people who do it and the days of the asset
+// accounting handbook. AMS_SCENE=<name> npm start plays it into an empty database.
 import type { Db } from '../server/db.ts';
 import { countHalls, countOffice, followUp, lockList, sendDates } from './count.ts';
-import { at } from './helpers.ts';
+import { at, sim } from './helpers.ts';
 import { seed } from './seed.ts';
 import { amsIsRight, approveMove, ask, firstReading, january, receiveMachine, roomChangedInSap, threeRounds } from './spring.ts';
 import { november } from './year.ts';
@@ -10,7 +11,7 @@ import { november } from './year.ts';
 /** at: the moment the scene shows. What play does happens before it. */
 interface Step { scene: string; at: string; play: (db: Db) => Promise<void> }
 export const STEPS: Step[] = [
-  { scene: 'golive', at: '2027-01-11 08:00', play: async db => { at('2027-01-11 08:00'); await seed(db); } },
+  { scene: 'golive', at: '2027-01-11 08:00', play: firstMorning },
   { scene: 'firstread', at: '2027-01-12 05:01', play: firstReading },
   { scene: 'january', at: '2027-02-03 14:31', play: january },
   { scene: 'asked', at: '2027-02-11 10:25', play: ask },
@@ -27,8 +28,15 @@ export const STEPS: Step[] = [
   { scene: 'closed-sent', at: '2027-12-01 15:16', play: sendDates },
 ];
 
-/** Plays everything up to and including the named scene, or goes on from the scene in after. Then the clock of AMS stands at
- *  that moment and runs on. */
+/** The simulated SAP may still stand in another scene. This is the only scene that also plays without it. */
+async function firstMorning(db: Db) {
+  await sim('reset').catch(() => { });
+  at('2027-01-11 08:00');
+  await seed(db);
+}
+
+/** Plays everything up to and including the named scene, or goes on from the
+ *  scene in after. Then the clock of AMS stands at that moment and runs on. */
 export async function play(db: Db, scene: string, after?: string) {
   const names = STEPS.map(s => s.scene), last = names.indexOf(scene);
   if (last < 0) throw new Error(`There is no scene ${scene}. There are: ${names.join(', ')}`);

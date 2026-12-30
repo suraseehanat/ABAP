@@ -1,6 +1,6 @@
 // The register of the simulated SAP Gateway: which class answers a service, and for each entity set its type and key.
-// The fields and their types come from the ABAP structure. change.mjs, when it is there, adds the service that writes.
-import { existsSync } from 'node:fs';
+// The fields and their types come from the ABAP structure. The service that writes stands in change.mjs, with its buttons.
+import { services as writing } from './change.mjs';
 
 export const services = {
   ZAMS_ASSET_V1_SRV: {
@@ -21,17 +21,5 @@ export const services = {
       CostCenterSet: { type: 'CostCenter', key: ['controlling_area', 'cost_center', 'valid_to'] },
     },
   },
+  ...writing,
 };
-
-/** The controls of the module that writes, for example lock and lose-answer. */
-export const extraControls = {};
-/** What that module needs after a reset. */
-export let setUp = async () => {};
-
-const change = new URL('change.mjs', import.meta.url);
-if (existsSync(change)) {
-  const module = await import(change.href);
-  Object.assign(services, module.services);
-  Object.assign(extraControls, module.controls);
-  setUp = module.setUp;
-}

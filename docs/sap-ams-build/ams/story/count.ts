@@ -1,4 +1,5 @@
-// The count CR-2027-01 of plant 1000: 61 things, two counters for each area, five days of looking for the rest.
+// The count CR-2027-01 of plant 1000: 61 things, two
+// counters for each area, five days of looking for the rest.
 import { createHash } from 'node:crypto';
 import { COUNT_FILE, type CountScan, type User } from '../shared/types.ts';
 import { now } from '../server/clock.ts';
@@ -15,7 +16,8 @@ const NO = 'CR-2027-01', MOVE = 'RQ-2027-0057';
 const LOST_CHAIRS = [112, 113, 127, 138, 144];
 const CHAIRS = Array.from({ length: 50 }, (_, i) => 101 + i).filter(n => !LOST_CHAIRS.includes(n));
 
-/** The number a phone would make up. Here it comes from the name of the line, so it is the same in every run. */
+/** The number a phone would make up. Here it comes from the
+ *  name of the line, so it is the same in every run. */
 const lineId = (name: string) => {
   const hex = createHash('sha256').update(name).digest('hex');
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join('-');
@@ -31,8 +33,11 @@ async function count(db: Db, by: User, name: string, line: Partial<CountScan>) {
 }
 /** Labels scanned one after the other in one room. */
 async function scan(db: Db, by: User, location: string, room: string | null, things: number[]) {
-  for (const n of things) await count(db, by, `scan ${n} ${location}`, { itemId: itemId(n), location, room });
+  for (const n of things)
+    await count(db, by, `scan ${n} ${location}`, { itemId: itemId(n), tagNo: await tagOf(db, n), location, room });
 }
+const tagOf = async (db: Db, n: number): Promise<string> =>
+  (await db.one('select tag_no from ams_item where item_id = $1', [itemId(n)]))!.tag_no;
 const photo = (tag?: string, serial?: string) => ({ key: null, mime: 'image/png', data: picture({ tag, serial }) });
 
 /** 24 November, 17:00: the list is locked. */
@@ -45,7 +50,8 @@ export async function lockList(db: Db) {
   await round(db, '2027-11-25 08:00');
 }
 
-/** 25 November: the two halls in the morning, then the painting area. A grinder without a label stands in W-01. */
+/** 25 November: the two halls in the morning, then the
+ *  painting area. A grinder without a label stands in W-01. */
 export async function countHalls(db: Db) {
   const p = await people(db);
   at('2027-11-25 09:40');
@@ -67,7 +73,8 @@ export async function countHalls(db: Db) {
   await scan(db, p['count.a'], 'PAINT', 'PT-01', [20, 21]);
 }
 
-/** The compressor stands in the wrong area. The next day the office is counted, and six things are missing. */
+/** The compressor stands in the wrong area. The next day
+ *  the office is counted, and six things are missing. */
 export async function countOffice(db: Db) {
   const p = await people(db);
   at('2027-11-25 14:20');
@@ -102,7 +109,8 @@ export async function followUp(db: Db) {
   at('2027-11-29 09:30');
   await approve(db, p['prod.head'], MOVE);
   at('2027-11-29 10:00');
-  await confirm(db, p['paint.keeper'], MOVE, '2027-11-25');        // nobody knows the day, so it is the day it was found
+  // nobody knows the day, so it is the day it was found
+  await confirm(db, p['paint.keeper'], MOVE, '2027-11-25');
   await round(db, '2027-11-29 10:15');
   at('2027-11-29 10:20');
   await addLineFile(db, p['staff.074'], line(45), { kind: COUNT_FILE.holder, ...photo('TC-IT-0015', 'NB14-2606-815') });
@@ -130,7 +138,8 @@ async function writeOffChairs(db: Db) {
   at('2027-11-30 16:00');
   await postRetirement(db, p['acc.asset'], no, { sapDocNo: '100000289', fiscalYear: 2027, effectiveOn: '2027-11-30' });
 }
-/** Accounting has found the invoice: it was too cheap for the register. So it gets a label, but no SAP number. */
+/** Accounting has found the invoice: it was too cheap for
+ *  the register. So it gets a label, but no SAP number. */
 async function grinderGetsLabel(db: Db) {
   const p = await people(db);
   at('2027-11-30 11:00');
@@ -144,7 +153,7 @@ async function grinderGetsLabel(db: Db) {
   at('2027-11-30 13:40');
   await stickOn(db, p['weld.keeper'], 22);
   await count(db, p['weld.keeper'], 'grinder with its label',
-    { itemId: itemId(22), location: 'WELD', room: 'W-01', recountOf: lineId('grinder') });
+    { itemId: itemId(22), tagNo: tag, location: 'WELD', room: 'W-01', recountOf: lineId('grinder') });
 }
 
 /** Somebody has the press brake open, and class 5000 does not take a counting date yet. */

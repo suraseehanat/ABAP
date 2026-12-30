@@ -12,8 +12,8 @@ const HEADS: Head[] = [
 
 /** One line for each SAP number: the date SAP gets, or why it gets none. Before closing this is a preview. */
 export function RoundSap({ round }: { round: RoundView }) {
-  const { data, error } = useLoad(() => api.get<CountDate[]>(`/rounds/${round.roundNo}/sap`), [round.roundNo, round.status]);
-  if (!data) return error ? <Strip design="Negative">{error}</Strip> : <Waiting />;
+  const { data, error, again } = useLoad(() => api.get<CountDate[]>(`/rounds/${round.roundNo}/sap`), [round.roundNo, round.status]);
+  if (!data) return <Waiting error={error} again={again} />;
   const state = (n: CountDate) => n.status ?? (n.day && !round.closedAt ? 'รอปิดรอบ' : 'ไม่ส่ง');
   const answer = (n: CountDate) => n.lastError ? meaningOf(codeOf(n.sapMsg, n.lastError)).what : '-';
   const why = (n: CountDate) => n.day ? answer(n) : 'ไม่มีใครเห็นของในรอบนี้ SAP จึงเก็บวันที่ของรอบก่อนไว้';

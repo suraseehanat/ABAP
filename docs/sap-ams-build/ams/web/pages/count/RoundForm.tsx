@@ -24,7 +24,7 @@ export function RoundForm({ round, onClose, onSaved }: {
   const toggle = (l: string) => setWithout(without.includes(l) ? without.filter(x => x !== l) : [...without, l]);
   return (
     <Dialog open headerText={round ? `พื้นที่และคนนับของ ${round.roundNo}` : 'เปิดรอบตรวจนับ'} onClose={onClose} footer={
-      <div className="count-buttons">
+      <div className="ask-buttons">
         <Button onClick={onClose}>ยกเลิก</Button>
         <Button design="Emphasized" disabled={busy || !setup.data} onClick={save}>{busy ? 'กำลังบันทึก' : 'บันทึก'}</Button>
       </div>}>

@@ -1,9 +1,11 @@
-// The queue to SAP: what is sent and when, what every answer leads to, and what the administrator can do about it.
+// The queue to SAP: what is sent and when, what every answer
+// leads to, and what the administrator can do about it.
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
 import { setNow } from '../server/clock.ts';
+import { freeze } from '../server/freezes.ts';
 import { changeItem } from '../server/items.ts';
 import { tick } from '../server/jobs/scheduler.ts';
 import { sendRound } from '../server/jobs/sender.ts';
@@ -151,7 +153,7 @@ test('SAP is down: every message stays, the round gives up after three, and noth
   await sim('down', { on: false });
   process.env.SAP_URL = 'http://127.0.0.1:9';         // nothing listens there: no use in trying the second one
   assert.deepEqual(await round('2027-02-22T09:30'), [0, 1, 0]);
-  assert.match((await message(ids[0])).last_error, /^no_answer: ECONNREFUSED/);
+  assert.match((await message(ids[3])).last_error, /^no_answer: ECONNREFUSED/, 'the one that had no try yet comes first');
   process.env.SAP_URL = sapUrl;
   assert.deepEqual(await round('2027-02-22T11:00'), [4, 0, 0]);
 });
@@ -178,6 +180,10 @@ test('a freeze stops everything without counting a try, until a person releases 
   assert.equal(released.releasedBy, 'ผู้ดูแลระบบ AMS');
 });
 
+test('two senders that meet the same trouble write one freeze', async () => {
+  await Promise.all([freeze(w.db, 'x'), freeze(w.db, 'x')]);
+  assert.equal((await w.db.q(`select 1 from ams_freeze where reason = 'x'`)).length, 1);
+});
 test('a move into a closed year goes to accounting without being sent, a new day keeps the order', async () => {
   setNow('2027-02-25T09:00:00+07:00');
   const admin = await w.as('ams.admin');
@@ -190,6 +196,12 @@ test('a move into a closed year goes to accounting without being sent, a new day
   assert.equal(f.closes, 2026);
   assert.equal((await admin.post(`/freezes/${f.freezeId}/release`, { closedYear: 2027 })).body.error, 'freeze_year');
   assert.equal((await admin.post(`/freezes/${f.freezeId}/release`, { closedYear: 2026 })).status, 200);
+  await admin.post('/freezes', { reason: 'ปิดปี' });
+  const second = (await admin.get('/freezes')).body[0];
+  assert.equal(second.closes, null, '2027 is not over yet');
+  const wrong = await admin.post(`/freezes/${second.freezeId}/release`, { closedYear: 2027 });
+  assert.equal(wrong.body.error, 'freeze_year');
+  assert.equal((await admin.post(`/freezes/${second.freezeId}/release`)).status, 200);
 
   assert.deepEqual(await round('2027-02-25T09:15'), [1, 0, 1], 'a label has no day in SAP, so it may go');
   const refused = await message(old);
@@ -201,6 +213,8 @@ test('a move into a closed year goes to accounting without being sent, a new day
 
   for (const day of ['2026-12-30', '2027-02-26', '2027-02-30', 'x'])
     assert.equal((await admin.post(`/outbox/${old}/retry`, { effectiveOn: day })).body.error, 'outbox_day', day);
+  const behind = await admin.post(`/outbox/${old}/retry`, { effectiveOn: '2027-02-21' });
+  assert.equal(behind.body.error, 'outbox_day_next', 'the move of 20.02 would no longer be the newest one in SAP');
   const { messageId } = (await admin.post(`/outbox/${old}/retry`, { effectiveOn: '2027-01-01' })).body;
   assert.deepEqual([(await message(old)).status, (await message(old)).last_error], ['ยกเลิก', `ส่งใหม่เป็นรายการ ${messageId}`]);
   assert.equal((await message(newer)).status, 'ยกเลิก', 'and stands behind the new one now');
@@ -282,14 +296,15 @@ test('the pages: who may look, who may press, filters, and what SAP has right no
 });
 
 test('the clock of AMS calls the sender once in every quarter of an hour', async () => {
-  setNow('2027-02-25T19:00:00+07:00');
+  setNow('2027-02-25T18:59:58+07:00');
+  await tick(w.db);                                   // the round of 18:45. It takes so long that 19:00 passes
   const id = await send(6, '2027-02-25', { serial_no: 'DP-1' }, TAG);
-  const quarter = Math.floor(Date.parse('2027-02-25T19:00+07:00') / 900_000);
-  assert.equal(await tick(w.db, quarter), quarter);
+  setNow('2027-02-25T18:59:59+07:00');
+  await tick(w.db);
   assert.equal((await message(id)).tries, 0, 'this quarter had its round');
-  setNow('2027-02-25T19:15:00+07:00');
-  assert.equal(await tick(w.db, quarter), quarter + 1);
-  assert.equal((await message(id)).status, 'ส่งแล้ว');
+  setNow('2027-02-25T19:00:20+07:00');
+  await tick(w.db);
+  assert.equal((await message(id)).status, 'ส่งแล้ว', 'also when AMS was started in this very minute');
 });
 
 test('login refused, or a right is missing: one message is tried, then the whole queue stops with a reason', async () => {

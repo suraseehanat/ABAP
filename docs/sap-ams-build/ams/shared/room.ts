@@ -1,5 +1,5 @@
-// One rule for the name of a room, used by the screen and by the server. SAP takes any text of 8 characters and checks
-// nothing, so W-01, W01 and w 1 would become three rooms in every report.
+// One rule for the name of a room, used by the screen and by the server. SAP takes any text of 8
+// characters and checks nothing, so W-01, W01 and w 1 would become three rooms in every report.
 export const ROOM_LENGTH = 8;
 
 /** How a room is written: capitals, and never more than one blank between words. */

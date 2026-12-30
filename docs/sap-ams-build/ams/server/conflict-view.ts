@@ -1,8 +1,10 @@
-// The open conflicts a user may see, as questions. What was closed in the last month stays, so that people see how it ended.
+// The open conflicts a user may see, as questions. What was closed
+// in the last month stays, so that people see how it ended.
+import { agree } from '../shared/sap.ts';
 import { SEEN_PHOTO, type ConflictAbout, type ConflictCase, type User } from '../shared/types.ts';
 import { sight } from './auth.ts';
 import { now } from './clock.ts';
-import { ABOUT, aboutOf, maySettle, same, valueOf, wasSeen, type Side } from './conflict-steps.ts';
+import { ABOUT, aboutOf, maySettle, valueOf, wasSeen, type Side } from './conflict-steps.ts';
 import type { Db } from './db.ts';
 import { findItems } from './items.ts';
 
@@ -10,7 +12,8 @@ type Row = Record<string, any>;
 const CLOSED = 'ปิดแล้ว', MONTH = 30 * 24 * 3600_000;
 const nameOf = (column: string) => `coalesce((select name from ams_user where user_id = ${column}), ${column})`;
 
-/** One row for each field, with what the page tells about it: since when, who looked, what SAP said before, which photos. */
+/** One row for each field, with what the page tells about it:
+ *  since when, who looked, what SAP said before, which photos. */
 const conflicts = (db: Db) => db.q(
   `select c.*, ${nameOf('seen_by')} as seen_name, ${nameOf('decided_by')} as decided_name, moved_on, request_no,
           (select old_value from ams_sap_event e join ams_sync_log r using (run_id)
@@ -64,7 +67,7 @@ function toCase(user: User, rows: Row[], item: Row): ConflictCase {
     },
     fits, photos: c.photos,
     sending: rows.map(r => r.sending).find(Boolean) ?? null,
-    equal: !closed && rows.every(r => same(valueOf(item, 'AMS', r.field), valueOf(item, 'SAP', r.field))),
+    equal: !closed && rows.every(r => agree(r.field, valueOf(item, 'AMS', r.field), valueOf(item, 'SAP', r.field))),
     who: about === 'ผู้ถือครอง' ? 'หัวหน้าแผนก' : `ผู้ดูแลพื้นที่ ${item.location ?? item.plant}`,
     mine: !!maySettle(user, about, item),
   };

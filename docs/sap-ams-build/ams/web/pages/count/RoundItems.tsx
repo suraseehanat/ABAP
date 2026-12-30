@@ -1,7 +1,7 @@
 import { Button, Label, ObjectStatus, Option, Select, Table, TableCell, TableRow } from '@ui5/webcomponents-react';
 import { useState } from 'react';
 import type { CountLine, CountThing, RoundView, User } from '../../../shared/types.ts';
-import { place, Strip, time, tone, Waiting } from '../../ui.tsx';
+import { place, time, tone, useLoad, Waiting } from '../../ui.tsx';
 import { heads, Two, type Head } from './cells.tsx';
 import { PaperDialog } from './PaperDialog.tsx';
 import { joined } from './parts.tsx';
@@ -20,12 +20,12 @@ export function seenAt({ lines: [last], photos }: CountThing) {
 }
 
 /** Every item of the list and every find, with its newest line. Older lines stay readable below it. */
-export function RoundItems({ round, user, things, error, onChange }: {
-  round: RoundView; user: User; things?: CountThing[]; error?: string; onChange: () => Promise<void>;
+export function RoundItems({ round, user, things: { data: things, error, again }, onChange }: {
+  round: RoundView; user: User; things: ReturnType<typeof useLoad<CountThing[]>>; onChange: () => Promise<void>;
 }) {
   const [only, setOnly] = useState(ALL);
   const [paper, setPaper] = useState<CountThing>();
-  if (!things) return error ? <Strip design="Negative">{error}</Strip> : <Waiting />;
+  if (!things) return <Waiting error={error} again={again} />;
   const shown = things.filter(t => only === ALL || resultOf(t) === only);
   const areas = user.roles.filter(r => r.role === 'ผู้ดูแลพื้นที่').map(r => r.location);
   const keeps = (t: CountThing) => areas.includes(null) || areas.includes(t.want?.location ?? '');

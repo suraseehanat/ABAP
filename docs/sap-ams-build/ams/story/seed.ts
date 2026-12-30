@@ -1,4 +1,5 @@
-// The sample company on the day AMS goes live, 11 January 2027. Same numbers as the asset accounting handbook.
+// The sample company on the day AMS goes live, 11 January
+// 2027. Same numbers as the asset accounting handbook.
 import { hashPassword } from '../server/auth.ts';
 import { now } from '../server/clock.ts';
 import type { Db } from '../server/db.ts';
@@ -38,8 +39,8 @@ const USERS: [string, string, string | null, Role[]][] = [
   ['count.c', 'คนนับ ค', '10000083', [['ผู้ถือครอง']]],
 ];
 
-// Everything of plant 1000 on that day: item, tag, name, category, serial number, location, room, holder, the day it came,
-// SAP number, and the day the number begins when that is another day.
+// Everything of plant 1000 on that day: item, tag, name, category, serial number, location, room,
+// holder, the day it came, SAP number, and the day the number begins when that is another day.
 type Text = string | null;
 type Thing = [number, string, string, string, Text, Text, Text, Text, Text, string, string?];
 const CHAIRS = Array.from({ length: 50 }, (_, i): Thing => [101 + i, `TC-FN-${String(101 + i).padStart(4, '0')}`,
@@ -65,7 +66,8 @@ export function assetKey(asset: string) {
   return { companyCode: '1000', assetNo: number.padStart(12, '0'), subNo: sub.padStart(4, '0') };
 }
 
-/** One thing: itself, the SAP number it uses, and the first line of its history. Its label number has to be there already. */
+/** One thing: itself, the SAP number it uses, and the first line
+ *  of its history. Its label number has to be there already. */
 export interface NewItem {
   n: number; parent?: number; tag: string; name: string; category: string; serial: string | null;
   status?: ItemStatus; plant: string; location: string | null; room: string | null; holder?: string | null;
@@ -107,13 +109,14 @@ export async function seed(db: Db) {
       const place = { plant: '1000', location, room, holder };
       await addItem(t, { n, tag, name, category, serial, ...place, received, asset, from, reason: 'ซื้อเข้า' });
     }
-    // the arm of the welding machine and the compressor are ordered: their numbers are taken, the goods are not here yet
+    // the arm of the welding machine and the compressor are
+    // ordered: their numbers are taken, the goods are not here yet
     for (const [tag, what] of [['TC-MC-0013', 'แขนกลของเครื่องเชื่อมจุด'], ['TC-MC-0014', 'PR 10000310']])
       await t.q(`insert into ams_tag values ($1, $2, 'acc.asset', '2027-01-05T11:00:00+07:00', null, null)`, [tag, what]);
   });
 }
 async function addUsers(t: Db) {
-  const secret = hashPassword(PASSWORD);
+  const secret = await hashPassword(PASSWORD);
   for (const [id, name, no, roles] of USERS) {
     await t.q('insert into ams_user (user_id, name, employee_no, password_hash) values ($1, $2, $3, $4)', [id, name, no, secret]);
     for (const [role, plant, location, cc] of roles)

@@ -14,12 +14,15 @@ const peopleWith = (db: Db, role: string) => db.q(
 export const keepersOf = async (db: Db): Promise<Map<string, string>> =>
   new Map((await peopleWith(db, 'ผู้ดูแลพื้นที่')).map(r => [`${r.plant} ${r.location}`, r.name]));
 
-/** Who may work on a line: accounting, and the keeper of the place where the item belongs or was found. */
-export const mayFollow = (u: User, plant: string, f: Pick<CountFollow, 'want' | 'found'>) =>
-  has(u, 'บัญชีสินทรัพย์') || [f.want, f.found].some(p => p?.location && looksAfter(u, { plant, location: p.location }));
+/** Who may work on a line: accounting, the keeper of the
+ *  item, and the keeper of the place where it was found. */
+export const mayFollow = (u: User, plant: string, { keeperOf, found }: Pick<CountFollow, 'keeperOf' | 'found'>): boolean =>
+  has(u, 'บัญชีสินทรัพย์') || (!!keeperOf && looksAfter(u, keeperOf))
+  || (!!found.location && looksAfter(u, { plant, location: found.location }));
 
 export interface Head { costCenter: string | null; name: string | null }
-/** The department that answers for an area is the cost center with the most items there. One area, one signature. */
+/** The department that answers for an area is the cost center
+ *  with the most items there. One area, one signature. */
 export async function headsOf(db: Db, no: string): Promise<Map<string, Head>> {
   const expected = await db.q('select item_id, location from ams_count_expected where round_no = $1', [no]);
   const items = await findItems(db, 'i.item_id = any($1)', [expected.map(e => e.item_id)]);

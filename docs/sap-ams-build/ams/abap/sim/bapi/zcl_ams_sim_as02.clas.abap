@@ -1,6 +1,7 @@
 "! Simulation only: changes an asset the way AS02 and BAPI_FIXEDASSET_CHANGE do, with the refusals the book talks about.
-"! SAP hands the writing to its update task. Here it happens at once, but inside one transaction of the database,
-"! together with the update function of ZAMS_MESSAGE. COMMIT WORK keeps both, ROLLBACK WORK takes both back.
+"! We assume that SAP hands the writing to its update task (see zcl_ams_change_sap). Here it happens at once, but inside one
+"! transaction of the database, together with the update function of ZAMS_MESSAGE. COMMIT WORK keeps both, ROLLBACK WORK
+"! takes both back.
 CLASS zcl_ams_sim_as02 DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     METHODS constructor

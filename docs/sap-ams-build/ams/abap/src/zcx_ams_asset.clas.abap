@@ -4,6 +4,7 @@ CLASS zcx_ams_asset DEFINITION PUBLIC INHERITING FROM cx_static_check FINAL CREA
       not_found      TYPE string VALUE 'Asset not found',
       not_authorized TYPE string VALUE 'No authorization for this asset',
       no_interval    TYPE string VALUE 'No location for this date',
+      no_plan        TYPE string VALUE 'No plan values for this fiscal year',
       no_assets      TYPE string VALUE 'No assets in this company code',
       no_accounts    TYPE string VALUE 'No asset accounts for this area',
       wrong_filter   TYPE string VALUE 'Filter not supported'.

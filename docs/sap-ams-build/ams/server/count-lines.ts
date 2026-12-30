@@ -1,18 +1,20 @@
-// Takes the lines of the phones. A line may come twice, late and in any order. It is stored once and never changed.
+// Takes the lines of the phones. A line may come twice, late
+// and in any order. It is stored once and never changed.
 import { isBuilding, judge } from '../shared/count.ts';
 import type { CountAnswer, CountScan, RoundStatus, User } from '../shared/types.ts';
 import { looksAfter } from './auth.ts';
 import { now } from './clock.ts';
-import { audit, type Db } from './db.ts';
+import { foundAgain, recordMissing, takeSignatureOff } from './count-effects.ts';
+import type { Db } from './db.ts';
 import { AppError, need } from './http.ts';
-import { changeItem } from './items.ts';
 
 export type Row = Record<string, any>;
 const NOT_NOW: Record<RoundStatus, string> = {
   'เตรียม': 'round_not_started', 'กำลังนับ': 'round_counting', 'ตามของ': 'round_following', 'ปิดแล้ว': 'round_closed',
 };
 
-/** The round with its areas, locked until the end of the transaction: a line and "area finished" never pass each other. */
+/** The round with its areas, locked until the end of the
+ *  transaction: a line and "area finished" never pass each other. */
 export async function lockRound(db: Db, no: string, ...status: RoundStatus[]): Promise<Row> {
   const round = await db.one('select * from ams_count_round where round_no = $1 for update', [no]);
   if (!round) throw new AppError(404, 'round_unknown');
@@ -27,17 +29,21 @@ export function areaOf(round: Row, location: string): Row {
 }
 
 /** Every line gets its own answer, so one bad line does not hold back the others of the phone. */
-export const addLines = (db: Db, user: User, no: string, lines: CountScan[]): Promise<CountAnswer[]> => db.tx(async t => {
+export const addLines = (
+  db: Db, user: User, no: string, lines: CountScan[],
+): Promise<CountAnswer[]> => db.tx(async t => {
   const round = await lockRound(t, no, 'กำลังนับ', 'ตามของ');
   const answers: CountAnswer[] = [];
-  for (const line of lines) {
-    answers.push(await addLine(t, user, round, line).catch(e => {
-      if (e instanceof AppError) return { lineId: line.lineId, refused: e.code };
-      throw e;
-    }));
-  }
+  for (const line of lines)
+    answers.push(await t.tx(part => addLine(part, user, round, line)).catch(e => refusal(line, e)));
   return answers;
 });
+/** Also an error nobody has thought of is an answer. Without
+ *  one the phone would send the same lines again for ever. */
+function refusal(line: CountScan, e: Error): CountAnswer {
+  if (!(e instanceof AppError)) console.error(e);
+  return { lineId: line?.lineId, refused: e instanceof AppError ? e.code : 'server' };
+}
 
 async function addLine(db: Db, user: User, round: Row, s: CountScan): Promise<CountAnswer> {
   checkShape(s, round.round_no);
@@ -56,47 +62,63 @@ async function addLine(db: Db, user: User, round: Row, s: CountScan): Promise<Co
     [round.round_no, item?.item_id]);
   const area = areaOf(round, s.location ?? want?.location);
   need(mayAdd(user, round, area, s), 403, round.status === 'กำลังนับ' ? 'not_counter' : 'not_follower');
+  await checkScan(db, round, s, item);
 
-  const at = timeOf(s, round);
-  const old = await older(db, round, s, item);
-  need(!s.recountOf || (old && (!old.item_id || old.item_id === item?.item_id)), 409, 'line_bad');
-  const again = old && area.finished_at && at > area.finished_at;
-  need(!again || old.counted_by !== user.userId, 409, 'same_counter');
-  if (!s.location) await checkEvidence(db, s, old);
+  const at = timeOf(s, round), earlier = await lineBefore(db, round, s, item);
+  need(!s.recountOf || earlier, 409, 'line_bad');
+  if (area.finished_at) await checkSomebodyElse(db, user, area, s, item, at);
+  if (!s.location) await checkEvidence(db, s, earlier);
 
+  // Does this line take the place of the earlier one? Yes when the user says so, and when the earlier
+  // one was a find that had no item yet. And once the area is finished, a second look is always a
+  // recount. Before that the two lines are just two looks at the same thing, and the newest one counts.
+  const replaces = earlier && (s.recountOf || !earlier.item_id || (area.finished_at && at > area.finished_at));
   const result = judge(want && { location: want.location, room: want.room, roomMatters: want.room_matters }, s);
-  const recountOf = old && (again || s.recountOf || !old.item_id) ? old.line_id : null;
   await db.q(
     `insert into ams_count_line (line_id, round_no, item_id, tag_no, result, found_location, found_room,
                                  condition, confirm_method, note, counted_by, counted_at, received_at, recount_of)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
     [s.lineId, round.round_no, item?.item_id ?? null, s.tagNo, result, s.location, s.room,
-      s.condition, s.method, s.note || null, user.userId, at, now().toISOString(), recountOf]);
+      s.condition, s.method, s.note || null, user.userId, at, now().toISOString(), replaces ? earlier.line_id : null]);
 
-  if (want && item!.status === 'หาไม่เจอ') await giveBack(db, item!.item_id, want.item_status, user);
+  if (want) await foundAgain(db, item!, want.item_status, user);
   await takeSignatureOff(db, round, want?.location ?? s.location, user);
+  // the earlier line was a mistake, it was not this item at all: then nobody has seen the item of that line
+  const mistake = replaces && earlier.item_id && earlier.item_id !== item?.item_id;
+  if (mistake && round.status === 'ตามของ') await recordMissing(db, round, user);
   return { lineId: s.lineId, result, hint: result === 'นอกทะเบียน' ? hint : null };
 }
 
 /** Numbers made by a phone: for a line, a photo, the phone itself. */
-export const isId = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
+export const isId = (v: unknown): v is string =>
+  typeof v === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
 const METHODS = ['สแกน', 'รูป', 'เอกสาร'];
 const CONDITIONS = [null, 'ใช้งานอยู่', 'ไม่ได้ใช้', 'ชำรุด'];
-const fits = (v: unknown, most: number) => v == null || (typeof v === 'string' && v.length <= most);
+const fits = (v: unknown, most: number) =>
+  v == null || (typeof v === 'string' && v.length <= most && !v.includes('\0'));
 
 /** A page can only send what fits. This stops everything else before it reaches the database. */
 function checkShape(s: CountScan, no: string) {
   const complete = (ok: unknown) => need(ok, 400, 'line_bad');
-  complete(s.roundNo === no && isId(s.lineId) && (!s.recountOf || isId(s.recountOf)));
+  complete(s?.roundNo === no && isId(s.lineId) && (!s.recountOf || isId(s.recountOf)));
   complete(METHODS.includes(s.method!) && CONDITIONS.includes(s.condition));
   complete(fits(s.itemId, 12) && fits(s.tagNo, 25) && fits(s.location, 10) && fits(s.room, 8) && fits(s.note, 200));
-  complete(s.itemId || s.tagNo || s.note);            // a find without a label has at least a description
-  complete(s.countedAt ? !isNaN(Date.parse(s.countedAt)) : !s.location);
-  complete(s.location ? s.method !== 'เอกสาร' : s.itemId && s.method !== 'สแกน');      // a scan has a place, a paper has none
+  // a find without a label has a description
+  complete(s.method === 'สแกน' ? s.tagNo : s.itemId || s.tagNo || s.note);
+  complete(s.countedAt ? !isNaN(Date.parse(s.countedAt)) : s.method !== 'สแกน');
+  // a scan has a place, a paper has none
+  complete(s.location ? s.method !== 'เอกสาร' : s.itemId && s.method !== 'สแกน');
+}
+/** The label that was scanned is the label of the item, and the room is one of this area. */
+async function checkScan(db: Db, round: Row, s: CountScan, item?: Row) {
+  need(!item || s.method !== 'สแกน' || s.tagNo === item.tag_no, 409, 'line_bad');
+  need(!s.room || await db.one('select 1 from ams_room where (plant, location, room) = ($1, $2, $3)',
+    [round.plant, s.location, s.room]), 409, 'line_bad');
 }
 
-/** While the round is counting only the counters of the area. Afterwards every counter of the round may look again, and the
- *  keeper. A line without a place says that somebody checked a photo or a paper: that is always the keeper. */
+/** While the round is counting only the counters of the area. Afterwards every
+ *  counter of the round may look again, and the keeper. A line without a place
+ *  says that somebody checked a photo or a paper: that is always the keeper. */
 function mayAdd(user: User, round: Row, area: Row, s: CountScan) {
   const keeper = looksAfter(user, { plant: round.plant, location: area.location });
   if (!s.location) return keeper;
@@ -104,44 +126,52 @@ function mayAdd(user: User, round: Row, area: Row, s: CountScan) {
   return keeper || round.areas.some((a: Row) => a.counter.includes(user.userId));
 }
 
-/** The time stands on the phone, and its clock can be wrong. But nothing was counted before the lock or after it got here.
- *  A photo or a paper is checked at a desk with a network, so there the server can look at its own clock. */
+/** The time stands on the phone, and its clock can be wrong. Nothing was counted before the lock or after it
+ *  got here: such a time says nothing, and the arrival is the last moment the thing can have been seen. The
+ *  counting date in SAP comes from it. At a desk with a network the page sends no time. */
 function timeOf(s: CountScan, round: Row) {
-  if (!s.countedAt) return now().toISOString();
-  const at = Math.min(Math.max(Date.parse(s.countedAt), Date.parse(round.locked_at)), now().getTime());
-  return new Date(at).toISOString();
+  const at = Date.parse(s.countedAt), arrived = now().getTime();
+  return new Date(at >= Date.parse(round.locked_at) && at <= arrived ? at : arrived).toISOString();
 }
 
-/** The earlier line of the same thing: the find the user pointed at, or the newest one that is not itself a recount. */
-const older = (db: Db, round: Row, s: CountScan, item?: Row) => s.recountOf
-  ? db.one('select * from ams_count_line where (round_no, line_id) = ($1, $2)', [round.round_no, s.recountOf])
-  : db.one(
-    `select * from ams_count_line
-     where round_no = $1 and recount_of is null and (item_id = $2 or (item_id is null and tag_no = $3))
-     order by result = 'หาไม่เจอ', counted_at desc, received_at desc limit 1`, [round.round_no, item?.item_id, s.tagNo]);
+/** What counted until now: the line the user points at, or the one about the same
+ *  item or label. A line that another one has replaced already is history. */
+const lineBefore = (db: Db, round: Row, s: CountScan, item?: Row) => db.one(
+  `select * from ams_count_line l
+   where round_no = $1 and (line_id = $2 or item_id = $3 or (item_id is null and tag_no = $4))
+     and not exists (select 1 from ams_count_line again where again.recount_of = l.line_id)
+   order by line_id = $2 desc, result = 'หาไม่เจอ', counted_at desc, received_at desc limit 1`,
+  [round.round_no, s.recountOf ?? null, item?.item_id, s.tagNo]);
 
-/** "I have it at home" on the telephone is no evidence. A photo of the label is, or a paper such as a repair receipt. */
-async function checkEvidence(db: Db, s: CountScan, old?: Row) {
+/** After the end of an area nobody checks his own count. หาไม่เจอ is no count: there he may go in and
+ *  look for the first time. And a line that was still on his phone is no second look, but only as long
+ *  as his phone may hold one: the time of a line alone proves nothing, it comes from the phone. */
+async function checkSomebodyElse(
+  db: Db, user: User, area: Row, s: CountScan, item: Row | undefined, at: string,
+) {
+  const own = await db.one(
+    `select 1 from ams_count_line
+     where round_no = $1 and counted_by = $2 and counted_at <= $3 and result <> 'หาไม่เจอ'
+       and (item_id = $4 or (item_id is null and tag_no = $5) or line_id = $6) limit 1`,
+    [area.round_no, user.userId, area.finished_at, item?.item_id, s.tagNo, s.recountOf]);
+  if (!own) return;
+  const phones = await db.one(
+    `select bool_and(done and waiting = 0) as empty from ams_count_phone
+     where (round_no, location, user_id) = ($1, $2, $3)`, [area.round_no, area.location, user.userId]);
+  need(at <= area.finished_at && !phones!.empty, 409, 'same_counter');
+}
+
+/** "I have it at home" on the telephone is no evidence. A photo
+ *  of the label is, or a paper such as a repair receipt. */
+async function checkEvidence(db: Db, s: CountScan, earlier?: Row) {
   if (s.method === 'เอกสาร') return need(s.note, 409, 'no_paper');
-  need(old && await db.one('select 1 from ams_file where line_id = $1', [old.line_id]), 409, 'no_photo');
-}
-
-/** Found again: the item gets back the status it had at the lock, for example ให้ยืม. */
-const giveBack = (db: Db, itemId: string, locked: string, user: User) =>
-  changeItem(db, itemId, { status: locked === 'หาไม่เจอ' ? 'พร้อมใช้' : locked }, user.userId);
-
-/** A signature stands for the result the head has seen. A new line takes it off, and the head signs once more. */
-async function takeSignatureOff(db: Db, round: Row, location: string, user: User) {
-  const area = round.areas.find((a: Row) => a.location === location);
-  if (!area?.signed_by) return;
-  await db.q('update ams_count_area set signed_by = null, signed_at = null where (round_no, location) = ($1, $2)',
-    [round.round_no, location]);
-  await audit(db, 'ams_count_area', `${round.round_no} ${location}`, 'signed_by', area.signed_by, null, user.userId, now());
-  area.signed_by = null;
+  need(earlier && await db.one('select 1 from ams_file where line_id = $1', [earlier.line_id]), 409, 'no_photo');
 }
 
 /** What the counter should know about something that is not on the list. */
-async function hintFor(db: Db, round: Row, item: Row | undefined, tagNo: string | null): Promise<string | null> {
+async function hintFor(
+  db: Db, round: Row, item: Row | undefined, tagNo: string | null,
+): Promise<string | null> {
   if (item?.status === 'ตัดออกแล้ว') return 'count_retired';
   if (item) return item.plant === round.plant ? 'count_new_item' : 'count_other_plant';
   if (!tagNo) return null;

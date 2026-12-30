@@ -11,7 +11,7 @@ export function stepsOf(d: Dossier): RequestStep[] {
   const path = [done('ขอ', q.requested_by, q.requested_on)];
   if (q.approved_by) path.push(done('อนุมัติ', q.approved_by, q.approved_on));
   if (q.confirmed_by) path.push(done('รับของ', q.confirmed_by, q.confirmed_at));
-  if (q.posted_by) path.push({ ...done('ลงบัญชี', q.posted_by, ''), at: null });
+  if (q.posted_by) path.push(done('ลงบัญชี', q.posted_by, q.posted_on));
   if (q.closed_by) path.push({ ...done(q.status, q.closed_by, q.closed_at), state: 'stopped', note: q.closed_reason });
   if (q.status === 'เสร็จ') path.push(...sapStep(d));
   const [now, ...next] = toDo(d);
@@ -25,6 +25,7 @@ function toDo(d: Dossier): RequestStep[] {
   if (q.closed_by || q.status === 'เสร็จ') return [];
   const steps: RequestStep[] = [];
   if (!q.approved_by) steps.push(step('อนุมัติ', `รออนุมัติจาก${names(p => mayDecide(p, q.requested_by, d.items)) || 'หัวหน้าแผนก'}`));
+  if (q.found_again) return [step('ยกเลิก', `มีคนเห็นของแล้ว รอ${nameOf(d, q.requested_by)}ยกเลิกคำขอนี้`)];
   if (q.type === 'ตัดออก') return [...steps, step('ลงบัญชี', 'รอเลขเอกสาร SAP จากบัญชีสินทรัพย์')];
   if (!q.confirmed_by) steps.push(step('รับของ', `รอยืนยันรับจาก${names(p => mayReceive(p, q)) || 'ปลายทาง'}`));
   if (q.type === 'เปลี่ยน cost center') steps.push(step('ลงบัญชี', 'รอบัญชีสินทรัพย์แก้ cost center ใน SAP'));

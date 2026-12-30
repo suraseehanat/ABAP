@@ -16,6 +16,7 @@ CLASS zcl_ams_change_sap IMPLEMENTATION.
     " The BAPI leaves its own writing to the update task as well. All of it runs in one database LUW at COMMIT WORK:
     " asset and message are both written, or none of them. A plain INSERT here could survive without the asset,
     " because the answer over HTTP commits the database even when nobody called COMMIT WORK.
+    " Not verified on a real SAP: trace one change in ST05. Nothing may be written into ANLA or ANLZ before COMMIT WORK.
     CALL FUNCTION 'Z_AMS_MESSAGE_ADD' IN UPDATE TASK
       EXPORTING
         is_message = is_message.

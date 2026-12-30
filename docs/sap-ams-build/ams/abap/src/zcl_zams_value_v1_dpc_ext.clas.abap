@@ -6,11 +6,11 @@ ENDCLASS.
 CLASS zcl_zams_value_v1_dpc_ext IMPLEMENTATION.
   METHOD postedvalueset_get_entityset.
     TRY.
-        DATA(lo_filter) = NEW zcl_ams_filter( io_tech_request_context->get_filter( ) ).
-        DATA(lv_company_code) = CONV acdoca-rbukrs( lo_filter->value( 'COMPANY_CODE' ) ).
-        DATA(lv_area) = CONV acdoca-afabe( lo_filter->value( 'AREA' ) ).
-        DATA(lv_fiscal_year) = CONV acdoca-gjahr( lo_filter->value( 'FISCAL_YEAR' ) ).
-        DATA(lv_period) = CONV acdoca-poper( lo_filter->value( 'PERIOD' ) ).
+        DATA(lo_filter) = NEW zcl_ams_filter( io_tech_request_context ).
+        DATA(lv_company_code) = CONV acdoca-rbukrs( lo_filter->value( iv_property = 'COMPANY_CODE' iv_length = 4 ) ).
+        DATA(lv_area) = CONV acdoca-afabe( lo_filter->value( iv_property = 'AREA' iv_length = 2 ) ).
+        DATA(lv_fiscal_year) = CONV acdoca-gjahr( lo_filter->value( iv_property = 'FISCAL_YEAR' iv_length = 4 ) ).
+        DATA(lv_period) = CONV acdoca-poper( lo_filter->value( iv_property = 'PERIOD' iv_length = 3 ) ).
         lo_filter->nothing_left( ).
 
         DATA(lt_values) = NEW zcl_ams_posted_values( )->read(

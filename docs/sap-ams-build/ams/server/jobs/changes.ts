@@ -36,14 +36,17 @@ export function changes(was: CopyRow | undefined, is: CopyRow): Change[] {
 
 const LIFE = ['deactivation_date', 'first_acq_date', 'quantity'];
 const nothing = (amount: string) => Number(amount) === 0;
-/** Buying, retiring and their reversals move several fields at once. The first line that fits explains them all. */
+/** Buying, retiring and their reversals move several fields
+ *  at once. The first line that fits explains them all. */
 function lifeOf(was: CopyRow, is: CopyRow): Change | null {
   const tell = (kind: EventKind, field: string, more: Partial<Change> = {}) =>
     change(was, is, kind, field, { amount: is.apc, ...more });
   if (!was.deactivation_date && is.deactivation_date)
-    return tell('ตัดออก', 'deactivation_date', { event_date: is.deactivation_date, amount: was.apc });    // now they are zero
+    // now they are zero
+    return tell('ตัดออก', 'deactivation_date', { event_date: is.deactivation_date, amount: was.apc });
   if (was.deactivation_date && !is.deactivation_date)
-    return tell(nothing(is.apc) ? OTHER : 'กลับรายการตัดออก', 'deactivation_date');      // no costs: only the date was deleted
+    // no costs: only the date was deleted
+    return tell(nothing(is.apc) ? OTHER : 'กลับรายการตัดออก', 'deactivation_date');
   if (!was.first_acq_date && is.first_acq_date) return tell('มีมูลค่า', 'first_acq_date', { event_date: is.first_acq_date });
   if (!nothing(was.apc) && nothing(is.apc)) return tell('กลับรายการซื้อ', 'apc', { amount: was.apc });
   if (was.quantity !== is.quantity) return tell('จำนวนเปลี่ยน', 'quantity');

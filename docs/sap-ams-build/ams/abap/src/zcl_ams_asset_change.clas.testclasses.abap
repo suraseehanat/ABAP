@@ -3,6 +3,7 @@ CLASS ltd_sap DEFINITION FOR TESTING.
   PUBLIC SECTION.
     INTERFACES zif_ams_change_sap.
     DATA asset TYPE zif_ams_change_sap=>ty_asset.
+    DATA last_asset TYPE zif_ams_change_sap=>ty_asset.      " the asset in its last interval, when that is another one
     DATA messages TYPE STANDARD TABLE OF zams_message WITH DEFAULT KEY.
     DATA sent TYPE zif_ams_change_sap=>ty_bapi.
     DATA steps TYPE string.                                 " what was called, in this order
@@ -29,7 +30,7 @@ CLASS ltd_sap IMPLEMENTATION.
   ENDMETHOD.
   METHOD zif_ams_change_sap~find_asset.
     IF iv_asset_no = '000000200012' AND iv_sub_no = '0000'.
-      rs_asset = asset.
+      rs_asset = COND #( WHEN last_asset IS NOT INITIAL AND iv_key_date >= asset-last_from THEN last_asset ELSE asset ).
     ENDIF.
   ENDMETHOD.
   METHOD zif_ams_change_sap~may_change.
@@ -99,6 +100,8 @@ CLASS ltcl_change DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHOR
     METHODS location_of_another_plant FOR TESTING.
     METHODS location_without_a_room FOR TESTING RAISING zcx_ams_change.
     METHODS newer_interval FOR TESTING.
+    METHODS newer_place FOR TESTING.
+    METHODS newer_interval_same_place FOR TESTING RAISING zcx_ams_change.
     METHODS refused_by_the_bapi FOR TESTING.
     METHODS yes_without_a_change FOR TESTING.
     METHODS test_run_writes_nothing FOR TESTING RAISING zcx_ams_change.
@@ -159,6 +162,9 @@ CLASS ltcl_change IMPLEMENTATION.
     send( ).
     ms_move-effective_on = '20270301'.
     cl_abap_unit_assert=>assert_equals( act = refusal( ) exp = `ZAMS/005` ).
+    ms_move-effective_on = '20270215'.
+    ms_move-room = 'W-07'.                                  " the same asset and day, but another room
+    cl_abap_unit_assert=>assert_equals( act = refusal( ) exp = `ZAMS/005` ).
   ENDMETHOD.
 
   METHOD unknown_asset.
@@ -191,6 +197,22 @@ CLASS ltcl_change IMPLEMENTATION.
     mo_sap->asset-last_from = '20270301'.
     cl_abap_unit_assert=>assert_equals( act = refusal( ) exp = `ZAMS/003` ).
     cl_abap_unit_assert=>assert_initial( mo_sap->steps ).
+  ENDMETHOD.
+
+  METHOD newer_place.
+    mo_sap->asset-room = 'W-02'.                            " what AMS wants, but only until the end of February
+    mo_sap->asset-last_from = '20270301'.
+    mo_sap->last_asset = mo_sap->asset.
+    mo_sap->last_asset-room = 'W-05'.
+    cl_abap_unit_assert=>assert_equals( act = refusal( ) exp = `ZAMS/003` ).
+    cl_abap_unit_assert=>assert_initial( mo_sap->steps ).
+  ENDMETHOD.
+
+  METHOD newer_interval_same_place.
+    mo_sap->asset-room = 'W-02'.
+    mo_sap->asset-last_from = '20270301'.                   " a new cost center for example
+    cl_abap_unit_assert=>assert_equals( act = send( )-done exp = abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = mo_sap->steps exp = ` message commit` ).
   ENDMETHOD.
 
   METHOD refused_by_the_bapi.

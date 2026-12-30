@@ -1,10 +1,12 @@
-// What does not agree with SAP: the keeper goes and looks, then he decides. Who holds a thing is decided by the head.
+// What does not agree with SAP: the keeper goes and looks,
+// then he decides. Who holds a thing is decided by the head.
 import type { Role } from '../../shared/types.ts';
 import { decide, see } from '../conflict-steps.ts';
 import { conflictCases } from '../conflict-view.ts';
 import { need, type Ctx, type Route } from '../http.ts';
 
-const id = (c: Ctx) => /^\d{1,15}$/.test(c.params.id) ? Number(c.params.id) : 0;       // 0 is never a number of a conflict
+// 0 is never a number of a conflict
+const id = (c: Ctx) => /^\d{1,15}$/.test(c.params.id) ? Number(c.params.id) : 0;
 const WHO: Role[] = ['ผู้ดูแลพื้นที่', 'หัวหน้าแผนก'];
 
 async function decideOne(c: Ctx) {

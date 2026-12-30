@@ -1,13 +1,15 @@
-// What the administrator can do with a message: send it again, give it another day, or cancel it. Nobody changes its values:
-// they come from a move or a count, and what was sent has to agree with what was done.
+// What the administrator can do with a message: send it again, give it another day, or cancel it. Nobody
+// changes its values: they come from a move or a count, and what was sent has to agree with what was done.
+import { isDay } from '../shared/day.ts';
 import type { User } from '../shared/types.ts';
 import { now, today } from './clock.ts';
 import { audit, type Db } from './db.ts';
 import { AppError, need } from './http.ts';
+import { UNDER_WAY } from './outbox-rules.ts';
 import { sap } from './sap/index.ts';
 
 type Message = Record<string, any>;
-const OPEN = ['รอส่ง', 'SAP ไม่รับ'], CANCELLED = 'ยกเลิก', MINUTE = 60_000;
+const OPEN = ['รอส่ง', 'SAP ไม่รับ'], CANCELLED = 'ยกเลิก';
 
 async function lock(db: Db, id: number): Promise<Message> {
   const m = await db.one('select * from ams_outbox where message_id = $1 for update', [id]);
@@ -28,17 +30,19 @@ export const sendAgain = (db: Db, user: User, id: number) => db.tx(async t => {
   await setStatus(t, m, 'รอส่ง', user.userId);
 });
 
-/** SAP will never take this day, so a new message with the day accounting has chosen takes its place. Newer messages of the
- *  same number are made anew as well: they have to stay behind it, and the order is the order of the numbers. */
+/** SAP will never take this day, so a new message with the day accounting has
+ *  chosen takes its place. Newer messages of the same number are made anew as well:
+ *  they have to stay behind it, and the order is the order of the numbers. */
 export const sendAnew = (db: Db, user: User, id: number, day: string): Promise<number> => db.tx(async t => {
   const m = await lock(t, id);
   need(m.status === 'SAP ไม่รับ', 409, 'outbox_changed');
   const company = await t.one('select last_closed_year from ams_company where company_code = $1', [m.company_code]);
-  const real = /^\d{4}-\d\d-\d\d$/.test(day) && new Date(day).toJSON()?.startsWith(day);
-  need(real && day <= today() && Number(day.slice(0, 4)) > company!.last_closed_year, 422, 'outbox_day');
+  need(isDay(day) && day <= today() && Number(day.slice(0, 4)) > company!.last_closed_year, 422, 'outbox_day');
   const queue = await t.q(
     `select * from ams_outbox where (company_code, asset_no, sub_no) = ($1, $2, $3) and message_id >= $4 and status = any($5)
      order by message_id for update`, [m.company_code, m.asset_no, m.sub_no, id, OPEN]);
+  // otherwise SAP would take the old place for the newest one, and refuse the move that came after it
+  need(queue.slice(1).every(q => q.kind !== m.kind || day <= q.effective_on), 422, 'outbox_day_next');
   let first = 0;
   for (const old of queue) {
     const made = await t.one(
@@ -66,7 +70,7 @@ export async function cancelMessage(db: Db, user: User, id: number, reason: stri
 async function askForLostAnswer(db: Db, id: number) {
   const m = await db.one('select * from ams_outbox where message_id = $1', [id]);
   if (m?.status !== 'รอส่ง' || !m.last_error?.startsWith('no_answer')) return;
-  need(m.last_error !== 'no_answer' || Date.parse(m.sent_at) < now().getTime() - 10 * MINUTE, 409, 'outbox_sending');
+  need(m.last_error !== 'no_answer' || Date.parse(m.sent_at) < now().getTime() - UNDER_WAY, 409, 'outbox_sending');
   const done = await sap.changeResult(String(id)).catch(() => { throw new AppError(502, 'outbox_ask_sap'); });
   if (!done) return;
   await db.q(`update ams_outbox set status = 'ส่งแล้ว', last_error = null where message_id = $1`, [id]);

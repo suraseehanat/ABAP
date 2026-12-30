@@ -3,12 +3,16 @@ alter table ams_count_expected                        -- decided at the lock, th
   add column room_matters boolean not null default true;
 alter table ams_count_line                            -- the label as it was read, also when no item has it
   add column tag_no varchar(25);
-alter table ams_count_line                            -- what the line is about: an item, a label without one, or a find
+-- what the line is about: an item, a label without one, or a find
+alter table ams_count_line
   add column thing varchar(36) generated always as (coalesce(item_id, tag_no, line_id::text)) stored;
-alter table ams_file                                  -- made by the phone: sending a photo twice gives one file
+create index on ams_count_line (recount_of);
+-- made by the phone: sending a photo twice gives one file
+alter table ams_file
   add column phone_key uuid unique;
 
--- Which phones work in an area and how many lines they still hold. The area is finished when the last of them is done.
+-- Which phones work in an area and how many lines they still
+-- hold. The area is finished when the last of them is done.
 create table ams_count_phone (
   round_no varchar(15), location varchar(10),
   phone_id uuid,
@@ -29,8 +33,9 @@ create table ams_count_note (
 );
 create trigger keep before update or delete on ams_count_note for each row execute function ams_no_rewrite();
 
--- The line that counts for each thing: the newest one that nobody has counted again. หาไม่เจอ is only written when nobody
--- saw the item, so the line of somebody who did see it comes first, even when it arrives late from a phone without signal.
+-- The line that counts for each thing: the newest one that nobody has counted again.
+-- หาไม่เจอ is only written when nobody saw the item, so the line of somebody who did
+-- see it comes first, even when it arrives late from a phone without signal.
 create view ams_count_last as
 select distinct on (round_no, thing) *
 from   ams_count_line l

@@ -1,5 +1,5 @@
-// Posted values change once a month: accounting confirms a period with its amounts, AMS reads the same period from SAP,
-// compares, and accounting publishes. Until then the other screens keep the period before.
+// Posted values change once a month: accounting confirms a period with its amounts, AMS reads the same
+// period from SAP, compares, and accounting publishes. Until then the other screens keep the period before.
 import type { PeriodKey, SyncRunRow, User } from '../../shared/types.ts';
 import { now, today } from '../clock.ts';
 import { audit, type Db } from '../db.ts';
@@ -12,7 +12,8 @@ import { closeRun, openRun, work, type Run } from './runs.ts';
 const PERIOD = 'company_code = $1 and fiscal_year = $2 and period = $3';
 const keys = (p: PeriodKey) => [p.company, p.year, p.period];
 
-/** Accounting says: the run is complete, and these are its amounts by asset class. Confirming again replaces them. */
+/** Accounting says: the run is complete, and these are its
+ *  amounts by asset class. Confirming again replaces them. */
 export const confirmPeriod = (db: Db, user: User, p: PeriodKey, amounts: Record<string, string>) => db.tx(async t => {
   // the lock makes two people take turns: the second one replaces what the first one has confirmed
   const company = await t.one(
@@ -24,7 +25,8 @@ export const confirmPeriod = (db: Db, user: User, p: PeriodKey, amounts: Record<
   const lines = Object.entries(amounts);
   need(lines.length && lines.every(([c, a]) => /^\d{8}$/.test(c) && /^-?\d{1,15}(\.\d{1,2})?$/.test(a)), 400, 'period_amounts');
 
-  // published_at stays until the new values are here: if SAP does not answer now, the screens keep what they show
+  // published_at stays until the new values are here: if SAP
+  // does not answer now, the screens keep what they show
   const before = await t.q(`delete from ams_period where ${PERIOD} returning asset_class, dep_amount, published_at`, keys(p));
   const at = now(), row = [p.company, company!.main_area, p.year, p.period], by = [user.userId, at.toISOString()];
   for (const [assetClass, amount] of lines)
@@ -37,7 +39,8 @@ export const confirmPeriod = (db: Db, user: User, p: PeriodKey, amounts: Record<
 
 export const readPosted = async (db: Db, p: PeriodKey) => readPeriod(db, await openRun(db, 'posted', label(p)), p);
 
-/** Reads the whole period and puts it in the place of what was there. The period is hidden until it is published. */
+/** Reads the whole period and puts it in the place of what
+ *  was there. The period is hidden until it is published. */
 export const readPeriod = (db: Db, run: Run, p: PeriodKey): Promise<SyncRunRow> => work(db, run, async () => {
   const confirmed = await db.one(`select area from ams_period where ${PERIOD}`, keys(p));
   if (!confirmed) throw new AppError(409, 'period_not_confirmed');
@@ -65,7 +68,8 @@ function postedRow(v: PostedRow, asset: CopyRow | undefined, run: Run): CopyRow 
     throw new SapError('service', `the amounts of ${nameOf(v)} do not fit together`);
   return { ...Object.fromEntries(HEAD.map(f => [f, asset[f]])), ...v, value_type: 'posted', read_at: run.startedAt };
 }
-const satang = (amount: string) => Number(amount.replace('.', ''));      // whole numbers: 0.3 - 0.1 is not 0.2 for a computer
+// whole numbers: 0.3 - 0.1 is not 0.2 for a computer
+const satang = (amount: string) => Number(amount.replace('.', ''));
 
 /** From now on every screen shows this period. Pressing twice changes nothing. */
 export const publishPeriod = (db: Db, p: PeriodKey) => db.tx(async t => {

@@ -45,5 +45,6 @@ const Purpose = ({ label: l, onClose }: { label: TagRow; onClose: () => void }) 
   l.closedOn ? <Text>ปิดเลข {day(l.closedOn)} {l.closedReason}</Text>
     : l.name ? <Text>{l.name}</Text>
       : <span className="tag-purpose">
-        <Text>จองให้ {l.reservedFor}</Text><Button design="Transparent" onClick={onClose}>ปิดเลข</Button>
+        <Text>จองให้ {l.reservedFor}</Text>
+        {l.close && <Button design="Transparent" onClick={onClose}>ปิดเลข</Button>}
       </span>;

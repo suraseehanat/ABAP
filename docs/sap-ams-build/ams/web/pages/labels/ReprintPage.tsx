@@ -21,7 +21,7 @@ export function ReprintPage({ query }: PageProps) {
 
 function Reprint({ tag }: { tag: string }) {
   const { data, error, again } = useLoad(() => search(tag), [tag]);
-  if (!data) return error ? <Page error={error} footer={<Button onClick={again}>ลองใหม่</Button>}>{null}</Page> : <Waiting />;
+  if (!data) return <Page><Waiting error={error} again={again} /></Page>;
   const label = data[0];
   if (!label?.itemId) return (
     <Page footer={<Button onClick={() => go('/labels/reprint', true)}>ค้นใหม่</Button>}>

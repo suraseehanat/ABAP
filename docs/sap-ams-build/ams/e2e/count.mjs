@@ -1,86 +1,9 @@
 // Counting with a phone in a browser that is really offline, and closing the round on a PC.
 //   npx vite build --outDir ../dist-count && AMS_DIST=$PWD/dist-count node e2e/count.mjs
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { labelHtml } from './label.mjs';
+import { AREAS, button, counting, emptyCache, enter, hold, login, NO, phone, photo, shoot, START } from './count-kit.mjs';
 import { run, see, SHOTS, snap, tap, world } from './world.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
-const NO = 'CR-2027-01';
-const START = Date.parse('2027-01-11T08:00:00+07:00');
-const AREAS = [
-  { location: 'WELD', counters: ['count.a', 'count.b'] },
-  { location: 'PRESS', counters: ['count.b', 'count.c'] },
-  { location: 'PAINT', counters: ['count.a', 'count.c'] },
-  { location: 'OFFICE', counters: ['count.a', 'count.b', 'count.c'] },
-];
-
-// ---------- the labels, drawn once, and a camera that shows the one the test holds in front of it
-const NAMES = {
-  'TC-MC-0005': 'ชุดเชื่อม MIG',
-  'TC-MC-0012': 'เครื่องเชื่อมจุด',
-  'TC-MC-0007': 'เครื่องอัดไฮดรอลิก',
-  'TC-MC-0013': 'เครื่องเจียร',
-};
-const maker = await chromium.launch();
-const drawing = await maker.newPage({ viewport: { width: 700, height: 360 } });
-const PICTURE = {};
-for (const [tag, name] of Object.entries(NAMES)) {
-  await drawing.setContent(
-    `<body style="margin:0">${await labelHtml(`https://tag.example.com/${tag}`, tag, name, { mm: 11 })}</body>`,
-  );
-  PICTURE[tag] = 'data:image/png;base64,' + (await drawing.locator('div').first().screenshot()).toString('base64');
-}
-await maker.close();
-
-const camera = () => {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 960 });
-  const x = canvas.getContext('2d');
-  let label;
-  setInterval(() => {
-    x.fillStyle = '#5d6a75';
-    x.fillRect(0, 0, 1280, 960);
-    if (label) x.drawImage(label, 310, 315, 660, 330);
-  }, 80);
-  window.hold = async png => {
-    label = Object.assign(new Image(), { src: png });
-    await label.decode();
-  };
-  navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(12);
-};
-const hold = (page, tag) => page.evaluate(png => window.hold(png), PICTURE[tag]);
-
-/** A phone of a counter. Its clock shows the time of the story, like the clock of the server. */
-async function phone(w, user, path, { clock = 0, ...options } = {}) {
-  const page = await w.open(user, '/', options);
-  await page.context().clock.install({ time: START + (Date.now() - w.began) + clock });
-  await page.context().addInitScript(camera);
-  await page.goto(w.url + path);
-  return page;
-}
-async function counting() {
-  const w = await world('golive', { sap: false });
-  w.began = Date.now();
-  const acc = await w.as('acc.asset');
-  assert.deepEqual((await acc.post('/rounds', { plant: '1000', areas: AREAS })).body, { roundNo: NO });
-  assert.equal((await acc.post(`/rounds/${NO}/start`)).status, 200);
-  return Object.assign(w, {
-    acc,
-    round: async () => (await acc.get(`/rounds/${NO}`)).body,
-    things: async () => (await acc.get(`/rounds/${NO}/lines`)).body,
-  });
-}
-const button = (page, name) => page.getByRole('button', { name, exact: true }).last().click();
-const photo = Buffer.from(PICTURE['TC-MC-0005'].split(',')[1], 'base64');
-/** Takes a picture with the camera button of an open dialog or card. */
-const shoot = async page =>
-  page.locator('input[type=file][capture]').last().setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: photo });
-/** Once the page says that the list is on the phone, the network may go away at any moment. */
-const enter = async (page, area = 'WELD') => {
-  await see(page, 'รายการในโทรศัพท์ 61 ชิ้น');
-  await tap(page, area);
-  await see(page, 'กำลังจะนับห้องไหน');
-};
 const errorsOf = page => {
   const all = [];
   page.on('pageerror', e => all.push(e.message));
@@ -152,6 +75,7 @@ await run(
         await see(page, 'เก็บไว้ในโทรศัพท์ 1 รายการ');
         await snap(page, 'phone-scan-offline');
 
+        await emptyCache(page);
         await page.reload();                          // still offline: app, user, room and line come from the phone
         await see(page, 'WELD / W-01');
         await see(page, 'ขาดอีก 1 ชิ้น');
@@ -254,36 +178,30 @@ await run(
         await w.stop();
       }
     },
-    async 'the login ends while lines wait, and they are sent after the next login'() {
+    async 'the login ends in the hall: the counter goes on, and the lines go out after the next login'() {
       const w = await counting();
       try {
         const page = await phone(w, 'count.a', '/count');
-        await enter(page);
-        await tap(page, 'W-01');
+        await enter(page, 'WELD', 'W-01');
         await page.context().setOffline(true);
         await hold(page, 'TC-MC-0012');
         await see(page, 'เก็บไว้ในโทรศัพท์ 1 รายการ');
         await page.context().clearCookies();
-        await page.context().setOffline(false);
-        await see(page, 'เข้าสู่ระบบ');
-        const login = async user => {
-          await page.locator('#u input').fill(user);
-          await page.locator('#p input').fill('demo');
-          await button(page, 'เข้าสู่ระบบ');
-        };
-        await login('count.b');                       // somebody else on the same phone: the line keeps waiting for its owner
-        await see(page, 'WELD / W-01');
-        await page.goto(w.url + '/count');
-        await see(page, '1 รายการของคนอื่น');
-        await snap(page, 'phone-others');
-        assert.equal((await w.round()).totals['ตรง'], 0);
-        await page.context().clearCookies();
+        await page.context().setOffline(false);       // one bar of signal, long enough to hear that the session is over
+        await see(page, 'หมดเวลาล็อกอินแล้ว');
+        await snap(page, 'phone-login-over');
+        await page.context().setOffline(true);
+        await hold(page, 'TC-MC-0005');
+        await see(page, 'เก็บไว้ในโทรศัพท์ 2 รายการ');
         await page.reload();
-        await login('count.a');
-        await see(page, 'ตรวจนับ');
-        await page.waitForTimeout(500);
-        const line = (await w.things()).find(t => t.tagNo === 'TC-MC-0012').lines[0];
-        assert.deepEqual([line.result, line.countedBy], ['ตรง', 'คนนับ ก']);
+        await see(page, 'ครบแล้ว');
+        await page.context().setOffline(false);
+        await button(page, 'ล็อกอิน');
+        assert.equal(await page.locator('#u input').inputValue(), 'count.a');
+        await login(page, 'count.a');
+        await page.getByText('หมดเวลาล็อกอินแล้ว').waitFor({ state: 'hidden' });
+        await page.getByText('เก็บไว้ในโทรศัพท์').waitFor({ state: 'hidden' });
+        assert.equal((await w.round()).totals['ตรง'], 2);
       } finally {
         await w.stop();
       }
@@ -293,7 +211,7 @@ await run(
     try {
       await countAlmostAll(w);
       const a = await phone(w, 'count.a', `/count/${NO}/WELD`);
-      await see(a, 'นับซ้ำห้องไหน');
+      await see(a, 'เลือกห้องที่จะนับซ้ำ');
       await tap(a, 'W-01');
       await hold(a, 'TC-MC-0012');
       await see(a, 'ไม่ได้บันทึก');
@@ -340,6 +258,32 @@ await run(
         await w.stop();
       }
     },
+    async 'the follow-up on a phone: my things first, no button that the server would refuse'() {
+      const w = await world('followup');
+      const page = `/rounds/${NO}`;
+      try {
+        const office = await w.open('office.keeper', page);
+        await see(office, 'รอคุณตาม (6 ชิ้น)');
+        const { y } = await office.getByText('รอคุณตาม (6 ชิ้น)').boundingBox();
+        assert.ok(y < 664, `the things of the keeper begin at ${y}`);
+        await snap(office, 'phone-follow');
+
+        const weld = await w.open('weld.keeper', page);
+        await tap(weld, 'เครื่องอัดลม 15 kW');
+        await see(weld, 'รอหัวหน้าแผนกอนุมัติคำขอ');
+        assert.equal(await weld.getByText('ขอย้ายที่', { exact: true }).count(), 0);
+        await button(weld, 'ดูคำขอ RQ-2027-0057');
+        await weld.waitForURL('**/requests/RQ-2027-0057');
+
+        const head = await w.open('prod.head', page);
+        await see(head, 'เซ็นได้เมื่อตามครบ เหลือ 2 ชิ้น');
+        const signs = await head.locator('ui5-button', { hasText: 'เซ็นรับผล' }).allTextContents();
+        assert.deepEqual(signs, ['เซ็นรับผล PAINT', 'เซ็นรับผล PRESS']);
+        await snap(head, 'phone-sign');
+      } finally {
+        await w.stop();
+      }
+    },
     async 'open a round, follow what is missing, sign, close'() {
       const w = await world('golive', { sap: false });
       w.began = Date.now();
@@ -371,8 +315,8 @@ await run(
 
         await countAlmostAll(w);
         await acc.reload();
-        await see(acc, 'ต้องตาม (5 ชิ้น)');
-        await see(acc, 'มี 5 ชิ้นที่ไม่มีคำตอบ');
+        await see(acc, 'รอคนอื่นตาม (4 ชิ้น)');
+        await see(acc, 'เหลือ 5 ชิ้นที่ยังไม่มีข้อสรุป');
         await snap(acc, 'pc-follow');
         await tap(acc, 'รายชิ้น');
         await see(acc, 'เครื่องตัดเหล็ก 3 เมตร');
@@ -382,7 +326,7 @@ await run(
         await snap(acc, 'pc-sap-before');
 
         const holder = await phone(w, 'staff.061', '/count');
-        await see(holder, 'ไม่มีใครเห็นตอนนับ');
+        await see(holder, 'ไม่มีใครเจอของที่คุณถืออยู่');
         await snap(holder, 'phone-held');
         await shoot(holder);
         await see(holder, 'ส่งแล้ว 1 รูป');
@@ -394,7 +338,7 @@ await run(
         await office.waitForFunction(() => [...document.querySelectorAll('.count-shots img')].some(i => i.naturalWidth));
         await snap(office, 'pc-check-photo');
         await button(office, 'รูปถูกต้อง บันทึกว่าเจอ');
-        await see(office, 'ต้องตาม (4 ชิ้น)');
+        await see(office, 'รอคุณตาม (2 ชิ้น)');
         await tap(office, 'เก้าอี้สำนักงาน 2 ชิ้น');
         await office.locator('#note input').fill('ค้นห้องประชุมกับห้องเก็บของแล้ว ไม่พบ');
         await button(office, 'บันทึก');
@@ -406,7 +350,7 @@ await run(
           await office.locator('#paper input').fill('ใบยืม LN-0042');
           if (n === 1) await snap(office, 'pc-paper');
           await button(office, 'บันทึก');
-          await see(office, `ต้องตาม (${4 - n} ชิ้น)`);
+          await see(office, n === 1 ? 'รอคุณตาม (1 ชิ้น)' : 'รอคนอื่นตาม (2 ชิ้น)');
           if (n === 1) await tap(office, 'เก้าอี้สำนักงาน');
         }
         const press = await w.as('press.keeper');     // the press brake is carried back, and the keeper scans it
@@ -437,7 +381,7 @@ await run(
         await acc
           .locator('.count-ways ui5-file-uploader input')
           .setInputFiles({ name: 'back.png', mimeType: 'image/png', buffer: photo });
-        await see(acc, 'ตามครบแล้ว');
+        await see(acc, 'ตามแล้ว (1 ชิ้น)');
         await snap(acc, 'pc-answered');
         const head = await pc('prod.head');
         for (const { location } of AREAS) {
@@ -445,8 +389,13 @@ await run(
           await head.getByRole('button', { name: `เซ็นรับผล ${location}` }).waitFor({ state: 'hidden' });
         }
         await snap(head, 'pc-signed');
+        const lost = { phoneId: crypto.randomUUID(), location: 'WELD', waiting: 2, done: false };
+        await (await w.as('count.b')).post(`/rounds/${NO}/phone`, lost);         // a phone that was never heard of again
         await acc.reload();
         await button(acc, 'ปิดรอบ');
+        await see(acc, 'คนนับ ข พื้นที่ WELD ค้าง 2 รายการ');
+        await snap(acc, 'pc-close-phones');
+        await button(acc, 'ปิดรอบโดยไม่รอ');
         await see(acc, 'ปิดรอบเมื่อ');
         await tap(acc, 'ส่งไป SAP');
         await see(acc, 'รอส่ง');

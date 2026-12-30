@@ -1,6 +1,6 @@
 #!/bin/sh
-# One backup of AMS: the database, then the photos and papers. In this order every row in the backup finds its file, because
-# a file is written before its row is stored for good.
+# One backup of AMS: the database, then the photos and papers. In this order every row in
+# the backup finds its file, because a file is written before its row is stored for good.
 #   DATABASE_URL=postgres://ams_owner@db.example.com/ams AMS_FILES=/var/lib/ams/files BACKUPS=/backup/ams ops/backup.sh
 set -eu
 umask 077                                             # it holds passwords (hashed) and amounts

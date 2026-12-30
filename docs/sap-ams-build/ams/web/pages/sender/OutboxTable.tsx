@@ -12,7 +12,7 @@ export const OutboxTable = ({ rows }: { rows: OutboxLine[] }) => (
       <TableHeaderCell minWidth="12rem">เรื่องที่ส่ง</TableHeaderCell>
       <TableHeaderCell width="7rem">วันที่มีผล</TableHeaderCell>
       <TableHeaderCell width="8rem">สถานะ</TableHeaderCell>
-      <TableHeaderCell width="4rem" horizontalAlign="End">ลอง</TableHeaderCell>
+      <TableHeaderCell width="6rem" horizontalAlign="End">ส่งกี่ครั้ง</TableHeaderCell>
       <TableHeaderCell minWidth="15rem">คำตอบล่าสุด</TableHeaderCell>
       <TableHeaderCell minWidth="9rem">ใครทำต่อ</TableHeaderCell>
     </TableHeaderRow>}>

@@ -19,7 +19,7 @@ export function RoomDialog({ place, rooms, onClose, onDone }: {
   });
   return (
     <Dialog open headerText={`เพิ่มห้องใน ${place.location}`} onClose={onClose} footer={
-      <div className="sync-buttons">
+      <div className="ask-buttons">
         <Button onClick={onClose}>ยกเลิก</Button>
         <Button design="Emphasized" disabled={busy || !room || there} onClick={save}>
           {similar ? 'คนละห้อง เพิ่มเลย' : 'เพิ่มห้อง'}
@@ -29,7 +29,9 @@ export function RoomDialog({ place, rooms, onClose, onDone }: {
         {error && <Strip design="Negative">{error}</Strip>}
         <Label for="room">ชื่อห้อง ไม่เกิน {ROOM_LENGTH} ตัวอักษร</Label>
         <Input id="room" value={typed} maxlength={ROOM_LENGTH} placeholder="W-03" onInput={e => setTyped(e.target.value)} />
-        <p className="sync-text">ห้องที่มีแล้ว {rooms.map(r => r.room).join(', ') || 'ยังไม่มี'}</p>
+        <p className="sync-text">
+          {rooms.length ? `ห้องที่มีแล้ว ${rooms.map(r => r.room).join(', ')}` : 'ที่ตั้งนี้ยังไม่มีห้อง'}
+        </p>
         {there && <Strip>มีห้อง {room} อยู่แล้ว ไม่ต้องเพิ่มอีก</Strip>}
         {similar && <Strip design="Critical">
           ชื่อคล้ายกับ {similar.room} ที่มีอยู่แล้ว ถ้าเป็นห้องเดียวกัน กดยกเลิกแล้วใช้ {similar.room}

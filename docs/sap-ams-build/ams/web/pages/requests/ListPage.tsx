@@ -19,7 +19,7 @@ export function ListPage({ user, query }: PageProps) {
   const { data, error, busy, again } = useLoad(() => api.get<RequestView[]>(`/requests?box=${box}`), [box]);
   const sorted = data && [...data.filter(r => r.waitingFor), ...data.filter(r => !r.waitingFor)];
   return (
-    <Page error={error} busy={busy} footer={
+    <Page error={data && error} busy={busy} footer={
       asker && <Button design="Emphasized" onClick={() => go('/requests/new')}>เปิดคำขอ</Button>
     }>
       {asker && (
@@ -29,8 +29,7 @@ export function ListPage({ user, query }: PageProps) {
           <SegmentedButtonItem data-box="all" selected={box === 'all'}>ทั้งหมด</SegmentedButtonItem>
         </SegmentedButton>
       )}
-      {!data && !error && <Waiting />}
-      {error && <Button onClick={again}>ลองใหม่</Button>}
+      {!data && <Waiting error={error} again={again} />}
       {data?.length === 0 && (box === 'mine'
         ? <Empty title="คุณยังไม่มีคำขอ" hint="ถ้าจะย้าย ส่งมอบ หรือตัดของออก กด เปิดคำขอ" />
         : <Empty title="ยังไม่มีคำขอ" hint="คำขอของพื้นที่หรือแผนกที่คุณดูแลจะขึ้นที่นี่" />)}

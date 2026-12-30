@@ -2,6 +2,7 @@
 CLASS zcl_ams_change_message DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     TYPES:
+      "! The entity Change. SEGW takes its type from ZAMS_S_CHANGE in SE11: the same fields, types and lengths as here.
       BEGIN OF ty_change,
         message_id   TYPE zams_message-message_id,
         kind         TYPE zams_message-kind,
@@ -24,6 +25,8 @@ CLASS zcl_ams_change_message DEFINITION PUBLIC FINAL CREATE PUBLIC.
       END OF ty_change,
       ty_fields TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
     DATA change TYPE ty_change READ-ONLY.
+    "! The same order as one text: LOCATION=WELD;ROOM=W-02;
+    DATA new_values TYPE zams_message-new_values READ-ONLY.
 
     METHODS constructor
       IMPORTING is_change  TYPE ty_change
@@ -81,16 +84,19 @@ CLASS zcl_ams_change_message IMPLEMENTATION.
       IF NOT line_exists( it_allowed[ table_line = lv_field ] ).
         RAISE EXCEPTION TYPE zcx_ams_change MESSAGE e002(zams) WITH lv_field change-kind.
       ENDIF.
+      ASSIGN COMPONENT lv_field OF STRUCTURE change TO FIELD-SYMBOL(<lv_value>).
+      new_values = |{ new_values }{ lv_field }={ <lv_value> };|.
     ENDLOOP.
   ENDMETHOD.
 
   METHOD check_same_work.
-    " A new AMS database starts its numbers at 1 again. Its first message must not get the answer of an old one.
+    " A new or restored AMS database gives old numbers a second time. Its message must not get the answer of an old one.
     IF is_done-kind         <> change-kind
     OR is_done-company_code <> change-company_code
     OR is_done-asset_no     <> change-asset_no
     OR is_done-sub_no       <> change-sub_no
-    OR is_done-effective_on <> change-effective_on.
+    OR is_done-effective_on <> change-effective_on
+    OR is_done-new_values   <> new_values.
       RAISE EXCEPTION TYPE zcx_ams_change MESSAGE e005(zams)
         WITH change-message_id |{ is_done-asset_no ALPHA = OUT }| |{ is_done-sub_no ALPHA = OUT }|.
     ENDIF.

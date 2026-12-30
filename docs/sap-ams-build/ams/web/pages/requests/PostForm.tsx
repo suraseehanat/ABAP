@@ -13,7 +13,7 @@ export function PostForm({ request: r, busy, onPost }: { request: RequestView; b
   const post = () => onPost({ sapDocNo, effectiveOn, fiscalYear: Number(effectiveOn.slice(0, 4)) });
   return (
     <form className="card asking" onSubmit={e => { e.preventDefault(); post(); }}>
-      <Title level="H5">{inSap ? 'ลงบัญชีตัดออกใน SAP แล้ว' : 'ปิดคำขอ'}</Title>
+      <Title>{inSap ? 'ลงบัญชีตัดออกใน SAP แล้ว' : 'ปิดคำขอ'}</Title>
       {inSap
         ? <><Label for="doc" required>เลขเอกสาร SAP</Label>
           <Input id="doc" value={sapDocNo} maxlength={10} placeholder="100000289"

@@ -1,6 +1,6 @@
 /* UI5 asks for a bold font by its name, not by its weight */
-@font-face { font-family: "Sarabun Bold"; src: url("@fontsource/sarabun/files/sarabun-thai-700-normal.woff2") format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
-@font-face { font-family: "Sarabun Bold"; src: url("@fontsource/sarabun/files/sarabun-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Sarabun Bold"; src: url("@fontsource/sarabun/files/sarabun-thai-700-normal.woff2") format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; font-display: swap; }
+@font-face { font-family: "Sarabun Bold"; src: url("@fontsource/sarabun/files/sarabun-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; font-display: swap; }
 :root {
   --sapFontFamily: Sarabun, sans-serif !important;
   --sapFontBoldFamily: "Sarabun Bold", Sarabun, sans-serif !important;
@@ -21,7 +21,7 @@ ui5-select::part(label), ui5-input::part(input), ui5-illustrated-message::part(t
 ui5-li::part(additional-text) { line-height: 2; }
 .strip-lines { display: block; }
 .strip-lines small { display: block; font-size: inherit; color: var(--sapContent_LabelColor); }
-.page { min-height: 100%; display: flex; flex-direction: column; max-width: 40rem; margin: auto; }
+.page { min-height: calc(100% - 3rem); display: flex; flex-direction: column; max-width: 40rem; margin: auto; }
 .page > main { flex: 1; padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
 .page > footer { position: sticky; bottom: 0; padding: .5rem; }
 .start { text-align: center; display: grid; gap: .75rem; padding: 1.5rem 0 .5rem; }
@@ -35,12 +35,26 @@ ui5-li::part(additional-text) { line-height: 2; }
 .card dl { margin: .35rem 0 0; display: grid; gap: .2rem; }
 .card dl > div { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; }
 .card dd { margin: 0; font-size: .875rem; }
-.shell { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .25rem; height: 2.75rem; padding: 0 .5rem; background: var(--sapShellColor); box-shadow: var(--sapShell_Shadow, 0 1px 4px #0002); }
-.shell .gap { flex: 1; }
-.page { min-height: calc(100% - 2.75rem); }
+.shell { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .25rem; height: 3rem; padding: 0 .5rem; background: var(--sapShellColor); box-shadow: var(--sapShell_Shadow, 0 1px 4px #0002); }
+.shell h1 { flex: 1; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; outline: none; }
+.shell h1 { font: 400 1rem/1.8 var(--sapFontBoldFamily); color: var(--sapTitleColor); }
 .page.wide { max-width: 80rem; }
 .center { display: grid; place-items: center; min-height: 12rem; }
-.login { display: grid; gap: .5rem; margin-top: 10vh; padding: 1.5rem; }
+.at-door { display: grid; gap: .5rem; margin-top: 10vh; padding: 1.5rem; }
+.login { display: grid; gap: .5rem; }
 .login ui5-input { width: 100%; }
 .login ui5-button { margin-top: .75rem; }
+/* stays below the bar at the top, wherever the page has been scrolled to */
+.login-again { position: sticky; top: 3rem; z-index: 9; padding: .5rem; background: var(--sapBackgroundColor); }
+.login-again { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; }
 .roles { margin: 0 0 .5rem; max-width: 18rem; }
+.ask { display: grid; gap: .5rem; width: min(26rem, 82vw); padding: .25rem 0; }
+.ask > * { width: 100%; }
+.ask p { margin: 0; font-size: .875rem; line-height: 1.6; }
+.ask-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; width: 100%; padding: .5rem 0; }
+.unbroken { white-space: nowrap; }                    /* W-02 and RQ-2027-0015 stay in one piece at the end of a line */
+/* a thumb in a glove needs 48 pixels, UI5 gives a button 36 */
+@media (max-width: 60rem) {
+  :is(.shell, ui5-bar, .ask-buttons) ui5-button { height: 3rem; min-width: 3rem; }
+  ui5-bar { height: 3.5rem; }
+}

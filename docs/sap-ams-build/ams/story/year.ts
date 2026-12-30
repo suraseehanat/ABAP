@@ -1,5 +1,5 @@
-// March to November 2027: the painting line is built, the forklift moves to Bangna, three things leave the company, and
-// accounting confirms one month after the other. At the end the count of the year is opened.
+// March to November 2027: the painting line is built, the forklift moves to Bangna, three things leave the
+// company, and accounting confirms one month after the other. At the end the count of the year is opened.
 import { LABEL_PHOTO } from '../shared/types.ts';
 import { openRound } from '../server/count.ts';
 import type { Db } from '../server/db.ts';
@@ -48,7 +48,8 @@ export async function november(db: Db) {
   await openCount(db, p);
 }
 
-/** The welding sparks have burnt the label of the spot welding machine. The serial number proves that it is this one. */
+/** The welding sparks have burnt the label of the spot welding
+ *  machine. The serial number proves that it is this one. */
 async function burntLabel(db: Db, p: People) {
   at('2027-05-18 09:00');
   await photo(db, p['weld.keeper'], 12, { kind: LABEL_PHOTO.old }, true);

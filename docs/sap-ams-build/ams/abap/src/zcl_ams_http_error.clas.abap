@@ -10,9 +10,9 @@ CLASS zcl_ams_http_error IMPLEMENTATION.
   METHOD raise.
     RAISE EXCEPTION TYPE /iwbep/cx_mgw_busi_exception
       EXPORTING
-        textid           = /iwbep/cx_mgw_busi_exception=>business_error
-        message          = CONV #( ix_asset->get_text( ) )
-        http_status_code = SWITCH #( ix_asset->reason
+        textid            = /iwbep/cx_mgw_busi_exception=>business_error_unlimited
+        message_unlimited = ix_asset->get_text( )
+        http_status_code  = SWITCH #( ix_asset->reason
           WHEN zcx_ams_asset=>not_authorized THEN '403'
           WHEN zcx_ams_asset=>wrong_filter   THEN '400'
           WHEN zcx_ams_asset=>no_accounts    THEN '400'

@@ -1,6 +1,6 @@
 // The last step of a move: compare the thing with the request, give the day it really came, confirm.
 import { Button, DatePicker, Label, Text, Title } from '@ui5/webcomponents-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { say } from '../../../shared/messages.ts';
 import { tagFromScan } from '../../../shared/tag.ts';
 import type { RequestView } from '../../../shared/types.ts';
@@ -22,8 +22,7 @@ export function ReceiveForm({ no, tag }: { no: string; tag: string | null }) {
   const [wrongTag, setWrongTag] = useState('');
   const [lastMove, setLastMove] = useState('');       // the server knows a newer move than the day given here
   const { busy, error: failed, run } = useAction();
-  useEffect(() => { if (failed) scrollTo(0, 0); }, [failed]);    // the button is at the bottom, the message at the top
-  if (!r) return <Page error={error}>{error ? <Button onClick={again}>ลองใหม่</Button> : <Waiting />}</Page>;
+  if (!r) return <Page><Waiting error={error} again={again} /></Page>;
   if (!r.mayConfirm) return (
     <Page footer={<Button onClick={() => go(`/requests/${no}`)}>ดูคำขอ</Button>}>
       <Card title={`${r.type} ${r.requestNo}`} rows={[['สถานะ', statusOf(r)], ['ตอนนี้', r.waitingFor ?? undefined]]} />
@@ -56,10 +55,10 @@ export function ReceiveForm({ no, tag }: { no: string; tag: string | null }) {
       {wrongTag && <Strip design="Negative">{wrongTag} {say('request_wrong_item')}</Strip>}
       <ItemLines items={r.items} tags={tags} />
       {open.length > 0 && <TagField main={!complete} onText={read} button="ตรวจ"
-        label={complete ? 'สแกนเทียบกับป้าย ถ้าของอยู่ตรงหน้า' : 'สแกนหรือพิมพ์เลขป้ายของสิ่งที่ได้รับ'} />}
+        label={complete ? 'สแกนป้ายบนของ เพื่อเทียบกับคำขอ' : 'สแกนหรือพิมพ์เลขป้ายของสิ่งที่ได้รับ'} />}
       <Card rows={[...fromTo(r), ['คำขอ', `${r.type} ${r.requestNo}`], ['เหตุผล', r.reason]]} />
       <section className="card asking">
-        <Title level="H5">วันที่ของมาถึงจริง</Title>
+        <Title>วันที่ของมาถึงจริง</Title>
         <Label for="came">วันนี้คือ {day(r.today)} ถ้ามาถึงก่อนหน้านี้ ให้แก้</Label>
         <DatePicker id="came" value={came} maxDate={r.today} valueFormat="yyyy-MM-dd" displayFormat="dd.MM.yyyy"
           primaryCalendarType="Gregorian" onChange={e => { setMovedOn(e.detail.value); setLastMove(''); }} />

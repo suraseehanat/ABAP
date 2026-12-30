@@ -9,7 +9,7 @@ import { tagFromScan } from '../shared/tag.ts';
 import { LABEL_PHOTO, type TagRow } from '../shared/types.ts';
 import { once } from '../web/pages/labels/once.ts';
 import { readQr } from '../web/pages/labels/zxing.ts';
-import { world } from './world.ts';
+import { PHOTO, world } from './world.ts';
 
 let w: Awaited<ReturnType<typeof world>>;
 before(async () => { w = await world(routes); });
@@ -45,6 +45,13 @@ test('a group with 9999 numbers says so and stores nothing', async () => {
   const answer = await post('acc.asset', '/reserve', { group: 'BD', count: 2, reservedFor: 'โกดัง' });
   assert.deepEqual([answer.status, answer.body.error], [409, 'label_group_full']);
   assert.equal((await w.db.q(`select 1 from ams_tag where tag_no = 'TC-BD-9999'`)).length, 0);
+});
+test('nobody can use up a group: with 500 numbers waiting for their first label no more are given out', async () => {
+  const ask = async (count: number) => (await post('weld.keeper', '/reserve', { group: 'VH', count, reservedFor: 'x' })).body;
+  await ask(200);
+  await ask(200);
+  assert.equal((await ask(200)).error, 'label_too_many');
+  assert.equal((await ask(1)).tags.length, 1);
 });
 test('a wrong wish is refused in words', async () => {
   const ask = async (wrong: object) =>
@@ -93,7 +100,7 @@ test('a chair has no serial number: somebody else has to compare the photo', asy
 });
 test('a label counts as stuck on when a photo was added after printing', async () => {
   assert.equal((await label('press.keeper', 'TC-MC-0007')).photoOn, null);
-  await addFile(w.db, { itemId: 'M-000007', kind: LABEL_PHOTO.stuck }, 'image/jpeg', Buffer.from('photo'), 'press.keeper');
+  await addFile(w.db, { itemId: 'M-000007', kind: LABEL_PHOTO.stuck }, 'image/jpeg', PHOTO, 'press.keeper');
   assert.equal((await label('press.keeper', 'TC-MC-0007')).photoOn, '2027-01-11');
 });
 
@@ -128,6 +135,13 @@ test('a cancelled order closes its number, and the number says why', async () =>
   const row = await label('acc.asset', 'TC-MC-0013');
   assert.deepEqual([row.closedOn, row.closedReason], ['2027-01-11', 'ยกเลิกใบขอซื้อ']);
   assert.equal((await post('weld.keeper', '/print', { tags: ['TC-MC-0013'], reason: 'ใบแรก' })).body.error, 'label_closed');
+});
+test('a free number is closed by the one who reserved it, or by accounting', async () => {
+  const [tag] = (await post('weld.keeper', '/reserve', { group: 'MC', count: 1, reservedFor: 'โต๊ะเชื่อม' })).body.tags;
+  assert.equal((await post('wh.keeper', `/${tag}/close`, { reason: 'x' })).body.error, 'label_not_yours');
+  const button = async (user: string) => (await (await w.as(user)).get('/labels?q=' + tag)).body.labels[0].close;
+  assert.deepEqual([await button('wh.keeper'), await button('weld.keeper'), await button('acc.asset')], [false, true, true]);
+  assert.equal((await post('weld.keeper', `/${tag}/close`, { reason: 'ยกเลิกใบขอซื้อ' })).status, 200);
 });
 test('a number in use cannot be closed', async () => {
   assert.equal((await (await w.as('weld.keeper')).post('/labels/TC-MC-0012/close', { reason: 'x' })).body.error, 'label_in_use');

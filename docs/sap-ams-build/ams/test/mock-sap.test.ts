@@ -149,6 +149,21 @@ test('the end of the year equals the handbook, posted and planned', async () => 
   for (const p of posted) assert.equal(find(planned, `${p.asset_no}-${p.sub_no}`).plan_nbv, p.nbv);
 });
 
+test('a year without plan values is an error, a plan of zero is not', async () => {
+  assert.equal((await yearEnd.list('2028-01-02')).length, 20, 'assets that left in 2027 need no plan for 2028');
+  const early = await yearEnd.get(assetsOf('2029-01-02'));               // nobody has carried the balance forward to 2029
+  assert.deepEqual([early.status, early.error.message.value],
+    [404, 'No plan values for this fiscal year: 000000110001-0000']);
+  assert.equal((await yearEnd.one('200007-0', '2025-06-30')).d.room, 'P-01', 'where it stood in a past year needs no plan');
+});
+
+test('a column of ANLC without a value does not swallow the depreciation', async () => {
+  const { anlc } = await yearEnd.sim('state', { asset: '200012-0' });
+  const { ok } = await yearEnd.sim('put', { table: 'ANLC', row: { ...anlc.find((r: Row) => r.gjahr === '2027'), zusaa: null } });
+  assert.ok(ok);
+  assert.equal((await yearEnd.one('200012-0', '2027-12-31')).d.plan_nbv, '940000.00');
+});
+
 test('codes, with the name in the language that was asked for', async () => {
   const [plants, places, centers, thai] = await Promise.all(
     ['PlantSet', 'LocationSet', 'CostCenterSet', 'CostCenterSet?sap-language=TH']
@@ -183,13 +198,20 @@ test('a bad question gets a clear answer', async () => {
   assert.deepEqual((await yearEnd.one('999999-0', '2027-12-31')).error.message.value, 'Asset not found');
   assert.deepEqual((await yearEnd.one('200012-0', '1899-12-31')).error.message.value, 'No location for this date');
   assert.deepEqual(await ask(`${ASSETS}?$filter=company_code eq '1000'`),
-    [400, "Filter not supported: key_date eq '...' is missing"]);
+    [400, "Filter not supported: key_date eq '...' is missing or too long"]);
   assert.deepEqual(await ask(`${ASSETS}?$filter=company_code eq '1000' or company_code eq '2000'`),
-    [400, "Filter not supported: company_code eq '...' is missing"]);
+    [400, "Filter not supported: company_code eq '...' is missing or too long"]);
   assert.deepEqual(await ask(`${assetsOf('2027-12-31')} and plant eq '1100'`), [400, 'Filter not supported: plant']);
   assert.deepEqual(await ask(assetsOf('2027-12-31').replace("'1000'", "'2000'")), [404, 'No assets in this company code: 2000']);
+  assert.deepEqual(await ask(assetsOf('2027-12-31').replace("'1000'", "'10001'")),
+    [400, "Filter not supported: company_code eq '...' is missing or too long"], 'not the assets of company 1000');
+  assert.deepEqual(await ask("ZAMS_CODE_V1_SRV/PlantSet?$filter=plant eq '9999'"), [400, 'Filter not supported: plant']);
+  for (const option of ['$top=1', '$skip=1', '$orderby=description desc', '$inlinecount=allpages'])
+    assert.deepEqual(await ask(`${assetsOf('2027-12-31')}&${option}`),
+      [400, 'Filter not supported: $top, $skip, $orderby, $count, $inlinecount']);
   assert.equal((await yearEnd.get(`${ASSETS}?$filter=color eq 'red'`)).status, 400);
   assert.equal((await yearEnd.get(valuesOf('2027', 'June'))).status, 400);
+  assert.equal((await yearEnd.get(valuesOf('2027', '017'))).status, 400, 'a year ends with period 016');
   assert.equal((await yearEnd.get('ZAMS_NOTHING_SRV/AssetSet')).status, 403);
   assert.equal((await yearEnd.get('ZAMS_ASSET_V1_SRV/NothingSet')).status, 404);
   assert.equal((await yearEnd.sim('nothing')).status, 404);

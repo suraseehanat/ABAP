@@ -17,12 +17,12 @@ export function EventsPage({ query }: PageProps) {
   const { data, error, again } = useLoad(
     () => api.get<SapEventList>('/events?' + new URLSearchParams({ ...filter, page: String(at) })), [query.toString()]);
   return (
-    <Page wide error={error}>
+    <Page wide error={data && error}>
       <Filter filter={filter} onChange={change} />
-      {!data ? error ? <Button onClick={again}>ลองใหม่</Button> : <Waiting />
+      {!data ? <Waiting error={error} again={again} />
         : !data.total ? <Empty title="ไม่มีอะไรเปลี่ยนใน SAP ตามที่เลือก" hint="ขยายช่วงวันที่ หรือเลือกทุกเรื่อง" />
           : <section className="card sync-block">
-            <Title level="H5">{data.total} เรื่อง</Title>
+            <Title>{data.total} เรื่อง</Title>
             <EventTable events={data.events} />
             {data.total > data.pageSize && <div className="sync-bar">
               <span>หน้า {at} จาก {Math.ceil(data.total / data.pageSize)}</span>

@@ -1,5 +1,5 @@
-// The round of the handbook in small: 14 items in four areas, three counters, one item in the wrong place, two missing,
-// one without a label. Every test goes on where the one before stopped.
+// The round of the handbook in small: 14 items in four areas, three counters, one item in the
+// wrong place, two missing, one without a label. Every test goes on where the one before stopped.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
@@ -7,10 +7,10 @@ import { judge, roomMatters } from '../shared/count.ts';
 import { COUNT_FILE, type CountAnswer, type CountScan } from '../shared/types.ts';
 import { loadUser } from '../server/auth.ts';
 import { setNow } from '../server/clock.ts';
-import { approve, createRequest } from '../server/requests.ts';
+import { approve, cancel, createRequest, postRetirement } from '../server/requests.ts';
 import { routes } from '../server/routes/count.ts';
 import { assetKey } from '../story/seed.ts';
-import { world } from './world.ts';
+import { PDF, PHOTO, world } from './world.ts';
 
 const NO = 'CR-2027-01';
 const at = (day: string, time: string) => `2027-11-${day}T${time}:00+07:00`;
@@ -203,15 +203,12 @@ test('a tag outside the list says where it comes from', async () => {
   assert.equal(again[0].result, 'นอกทะเบียน');
   assert.equal((await view()).totals['นอกทะเบียน'], 4, 'the same unknown label is one thing');
 });
-test('a wrong clock cannot put a line before the lock or into the future', async () => {
+test('a time that cannot be true is not used: the moment the line arrived takes its place', async () => {
   const fast = scan('TC-MC-0009', 'PRESS', 'P-02', at('25', '13:00'));
   const slow = scan('TC-MC-0006', 'PRESS', 'P-01', '2027-11-20T08:00:00+07:00');
   await send(b, fast, slow);
-  const times = await w.db.q('select counted_at from ams_count_line where line_id = any($1) order by counted_at', [
-    [fast.lineId, slow.lineId],
-  ]);
-  assert.equal(times[0].counted_at.slice(0, 16), '2027-11-24T10:00', 'the moment of the lock');
-  assert.equal(times[1].counted_at.slice(0, 13), '2027-11-25T03', 'the moment it arrived, not 13:00');
+  const times = await w.db.q('select counted_at from ams_count_line where line_id = any($1)', [[fast.lineId, slow.lineId]]);
+  assert.deepEqual(times.map(t => t.counted_at.slice(0, 13)), ['2027-11-25T03', '2027-11-25T03'], 'neither 13:00 nor before the lock');
 });
 
 let grinder: CountScan;
@@ -224,14 +221,9 @@ test('an area waits for the last phone, and pressing twice changes nothing', asy
   const first = (await a.post(`/rounds/${NO}/areas/WELD/finish`, { phoneId: phoneA })).body;
   assert.deepEqual([first.finished, first.waitingFor[0].name, first.waitingFor[0].waiting], [false, 'คนนับ ข', 2]);
   assert.equal((await c.post(`/rounds/${NO}/areas/WELD/finish`)).body.error, 'not_counter');
-  assert.deepEqual((await b.post(`/rounds/${NO}/areas/WELD/finish`, { phoneId: phoneB })).body, {
-    finished: true,
-    waitingFor: [],
-  });
-  assert.deepEqual((await a.post(`/rounds/${NO}/areas/WELD/finish`, { phoneId: phoneA })).body, {
-    finished: true,
-    waitingFor: [],
-  });
+  const done = { finished: true, waitingFor: [], unheard: [] };
+  assert.deepEqual((await b.post(`/rounds/${NO}/areas/WELD/finish`, { phoneId: phoneB })).body, done);
+  assert.deepEqual((await a.post(`/rounds/${NO}/areas/WELD/finish`, { phoneId: phoneA })).body, done);
 });
 test('the machine from WELD turns up in PAINT: not a recount, although WELD is finished', async () => {
   clock('25', '14:30');
@@ -243,8 +235,12 @@ test('the machine from WELD turns up in PAINT: not a recount, although WELD is f
   );
 });
 test('after the area is finished the same person cannot count again, but a late line of before still counts', async () => {
+  const early = scan('TC-MC-0012', 'WELD', 'W-01', at('25', '10:30'));
   assert.equal((await send(a, scan('TC-MC-0012', 'WELD', 'W-01', at('25', '14:00'))))[0].refused, 'same_counter');
-  assert.equal((await send(a, scan('TC-MC-0012', 'WELD', 'W-01', at('25', '10:30'))))[0].result, 'ตรง');
+  assert.equal((await send(a, early))[0].refused, 'same_counter', 'his phone has said that it holds nothing');
+  await w.db.q(`update ams_count_phone set waiting = 1 where user_id = 'count.a'`);
+  assert.equal((await send(a, early))[0].result, 'ตรง');
+  await w.db.q(`update ams_count_phone set waiting = 0 where user_id = 'count.a'`);
 });
 
 test('when the last area is finished, what nobody saw is หาไม่เจอ', async () => {
@@ -280,7 +276,6 @@ const missing = async (id: string) => (await view()).follow.find((f: any) => f.i
 test('the holder sends a photo, the keeper checks it and counts again', async () => {
   clock('29', '10:30');
   const { lineId } = await missing('M-000045');
-  const photo = Buffer.from('a photo');
   const key = randomUUID();
   const recount = scan(null, 'OFFICE', null, at('29', '10:30'), {
     itemId: 'M-000045',
@@ -292,8 +287,8 @@ test('the holder sends a photo, the keeper checks it and counts again', async ()
 
   assert.equal((await holder.get('/count')).body.held[0].lineId, lineId);
   const path = `/lines/${lineId}/files?key=${key}&kind=${encodeURIComponent(COUNT_FILE.holder)}`;
-  assert.equal((await person('staff.061').post(path, photo, 'image/jpeg')).body.error, 'not_follower');
-  const [one, two] = [await holder.post(path, photo, 'image/jpeg'), await holder.post(path, photo, 'image/jpeg')];
+  assert.equal((await person('staff.061').post(path, PHOTO, 'image/jpeg')).body.error, 'not_follower');
+  const [one, two] = [await holder.post(path, PHOTO, 'image/jpeg'), await holder.post(path, PHOTO, 'image/jpeg')];
   assert.equal(one.body.fileId, two.body.fileId, 'the same photo twice is one file');
 
   assert.equal((await send(weld, recount))[0].refused, 'not_follower');
@@ -310,7 +305,7 @@ test('too early to close: the answer says what is missing', async () => {
   const r = await acc.post(`/rounds/${NO}/close`);
   assert.deepEqual(
     [r.status, r.body],
-    [409, { error: 'round_not_ready', detail: { noResult: 0, open: 7, unsigned: ['OFFICE', 'PAINT', 'PRESS', 'WELD'] } }],
+    [409, { error: 'round_not_ready', detail: { noResult: 0, open: 7, unsigned: ['OFFICE', 'PAINT', 'PRESS', 'WELD'], phones: [] } }],
   );
   assert.equal((await head('office.head', 'PRESS')).body.error, 'not_your_area_to_sign');
   assert.equal((await head('office.head', 'OFFICE')).body.error, 'area_open');
@@ -354,14 +349,14 @@ test('every line gets its answer: a request, the owner, or an item of its own', 
   for (const f of open.slice(1))
     await acc.post(
       `/lines/${f.lineId}/files?kind=${encodeURIComponent(COUNT_FILE.returned)}`,
-      Buffer.from('ใบส่งคืน'),
+      PDF,
       'application/pdf',
     );
   assert.equal(
     (
       await a.post(
         `/lines/${open[0].lineId}/files?kind=${encodeURIComponent(COUNT_FILE.returned)}`,
-        Buffer.from('x'),
+        PDF,
         'application/pdf',
       )
     ).body.error,
@@ -395,7 +390,19 @@ test('a signature is for the result the head has seen, and comes off when the re
   assert.deepEqual((await view()).missing.unsigned, []);
   await send(office, scan('TC-FN-0105', 'OFFICE', 'B-201', at('30', '11:30')));
   assert.deepEqual((await view()).missing.unsigned, ['OFFICE']);
-  await head('office.head', 'OFFICE');
+});
+test('seen after it was written off: nobody can post or sign until the request is withdrawn', async () => {
+  const found = await missing('M-000105');
+  assert.deepEqual([found.result, found.answer], ['ตรง', null]);
+  assert.match(found.why, /ตัดออก/);
+  assert.equal((await head('office.head', 'OFFICE')).body.error, 'area_open');
+  const user = async (id: string) => (await loadUser(w.db, id))!, no = found.request.requestNo;
+  const posting = { sapDocNo: '100000289', fiscalYear: 2027, effectiveOn: '2027-11-30' };
+  await assert.rejects(postRetirement(w.db, await user('acc.asset'), no, posting), { code: 'request_item_seen' });
+  await cancel(w.db, await user('office.keeper'), no);
+  assert.equal(await statusOf('M-000105'), 'พร้อมใช้', 'the status of the lock, not หาไม่เจอ');
+  assert.equal(await missing('M-000105'), undefined);
+  assert.equal((await head('office.head', 'OFFICE')).status, 200);
 });
 test('closing sends one date for each SAP number: the last day it was really seen', async () => {
   setNow('2027-12-01T15:00:00+07:00');
@@ -409,7 +416,7 @@ test('closing sends one date for each SAP number: the last day it was really see
   assert.deepEqual(
     sent.map(m => [m.asset_no.replace(/^0+/, ''), m.payload.counted_on]),
     [
-      ['200006', '2027-11-24'],
+      ['200006', '2027-11-25'],
       ['200007', '2027-11-25'],
       ['200008', '2027-11-25'],
       ['200009', '2027-11-25'],

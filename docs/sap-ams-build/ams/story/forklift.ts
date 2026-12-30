@@ -1,7 +1,7 @@
-// The forklift goes to the warehouse in Bangna, RQ-2027-0022. A request for another cost center has no pages in this book, so
-// the story writes its rows itself: the old department asks, the new one approves, and only accounting changes SAP. AMS
-// sends nothing, because plant and cost center belong to accounting.
-import { now } from '../server/clock.ts';
+// The forklift goes to the warehouse in Bangna, RQ-2027-0022. A request for another cost center has no
+// pages in this book, so the story writes its rows itself: the old department asks, the new one approves,
+// and only accounting changes SAP. AMS sends nothing, because plant and cost center belong to accounting.
+import { now, today } from '../server/clock.ts';
 import type { Db } from '../server/db.ts';
 import { changeItem } from '../server/items.ts';
 import { itemId } from './seed.ts';
@@ -37,6 +37,6 @@ export async function finish(db: Db) {
      where item_id = $1 and valid_to is null order by read_at desc limit 1`, [FORKLIFT]);
   if (read!.cost_center !== COST_CENTER) throw new Error(`SAP still has cost center ${read!.cost_center} for the forklift`);
   await db.q(
-    `update ams_request set status = 'เสร็จ', posted_by = 'acc.asset', effective_on = $2, company_code = '1000'
-     where request_no = $1`, [NO, DAY]);
+    `update ams_request set status = 'เสร็จ', posted_by = 'acc.asset', posted_on = $2, effective_on = $3, company_code = '1000'
+     where request_no = $1`, [NO, today(), DAY]);
 }

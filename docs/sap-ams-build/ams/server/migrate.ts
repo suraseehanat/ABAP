@@ -1,4 +1,5 @@
-// Brings the database of the company up to date before a new version of AMS starts. It runs as ams_owner, who owns the tables:
+// Brings the database of the company up to date before a new
+// version of AMS starts. It runs as ams_owner, who owns the tables:
 //   DATABASE_URL=postgres://ams_owner@db.example.com/ams npm run migrate
 import { migrate, openDb } from './db.ts';
 

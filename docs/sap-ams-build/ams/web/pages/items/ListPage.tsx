@@ -24,13 +24,16 @@ export function ListPage({ query }: PageProps) {
   return (
     <Page wide>
       <FilterBar filter={filter} onChange={change} />
-      <Results key={question + page} question={question} page={Number(page) || 1} onPage={p => change({ page: String(p) })} />
+      <Results key={question + page} question={question} page={Number(page) || 1} everything={!address(chosen)}
+        onPage={p => change({ page: String(p) })} />
     </Page>
   );
 }
 
 /** One answer of the server. A new question starts a new component, so a late answer to the old one is dropped. */
-function Results({ question, page, onPage }: { question: string; page: number; onPage: (page: number) => void }) {
+function Results({ question, page, everything, onPage }: {
+  question: string; page: number; everything: boolean; onPage: (page: number) => void;
+}) {
   const { data, error, again } = useLoad(() => load(question, page));
   const csv = useAction();
   const saveAll = () => csv.run(async () => {
@@ -43,15 +46,15 @@ function Results({ question, page, onPage }: { question: string; page: number; o
     download('รายการของ.csv', toCsv(items));
   });
 
-  if (error) return <><Strip design="Negative">{error}</Strip><Button onClick={again}>ลองใหม่</Button></>;
-  if (!data) return <Waiting />;
-  if (!data.total) return <Empty title="ไม่พบของตามที่เลือก"
-    hint="ลองคำที่สั้นลง หรือล้างตัวกรอง ในรายการนี้มีเฉพาะของที่คุณถืออยู่หรือดูแล" />;
+  if (!data) return <Waiting error={error} again={again} />;
+  if (!data.total) return everything
+    ? <Empty title="ยังไม่มีของในรายการของคุณ" hint="ของที่คุณถือหรือดูแลจะขึ้นที่นี่ ของชิ้นอื่นสแกนป้ายเพื่อดูว่าต้องถามใคร" />
+    : <Empty title="ไม่พบของตามที่เลือก" hint="ลองคำที่สั้นลง หรือล้างตัวกรอง รายการนี้มีเฉพาะของที่คุณมีสิทธิ์เห็น" />;
   const first = (page - 1) * data.pageSize + 1, last = first + data.items.length - 1;
   return (
     <section className="card list-results">
       <div className="list-bar">
-        <Title level="H5">{data.total} ชิ้น</Title>
+        <Title>{data.total} ชิ้น</Title>
         <Button design="Transparent" icon="excel-attachment" disabled={csv.busy} onClick={saveAll}>
           {csv.busy ? 'กำลังเตรียมไฟล์' : 'ส่งออก Excel'}
         </Button>

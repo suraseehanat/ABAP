@@ -1,5 +1,6 @@
 // Counting: the phones of the counters, and the page of the round for accounting, heads and keepers.
-import type { NewRound, Role, RoundSetup, RoundView } from '../../shared/types.ts';
+import type { CountFollow, NewRound, Role, RoundSetup, RoundView, Spot } from '../../shared/types.ts';
+import { has, looksAfter } from '../auth.ts';
 import { addLineFile, addNote } from '../count-follow.ts';
 import { countDates, countedThings } from '../count-lists.ts';
 import { headsOf, mayFollow, maySign } from '../count-people.ts';
@@ -11,17 +12,43 @@ import { need, type Ctx, type Route } from '../http.ts';
 const READERS: Role[] = ['บัญชีสินทรัพย์', 'หัวหน้าแผนก', 'ผู้ดูแลพื้นที่', 'ผู้ตรวจสอบ'];
 const ACCOUNTING: Role[] = ['บัญชีสินทรัพย์'];
 const FOLLOWERS: Role[] = ['บัญชีสินทรัพย์', 'ผู้ดูแลพื้นที่'];
-const MOST = 200;                                     // lines in one request, a phone with more sends the rest afterwards
+// lines in one request, a phone with more sends the rest afterwards
+const MOST = 200;
 
+/** Which places may this user look into? Accounting and the
+ *  auditor into all of them, keepers and heads into their own. */
+async function sightOf(c: Ctx): Promise<(...places: (Spot | null)[]) => boolean> {
+  if (has(c.user, 'บัญชีสินทรัพย์', 'ผู้ตรวจสอบ')) return () => true;
+  const round = await c.db.one('select plant from ams_count_round where round_no = $1', [c.params.no]);
+  const heads = await headsOf(c.db, c.params.no);
+  return (...places) => places.some(p => p?.location && (
+    looksAfter(c.user, { plant: round!.plant, location: p.location }) || maySign(c.user, heads.get(p.location)?.costCenter)));
+}
+/** Of a thing in another area people get the name and whom to ask, as everywhere in AMS. */
+const nameOnly = (f: CountFollow): CountFollow => ({
+  ...f, want: f.want && { ...f.want, room: null }, found: { ...f.found, room: null }, files: [],
+  notes: f.notes.map(n => ({ ...n, note: 'มีบันทึกแล้ว ดูได้เฉพาะพื้นที่นั้น' })),
+});
 /** The round, with what this user may do in it. */
 async function view(c: Ctx): Promise<RoundView> {
   const round = await roundView(c.db, c.params.no);
-  const heads = await headsOf(c.db, c.params.no);
+  const heads = await headsOf(c.db, c.params.no), sees = await sightOf(c);
   return {
     ...round,
     areas: round.areas.map(a => ({ ...a, maySign: maySign(c.user, heads.get(a.location)?.costCenter) })),
-    follow: round.follow.map(f => ({ ...f, mine: mayFollow(c.user, round.plant, f) })),
+    follow: round.follow.map(f => {
+      const mine = mayFollow(c.user, round.plant, f);
+      return { ...(mine || sees(f.want, f.found) ? f : nameOnly(f)), mine };
+    }),
   };
+}
+async function things(c: Ctx) {
+  const all = await countedThings(c.db, c.params.no), sees = await sightOf(c);
+  return all.filter(t => sees(t.want, ...t.lines));
+}
+async function sapDates(c: Ctx) {
+  const items = new Set((await things(c)).map(t => t.itemId));
+  return (await countDates(c.db, c.params.no)).filter(d => items.has(d.itemId));
 }
 
 function open(c: Ctx) {
@@ -54,6 +81,7 @@ async function upload(c: Ctx) {
   return { fileId: await addLineFile(c.db, c.user, c.params.line, file) };
 }
 const finish = (c: Ctx) => finishArea(c.db, c.user, c.params.no, c.params.location, c.body.phoneId);
+const close = (c: Ctx) => closeRound(c.db, c.user, c.params.no, c.body.withoutPhones === true);
 const sign = (c: Ctx) => signArea(c.db, c.user, c.params.no, c.params.location);
 
 export const routes: Route[] = [
@@ -69,10 +97,10 @@ export const routes: Route[] = [
   { method: 'GET', path: '/api/rounds', who: READERS, run: c => roundList(c.db) },
   { method: 'POST', path: '/api/rounds', who: ACCOUNTING, run: open },
   { method: 'GET', path: '/api/rounds/:no', who: READERS, run: view },
-  { method: 'GET', path: '/api/rounds/:no/lines', who: READERS, run: c => countedThings(c.db, c.params.no) },
-  { method: 'GET', path: '/api/rounds/:no/sap', who: READERS, run: c => countDates(c.db, c.params.no) },
+  { method: 'GET', path: '/api/rounds/:no/lines', who: READERS, run: things },
+  { method: 'GET', path: '/api/rounds/:no/sap', who: READERS, run: sapDates },
   { method: 'POST', path: '/api/rounds/:no/start', who: ACCOUNTING, run: c => startRound(c.db, c.user, c.params.no) },
   { method: 'POST', path: '/api/rounds/:no/areas/:location/sign', who: ['หัวหน้าแผนก'], run: sign },
-  { method: 'POST', path: '/api/rounds/:no/close', who: ACCOUNTING, run: c => closeRound(c.db, c.user, c.params.no) },
+  { method: 'POST', path: '/api/rounds/:no/close', who: ACCOUNTING, run: close },
   { method: 'POST', path: '/api/lines/:line/notes', who: FOLLOWERS, run: c => addNote(c.db, c.user, c.params.line, c.body.note) },
 ];

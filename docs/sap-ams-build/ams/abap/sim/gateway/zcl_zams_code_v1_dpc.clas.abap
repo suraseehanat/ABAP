@@ -2,16 +2,19 @@
 CLASS zcl_zams_code_v1_dpc DEFINITION PUBLIC INHERITING FROM /iwbep/cl_mgw_push_abs_data ABSTRACT CREATE PUBLIC.
   PROTECTED SECTION.
     METHODS plantset_get_entityset
-      EXPORTING et_entityset        TYPE zcl_zams_code_v1_mpc=>tt_plant
-                es_response_context TYPE /iwbep/if_mgw_appl_srv_runtime=>ty_s_mgw_response_context
+      IMPORTING io_tech_request_context TYPE REF TO /iwbep/if_mgw_req_entityset OPTIONAL
+      EXPORTING et_entityset            TYPE zcl_zams_code_v1_mpc=>tt_plant
+                es_response_context     TYPE /iwbep/if_mgw_appl_srv_runtime=>ty_s_mgw_response_context
       RAISING   /iwbep/cx_mgw_busi_exception.
     METHODS locationset_get_entityset
-      EXPORTING et_entityset        TYPE zcl_zams_code_v1_mpc=>tt_location
-                es_response_context TYPE /iwbep/if_mgw_appl_srv_runtime=>ty_s_mgw_response_context
+      IMPORTING io_tech_request_context TYPE REF TO /iwbep/if_mgw_req_entityset OPTIONAL
+      EXPORTING et_entityset            TYPE zcl_zams_code_v1_mpc=>tt_location
+                es_response_context     TYPE /iwbep/if_mgw_appl_srv_runtime=>ty_s_mgw_response_context
       RAISING   /iwbep/cx_mgw_busi_exception.
     METHODS costcenterset_get_entityset
-      EXPORTING et_entityset        TYPE zcl_zams_code_v1_mpc=>tt_costcenter
-                es_response_context TYPE /iwbep/if_mgw_appl_srv_runtime=>ty_s_mgw_response_context
+      IMPORTING io_tech_request_context TYPE REF TO /iwbep/if_mgw_req_entityset OPTIONAL
+      EXPORTING et_entityset            TYPE zcl_zams_code_v1_mpc=>tt_costcenter
+                es_response_context     TYPE /iwbep/if_mgw_appl_srv_runtime=>ty_s_mgw_response_context
       RAISING   /iwbep/cx_mgw_busi_exception.
 ENDCLASS.
 CLASS zcl_zams_code_v1_dpc IMPLEMENTATION.

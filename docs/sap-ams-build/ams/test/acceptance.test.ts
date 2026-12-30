@@ -1,16 +1,17 @@
-// The acceptance tests of the asset accounting handbook, chapter 24: the year 2027 of the sample company, played by the
-// story through the functions of the screens, and looked at through the API with the rights of the people who ask.
+// The acceptance tests of the asset accounting handbook, chapter 24: the year
+// 2027 of the sample company, played by the story through the functions of the
+// screens, and looked at through the API with the rights of the people who ask.
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { Route } from '../server/http.ts';
+import { migrate, openDb } from '../server/db.ts';
+import { routes } from '../server/routes/index.ts';
 import { closeMonth, morning, people } from '../story/helpers.ts';
 import { play } from '../story/scenes.ts';
 import { itemId } from '../story/seed.ts';
 import { world } from './world.ts';
 
-const MODULES = ['items', 'requests', 'labels', 'count', 'sync', 'codes', 'values', 'outbox', 'conflicts'];
 let sapProcess: ChildProcess, w: Awaited<ReturnType<typeof world>>, scene = 'golive';
 
 before(async () => {
@@ -21,7 +22,6 @@ before(async () => {
     sapProcess.on('exit', () => no(new Error('the simulated SAP did not start')));
   });
   process.env.SAP_URL = `http://127.0.0.1:${port}`;
-  const routes: Route[] = (await Promise.all(MODULES.map(m => import(`../server/routes/${m}.ts`)))).flatMap(m => m.routes);
   w = await world(routes);
 });
 after(async () => { sapProcess.removeAllListeners('exit'); sapProcess.kill(); await w.stop(); });
@@ -228,4 +228,12 @@ test('without the simulated SAP the story says what to start', async () => {
   process.env.SAP_URL = url;
   await assert.rejects(play(w.db, 'golive'), /needs an empty database/);
   await assert.rejects(play(w.db, 'summer'), /There are: golive, firstread/);
+});
+test('the story begins again beside the same simulated SAP, which goes back to January as well', async () => {
+  const db = await openDb();
+  await migrate(db);
+  await play(db, 'firstread');
+  const reading = await db.one(`select read_count, error from ams_sync_log where mode = 'master'`);
+  assert.deepEqual(reading, { read_count: 14, error: null });
+  await db.close();
 });

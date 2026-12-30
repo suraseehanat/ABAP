@@ -74,12 +74,30 @@ test('our own reasons, a missing right and a missing service are three different
   await fails(sap.asset(key('299999-0'), '2027-02-03'), 'not_found');
   await fails(sap.asset(key('200012-0'), '1899-12-31'), 'no_location');
   await fails(sap.assets('9999', '2027-02-03'), 'not_found', /9999/);
+  await fails(sap.asset(key('200012-0'), '2029-01-02'), 'no_plan', /000000200012-0000/);
   await sim('right', { object: 'A_S_ANLKL', asset_class: '00003200', on: false });
   await fails(sap.assets('1000', '2027-02-03'), 'no_permission', /asset class 00003200/);
   await sim('right', { object: 'A_S_ANLKL', on: true });
   await sim('right', { object: 'S_SERVICE', on: false });
   await fails(sap.codes(), 'service', /No authorization to access Service/);
   await sim('right', { object: 'S_SERVICE', on: true });
+});
+
+test('the check of a new system: eight questions, or what is wrong with it', async () => {
+  const other = await startSap(), check = (env: Record<string, string> = {}) => new Promise<[number | null, string]>(ok => {
+    const p = spawn('node', ['server/sap/check.ts', '1000', '200012-0', '2027-01-11'],
+      { cwd: ROOT, env: { ...process.env, SAP_URL: `http://127.0.0.1:${other}`, ...env } });
+    let said = '';
+    p.stdout.on('data', d => { said += d; });
+    p.on('exit', code => ok([code, said]));
+  });
+  const [code, said] = await check();
+  assert.deepEqual([code, said.match(/^ok/gm)?.length], [0, 8], said);
+  assert.match(said, /14 assets[\s\S]*11 assets, depreciation 297500.00/);
+  const [failed, why] = await check({ SAP_PASSWORD: 'wrong' });
+  assert.deepEqual([failed, why.match(/^FAIL/gm)?.length], [1, 1], 'one wrong password is enough');
+  await fetch(`http://127.0.0.1:${other}/sim/right`, { method: 'POST', body: JSON.stringify({ object: 'A_S_ANLKL', asset_class: '00002000', on: false }) });
+  assert.match((await check())[1], /FAIL  one asset\n      no_permission · SY 530 · No authorization for this asset/);
 });
 
 test('a refused login is asked once and never again', async () => {

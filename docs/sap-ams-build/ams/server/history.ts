@@ -1,7 +1,8 @@
-// The history of one item: one timeline out of every table that remembers something about it. The server sends what happened,
-// the screen makes sentences of it (web/pages/items/history.ts).
+// The history of one item: one timeline out of every table that remembers something about it.
+// The server sends what happened, the screen makes sentences of it (web/pages/items/history.ts).
 import type { HistoryLine } from '../shared/types.ts';
 import type { Db } from './db.ts';
+import { SHOWN_STATUS } from './request-rules.ts';
 
 const DAY = (at: string) => `(${at} at time zone 'Asia/Bangkok')::date`;
 const HISTORY = `
@@ -27,7 +28,7 @@ const HISTORY = `
     select 'พิมพ์ป้าย', ${DAY('printed_at')}, printed_at, copy_no::text, null, tag_no, null, reason, null, printed_by, 'AMS'
       from ams_tag_print join ams_item using (tag_no) where item_id = $1
     union all
-    select 'ขอ' || type, requested_on, null, null, null, status, request_no,
+    select 'ขอ' || type, requested_on, null, null, null, ${SHOWN_STATUS}, request_no,
            concat_ws(' เอกสาร SAP ', reason, ltrim(sap_doc_no, '0')), null, requested_by, 'AMS'
       from ams_request join ams_request_item using (request_no) where item_id = $1 and status <> 'ร่าง'
     union all

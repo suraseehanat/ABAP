@@ -55,10 +55,17 @@ CLASS zcl_ams_asset_reader DEFINITION PUBLIC CREATE PUBLIC.
     TYPES BEGIN OF ty_row.
     INCLUDE TYPE ty_asset.
     TYPES:
-        valid_to TYPE anlz-bdatu,           " empty: no interval of ANLZ covers the day
-        orig_no  TYPE anla-aibn1,
-        orig_sub TYPE anla-aibn2,
-        plan_dep TYPE anlc-knafa,
+        valid_to  TYPE anlz-bdatu,          " empty: no interval of ANLZ covers the day
+        orig_no   TYPE anla-aibn1,
+        orig_sub  TYPE anla-aibn2,
+        plan_year TYPE anlc-gjahr,          " empty: ANLC has no row for the year
+        " costs: brought forward, transactions of this year
+        kansw TYPE anlc-kansw, answl TYPE anlc-answl,
+        " depreciation, one line per kind: ordinary, special, unplanned. The columns: brought forward, planned for this year,
+        " what a retirement or transfer took along from earlier years and from this year, write-up
+        knafa TYPE anlc-knafa, nafap TYPE anlc-nafap, nafav TYPE anlc-nafav, nafal TYPE anlc-nafal, zusna TYPE anlc-zusna,
+        ksafa TYPE anlc-ksafa, safap TYPE anlc-safap, safav TYPE anlc-safav, safal TYPE anlc-safal, zussa TYPE anlc-zussa,
+        kaafa TYPE anlc-kaafa, aafap TYPE anlc-aafap, aafav TYPE anlc-aafav, aafal TYPE anlc-aafal, zusaa TYPE anlc-zusaa,
       END OF ty_row.
     TYPES ty_rows TYPE STANDARD TABLE OF ty_row WITH DEFAULT KEY.
     TYPES ty_asset_range TYPE RANGE OF anla-anln1.
@@ -81,7 +88,8 @@ CLASS zcl_ams_asset_reader DEFINITION PUBLIC CREATE PUBLIC.
     METHODS to_asset
       IMPORTING is_row          TYPE ty_row
                 iv_key_date     TYPE anlz-adatu
-      RETURNING VALUE(rs_asset) TYPE ty_asset.
+      RETURNING VALUE(rs_asset) TYPE ty_asset
+      RAISING   zcx_ams_asset.
 ENDCLASS.
 
 CLASS zcl_ams_asset_reader IMPLEMENTATION.
@@ -135,6 +143,9 @@ CLASS zcl_ams_asset_reader IMPLEMENTATION.
     " The fiscal year of this company is the calendar year.
     DATA(lv_year) = CONV anlc-gjahr( iv_key_date(4) ).
 
+    " In 1605 the SELECT on ANLC reads the view FAAV_ANLC. Not verified on a real SAP: compare plan_apc and plan_nbv with
+    " AW01N, one asset each with a retirement, a transfer and a write-up. The amounts come one by one and are added in ABAP:
+    " here one column without a value (NULL) would make the whole sum NULL, and the depreciation would be gone.
     SELECT a~bukrs AS company_code, a~anln1 AS asset_no, a~anln2 AS sub_no, a~anlkl AS asset_class,
            a~txt50 AS description, a~invnr AS tag_no, a~sernr AS serial_no, a~deakt AS deactivation_date,
            a~menge AS quantity, a~zugdt AS first_acq_date, a~aneqs AS completeness,
@@ -142,10 +153,10 @@ CLASS zcl_ams_asset_reader IMPLEMENTATION.
            z~kostl AS cost_center, z~werks AS plant, z~stort AS location, z~raumn AS room,
            z~pernr AS holder_no, z~bdatu AS valid_to,
            b~afasl AS dep_key, b~ndjar AS life_years, b~ndper AS life_periods, b~afabg AS dep_start,
-           c~kansw + c~answl AS plan_apc,
-           c~knafa + c~nafap + c~nafav + c~nafal + c~zusna
-         + c~ksafa + c~safap + c~safav + c~safal + c~zussa
-         + c~kaafa + c~aafap + c~aafav + c~aafal + c~zusaa AS plan_dep,
+           c~gjahr AS plan_year, c~kansw, c~answl,
+           c~knafa, c~nafap, c~nafav, c~nafal, c~zusna,
+           c~ksafa, c~safap, c~safav, c~safal, c~zussa,
+           c~kaafa, c~aafap, c~aafav, c~aafal, c~zusaa,
            t~waers AS currency
       FROM anla AS a
       INNER JOIN t001 AS t ON t~bukrs = a~bukrs
@@ -177,11 +188,23 @@ CLASS zcl_ams_asset_reader IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD to_asset.
+    " Before the balance is carried forward (FAGLGVTR) the new year has no plan. Zero would look like an asset without a value.
+    " An asset that is not posted yet or has left the company needs none, and about a past year AMS asks only for the place.
+    IF is_row-plan_year IS INITIAL AND iv_key_date(4) >= sy-datum(4) AND is_row-deactivation_date IS INITIAL
+    AND is_row-first_acq_date IS NOT INITIAL AND is_row-first_acq_date <= iv_key_date.
+      RAISE EXCEPTION TYPE zcx_ams_asset
+        EXPORTING reason = zcx_ams_asset=>no_plan
+                  detail = |{ is_row-asset_no }-{ is_row-sub_no }|.
+    ENDIF.
     rs_asset = CORRESPONDING #( is_row ).
     rs_asset-key_date  = iv_key_date.
     rs_asset-plan_date = |{ iv_key_date(4) }1231|.
+    rs_asset-plan_apc = is_row-kansw + is_row-answl.
     " Some systems keep depreciation as a negative number, some as a positive one. It always lowers the value.
-    rs_asset-plan_nbv = is_row-plan_apc - abs( is_row-plan_dep ).
+    rs_asset-plan_nbv = rs_asset-plan_apc
+      - abs( is_row-knafa + is_row-nafap + is_row-nafav + is_row-nafal + is_row-zusna
+           + is_row-ksafa + is_row-safap + is_row-safav + is_row-safal + is_row-zussa
+           + is_row-kaafa + is_row-aafap + is_row-aafav + is_row-aafal + is_row-zusaa ).
     IF is_row-orig_no IS NOT INITIAL.
       rs_asset-orig_asset = |{ is_row-orig_no }-{ is_row-orig_sub }|.
     ENDIF.

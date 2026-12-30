@@ -73,7 +73,7 @@ ENDCLASS.
 
 CLASS zcl_ams_posted_values IMPLEMENTATION.
   METHOD read.
-    IF iv_fiscal_year IS INITIAL OR iv_period IS INITIAL.      " letters in the URL arrive here as zeros
+    IF iv_fiscal_year IS INITIAL OR iv_period NOT BETWEEN '001' AND '016'.      " letters in the URL arrive here as zeros
       RAISE EXCEPTION TYPE zcx_ams_asset
         EXPORTING reason = zcx_ams_asset=>wrong_filter
                   detail = `fiscal_year like 2027, period from 001 to 016`.
@@ -105,11 +105,12 @@ CLASS zcl_ams_posted_values IMPLEMENTATION.
         ls_value-apc = ls_sum-amount.
       ELSEIF ls_sum-account IN ls_accounts-depreciation.
         ls_value-accum_depr = - ls_sum-amount.
-      ENDIF.
+      ENDIF.                                " an impairment lowers the book value only
       COLLECT ls_value INTO rt_values.
     ENDLOOP.
 
-    " Depreciation of this period alone: ordinary, special, unplanned. A retirement moves the same accounts with other kinds.
+    " Depreciation of this period alone: ordinary, special, unplanned. We assume that a retirement moves the same accounts
+    " with other kinds. Not verified on a real SAP: look at SLALITTYPE of one retired asset in SE16 on ACDOCA.
     LOOP AT select_sums( iv_company_code = iv_company_code iv_area = iv_area iv_fiscal_year = iv_fiscal_year
                          iv_from_period  = iv_period iv_to_period = iv_period it_accounts = lt_accounts
                          it_kinds        = VALUE #( ( sign = 'I' option = 'BT' low = '07205' high = '07207' ) ) ) INTO ls_sum.
@@ -119,7 +120,8 @@ CLASS zcl_ams_posted_values IMPLEMENTATION.
     ENDLOOP.
 
     " An asset sold in this period has no value left, but its last depreciation belongs to the total of the run.
-    DELETE rt_values WHERE apc = 0 AND period_dep = 0.
+    " A book value without costs is a mistake in the ledger. AMS has to see it, or nobody finds the difference.
+    DELETE rt_values WHERE apc = 0 AND nbv = 0 AND period_dep = 0.
   ENDMETHOD.
 
   METHOD select_accounts.

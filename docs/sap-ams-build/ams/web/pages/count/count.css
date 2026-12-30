@@ -26,16 +26,19 @@
 .count-result > ui5-segmented-button, .count-result > .count-finds { grid-column: 1 / -1; margin-top: .4rem; }
 .count-result > ui5-segmented-button { width: 100%; }
 .count-what { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.count-name { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.count-name > ui5-button { flex: none; height: 2.75rem; }
 .count-finds { display: grid; gap: .5rem; justify-items: start; }
 
 .count-round { display: grid; gap: .5rem; }
 .count-round .count-places { margin: 0 -1rem; width: calc(100% + 2rem); max-width: none; }
 .count-loaded { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; }
-/* or the tone marks lose their heads */
+/* or the tone marks lose their heads, and the number under the name its feet */
+.count-ask ui5-li { height: auto; }
+.count-ask ui5-li::part(content) { height: auto; padding-block: .5rem; }
 .count-ask ui5-li::part(title) { line-height: 2; }
 .count-ask { display: grid; gap: .75rem; padding: .25rem 0; }
 .count-ask ui5-input { width: 100%; }
-.count-buttons { display: flex; flex-wrap: wrap; justify-content: end; gap: .5rem; width: 100%; padding: .5rem 0; }
 
 /* ---------- PC */
 .count-round-head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }

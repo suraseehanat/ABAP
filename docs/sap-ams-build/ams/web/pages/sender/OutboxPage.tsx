@@ -21,14 +21,14 @@ export function OutboxPage({ user, query }: PageProps) {
     go('/sap/outbox?' + new URLSearchParams(Object.entries({ ...filter, ...to }).filter(([, v]) => v)), true);
   const { data, error, again } = useLoad(
     () => api.get<Data>('/outbox?' + new URLSearchParams({ ...filter, page: String(at) })), [query.toString()]);
-  if (!data) return <Page error={error}>{error ? <Button onClick={again}>ลองใหม่</Button> : <Waiting />}</Page>;
+  if (!data) return <Page><Waiting error={error} again={again} /></Page>;
   return (
     <Page wide error={error}>
       <Freezes freezes={data.freezes} admin={user.roles.some(r => r.role === 'ผู้ดูแลระบบ AMS')} onChange={again} />
       <Rounds data={data} />
       <FilterBar filter={filter} onChange={change} />
       <section className="card queue">
-        <Title level="H5">รายการ ({data.total})</Title>
+        <Title>รายการ ({data.total})</Title>
         {data.rows.length ? <OutboxTable rows={data.rows} />
           : <Empty title="ไม่มีรายการตามที่เลือก"
             hint="รายการเกิดเองเมื่อมีคนรับของที่ย้าย แก้ serial number หรือปิดรอบตรวจนับ" />}
@@ -70,8 +70,8 @@ function FilterBar({ filter, onChange }: { filter: Filter; onChange: (to: Filter
             <Option key={s} data-status={s} selected={s === (filter.status ?? '')}>{text}</Option>)}
         </Select>
       </div>
-      {picker('from', 'มีผลตั้งแต่วันที่')}
-      {picker('to', 'ถึงวันที่')}
+      {picker('from', 'วันที่มีผล ตั้งแต่')}
+      {picker('to', 'ถึง')}
     </section>
   );
 }

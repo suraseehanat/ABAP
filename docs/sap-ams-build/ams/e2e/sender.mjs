@@ -108,7 +108,7 @@ await run({
     await see(page, 'ให้ทีม config เปิดช่องก่อน'); await see(page, 'According to screen layout 5000');
     await see(page, 'AMS ไม่ได้อ่านช่องนี้');
     await fits(page); await snap(page, 'message-refused');
-    await button(page, 'ส่งซ้ำ').click(); await see(page, 'ระบบจะส่งเองในรอบถัดไป'); await see(page, 'ลองแล้ว 0 ครั้ง');
+    await button(page, 'ส่งซ้ำ').click(); await see(page, 'ระบบจะส่งเองในรอบถัดไป'); await see(page, 'ส่งไป 0 ครั้ง');
     await button(page, 'ยกเลิกรายการ').click(); await see(page, 'SAP จะไม่ได้วันที่นับของรอบนี้');
     await snap(page, 'message-cancel');
     await page.locator('#why textarea').fill('บัญชีใส่วันที่เองใน AS02'); await answer(page, 'ยกเลิกรายการ').click();
@@ -164,7 +164,7 @@ await run({
     const page = await w.open('weld.keeper', '/', { label: 'TC-MC-0012', name: 'เครื่องเชื่อมจุด 35 kVA' });
     await page.getByText('ตรวจข้อมูลที่ไม่ตรงกับ SAP').click();
     await see(page, 'รอคุณ 3 เรื่อง'); await fits(page); await all(page, 'phone-list');
-    await page.getByText('ที่ตั้ง ของเครื่องเชื่อมจุด 35 kVA').click();
+    await page.getByText('ที่ตั้งของเครื่องเชื่อมจุด 35 kVA').click();
     await see(page, 'มีคนแก้ใน SAP เดิมเป็น W-02'); await see(page, 'RQ-2027-0015'); await snap(page, 'phone-ask');
     assert.equal(await button(page, 'AMS ถูก ส่งเข้า SAP').count(), 0, 'nobody decides before somebody has looked');
     await choose(page, 'อยู่ที่อื่น'); await see(page, 'เปิดคำขอย้าย'); await all(page, 'phone-other-place');
@@ -172,7 +172,7 @@ await run({
     await page.locator('#tag input').fill('TC-MC-0005'); await button(page, 'ตรวจ').click();
     await see(page, 'ป้ายนี้เป็นของชิ้นอื่น'); await snap(page, 'phone-wrong-tag');
     await button(page, 'สแกนป้าย').click();
-    await see(page, 'ผลการไปดูของ', 15000); await see(page, 'ตรงกับ AMS'); await fits(page); await all(page, 'phone-seen');
+    await see(page, 'ผลที่ไปดูมา', 15000); await see(page, 'ตรงกับ AMS'); await fits(page); await all(page, 'phone-seen');
     await page.locator('input[type=file]').setInputFiles(
       { name: 'x.png', mimeType: 'image/png', buffer: await page.screenshot() });
     await page.locator('.differ-photos img').waitFor(); await all(page, 'phone-photo');
@@ -189,26 +189,26 @@ await run({
     await page.getByText('Serial number ของชุดเชื่อม MIG').click();
     await page.locator('#serial input').fill('MG-2212-999'); await button(page, 'บันทึกที่เห็น').click();
     await see(page, 'ไม่ตรงทั้งสองระบบ แก้ serial number'); await all(page, 'phone-serial-neither');
-    await button(page, 'ดูใหม่').click(); await page.locator('#serial input').fill('mg-2212-141');
+    await button(page, 'ไปดูอีกครั้ง').click(); await page.locator('#serial input').fill('mg-2212-141');
     await button(page, 'บันทึกที่เห็น').click();
     await button(page, 'SAP ถูก แก้ serial number ใน AMS').click(); await see(page, 'สองระบบตรงกันแล้ว');
     await all(page, 'phone-serial-done');
     assert.equal((await (await w.as('weld.keeper')).get('/items/M-000005')).body.serialNo, 'MG-2212-141');
-    await page.goto(w.url + '/conflicts'); await page.getByText('เลขป้าย ของชุดเชื่อม MIG').click();
+    await page.goto(w.url + '/conflicts'); await page.getByText('เลขป้ายของชุดเชื่อม MIG').click();
     await page.locator('#tag input').fill('TC-MC-0005'); await button(page, 'ตรวจ').click(); await see(page, 'ตรงกับ AMS');
     await all(page, 'phone-tag');
   }),
   'phone: the head decides who holds a laptop, others only read': () =>
     after('2027-02-15', '2027-03-02T10:00', typedOver, async w => {
     const page = await w.open('office.head', '/conflicts');
-    await page.getByText('ผู้ถือครอง ของโน้ตบุ๊ก').click(); await see(page, 'ดูใบส่งมอบล่าสุด');
+    await page.getByText('ผู้ถือครองของโน้ตบุ๊ก').click(); await see(page, 'ดูใบส่งมอบล่าสุด');
     await choose(page, '10000074 ตาม SAP'); await fits(page); await all(page, 'phone-holder');
     await w.sim('down', { on: true }); await button(page, 'SAP ถูก แก้ผู้ถือครองใน AMS').click(); await see(page, 'SAP ไม่ตอบ');
     await w.sim('down', { on: false }); await button(page, 'SAP ถูก แก้ผู้ถือครองใน AMS').click();
     await see(page, 'สองระบบตรงกันแล้ว');
     const accounting = await w.open('acc.asset', '/conflicts');
     await see(accounting, 'รอคนอื่นหรือรอ SAP 4 เรื่อง'); await all(accounting, 'phone-list-accounting');
-    await accounting.getByText('ที่ตั้ง ของเครื่องเชื่อมจุด').click(); await see(accounting, 'รอผู้ดูแลพื้นที่ WELD ไปดูของ');
+    await accounting.getByText('ที่ตั้งของเครื่องเชื่อมจุด').click(); await see(accounting, 'รอผู้ดูแลพื้นที่ WELD ไปดูของ');
     assert.equal(await accounting.locator('ui5-radio-button').count(), 0);
     const press = await w.open('press.keeper', '/conflicts'); await see(press, 'ไม่มีเรื่องที่ต้องตรวจ');
     await snap(press, 'phone-empty');

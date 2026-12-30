@@ -1,5 +1,5 @@
-// Opens the app without a network. It never touches /api: an old answer would look like the truth.
-const COPY = 'ams-app';
+// Opens the app without a network, from the copy that web/offline/app.ts has made. It writes nothing itself, and it never
+// touches /api: an old answer would look like the truth.
 const PATIENCE = 4000;
 
 self.addEventListener('install', () => self.skipWaiting()); // this file has no data of its own, a new one can start at once
@@ -12,20 +12,13 @@ self.addEventListener('fetch', e => {
   else if (pathname.startsWith('/assets/')) e.respondWith(file(e.request));
 });
 
-/** The page comes from the server, so a new version arrives by itself. The copy helps when there is no answer in four seconds. */
+/** The page comes from the server, so a new version arrives by itself. The copy helps when no answer comes in four seconds,
+ *  and when the web server says that AMS behind it does not run (502). */
 async function page(request) {
-  try {
-    return await fetch(request, { signal: AbortSignal.timeout(PATIENCE) });
-  } catch {
-    return (await caches.match('/')) ?? Response.error();
-  }
+  const answer = await fetch(request, { signal: AbortSignal.timeout(PATIENCE) }).catch(() => Response.error());
+  const good = answer.status > 0 && answer.status < 500;
+  return good ? answer : await caches.match('/') ?? answer;
 }
 
 /** A file under /assets/ has its version in its name and never changes. */
-async function file(request) {
-  const known = await caches.match(request);
-  if (known) return known;
-  const answer = await fetch(request);
-  if (answer.ok) await (await caches.open(COPY)).put(request, answer.clone());
-  return answer;
-}
+const file = async request => await caches.match(request) ?? fetch(request);

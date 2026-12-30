@@ -20,7 +20,7 @@ export function PaperDialog({ roundNo, itemId, name, recountOf, onClose, onSaved
   });
   return (
     <Dialog open headerText="ยืนยันด้วยเอกสาร" onClose={onClose} footer={
-      <div className="count-buttons">
+      <div className="ask-buttons">
         <Button onClick={onClose}>กลับ</Button>
         <Button design="Emphasized" disabled={busy || !note.trim()} onClick={save}>{busy ? 'กำลังบันทึก' : 'บันทึก'}</Button>
       </div>}>

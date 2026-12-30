@@ -2,7 +2,7 @@ create table ams_sync_log (
   run_id        bigint generated always as identity primary key,
   started_at    timestamptz not null,
   finished_at   timestamptz,                          -- empty: still running, or it crashed
-  mode          varchar(10) not null check (mode in ('master', 'posted', 'year_end', 'single', 'codes')),
+  mode          varchar(10) not null check (mode in ('master', 'posted', 'single', 'codes')),
   read_count    integer,
   changed_count integer,
   error         text

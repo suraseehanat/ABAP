@@ -16,5 +16,5 @@ export const pages: PageDef[] = [
   { path: '/sap/values', title: 'อ่านมูลค่าจาก SAP', el: ValuesPage, menu: { group: 'SAP', icon: 'money-bills' },
     who: ['บัญชีสินทรัพย์', 'ผู้ตรวจสอบ'] },
   { path: '/codes', title: 'รหัสที่ตั้งและห้อง', el: CodesPage, menu: { group: 'ตั้งค่า', icon: 'map' },
-    who: ['ผู้ดูแลระบบ AMS'] },
+    who: ['ผู้ดูแลระบบ AMS', 'ผู้ตรวจสอบ'] },
 ];

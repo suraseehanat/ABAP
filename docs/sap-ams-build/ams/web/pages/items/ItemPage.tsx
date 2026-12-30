@@ -25,9 +25,7 @@ export function ItemPage({ params, query }: PageProps) {
     setVersion(version + 1);
   });
   if (!item) return (
-    <Page error={error}>
-      {error ? <><Button onClick={again}>ลองใหม่</Button><Button onClick={() => go('/items')}>ค้นหาของ</Button></> : <Waiting />}
-    </Page>
+    <Page footer={<Button onClick={() => go('/items')}>ค้นหาของ</Button>}><Waiting error={error} again={again} /></Page>
   );
 
   const ask = (type: string) => go('/requests/new?' + new URLSearchParams({ item: item.itemId, type }));
@@ -60,13 +58,13 @@ const Head = ({ item }: { item: Item }) => (
       {item.photo && <img src={`/api/files/${item.photo}`} alt={`รูปของ ${item.name}`} />}
     </Avatar>
     <div>
-      <Title level="H3" size="H4" wrappingType="Normal">{item.name}</Title>
+      <Title size="H4" wrappingType="Normal">{item.name}</Title>
       <small>{item.tagNo ?? 'ไม่มีป้าย'} · {item.itemId}</small>
       <ObjectStatus state={tone(item.status)} showDefaultIcon>{item.status}</ObjectStatus>
     </div>
     {item.may.see && <Card rows={[
       ['ที่ตั้ง', place(item)], ['ผู้ถือครอง', item.holderNo || undefined], ['ผู้ดูแลพื้นที่', item.keeper],
-      ['ทางบัญชี', item.accountStatus], ['เลข SAP', item.number ? assetNo(item.number) : undefined],
+      ['สถานะทางบัญชี', item.accountStatus], ['เลข SAP', item.number ? assetNo(item.number) : undefined],
     ]} />}
   </header>
 );

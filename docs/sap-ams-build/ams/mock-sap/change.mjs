@@ -1,6 +1,6 @@
 // The service that writes, and the buttons for everything that can go wrong with it.
-import { put, today, whereAsset } from '../abap/sim/calendar.mjs';
-import { abap, database } from './abap.mjs';
+import { put, whereAsset } from '../abap/sim/calendar.mjs';
+import { database } from './abap.mjs';
 import { NoAnswer } from './errors.mjs';
 
 export const services = {
@@ -13,19 +13,10 @@ export const services = {
 
 let loseNext = false;
 async function answerOrNot({ method }, run) {
-  setClock();
   const answer = await run();                          // a refused message throws here and the button stays pressed
   if (method !== 'POST' || !loseNext) return answer;
   loseNext = false;
   throw new NoAnswer();                                // SAP has committed, the line is cut before the answer goes out
-}
-
-/** ABAP reads user, day and time from the system fields. The day is that of the calendar, not that of this computer. */
-function setClock() {
-  const sy = abap.builtin.sy.get();
-  sy.uname.set(process.env.SAP_USER || 'AMSRFC01');
-  sy.datum.set(today);
-  sy.uzeit.set(new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Bangkok' }).replaceAll(':', ''));
 }
 
 const IN_SAP = {

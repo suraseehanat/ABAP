@@ -38,6 +38,7 @@ CLASS ltcl_message IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = |{ ls_change-asset_no }-{ ls_change-sub_no }| exp = `000000200012-0000` ).
     cl_abap_unit_assert=>assert_equals( act = |{ ls_change-location } { ls_change-room }| exp = `WELD W-02` ).
     cl_abap_unit_assert=>assert_equals( act = ls_change-serial_no exp = '000000000000004711' ).
+    cl_abap_unit_assert=>assert_equals( act = message( )->new_values exp = 'LOCATION=WELD;ROOM=W-02;' ).
   ENDMETHOD.
 
   METHOD number_that_is_no_number.

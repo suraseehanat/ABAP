@@ -1,5 +1,6 @@
-// Every failure of a call to SAP becomes one of seven kinds, and the kind tells who has to do something.
-export type SapErrorKind = 'unreachable' | 'login' | 'service' | 'not_found' | 'no_permission' | 'no_location' | 'refused';
+// Every failure of a call to SAP becomes one of eight kinds, and the kind tells who has to do something.
+export type SapErrorKind =
+  'unreachable' | 'login' | 'service' | 'not_found' | 'no_permission' | 'no_location' | 'no_plan' | 'refused';
 
 export class SapError extends Error {
   kind: SapErrorKind; id?: string; no?: string;       // AA/003: message class and number of SAP
@@ -15,6 +16,7 @@ const OURS: [string, SapErrorKind][] = [
   ['No assets in this company code', 'not_found'],
   ['No authorization for this asset', 'no_permission'],
   ['No location for this date', 'no_location'],
+  ['No plan values for this fiscal year', 'no_plan'],
 ];
 
 export function sortError(method: string, status: number, body: any): SapError {
@@ -26,8 +28,11 @@ function kindOf(method: string, status: number, text: string, id?: string): SapE
   const ours = OURS.find(([start]) => text.startsWith(start));
   if (ours) return ours[1];
   if (status === 401) return 'login';
-  if (status === 404 && id === 'ZAMS') return 'not_found';         // our service for changes never got this message
-  if ([502, 503, 504].includes(status)) return 'unreachable';      // something between AMS and SAP answered, not SAP
-  if (status === 400 && method === 'POST') return 'refused';       // SAP has checked the change and does not want it
+  // our service for changes never got this message
+  if (status === 404 && id === 'ZAMS') return 'not_found';
+  // something between AMS and SAP answered, not SAP
+  if ([502, 503, 504].includes(status)) return 'unreachable';
+  // SAP has checked the change and does not want it
+  if (status === 400 && method === 'POST') return 'refused';
   return 'service';
 }

@@ -9,6 +9,10 @@ CLASS zcl_ams_sim_request DEFINITION PUBLIC CREATE PUBLIC.
     "! Called from mock-sap for each key, filter or property: field name in capitals, value as a string.
     METHODS add IMPORTING iv_property TYPE string iv_value TYPE string iv_option TYPE string DEFAULT 'EQ'.
     DATA skiptoken TYPE string.
+    DATA top TYPE string.
+    DATA skip TYPE string.
+    DATA orderby TYPE string.
+    DATA inlinecount TYPE string.
   PRIVATE SECTION.
     DATA mt_values TYPE /iwbep/t_mgw_select_option.
     METHODS fill CHANGING cs_row TYPE any.
@@ -43,6 +47,26 @@ CLASS zcl_ams_sim_request IMPLEMENTATION.
 
   METHOD /iwbep/if_mgw_req_entityset~get_skiptoken.
     rv_skiptoken = skiptoken.
+  ENDMETHOD.
+
+  METHOD /iwbep/if_mgw_req_entityset~get_top.
+    rv_top = top.
+  ENDMETHOD.
+
+  METHOD /iwbep/if_mgw_req_entityset~get_skip.
+    rv_skip = skip.
+  ENDMETHOD.
+
+  METHOD /iwbep/if_mgw_req_entityset~get_orderby.
+    SPLIT orderby AT ',' INTO TABLE rt_orderby.
+  ENDMETHOD.
+
+  METHOD /iwbep/if_mgw_req_entityset~has_count.
+    rv_has_count = abap_false.              " AssetSet/$count is an address of its own, which this simulation does not know
+  ENDMETHOD.
+
+  METHOD /iwbep/if_mgw_req_entityset~has_inlinecount.
+    rv_has_inlinecount = xsdbool( inlinecount = 'allpages' ).
   ENDMETHOD.
 
   METHOD /iwbep/if_mgw_req_filter~get_filter_select_options.

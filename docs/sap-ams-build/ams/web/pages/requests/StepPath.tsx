@@ -15,7 +15,7 @@ const when = (at: string | null) => at && at.length > 10 ? time(at) : day(at);  
 
 export const StepPath = ({ steps }: { steps: RequestStep[] }) => (
   <section className="card">
-    <Title level="H5">ขั้นตอน</Title>
+    <Title>ขั้นตอน</Title>
     <ol className="path">
       {steps.map(s => {
         const [icon, design, words] = LOOK[s.state];

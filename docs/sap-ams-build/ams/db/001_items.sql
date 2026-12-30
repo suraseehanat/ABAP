@@ -1,4 +1,5 @@
--- Codes copied from SAP. Nobody edits them in AMS; a code that disappears keeps its row and changes its status.
+-- Codes copied from SAP. Nobody edits them in AMS; a code
+-- that disappears keeps its row and changes its status.
 create extension if not exists btree_gist;
 
 create table ams_company (
@@ -66,7 +67,7 @@ create table ams_item (
   name           varchar(100) not null,
   category       varchar(40),
   serial_no      varchar(30),
-  status         varchar(20)  not null check (status in
+  status         varchar(20)  not null check (status in          -- no page of this book sets ส่งซ่อม or ให้ยืม
                  ('ยังไม่ส่งมอบ', 'พร้อมใช้', 'ส่งซ่อม', 'ให้ยืม', 'หาไม่เจอ', 'รอตัดออก', 'ตัดออกแล้ว')),
   plant          varchar(4)   not null references ams_ref_plant,
   location       varchar(10),
@@ -80,7 +81,6 @@ create table ams_item (
   foreign key (plant, location, room) references ams_room,
   check (room is null or location is not null)       -- with an empty location the foreign key checks nothing
 );
-create sequence ams_item_no start 200;
 
 -- Which SAP number an item uses, and in which period. Many items may share one number (50 chairs).
 create table ams_sap_link (

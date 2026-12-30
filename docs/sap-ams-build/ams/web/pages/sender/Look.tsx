@@ -14,10 +14,13 @@ export const Look = (props: Props) => props.conflict.about === 'ที่ตั�
 interface ChoiceProps<T> { title: string; choices: [T, string][]; chosen: T | null; onChoose: (choice: T) => void }
 const Choice = <T extends string>({ title, choices, chosen, onChoose }: ChoiceProps<T>) => (
   <>
-    <Title level="H5">{title}</Title>
+    <Title>{title}</Title>
     <div role="radiogroup" aria-label={title}>
-      {choices.map(([value, text]) => <RadioButton key={value} name="choice" text={text} checked={value === chosen}
-        onChange={() => onChoose(value)} wrappingType="Normal" />)}
+      {choices.map(([value, text]) => (
+        <div key={value} onClick={() => onChoose(value)}>
+          <RadioButton name="choice" text={text} checked={value === chosen} onChange={() => onChoose(value)} wrappingType="Normal" />
+        </div>
+      ))}
     </div>
   </>
 );

@@ -1,32 +1,18 @@
-// Starts AMS. Each module brings its own routes and jobs; this file only puts them together.
-import { cookieFor, login, logout } from './auth.ts';
+// Starts AMS: the database, the sample data when a scene
+// is asked for, the jobs, and the server for the pages.
 import { migrate, openDb } from './db.ts';
-import { AppError, createServer, type Route } from './http.ts';
+import { createServer } from './http.ts';
+import { start } from './jobs/scheduler.ts';
+import { routes } from './routes/index.ts';
 
-const auth: Route[] = [
-  { method: 'POST', path: '/api/login', who: 'public', run: async c => {
-    const token = await login(c.db, String(c.body.userId ?? ''), String(c.body.password ?? ''));
-    if (!token) throw new AppError(401, 'login_failed');
-    c.res.setHeader('set-cookie', cookieFor(token));
-  } },
-  { method: 'POST', path: '/api/logout', who: 'login', run: async c => { await logout(c.db, c.req); c.res.setHeader('set-cookie', cookieFor('')); } },
-  { method: 'GET', path: '/api/me', who: 'login', run: async c => c.user },
-];
-
-const MODULES = ['items', 'requests', 'labels', 'count', 'sync', 'codes', 'values', 'outbox', 'conflicts'];
-const routes = [...auth];
-for (const m of MODULES) {
-  const mod = await import(`./routes/${m}.ts`).catch(e => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; });
-  if (mod) routes.push(...mod.routes);
-}
+const { AMS_SCENE: scene, AMS_JOBS: jobs, HOST: host = '127.0.0.1', PORT: port = '8080' } = process.env;
 
 const db = await openDb();
 await migrate(db);
-if (process.env.AMS_SCENE) {                          // sample data of the book
+if (scene) {                                          // sample data of the book
   const { play } = await import('../story/scenes.ts');
-  await play(db, process.env.AMS_SCENE).catch(e => { console.error(e.message); process.exit(1); });
+  await play(db, scene).catch(e => { console.error(e.message); process.exit(1); });
 }
-if (process.env.AMS_JOBS === '1') (await import('./jobs/scheduler.ts')).start(db);
+if (jobs === '1') start(db);
 
-const port = +(process.env.PORT ?? 8080);
-createServer(db, routes).listen(port, process.env.HOST ?? '127.0.0.1', () => console.log('AMS on', port));
+createServer(db, routes).listen(+port, host, () => console.log('AMS on', port));

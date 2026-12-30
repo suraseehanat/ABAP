@@ -65,9 +65,11 @@ CLASS ltcl_values DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHOR
     METHODS impairment_lowers_only_nbv FOR TESTING RAISING zcx_ams_asset.
     METHODS sold_asset_keeps_last_dep FOR TESTING RAISING zcx_ams_asset.
     METHODS gone_asset_is_left_out FOR TESTING RAISING zcx_ams_asset.
+    METHODS rest_without_costs_stays FOR TESTING RAISING zcx_ams_asset.
     METHODS written_off_asset_stays FOR TESTING RAISING zcx_ams_asset.
     METHODS no_accounts_stops FOR TESTING.
-    METHODS period_must_be_a_number FOR TESTING.
+    METHODS period_from_001_to_016 FOR TESTING.
+    METHODS reason_of_period IMPORTING iv_period TYPE acdoca-poper RETURNING VALUE(rv_reason) TYPE string.
     METHODS last_day_of_the_period FOR TESTING RAISING zcx_ams_asset.
 ENDCLASS.
 
@@ -107,6 +109,13 @@ CLASS ltcl_values IMPLEMENTATION.
     cl_abap_unit_assert=>assert_initial( read( ) ).
   ENDMETHOD.
 
+  METHOD rest_without_costs_stays.
+    mo_values->add( iv_account = 'C' iv_amount = 0 ).
+    mo_values->add( iv_account = 'D' iv_amount = -5000 ).      " a retirement took too little depreciation along
+    DATA(lt_values) = read( ).
+    cl_abap_unit_assert=>assert_equals( act = lt_values[ 1 ]-nbv exp = -5000 ).
+  ENDMETHOD.
+
   METHOD written_off_asset_stays.
     " no value left and no depreciation any more, but the company still owns it
     mo_values->add( iv_account = 'C' iv_amount = 36000 ).
@@ -124,12 +133,16 @@ CLASS ltcl_values IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 
-  METHOD period_must_be_a_number.
+  METHOD period_from_001_to_016.
+    cl_abap_unit_assert=>assert_equals( act = reason_of_period( '000' ) exp = zcx_ams_asset=>wrong_filter ).
+    cl_abap_unit_assert=>assert_equals( act = reason_of_period( '017' ) exp = zcx_ams_asset=>wrong_filter ).
+    cl_abap_unit_assert=>assert_initial( reason_of_period( '016' ) ).
+  ENDMETHOD.
+  METHOD reason_of_period.
     TRY.
-        read( iv_period = '000' ).
-        cl_abap_unit_assert=>fail( ).
+        read( iv_period = iv_period ).
       CATCH zcx_ams_asset INTO DATA(lx_asset).
-        cl_abap_unit_assert=>assert_equals( act = lx_asset->reason exp = zcx_ams_asset=>wrong_filter ).
+        rv_reason = lx_asset->reason.
     ENDTRY.
   ENDMETHOD.
 

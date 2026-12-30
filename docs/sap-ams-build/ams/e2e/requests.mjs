@@ -74,9 +74,11 @@ await run({
     assert.equal(await keeper.locator('.chosen').count(), 1);
     await snap(keeper, '01-new');
     await button(keeper, 'ส่งคำขอ').click();
+    await see(keeper, 'เลือกห้องปลายทาง');             // sent without a room it would lose the one it has, also in SAP
+    await pick(keeper, 'room', 'W-02');
+    await button(keeper, 'ส่งคำขอ').click();
     await see(keeper, 'ใส่เหตุผล');
     await write(keeper, 'reason', 'จัดผังใหม่ให้ใกล้สายประกอบ');
-    await pick(keeper, 'room', 'W-02');
     await all(keeper, '02-new-filled');
     await fits(keeper);
     await button(keeper, 'ส่งคำขอ').click();
@@ -166,6 +168,7 @@ await run({
     await snap(keeper, '31-search');
     await keeper.getByText('เครื่องพับเหล็ก 100 ตัน').click();
     await pick(keeper, 'location', 'PAINT Painting area');
+    await pick(keeper, 'room', 'ไม่ระบุห้อง');
     await write(keeper, 'reason', 'งานตู้ใหญ่');
     await keeper.context().setOffline(true);
     await button(keeper, 'ส่งคำขอ').click();
@@ -180,6 +183,32 @@ await run({
     await snap(keeper, '32-lost-answer');
     const { body } = await (await w.as('press.keeper')).get('/requests?box=mine');
     assert.equal(body.length, 1);
+  }),
+
+  'the login ends while a form is open: it says so, and what was typed is still there after the next login': inCompany(async w => {
+    const keeper = await w.open('office.keeper', '/requests/new?type=ตัดออก');
+    await write(keeper, 'tag', 'เก้าอี้');
+    await button(keeper, 'ค้นหา').click();
+    await see(keeper, 'แสดงแค่ 20 ชิ้นแรก');
+    assert.equal(await keeper.locator('#tag input').inputValue(), 'เก้าอี้');
+    await keeper.getByText('TC-FN-0112').click();
+    await keeper.locator('.chosen').waitFor();
+    await button(keeper, 'ส่งคำขอ').click();
+    await see(keeper, 'เลือกเหตุที่ตัดออก');
+    await pick(keeper, 'cause', 'หาย');
+    await write(keeper, 'reason', 'ค้นทุกพื้นที่แล้วไม่พบ');
+    await keeper.context().clearCookies();
+    await button(keeper, 'ส่งคำขอ').click();
+    await see(keeper, 'หมดเวลาล็อกอินแล้ว');
+    await snap(keeper, '51-login-over');
+    await keeper.getByRole('button', { name: 'ล็อกอิน', exact: true }).click();
+    await write(keeper, 'p', 'demo');
+    await snap(keeper, '52-login-again');
+    await keeper.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
+    await keeper.getByText('หมดเวลาล็อกอินแล้ว').waitFor({ state: 'hidden' });
+    await button(keeper, 'ส่งคำขอ').click();
+    await see(keeper, 'รออนุมัติจากหัวหน้าสำนักงาน');
+    await see(keeper, 'ค้นทุกพื้นที่แล้วไม่พบ');
   }),
 
   'five chairs are written off: accounting enters the document on the PC': inCompany(async w => {

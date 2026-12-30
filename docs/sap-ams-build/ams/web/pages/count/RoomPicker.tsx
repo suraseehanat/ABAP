@@ -3,12 +3,13 @@ import { useState } from 'react';
 import type { FinishAnswer, User } from '../../../shared/types.ts';
 import { finish } from '../../offline/send.ts';
 import { Back, Page, Strip, useAction } from '../../ui.tsx';
-import { moveTo, useOnline, type Work } from './kept.ts';
-import { itemsOf, missing, OUTSIDE, roomName } from './lines.ts';
-import { QueueStrip } from './parts.tsx';
+import { atWork, openRoom, useOnline, useQueue, type ListOnPhone, type Work } from './kept.ts';
+import { itemsOf, missing, OUTSIDE, roomLabel } from './lines.ts';
+import { Loaded } from './Loaded.tsx';
+import { OthersStrip, QueueStrip } from './parts.tsx';
 
 /** The rooms of the area, each with how many items are still missing. The names come after the first walk through a room. */
-export function RoomPicker({ user, work, refresh }: { user: User; work: Work; refresh: () => Promise<unknown> }) {
+export function RoomPicker({ user, work, onPhone }: { user: User; work: Work; onPhone: ListOnPhone }) {
   const { list, area } = work;
   const place = list.areas.find(a => a.location === area.location)!;
   const [asking, setAsking] = useState(false);
@@ -17,10 +18,10 @@ export function RoomPicker({ user, work, refresh }: { user: User; work: Work; re
   const counting = list.status === 'กำลังนับ';
 
   async function end() {
-    await run(async () => { setAnswer(await finish(user, list.roundNo, area.location)); refresh(); });
+    await run(async () => { setAnswer(await finish(user, list.roundNo, area.location)); onPhone.refresh(); });
     setAsking(false);
   }
-  const enter = (item: HTMLElement) => moveTo(user, area, { room: item.dataset.room! });
+  const enter = (room: string) => atWork(user, area).then(() => openRoom(work, room));
   const rooms = [...place.rooms, OUTSIDE];
   const mayEnd = counting && !place.finishedAt;
   return (
@@ -28,14 +29,16 @@ export function RoomPicker({ user, work, refresh }: { user: User; work: Work; re
       <Back to="/count" />
       {mayEnd && <Button design="Emphasized" disabled={busy} onClick={() => setAsking(true)}>จบพื้นที่ {area.location}</Button>}
     </>}>
-      <Title level="H4">{counting ? 'กำลังจะนับห้องไหน' : 'นับซ้ำห้องไหน'}</Title>
+      <Title>{counting ? 'เลือกห้องที่จะนับ' : 'เลือกห้องที่จะนับซ้ำ'}</Title>
       <p>พื้นที่ {area.location} {place.name} · {list.roundNo}</p>
+      {!answer && <Loaded {...onPhone} />}
+      <OthersStrip user={user} />
       <QueueStrip user={user} />
-      {answer && <Ended location={area.location} answer={answer} />}
+      {answer && <Ended user={user} location={area.location} answer={answer} />}
       {!answer && counting && !mayEnd && <Strip>พื้นที่นี้จบแล้ว ถ้ายังมีห้องที่ไม่ได้เข้า เลือกห้องแล้วสแกนต่อได้</Strip>}
-      <List className="count-places" onItemClick={e => enter(e.detail.item as HTMLElement)}>
+      <List className="count-places" onItemClick={e => enter((e.detail.item as HTMLElement).dataset.room!)}>
         {rooms.map(room => (
-          <ListItemStandard key={room} data-room={room} type="Navigation" text={roomName(room)}
+          <ListItemStandard key={room} data-room={room} type="Navigation" text={roomLabel(room)}
             description={room ? undefined : 'ลานจอด ทางเดิน'} {...stateOf(work, room)} />
         ))}
       </List>
@@ -59,12 +62,12 @@ function EndDialog({ open, work, rooms, busy, onClose, onEnd }: {
   const notWalked = rooms.filter(r => !work.area.walked.includes(r) && missing(work, r).length);
   return (
     <Dialog open={open} headerText={`จบพื้นที่ ${work.area.location}`} onClose={onClose} footer={
-      <div className="count-buttons">
+      <div className="ask-buttons">
         <Button onClick={onClose}>นับต่อ</Button>
         <Button design="Emphasized" disabled={busy || !online} onClick={onEnd}>{busy ? 'กำลังส่ง' : 'จบพื้นที่'}</Button>
       </div>}>
       <div className="count-ask">
-        {notWalked.length > 0 && <Strip design="Critical">ยังไม่ได้กดสแกนครบห้อง {notWalked.map(roomName).join(', ')}</Strip>}
+        {notWalked.length > 0 && <Strip design="Critical">ยังไม่ได้กดสแกนครบห้อง {notWalked.map(roomLabel).join(', ')}</Strip>}
         <p>{left ? `ยังไม่เห็น ${left} ชิ้น ถ้าไม่มีใครเจอในพื้นที่อื่น ชิ้นเหล่านี้จะเป็น หาไม่เจอ` : 'เห็นครบทุกชิ้นแล้ว'}</p>
         <p>หลังจบพื้นที่ คนที่นับไปแล้วแก้ผลของตัวเองไม่ได้ ต้องให้คนอื่นนับซ้ำ</p>
         {!online && <Strip design="Negative">ไม่มีสัญญาณ จบพื้นที่ได้เมื่อส่งข้อมูลครบแล้ว</Strip>}
@@ -72,8 +75,16 @@ function EndDialog({ open, work, rooms, busy, onClose, onEnd }: {
     </Dialog>
   );
 }
-function Ended({ location, answer }: { location: string; answer: FinishAnswer }) {
-  if (answer.finished) return <Strip design="Positive">จบพื้นที่ {location} แล้ว ข้อมูลส่งครบ</Strip>;
+function Ended({ user, location, answer }: { user: User; location: string; answer: FinishAnswer }) {
+  const photos = useQueue(user)?.photos;
+  if (answer.finished) return <>
+    <Strip design="Positive">
+      จบพื้นที่ {location} แล้ว {photos ? `ผลนับส่งครบ เหลือ ${photos} รูป เปิด AMS ไว้จนส่งหมด` : 'ข้อมูลส่งครบ'}
+    </Strip>
+    {answer.unheard.length > 0 && <Strip design="Critical">
+      ระบบยังไม่เคยได้รับข้อมูลพื้นที่นี้จาก {answer.unheard.join(', ')} ถ้าเขานับที่นี่ด้วย ให้เปิด AMS จนส่งครบ
+    </Strip>}
+  </>;
   const who = answer.waitingFor.map(p => p.waiting ? `${p.name} ส่งอีก ${p.waiting} รายการ` : p.name).join(', ');
   return <Strip design="Critical">ส่วนของคุณจบแล้ว รอ {who} พื้นที่จะจบเมื่อเขากดจบพื้นที่เหมือนกัน</Strip>;
 }

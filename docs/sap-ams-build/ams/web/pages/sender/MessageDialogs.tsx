@@ -3,8 +3,8 @@ import { DatePicker, Label, TextArea } from '@ui5/webcomponents-react';
 import { useState } from 'react';
 import type { OutboxMessage } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
+import { Ask } from '../../Ask.tsx';
 import { go } from '../../router.ts';
-import { Ask } from './Ask.tsx';
 
 type Props = { message: OutboxMessage; onClose: () => void };
 export function CancelDialog({ message: m, onClose, onDone }: Props & { onDone: () => void }) {

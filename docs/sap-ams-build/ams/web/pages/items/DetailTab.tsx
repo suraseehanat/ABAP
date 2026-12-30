@@ -29,7 +29,11 @@ export function DetailTab({ item, onChange }: { item: ItemPage; onChange: () => 
   );
 }
 const Related = ({ item }: { item: ItemPage }) => (
-  <>{item.related!.map(r => <div key={r.itemId}><GoLink to={'/items/' + r.itemId}>{r.name}</GoLink> {r.tagNo}</div>)}</>
+  <>{item.related!.map(r => (
+    <div key={r.itemId}>
+      <GoLink to={'/items/' + r.itemId}>{r.name}</GoLink> <span className="unbroken">{r.tagNo}</span>
+    </div>
+  ))}</>
 );
 
 function SapCard({ item }: { item: ItemPage }) {

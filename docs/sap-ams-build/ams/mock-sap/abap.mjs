@@ -1,6 +1,7 @@
 // Runs the ABAP of the book. The transpiled ABAP has one memory for everybody (sy-subrc for example), so one request at a time.
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { today } from '../abap/sim/calendar.mjs';
 
 const output = resolve(import.meta.dirname, '..', process.env.ABAP_OUTPUT || 'abap/output', 'init.mjs');
 await import(pathToFileURL(output).href);
@@ -25,10 +26,13 @@ export const rowType = (className, setName) =>
   ?? parameter(className, `${setName}_GET_ENTITY`, 'ER_ENTITY')
   ?? parameter(className, `${setName}_CREATE_ENTITY`, 'ER_ENTITY');
 
-/** Calls a method of a data provider class. values: keys, filters or the entry of a POST, as { property, value }. */
-export async function call(className, method, output, values, skiptoken) {
+/**
+ * Calls a method of a data provider class. values: keys, filters or the entry of a POST, as { property, value }.
+ * options: what the URL says besides, as { skiptoken, top, ... }.
+ */
+export async function call(className, method, output, values, options) {
   try {
-    const answer = await run(className, method, output, values, skiptoken);
+    const answer = await run(className, method, output, values, options);
     await database.commit();                          // the end of a request is a database commit, as in SAP
     return answer;
   } catch (e) {
@@ -37,9 +41,10 @@ export async function call(className, method, output, values, skiptoken) {
   }
 }
 
-async function run(className, method, output, values, skiptoken = '') {
+async function run(className, method, output, values, options = {}) {
   const result = parameter(className, method, output), context = parameter(className, method, 'ES_RESPONSE_CONTEXT');
-  const request = new abap.types.ABAPObject().set(await requestWith(values, skiptoken));
+  const request = new abap.types.ABAPObject().set(await requestWith(values, options));
+  setClock();
   const service = await new abap.Classes[className]().constructor_();
   await service[method]({
     io_tech_request_context: request, io_data_provider: request,
@@ -48,12 +53,20 @@ async function run(className, method, output, values, skiptoken = '') {
   return { result, next: context?.get().skiptoken.get() ?? '' };
 }
 
-async function requestWith(values, skiptoken) {
+/** ABAP reads user, day and time from the system fields. The day is that of the calendar, not that of this computer. */
+function setClock() {
+  const sy = abap.builtin.sy.get();
+  sy.uname.set(process.env.SAP_USER || 'AMSRFC01');
+  sy.datum.set(today);
+  sy.uzeit.set(new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Bangkok' }).replaceAll(':', ''));
+}
+
+async function requestWith(values, options) {
   const string = v => new abap.types.String().set(v);
   const request = await new abap.Classes.ZCL_AMS_SIM_REQUEST().constructor_();
   for (const { property, value, option = 'EQ' } of values)
     await request.add({ iv_property: string(property.toUpperCase()), iv_value: string(value), iv_option: string(option) });
-  request.skiptoken.set(skiptoken);
+  for (const [name, value] of Object.entries(options)) request[name].set(value);
   return request;
 }
 
@@ -64,6 +77,6 @@ export function refusal(e) {
   return {
     status: +e.http_status_code.get(),
     code: message ? `${message.id.get().trim()}/${message.number.get()}` : 'SY/530',
-    text: (message ? message.text : e.message).get().trimEnd(),
+    text: (message ? message.text : e.message_unlimited).get().trimEnd(),
   };
 }

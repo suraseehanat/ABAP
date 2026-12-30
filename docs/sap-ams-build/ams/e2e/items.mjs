@@ -64,7 +64,7 @@ await run({
     await page.locator('input[type=file]').setInputFiles(await picture(page));
     await see(page, 'ต่อระบบไม่ได้'); await snap(page, 'phone-files-lost', { fullPage: true });
     await page.unroute('**/files?*');
-    await tap(page, 'ส่งไฟล์เดิมอีกครั้ง'); await see(page, 'โดย ผู้ดูแลพื้นที่เชื่อม'); await snap(page, 'phone-files', { fullPage: true });
+    await tap(page, 'ส่งไฟล์เดิมอีกครั้ง'); await see(page, 'โดยผู้ดูแลพื้นที่เชื่อม'); await snap(page, 'phone-files', { fullPage: true });
     assert.equal((await (await w.as('weld.keeper')).get('/items/M-000012/files')).body.length, 1);
     await page.locator('.item-head img').waitFor();
   }),
@@ -96,6 +96,33 @@ await run({
     assert.equal(await page.getByRole('tab').count(), 0);
     await page.goto(w.url + '/items/M-999999'); await see(page, 'ไม่พบของชิ้นนี้'); await snap(page, 'phone-unknown');
   }),
+  'phone: a new page and an error reach everybody, also without looking': async () => during(await office(), async w => {
+    const page = await w.open('weld.keeper', '/items');
+    await see(page, 'เครื่องเชื่อมจุด 35 kVA'); assert.equal(await page.title(), 'ค้นหาและรายการ · AMS');
+    await page.locator('ui5-li-custom', { hasText: 'เครื่องเชื่อมจุด 35 kVA' }).first().evaluate(row => row.focus());
+    await page.keyboard.press('Enter'); await see(page, 'สำเนาจาก SAP');
+    assert.equal(await page.title(), 'หน้าเครื่อง · AMS');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'หน้าเครื่อง');
+    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+    await page.evaluate(() => scrollTo(0, 500)); await tap(page, 'อ่านใหม่');
+    const error = page.getByRole('alert').filter({ hasText: 'SAP ไม่ตอบ' }); await error.waitFor();
+    const { y } = await error.boundingBox(); assert.ok(y > 0 && y < 664, `the message stands at ${y}`);
+    for (const b of await page.locator('footer ui5-button, .shell ui5-button').all()) assert.ok((await b.boundingBox()).height >= 48);
+  }),
+  'every page says that the server has failed, and offers to try again': async () => during(await office(), async w => {
+    const pages = { 'weld.keeper': ['/', '/items', '/items/M-000012', '/requests', '/requests/RQ-2027-0001', '/receipts', '/labels', '/labels/reprint?tag=TC-MC-0012',
+      '/conflicts', '/count', '/count/CR-2027-01/WELD', '/rounds', '/rounds/CR-2027-01'], 'prod.head': ['/approvals'],
+    'acc.asset': ['/sap/outbox', '/sap/outbox/1', '/sap/sync', '/sap/events', '/sap/values'], 'ams.admin': ['/codes'] };
+    await Promise.all(Object.entries(pages).map(async ([user, paths]) => {
+      const page = await w.open(user, '/');
+      await page.route(url => url.pathname.startsWith('/api/') && url.pathname !== '/api/me', route => route.fulfill({ status: 500, json: { error: 'server' } }));
+      for (const path of paths) {
+        await page.goto(w.url + path);
+        for (const text of ['ระบบมีปัญหา', 'ลองใหม่']) await see(page, text).catch(() => { throw new Error(`${path}: no "${text}"`); });
+        assert.equal(await page.getByText('กำลังโหลด', { exact: true }).count(), 0, path);
+      }
+    }));
+  }),
   'pc: accounting filters, reloads, reads the sum and takes the list to Excel': async () => during(await office(), async w => {
     const page = await w.open('acc.asset', '/items', { device: 'pc' });
     await see(page, '62 ชิ้น'); await see(page, 'จาก 4 เลขสินทรัพย์'); await snap(page, 'pc-list');
@@ -115,7 +142,7 @@ await run({
   }),
   'pc: every amount says where it comes from': async () => during(await office(), async w => {
     const page = await w.open('acc.asset', '/items/M-000012?tab=มูลค่า', { device: 'pc' });
-    for (const t of ['1,180,000.00 บาท', '940,000.00 บาท', '944,876.71 บาท', 'ลงบัญชีแล้วถึง 31.12.2026', 'แผน ณ 31.12.2027', '12.01.2027 05:00']) await see(page, t);
+    for (const t of ['1,180,000.00 บาท', '940,000.00 บาท', '944,876.71 บาท', 'ลงบัญชีแล้ว · area 01 บัญชี', '31.12.2026', 'แผนสิ้นปี · area 01 บัญชี', '31.12.2027', '12.01.2027 05:00']) await see(page, t);
     await snap(page, 'pc-values');
     await page.goto(w.url + '/items/M-000101?tab=มูลค่า'); await see(page, '50 ชิ้นใช้ร่วมกัน'); await snap(page, 'pc-values-chairs');
     await page.goto(w.url + '/items/M-000101'); await see(page, '50 ชิ้นในเลขนี้'); await snap(page, 'pc-item-chairs');
