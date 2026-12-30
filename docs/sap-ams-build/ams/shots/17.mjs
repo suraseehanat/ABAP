@@ -43,7 +43,7 @@ await tap(a, 'PT-01');
 await scan(a, 'TC-MC-0020', 'ห้องพ่นสี');
 await scan(a, 'TC-MC-0021', 'เตาอบสี');
 await see(a, 'เก็บไว้ในโทรศัพท์ 2 รายการ');
-await snap(a, 'hall', part(0, 552));
+await snap(a, 'hall', part(0, 568));
 await a.goto(`${w.url}/count`);
 await see(a, 'ต่อระบบไม่ได้');
 await snap(a, 'reload', part(0, 508));

@@ -73,6 +73,7 @@ if (wanted('conflict')) {
   await page.getByRole('radio', { name: 'อยู่ที่ WELD / W-02' }).click();
   await button(page, 'สแกนป้าย');
   await see(page, 'ผลที่ไปดูมา');
+  await page.mouse.move(2, 400);                      // otherwise it stands on a button, which turns grey
   await page.waitForTimeout(400);
   await snap(page, 'conflict-seen', { fullPage: true });
   await button(page, 'AMS ถูก ส่งเข้า SAP');

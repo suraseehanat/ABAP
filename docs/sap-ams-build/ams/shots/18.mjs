@@ -51,6 +51,6 @@ await tap(accounting, 'ส่งไป SAP');
 await see(accounting, 'ช่องนี้แก้ไม่ได้');
 await part(accounting, 'to-sap', accounting.getByText('ช่องนี้แก้ไม่ได้').last());
 const admin = await desk(c, 'ams.admin', '/sap/outbox/21', 'ให้ทีม config เปิดช่องก่อน');
-await part(admin, 'refused', admin.getByText('AIST 001').last(), TOP, 24);
+await part(admin, 'refused', admin.getByText('คนที่ต้องทำ').last(), TOP, 18);
 await c.stop();
 process.exit(0);

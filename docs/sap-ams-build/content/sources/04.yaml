@@ -1,5 +1,6 @@
 abap-750-collect: {title: "ABAP Keyword Documentation 7.50: COLLECT", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapcollect.htm", via: help.sap.com}
 abap-750-seltab: {title: "ABAP Keyword Documentation 7.50: WHERE, IN seltab", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenwhere_logexp_seltab.htm", via: help.sap.com}
+abap-750-currency: {title: "ABAP Keyword Documentation 7.50: Currency Fields", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenddic_currency_field.htm", via: help.sap.com}
 ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/abap/tabl/anla.html", via: sapdatasheet.org}
 ds-t093: {title: "ABAP Dictionary: T093", url: "https://www.sapdatasheet.org/abap/tabl/t093.html", via: sapdatasheet.org}
 ds-t095: {title: "ABAP Dictionary: T095 (Balance sheet accounts for depreciation areas)", url: "https://www.sapdatasheet.org/abap/tabl/t095.html", via: sapdatasheet.org}

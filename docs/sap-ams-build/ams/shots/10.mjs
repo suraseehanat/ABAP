@@ -29,6 +29,6 @@ if (wanted('frozen')) {
   await page.setViewportSize({ width: 960, height: 1200 });
   await see(page, 'งดส่งตั้งแต่');
   const row = await page.locator('ui5-table-row').first().boundingBox();
-  await snap(page, 'frozen', { clip: { x: 0, y: 0, width: 960, height: row.y + row.height + 2 } });
+  await snap(page, 'frozen', { clip: { x: 0, y: 48, width: 960, height: row.y + row.height + 2 - 48 } });
   await w.stop();
 }
