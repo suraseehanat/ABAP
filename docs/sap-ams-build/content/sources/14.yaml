@@ -1,0 +1,15 @@
+# read in the installed package (README.md)
+npm-qrcode: {title: "npm, qrcode 1.5.4: README", url: "https://www.npmjs.com/package/qrcode", via: npmjs.com}
+gh-zxing-writer: {title: "ZXing on GitHub: QRCodeWriter.java (quiet zone)", url: "https://raw.githubusercontent.com/zxing/zxing/master/core/src/main/java/com/google/zxing/qrcode/QRCodeWriter.java", via: raw.githubusercontent.com}
+# published at https://drafts.csswg.org/css-page-3/
+w3c-page: {title: "W3C, CSS Paged Media Module Level 3 (source of the specification)", url: "https://raw.githubusercontent.com/w3c/csswg-drafts/main/css-page-3/Overview.bs", via: raw.githubusercontent.com}
+bcd-page: {title: "MDN browser-compat-data: @page", url: "https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/at-rules/page.json", via: raw.githubusercontent.com}
+# published at developer.mozilla.org
+mdn-print: {title: "MDN on GitHub: Window print()", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/window/print/index.md", via: raw.githubusercontent.com}
+# published at developer.mozilla.org
+mdn-afterprint: {title: "MDN on GitHub: Window afterprint event", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/window/afterprint_event/index.md", via: raw.githubusercontent.com}
+# published at https://www.postgresql.org/docs/16/functions-sequence.html
+gh-pg-sequence: {title: "PostgreSQL 16 Documentation: Sequence Manipulation Functions (source of the page)", url: "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/doc/src/sgml/func.sgml", via: raw.githubusercontent.com}
+ds-invnr_anla: {title: "ABAP Dictionary: INVNR_ANLA (Inventory number)", url: "https://www.sapdatasheet.org/abap/dtel/invnr_anla.html", via: sapdatasheet.org}
+ds-s_alr_87010137: {title: "ABAP Repository: transaction S_ALR_87010137 (Bar Codes)", url: "https://www.sapdatasheet.org/abap/tran/s_alr_87010137.html", via: sapdatasheet.org}
+help-de3fde53: {title: "SAP Help, S/4HANA Finance 1605: Physical Inventory", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/de3fde531ed3424de10000000a174cb4.html", via: help.sap.com}

@@ -1,0 +1,14 @@
+help-5cdeaa77: {title: "SAP Help, NetWeaver 7.50, User and Role Administration: Symbols and Status Text in Authorization Administration", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/c6e6d078ab99452db94ed7b3b7bbcccf/5cdeaa77d3d411d3970a0000e82de14a.html", via: help.sap.com}
+abap-750-auth: {title: "ABAP Keyword Documentation 7.50: AUTHORITY-CHECK", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapauthority-check.htm", via: help.sap.com}
+ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
+ds-doma-gernr: {title: "ABAP Dictionary: domain GERNR (Equipment serial number)", url: "https://www.sapdatasheet.org/abap/doma/gernr.html", via: sapdatasheet.org}
+# published at developer.mozilla.org
+mdn-set-cookie: {title: "MDN on GitHub: Set-Cookie header", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/set-cookie/index.md", via: raw.githubusercontent.com}
+# published at cheatsheetseries.owasp.org
+owasp-password: {title: "OWASP Cheat Sheet Series: Password Storage", url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Password_Storage_Cheat_Sheet.md", via: raw.githubusercontent.com}
+# published at cheatsheetseries.owasp.org
+owasp-csrf: {title: "OWASP Cheat Sheet Series: Cross-Site Request Forgery Prevention (custom request headers)", url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.md", via: raw.githubusercontent.com}
+# published at owasp.org
+owasp-csv: {title: "OWASP: CSV Injection", url: "https://raw.githubusercontent.com/OWASP/www-community/master/pages/attacks/CSV_Injection.md", via: raw.githubusercontent.com}
+# published at nodejs.org
+node-scrypt: {title: "Node.js documentation: crypto.scrypt", url: "https://raw.githubusercontent.com/nodejs/node/main/doc/api/crypto.md", via: raw.githubusercontent.com}

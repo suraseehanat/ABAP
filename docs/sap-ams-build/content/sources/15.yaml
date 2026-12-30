@@ -1,0 +1,34 @@
+# published at developer.mozilla.org
+mdn-secure: {title: "MDN on GitHub: Secure contexts", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/security/defenses/secure_contexts/index.md", via: raw.githubusercontent.com}
+# published at developer.mozilla.org
+mdn-getusermedia: {title: "MDN on GitHub: MediaDevices getUserMedia()", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/mediadevices/getusermedia/index.md", via: raw.githubusercontent.com}
+# published at developer.chrome.com/docs/devtools/remote-debugging/local-server
+gdev-localserver: {title: "Chrome for Developers on GitHub: Access local servers (port forwarding)", url: "https://raw.githubusercontent.com/GoogleChrome/developer.chrome.com/main/site/en/docs/devtools/remote-debugging/local-server/index.md", via: raw.githubusercontent.com}
+gh-mkcert: {title: "mkcert on GitHub: README", url: "https://raw.githubusercontent.com/FiloSottile/mkcert/master/README.md", via: raw.githubusercontent.com}
+android-11: {title: "Android Developers: What is new for enterprise in Android 11 (CA certificates)", url: "https://developer.android.com/work/versions/android-11", via: developer.android.com}
+chromium-android-ca: {title: "Chromium source: network_security_config.xml of Chrome for Android", url: "https://raw.githubusercontent.com/chromium/chromium/main/chrome/android/java/res_base/xml/network_security_config.xml", via: raw.githubusercontent.com}
+# read in the installed package
+npm-ui5-fiori: {title: "npm, @ui5/webcomponents-fiori 2.29.0: BarcodeScannerDialog", url: "https://www.npmjs.com/package/@ui5/webcomponents-fiori", via: npmjs.com}
+# published at developer.chrome.com
+gdev-shape: {title: "Chrome for Developers on GitHub: The Shape Detection API", url: "https://raw.githubusercontent.com/GoogleChrome/developer.chrome.com/main/site/en/articles/shape-detection/index.md", via: raw.githubusercontent.com}
+bcd-barcode: {title: "MDN browser-compat-data 8.1.14: BarcodeDetector", url: "https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/BarcodeDetector.json", via: raw.githubusercontent.com}
+webkit-prefs: {title: "WebKit source: UnifiedWebPreferences.yaml", url: "https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml", via: raw.githubusercontent.com}
+# read in the installed package
+npm-zxing: {title: "npm, @zxing/library 0.21.3: README", url: "https://www.npmjs.com/package/@zxing/library", via: npmjs.com}
+chromium-torch: {title: "Chromium source: media_track_supported_constraints.idl", url: "https://raw.githubusercontent.com/chromium/chromium/main/third_party/blink/renderer/modules/mediastream/media_track_supported_constraints.idl", via: raw.githubusercontent.com}
+webkit-torch: {title: "WebKit source: MediaTrackSupportedConstraints.idl", url: "https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebCore/Modules/mediastream/MediaTrackSupportedConstraints.idl", via: raw.githubusercontent.com}
+firefox-torch: {title: "Firefox source: MediaTrackSupportedConstraints.webidl", url: "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/dom/webidl/MediaTrackSupportedConstraints.webidl", via: raw.githubusercontent.com}
+# read in the page data under developer.apple.com/tutorials/data/
+apple-safari-17-5: {title: "Apple, Safari 17.5 Release Notes", url: "https://developer.apple.com/documentation/safari-release-notes/safari-17_5-release-notes", via: developer.apple.com}
+bcd-navigator: {title: "MDN browser-compat-data 8.1.14: Navigator (vibrate, wakeLock)", url: "https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Navigator.json", via: raw.githubusercontent.com}
+# published at https://w3c.github.io/mediacapture-image/
+w3c-image: {title: "W3C, MediaStream Image Capture (source of the specification)", url: "https://raw.githubusercontent.com/w3c/mediacapture-image/main/index.bs", via: raw.githubusercontent.com}
+# published at developer.chrome.com/docs/devtools/remote-debugging
+gdev-remote: {title: "Chrome for Developers on GitHub: Remote debug Android devices", url: "https://raw.githubusercontent.com/GoogleChrome/developer.chrome.com/main/site/en/docs/devtools/remote-debugging/index.md", via: raw.githubusercontent.com}
+apple-qa1948: {title: "Apple, Technical Q&A QA1948: HTTPS and Test Servers", url: "https://developer.apple.com/library/archive/qa/qa1948/_index.html", via: developer.apple.com}
+# published at developer.mozilla.org
+mdn-set-cookie: {title: "MDN on GitHub: Set-Cookie header", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/set-cookie/index.md", via: raw.githubusercontent.com}
+# published at developer.mozilla.org
+mdn-webaudio: {title: "MDN on GitHub: Web Audio API best practices", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/web_audio_api/best_practices/index.md", via: raw.githubusercontent.com}
+# published at https://w3c.github.io/mediacapture-main/
+w3c-media: {title: "W3C, Media Capture and Streams (source of the specification)", url: "https://raw.githubusercontent.com/w3c/mediacapture-main/main/getusermedia.html", via: raw.githubusercontent.com}

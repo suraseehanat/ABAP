@@ -1,0 +1,8 @@
+ds-t499s: {title: "ABAP Dictionary: T499S", url: "https://www.sapdatasheet.org/abap/tabl/t499s.html", via: sapdatasheet.org}
+# published at https://www.postgresql.org/docs/16/transaction-iso.html and explicit-locking.html
+gh-pg-locks: {title: "PostgreSQL 16 Documentation: Concurrency Control, Read Committed and Explicit Locking (source of the page)", url: "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/doc/src/sgml/mvcc.sgml", via: raw.githubusercontent.com}
+# published at https://www.postgresql.org/docs/16/ddl-constraints.html
+gh-pg-check: {title: "PostgreSQL 16 Documentation: Constraints, Check Constraints (source of the page)", url: "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/doc/src/sgml/ddl.sgml", via: raw.githubusercontent.com}
+# read in the installed package (README.md, Limitations)
+npm-pglite: {title: "npm, @electric-sql/pglite: README, Limitations", url: "https://www.npmjs.com/package/@electric-sql/pglite", via: npmjs.com}
+abap-750-single: {title: "ABAP Keyword Documentation 7.50: SELECT, SINGLE", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect_single.htm", via: help.sap.com}
