@@ -1,0 +1,16 @@
+ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/abap/tabl/anla.html", via: sapdatasheet.org}
+ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
+ds-anlb: {title: "ABAP Dictionary: ANLB", url: "https://www.sapdatasheet.org/abap/tabl/anlb.html", via: sapdatasheet.org}
+ds-anlc: {title: "ABAP Dictionary: ANLC", url: "https://www.sapdatasheet.org/abap/tabl/anlc.html", via: sapdatasheet.org}
+ds-t095: {title: "ABAP Dictionary: T095 (Balance sheet accounts for depreciation areas)", url: "https://www.sapdatasheet.org/abap/tabl/t095.html", via: sapdatasheet.org}
+ds-t095b: {title: "ABAP Dictionary: T095B (G/L accounts value adjustment)", url: "https://www.sapdatasheet.org/abap/tabl/t095b.html", via: sapdatasheet.org}
+ds-t001w: {title: "ABAP Dictionary: T001W", url: "https://www.sapdatasheet.org/abap/tabl/t001w.html", via: sapdatasheet.org}
+ds-t001k: {title: "ABAP Dictionary: T001K", url: "https://www.sapdatasheet.org/abap/tabl/t001k.html", via: sapdatasheet.org}
+ds-t499s: {title: "ABAP Dictionary: T499S", url: "https://www.sapdatasheet.org/abap/tabl/t499s.html", via: sapdatasheet.org}
+ds-csks: {title: "ABAP Dictionary: CSKS", url: "https://www.sapdatasheet.org/abap/tabl/csks.html", via: sapdatasheet.org}
+ds-cskt: {title: "ABAP Dictionary: CSKT", url: "https://www.sapdatasheet.org/abap/tabl/cskt.html", via: sapdatasheet.org}
+abap-750-currency: {title: "ABAP Keyword Documentation 7.50: Currency Fields", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenddic_currency_field.htm", via: help.sap.com}
+help-ea0437ca: {title: "SAP Help, NetWeaver 7.50, SAP Gateway: Mappings and ABAP Type Editor", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/68bf513362174d54b58cddec28794093/ea0437caa33c4da3ab0f1a9d2bad1f96.html", via: help.sap.com}
+node-cli: {title: "Node.js documentation: Command-line API, environment variables", url: "https://raw.githubusercontent.com/nodejs/node/main/doc/api/cli.md", via: raw.githubusercontent.com}
+# published at https://www.postgresql.org/docs/16/libpq-pgpass.html
+gh-pg-libpq: {title: "PostgreSQL 16 Documentation: libpq, The Password File (source of the page)", url: "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/doc/src/sgml/libpq.sgml", via: raw.githubusercontent.com}

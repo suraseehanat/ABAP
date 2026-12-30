@@ -11,3 +11,5 @@ FAAV_ANLC table  # Compatibility view for ANLC (S/4HANA)
 STUSERTRACE   # User trace for authorization checks
 ROOM skip     # ช่องของ BAPI1022_FEGLG003 และของบริการเรา
 COUNTED_ON skip  # ช่องของ ZAMS_S_CHANGE
+AFAB tcode    # Post depreciation
+LOCATION skip # ช่องของบริการเรา อยู่ในโค้ด ABAP ของบทที่ 5
