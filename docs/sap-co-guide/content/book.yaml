@@ -1,0 +1,33 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "คู่มือ SAP CO ต้นทุนและกำไร"
+subtitle: "ตามเงินหนึ่งบาทจากบัญชีค่าใช้จ่าย ผ่าน cost center ใบสั่งงาน และต้นทุนสินค้า ไปถึงกำไร บน SAP S/4HANA Finance 1605"
+kicker: "สำหรับบัญชีต้นทุนและทีม SAP ที่ดูแล CO"
+short: "คู่มือ SAP CO"
+search: "Thai-language handbook on SAP Controlling (CO) on SAP S/4HANA Finance 1605: cost centers, internal orders, allocations, product costing, production order variances, profit centers and profitability analysis, with simulated SAP GUI screens."
+edition: "ฉบับแรก ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605"
+file: "SAP-CO-Handbook-TH"            # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
+footer: "คู่มือ SAP CO ต้นทุนและกำไร"
+hint: "KO01, KO88, KOB1"
+menu: [Edit, Goto, System, Help]     # เมนูของจอ sapgui ที่ไม่ได้ใส่ menu: เอง
+system: "S4D (1) 100"                # มุมขวาล่างของจอ sapgui
+user: "COUSER01"                     # ผู้ใช้ตัวอย่าง
+parts:
+  - {start: "01", title: "ปูพื้น", sub: "ภาค 1"}
+  - {start: "04", title: "ต้นทุนของหน่วยงาน", sub: "ภาค 2"}
+  - {start: "10", title: "ต้นทุนสินค้า", sub: "ภาค 3"}
+  - {start: "15", title: "กำไร", sub: "ภาค 4"}
+  - {start: "18", title: "สำหรับทีม SAP", sub: "ภาค 5"}
+  - {start: "80", title: "ภาคผนวก", sub: "ค้นเร็ว"}
+cover:                               # จอบนปก เขียนแบบเดียวกับบล็อก sapgui แต่ไม่มี caption
+  tcode: "KOB1"
+  title: "Display Actual Cost Line Items for Orders"
+  menu: [List, Edit, Goto, Settings, Extras, Environment, System, Help]
+  body:
+    - rows:
+        - [{l: "Order", v: "800012", w: 10}, {v: "Office furniture fair 02/2027", w: 32}]
+    - table:
+        cols: [{h: "Cost Elem.", w: 10}, {h: "Cost element name", w: 22}, {h: "Value/Obj. Crcy", w: 15, r: true}, {h: "RefDocNo", w: 11}]
+        rows:
+          - ["5470100", "Trade fair expenses", "60,000.00", "1900000478"]
+          - ["5470200", "Advertising and print", "18,000.00", "1900000483"]
+          - ["5470100", "Trade fair expenses", "24,000.00", "1900000487"]
