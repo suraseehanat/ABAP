@@ -116,7 +116,7 @@ ok    an asset that does not exist: Asset not found
 ok    a list without a day: Filter not supported: key_date eq '...' is missing or too long
 ok    the whole company, all pages: 14 assets
 ok    posted values of the month before: 11 assets, depreciation 297500.00. Compare it with the depreciation run
-ok    the right to change, as a test run: SAP would take a change of this asset
+ok    the right to change, as a test run: our own check passed, the BAPI was not called (same room)
 ok    a message SAP never got: SAP does not know it
 ```
 
@@ -140,7 +140,7 @@ async function refused(question: Promise<unknown>, kind: SapErrorKind, text = ''
       message_id: 'CHECK', kind: 'MOVE', company_code: companyCode, asset_no: key.assetNo, sub_no: key.subNo,
       effective_on: day, fields: 'room', room: one!.room, test_run: 'X',
     });
-    return 'SAP would take a change of this asset';
+    return 'our own check passed, the BAPI was not called (same room)';
   }],
 ```
 
@@ -164,7 +164,7 @@ npm run check-sap -- 1000 <เลขสินทรัพย์>
 
 ### ลองให้ถึง BAPI
 
-มีเรื่องหนึ่งที่แปดบรรทัดนี้ยังไม่ได้ลอง บรรทัดที่ 7 ส่งห้องเดิมไป โค้ดของเราเห็นว่าค่าตรงแล้วจึงไม่เรียก BAPI มันบอกได้แค่ว่า AMSRFC01 ผ่านการตรวจสิทธิ์แก้ในโค้ดของเรา ส่วน `BAPI_FIXEDASSET_CHANGE` อาจตรวจสิทธิ์อื่นอีก (บทที่ 6) ให้ส่งห้องที่ต่างจากเดิมหนึ่งครั้งโดยยังเป็น test run โค้ดจะเรียก BAPI แล้ว rollback คำสั่งนี้เรียกฟังก์ชันเดียวกับที่ตัวส่งของ AMS ใช้
+มีเรื่องหนึ่งที่แปดบรรทัดนี้ยังไม่ได้ลอง และบรรทัดที่ 7 บอกไว้เองว่า the BAPI was not called มันส่งห้องเดิมไป โค้ดของเราเห็นว่าค่าตรงแล้วจึงจบแค่นั้น เรารู้แค่ว่า AMSRFC01 ผ่านการตรวจสิทธิ์แก้ในโค้ดของเรา ส่วน `BAPI_FIXEDASSET_CHANGE` อาจตรวจสิทธิ์อื่นอีก (บทที่ 6) ให้ส่งห้องที่ต่างจากเดิมหนึ่งครั้งโดยยังเป็น test run โค้ดจะเรียก BAPI แล้ว rollback คำสั่งนี้เรียกฟังก์ชันเดียวกับที่ตัวส่งของ AMS ใช้
 
 ```
 node -e "import('./server/sap/index.ts').then(async ({ sap }) => console.log(await sap.change({
@@ -234,6 +234,7 @@ FAIL  one asset
 | 500 | service | มักเป็นโค้ด ABAP ล้ม | คนเขียน ABAP ดูใน `ST22` |
 | 502, 503, 504 | unreachable | ตัวกลางที่อยู่หน้า SAP ตอบแทน | Basis |
 | 200 แต่ได้หน้าเว็บแทน JSON | service | มีหน้าล็อกอินคั่นอยู่ | Basis |
+| 200 แต่ขึ้นว่า holder_no is missing in the answer | service | บริการใน SAP เก่ากว่า AMS ยังไม่ส่งช่องนั้น | คนเขียน ABAP ย้ายรุ่นใหม่ขึ้นระบบนั้น |
 
 ### ดูจากฝั่ง SAP
 
@@ -251,7 +252,7 @@ id: b10-frozen
 caption: S_SERVICE ถูกถอนก่อนรอบ 15:15 ตัวส่งลองครั้งเดียวแล้วงดส่งทั้งคิว
 tag: ภาพจากแอปตัวอย่าง ข้อมูลสมมติ
 images:
-  - {file: 10-frozen.png, alt: "หน้ารายการส่ง SAP มีแถบเหลืองบอกว่างดส่งตั้งแต่ 15.02.2027 15:15 และรายการของเครื่องเชื่อมจุดที่รอส่ง", w: 700, marks: [{x: 93, y: 28, n: 1}, {x: 33.6, y: 87.6, n: 2}, {x: 23, y: 96.6, n: 3}]}
+  - {file: 10-frozen.png, alt: "หน้ารายการส่ง SAP มีแถบเหลืองบอกว่างดส่งตั้งแต่ 15.02.2027 15:15 และรายการของเครื่องเชื่อมจุดที่รอส่ง", w: 700, marks: [{x: 93, y: 32, n: 1}, {x: 33.6, y: 88.5, n: 2}, {x: 23, y: 96.8, n: 3}]}
 notes:
   - "ทีมสิทธิ์แก้แล้ว ผู้ดูแลระบบ AMS เป็นคนกดปลดงดส่ง รายการที่รอไม่หาย"
   - "เลขนี้แปลว่าขาด S_SERVICE ถ้าขาด A_S_ANLKL จะเป็น AA 048 กดชื่อเครื่องแล้วเห็นข้อความเต็ม ซึ่งมีชื่อบริการ"
@@ -422,20 +423,36 @@ export SAP_CERT=~/ams-tls/amsrfc01.crt SAP_KEY=~/ams-tls/amsrfc01.key
 npm run check-sap -- 1000 200012-0 2027-01-11
 ```
 
-ต้องได้ ok แปดบรรทัดเหมือนขั้นที่ 2 บรรทัดหัวเปลี่ยนเป็น https ถ้าใช้ใบรับรองของคนอื่น เช่น sap.crt กับ sap.key จะได้ 401 ที่บรรทัดแรก ลองเสร็จแล้วปิดทั้งสองหน้าต่าง ตัวแปรจะได้ไม่ค้าง
+ต้องได้ ok แปดบรรทัดเหมือนขั้นที่ 2 บรรทัดหัวเปลี่ยนเป็น https ถ้าใช้ใบรับรองของคนอื่น เช่น sap.crt กับ sap.key จะได้ 401 ที่บรรทัดแรก
 
 ฝั่ง AMS เลือกวิธีล็อกอินจากตัวแปรที่ตั้งไว้
 
 ```ts ams/server/sap/client.ts
 export function systemFromEnv(): System {
-  const { SAP_URL: url = 'http://localhost:8000', SAP_CLIENT: client, SAP_CERT, SAP_KEY } = process.env;
-  if (SAP_CERT && SAP_KEY) return { url, client, cert: readFileSync(SAP_CERT), key: readFileSync(SAP_KEY) };
-  return { url, client, user: process.env.SAP_USER ?? 'AMSRFC01', password: process.env.SAP_PASSWORD ?? 'demo' };
+  const { SAP_CLIENT: client, SAP_CERT, SAP_KEY, SAP_USER, SAP_PASSWORD } = process.env;
+  const url = urlFromEnv();
+  if (SAP_CERT && SAP_KEY)
+    return { url, client, cert: file('SAP_CERT', SAP_CERT), key: file('SAP_KEY', SAP_KEY) };
+  if (SAP_CERT || SAP_KEY)
+    throw new SapError('login', 'SAP_CERT and SAP_KEY belong together, only one of them is set');
+  // a real SAP would count the password of the simulated one as a wrong logon
+  const password = SAP_PASSWORD || (ON_THIS_COMPUTER.test(url) ? 'demo' : '');
+  if (!password) throw new SapError('login', 'SAP_PASSWORD is missing, so AMS did not ask SAP');
+  return { url, client, user: SAP_USER || 'AMSRFC01', password };
 }
 ```
 
-- **ต้องตั้งครบทั้ง SAP_CERT และ SAP_KEY** ถ้าลืมตัวใดตัวหนึ่ง AMS กลับไปใช้รหัสผ่านโดยไม่เตือน
-- **คำว่า demo มีไว้ให้ SAP จำลอง** ถ้าต่อ SAP จริงแล้วไม่ได้ตั้งทั้งใบรับรองและรหัสผ่าน AMS จะส่ง demo ไปหนึ่งครั้ง ซึ่งนับเป็นรหัสผิดหนึ่งครั้ง
+- **ต้องตั้งครบทั้ง SAP_CERT และ SAP_KEY** มีแค่ตัวเดียว AMS จะไม่ถาม SAP เลย เพราะถ้ามันกลับไปใช้รหัสผ่านเงียบ ๆ คุณจะเข้าใจว่าใช้ใบรับรองอยู่ จนถึงวันที่ปิดรหัสผ่าน
+- **คำว่า demo มีไว้ให้ SAP จำลอง** AMS ใช้คำนี้เฉพาะเมื่อ SAP_URL ชี้มาที่เครื่องตัวเอง ถ้าชี้ไปเครื่องอื่นแล้วไม่มีทั้งใบรับรองและรหัสผ่าน มันหยุดก่อนส่ง เพราะ SAP จริงจะนับ demo เป็นรหัสผิดหนึ่งครั้ง
+
+ในหน้าต่างเดิม ลบตัวแปรทิ้งหนึ่งตัวด้วย `unset SAP_KEY` แล้วรัน `check-sap` อีกครั้ง
+
+```
+FAIL  the settings of AMS
+      login · SAP_CERT and SAP_KEY belong together, only one of them is set
+```
+
+the settings of AMS แปลว่าติดที่ตัวแปรฝั่งเรา ยังไม่ได้ถาม SAP สักข้อ ลองเสร็จแล้วปิดทั้งสองหน้าต่าง ตัวแปรจะได้ไม่ค้าง
 
 ### ตั้งในระบบจริง
 
@@ -473,8 +490,8 @@ Certificate will expire
 |---|---|---|---|
 | Test group ZAMS ใน `/IWFND/GW_CLIENT` | SAP จริง ด้วย user ของคุณ | บริการตอบและปฏิเสธถูก | แก้ class หรือย้ายงานเข้าระบบใหม่ |
 | `npm run check-sap` | SAP จำลองหรือ SAP จริง ด้วย AMSRFC01 | เครือข่าย ล็อกอิน สิทธิ์ และ AMS อ่านคำตอบออก | เปลี่ยน role รหัสผ่าน ใบรับรอง หรือเครือข่าย |
-| `node --test test/mock-sap.test.ts` 21 ข้อ | SAP จำลองเท่านั้น | ABAP ของบริการที่อ่าน กับข้อมูลทั้งปี 2027 | แก้ ABAP |
-| `node --test test/sap.test.ts` 15 ข้อ | SAP จำลอง กับเซิร์ฟเวอร์ปลอมในชุดทดสอบ | คำตอบขาดครึ่ง สายหลุด token หมดอายุ ล็อกอินไม่ผ่าน | แก้ไฟล์ใน `server/sap` |
+| `node --test test/mock-sap.test.ts` 22 ข้อ | SAP จำลองเท่านั้น | ABAP ของบริการที่อ่าน กับข้อมูลทั้งปี 2027 | แก้ ABAP |
+| `node --test test/sap.test.ts` 16 ข้อ | SAP จำลอง กับเซิร์ฟเวอร์ปลอมในชุดทดสอบ | คำตอบขาดครึ่ง สายหลุด token หมดอายุ ล็อกอินไม่ผ่าน | แก้ไฟล์ใน `server/sap` |
 
 สองชุดหลังสร้างเหตุการณ์ที่เราสั่งให้ SAP จริงทำไม่ได้ เช่น บันทึกแล้วสายหลุดก่อนตอบ มันเปิด SAP จำลองของตัวเองและกดปุ่ม /sim จึงเอาไปยิงระบบจริงไม่ได้
 
@@ -482,6 +499,7 @@ Certificate will expire
 
 | อาการ | ดูที่ไหนก่อน | มักเป็นเพราะ |
 |---|---|---|
+| FAIL the settings of AMS | ข้อความใต้บรรทัดนั้น | ตั้งใบรับรองกับกุญแจไม่ครบคู่ ที่อยู่ไฟล์ผิด หรือไม่มีรหัสผ่าน |
 | ผ่านทุกบรรทัด ยกเว้น posted values ที่ติดสิทธิ์เรียก service | รายการของ ZAMS_VALUE_V1_SRV ใน `PFCG` | ใส่ไม่ครบแปดรายการ |
 | ใส่ครบแปดรายการแล้วยังได้ 403 | `STAUTHTRACE` แล้วแปลง hash ใน `USOBHASH` | ลืม generate หรือยังไม่ได้เทียบ user (บทที่ 6) |
 | เครื่องของคุณผ่าน เครื่อง AMS ได้ unreachable | คำที่อยู่หลัง unreachable | firewall หรือยังไม่ได้ตั้ง NODE_EXTRA_CA_CERTS ถ้าคำนั้นพูดถึง CERT หรือ SIGNATURE |

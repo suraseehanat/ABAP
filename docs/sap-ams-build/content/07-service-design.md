@@ -134,8 +134,10 @@ method นี้ใช้ class ใหม่สองตัวที่อยู
 METHOD assetset_get_entityset.
   TRY.
       DATA(lo_filter) = NEW zcl_ams_filter( io_tech_request_context ).
-      DATA(lv_company_code) = CONV anla-bukrs( lo_filter->value( iv_property = 'COMPANY_CODE' iv_length = 4 ) ).
-      DATA(lv_key_date) = CONV anlz-adatu( lo_filter->value( 'KEY_DATE' ) ).   " 20270216 or 20270216000000
+      DATA(lv_company_code) = CONV anla-bukrs(
+        lo_filter->value( iv_property = 'COMPANY_CODE' iv_length = 4 ) ).
+      " 20270216 or 20270216000000
+      DATA(lv_key_date) = CONV anlz-adatu( lo_filter->value( 'KEY_DATE' ) ).
       lo_filter->nothing_left( ).
 
       NEW zcl_ams_asset_reader( )->read_list(
@@ -143,7 +145,8 @@ METHOD assetset_get_entityset.
                   iv_key_date     = lv_key_date
                   iv_token        = io_tech_request_context->get_skiptoken( )
         IMPORTING et_assets       = DATA(lt_assets)
-                  ev_next_token   = es_response_context-skiptoken ).   " SAP Gateway makes the __next link of it
+                  " SAP Gateway makes the __next link of it
+                  ev_next_token   = es_response_context-skiptoken ).
     CATCH zcx_ams_asset INTO DATA(lx_asset).
       zcl_ams_http_error=>raise( lx_asset ).
   ENDTRY.
@@ -183,13 +186,17 @@ METHOD nothing_left.
   OR mo_request->get_orderby( ) IS NOT INITIAL
   OR mo_request->has_count( ) = abap_true OR mo_request->has_inlinecount( ) = abap_true.
 ...
+  DATA(lo_filter) = mo_request->get_filter( ).
+  IF lo_filter->get_filter_string( ) IS NOT INITIAL
+  AND lo_filter->get_filter_select_options( ) IS INITIAL.
+...
 ```
 
-ส่วนที่ตัดออกคือการปฏิเสธแบบเดียวกับข้างบน ข้อความคือชื่อตัวเลือกทั้งห้า
+ส่วนที่ตัดออกทั้งสองที่คือการปฏิเสธแบบเดียวกับข้างบน ต่างกันแค่ข้อความ ซึ่งอยู่ในตารางของหัวข้อถัดไป
 
 mt_open คือตารางเงื่อนไขที่ Gateway แกะจาก `$filter` หนึ่งแถวต่อหนึ่งช่อง ตัวอย่างส่วนใหญ่เอาตารางแบบนี้ไปใส่ WHERE … IN ตรง ๆ ซึ่งพังตอนที่ไม่มีใครส่งเงื่อนไขมา เพราะ IN กับตารางว่างแปลว่าเอาทุกแถว [@abap-750-seltab]
 
-ตารางยังว่างได้อีกทาง คือเมื่อแกะเงื่อนไขไม่ได้ เช่น ใช้ or ข้ามช่อง (SAP จำลองทำแบบนี้ ของจริงเอกสารไม่ได้บอก) AssetSet ยังปฏิเสธได้ เพราะ value หา company_code ไม่เจอ แต่บริการรหัสของบทที่ 8 ไม่มีช่องบังคับ คนที่ถามแบบนี้จะได้รหัสทั้งตารางกลับไปพร้อมสถานะ 200
+ตารางยังว่างได้อีกทาง คือเมื่อแกะเงื่อนไขไม่ได้ เช่น ใช้ or ข้ามช่อง (SAP จำลองทำแบบนี้ ของจริงเอกสารไม่ได้บอก) AssetSet กันได้อยู่แล้ว เพราะ value หา company_code ไม่เจอ แต่บริการรหัสของบทที่ 8 ไม่มีช่องบังคับ ถ้าดูแค่ mt_open คนที่ขอบางรหัสจะได้ทั้งตารางไปพร้อมสถานะ 200 การตรวจข้อสุดท้ายใน nothing_left จึงดู `$filter` ที่ยังเป็นข้อความด้วย [@help-239b2451] ถ้ามีข้อความแต่ตารางว่าง แปลว่าแกะไม่ได้
 
 เมื่อปฏิเสธ เหตุผลจะผ่าน ZCL_AMS_HTTP_ERROR ซึ่งเลือกเลข HTTP ให้ บริการที่อ่านทั้งสามตัวใช้ร่วมกัน (no_accounts เป็นสาเหตุของบทที่ 4)
 
@@ -225,7 +232,9 @@ curl -s -w '\n%{http_code}\n' -u AMSRFC01:demo -G $S/AssetSet -d '$format=json' 
 400
 ```
 
-ช่อง code ของ SAP จริงอาจเป็นค่าอื่น ตอนอ่าน AMS จึงแยกเหตุจากต้นประโยคใน value จากนั้นเปลี่ยนคำถามให้ครบทุกแถวในตาราง ถ้าแถวไหนได้ 200 แปลว่ามีคำถามที่บริการข้ามไปเงียบ ๆ
+ช่อง code ของ SAP จริงอาจเป็นค่าอื่น ตอนอ่าน AMS จึงแยกเหตุจากต้นประโยคใน value
+
+จากนั้นเปลี่ยนคำถามให้ครบทุกแถวในตาราง ถ้าแถวไหนได้ 200 แปลว่ามีคำถามที่บริการข้ามไปเงียบ ๆ แถวสุดท้ายถามบริการรหัส ให้เปลี่ยน $S/AssetSet เป็น $S/../ZAMS_CODE_V1_SRV/LocationSet และไม่ใช้ $F
 
 | ถาม | ข้อความหลัง Filter not supported: |
 |---|---|
@@ -234,8 +243,9 @@ curl -s -w '\n%{http_code}\n' -u AMSRFC01:demo -G $S/AssetSet -d '$format=json' 
 | company_code ge '1000' | company_code eq '...' is missing or too long |
 | เพิ่ม plant eq '1000' | plant |
 | เพิ่ม -d '$top=5' | $top, $skip, $orderby, $count, $inlinecount |
+| LocationSet ด้วย plant eq '1000' or location eq 'WELD' | only name eq value, joined by and |
 
-SAP จำลองรันโค้ดจาก ams/abap/src ไม่ใช่โค้ดที่คุณพิมพ์ไว้ในระบบพัฒนา จึงต้องถามชุดเดียวกันใน `/IWFND/GW_CLIENT` อีกรอบ พิมพ์ต่อกันเป็นบรรทัดเดียว %20 คือเว้นวรรค แล้วเปลี่ยน company code เป็นของคุณ
+SAP จำลองรันโค้ดจาก ams/abap/src ไม่ใช่ของคุณ ให้ถามชุดเดียวกันในระบบพัฒนาด้วย `/IWFND/GW_CLIENT` (แถวสุดท้ายหลังจบบทที่ 8) พิมพ์เป็นบรรทัดเดียว ใส่ company code ของคุณ %20 คือเว้นวรรค
 
 ```
 /sap/opu/odata/sap/ZAMS_ASSET_V1_SRV/AssetSet?$format=json&$filter=company_code%20eq%20'1000'
@@ -253,7 +263,7 @@ id: b07-pages
 caption: อ่าน 14 ทะเบียนเมื่อหนึ่งหน้ามี 10 ที่คั่นเดินทางไปกลับหนึ่งรอบ
 colW: 218
 gapX: 56
-gapY: 26
+gapY: 22
 nodes:
   - {id: a1, at: [0, 0], t: "AMS ถามครั้งแรก", s: "$filter บริษัท 1000 ณ 11.01.2027", k: start}
   - {id: g1, at: [1, 0], t: "SAP Gateway", s: "แกะ URL", k: sap}
@@ -361,7 +371,10 @@ async function readList(path: string): Promise<any[]> {
   return rows;
 }
 ...
-const pathOf = (link: string) => { const { pathname, search } = new URL(link, 'http://sap'); return pathname + search; };
+const pathOf = (link: string) => {
+  const { pathname, search } = new URL(link, 'http://sap');
+  return pathname + search;
+};
 ```
 
 - **ใช้ลิงก์ที่ได้มา อย่าประกอบเอง** ที่คั่นเป็นเรื่องภายในของบริการ วันหนึ่งทีม ABAP อาจเปลี่ยนรูปแบบ ถ้า AMS เปิดตามลิงก์ก็ไม่ต้องแก้อะไร
@@ -438,11 +451,22 @@ z~pernr AS holder_no, z~bdatu AS valid_to,
 
 method ใน _DPC_EXT ไม่ต้องแก้ เพราะ CORRESPONDING จับคู่ช่องตามชื่อ ข้อดีข้อนี้เป็นกับดักด้วย ถ้าพิมพ์ชื่อสองที่ไม่ตรงกัน จะไม่มี error แต่ทุกแถวจะไม่มีผู้ถือครอง
 
-ฝั่ง AMS เพิ่มหนึ่งบรรทัด ตาราง `ams_sap_asset` มีช่อง holder_no รอไว้แล้ว เลขศูนย์แปดตัวแปลว่าไม่มีคนถือ (คู่มือ Asset Accounting ภาคผนวก B) ต้องแปลงเป็น null ตรงนี้ ไม่อย่างนั้นทุกเครื่องจะมีผู้ถือครองรหัส 00000000
+ฝั่ง AMS มีช่อง holder_no รออยู่ในตาราง `ams_sap_asset` แล้ว เหลือแก้ไฟล์เดียวสองที่
+
+- **เพิ่มชื่อช่องในรายการ ASSET** ช่องในรายการนี้ว่างได้ แต่ต้องมีอยู่ในคำตอบ ถ้าไม่ตรวจ วันที่ AMS ไปเจอบริการรุ่นที่ยังไม่มีช่องนี้ ทุกใบจะดูเหมือนผู้ถือครองเพิ่งเปลี่ยน
+- **แปลงเลขศูนย์แปดตัวเป็น null** เลขนี้แปลว่าไม่มีคนถือ (คู่มือ Asset Accounting ภาคผนวก B) ถ้าไม่แปลง ทุกเครื่องจะมีผู้ถือครองรหัส 00000000
 
 ```ts ams/server/sap/convert.ts
+const missing = ['sub_no', ...others].find(field => d[field] === undefined);
+if (missing) throw new SapError('service', `${missing} is missing in the answer`);
+...
+const ASSET = [
+  'asset_class', 'description', 'cost_center', 'plant', 'location', 'room', 'holder_no', 'tag_no',
+...
 holder_no: /^0*$/.test(d.holder_no) ? null : zeros(d.holder_no, 8),
 ```
+
+สองบรรทัดแรกคือตัวตรวจ ใช้กับทุกชื่อใน ASSET จึงไม่ต้องแก้เมื่อเพิ่มช่อง
 
 ### SAP ไปก่อน AMS ตามหลัง
 
@@ -451,9 +475,9 @@ holder_no: /^0*$/.test(d.holder_no) ? null : zeros(d.holder_no, 8),
 | ใครไปก่อน | ผลของรอบอ่าน |
 |---|---|
 | SAP ส่งช่องที่ AMS ยังไม่รู้จัก | อ่าน 15 เปลี่ยน 0 AMS หยิบช่องตามชื่อ ช่องที่ไม่รู้จักจึงไม่มีผล |
-| AMS รอช่องที่ SAP ยังไม่ส่ง | อ่าน 15 เปลี่ยน 15 ทุกใบขึ้นว่า ผู้ถือครองเปลี่ยน และเปิดข้อขัดแย้งของโน้ตบุ๊กให้หัวหน้าแผนกมาตัดสิน ทั้งที่ไม่มีใครแก้อะไร |
+| AMS รอช่องที่ SAP ยังไม่ส่ง | ไม่สำเร็จ ข้อความคือ holder_no is missing in the answer สำเนาของรอบก่อนยังอยู่ครบ และไม่มีใบไหนขึ้นว่าผู้ถือครองเปลี่ยน |
 
-แบบหลังไม่มี error ให้เห็น ก่อนปล่อย AMS รุ่นใหม่ จึงให้เปิด $metadata ของระบบนั้นดูก่อนว่ามีช่องนี้แล้ว
+แบบหลังข้อมูลไม่ผิด แต่ AMS จะอ่านทะเบียนไม่ได้เลยจนกว่า SAP จะมีช่องนี้ ก่อนปล่อย AMS รุ่นใหม่ จึงให้เปิด $metadata ของระบบนั้นดูก่อน ต้องมีบรรทัดของช่องนี้
 
 ```
 curl -s -u AMSRFC01:demo "$S/\$metadata" | grep holder_no
@@ -509,10 +533,11 @@ Gateway มีเลขรุ่นของตัวเองด้วย เ�
 | 400 key_date … is missing or too long ทั้งที่ส่งครบ | ค่าใน mt_open ด้วย debugger | รูปแบบวันที่ที่ Gateway แกะให้ โค้ดรับทั้ง 20270216 และแบบมีเวลาต่อท้าย เอกสารไม่บอกว่าระบบของคุณส่งแบบไหน |
 | ข้อความว่า method ... not implemented | method GET_ENTITYSET ใน _DPC_EXT | ยังไม่ได้ redefine หรือยังไม่ Activate |
 | ช่องใหม่มีใน $metadata แต่ค่าว่างทุกแถว | ชื่อช่องใน ty_asset กับ structure | ชื่อไม่ตรง CORRESPONDING จึงข้าม |
+| AMS ขึ้นว่า holder_no is missing in the answer | $metadata ของระบบที่ AMS ต่ออยู่ | AMS รุ่นใหม่ไปก่อน SAP |
 | ช่องใหม่มีในระบบพัฒนา แต่ไม่มีในระบบทดสอบ | cache ของโครงในระบบทดสอบ | ยังไม่ได้ล้างหลังนำเข้า transport |
 
 ::: check ก่อนไปบทต่อไป
-- ถามผิดทั้งห้าแบบในขั้นที่ 3 แล้วได้ 400 ทุกแบบ
+- ถามผิดทั้งหกแบบในขั้นที่ 3 แล้วได้ 400 ทุกแบบ
 - เปิด SAP จำลองด้วย SAP_PAGE=3 แล้ว AMS ยังอ่านได้ 14
 - ในระบบพัฒนา ลด page_size จนได้สองหน้า แล้วนับรวมได้เท่ากับแถวของบริษัทใน `ANLA`
 - เพิ่มช่องหนึ่งช่องใน SAP โดยไม่แตะ AMS รอบอ่านเช้าต้องไม่มีอะไรเปลี่ยน

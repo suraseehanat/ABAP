@@ -29,7 +29,10 @@ if (wanted('amounts') || wanted('differs')) {        // February, with the amoun
   await see(page, '333,500.00');
   await page.waitForTimeout(500);                    // the dialog opens slowly
   const d = await page.getByRole('dialog').boundingBox();
-  await snap(page, 'amounts', { clip: d });           // nothing of the dark page behind it
+  // otherwise the page behind shows at the round corners of the dialog
+  const hide = await page.addStyleTag({ content: '.card { visibility: hidden }' });
+  await snap(page, 'amounts', { clip: d });
+  await hide.evaluate(style => style.remove());
   await button(page, 'ยืนยันและอ่านจาก SAP');
   await see(page, 'ยอดจาก SAP ไม่เท่ากับที่ยืนยัน');
   await period(page, 'differs');
