@@ -1,0 +1,22 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "สร้างระบบ AMS ต่อกับ SAP"
+subtitle: "ตั้งแต่ ABAP กับ OData ไปถึงหน้าจอแบบ Fiori และการตรวจนับสินทรัพย์ด้วย QR บนมือถือ"
+kicker: "สำหรับคนที่จะลงมือสร้างเอง"
+short: "สร้างระบบ AMS ต่อกับ SAP"
+search: "Thai hands-on guide to building an asset management web app beside SAP S/4HANA Finance 1605: ABAP, OData with SEGW, Fiori-style UI, mobile stock take with QR codes."
+edition: "บทตัวอย่าง ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605 (NetWeaver 7.50)"
+file: "AMS-Build-Guide-TH"
+footer: "สร้างระบบ AMS ต่อกับ SAP"
+hint: "SEGW, QR, ANLZ"
+menu: [Edit, Goto, System, Help]
+system: "S4D (1) 100"
+user: "AMSDEV01"
+parts:
+  - {start: "01", title: "ภาค 1 เดินให้ครบหนึ่งรอบ", sub: "จากป้ายบนเครื่องไปถึงตารางใน SAP แล้วกลับมาที่จอ"}
+cover:
+  tcode: "/IWFND/GW_CLIENT"
+  title: "SAP Gateway Client"
+  body:
+    - rows:
+        - [{l: "HTTP Method", v: "GET", w: 6}]
+        - [{l: "Request URI", v: "/sap/opu/odata/sap/ZAMS_ASSET_V1_SRV/", w: 44}]

@@ -1,0 +1,26 @@
+/* UI5 asks for a bold font by its name, not by its weight */
+@font-face { font-family: "Sarabun Bold"; src: url("@fontsource/sarabun/files/sarabun-thai-700-normal.woff2") format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Sarabun Bold"; src: url("@fontsource/sarabun/files/sarabun-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+:root {
+  --sapFontFamily: Sarabun, sans-serif !important;
+  --sapFontBoldFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapFontHeaderFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapFontSemiboldDuplexFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+}
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--sapBackgroundColor); color: var(--sapTextColor); font-family: var(--sapFontFamily); }
+ui5-text, ui5-title, ui5-label { line-height: 1.6; }     /* room for Thai vowels and tone marks */
+.page { min-height: 100%; display: flex; flex-direction: column; max-width: 40rem; margin: auto; }
+.page > main { flex: 1; padding: 1rem; display: grid; gap: 1rem; align-content: start; }
+.page > footer { position: sticky; bottom: 0; padding: .5rem; }
+.start { text-align: center; display: grid; gap: .75rem; padding: 1.5rem 0 .5rem; }
+.start ui5-button { height: 3.25rem; }
+.typed { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: end; }
+.typed ui5-label { grid-column: 1 / -1; }
+.typed ui5-input { width: 100%; }
+.head { background: var(--sapObjectHeader_Background); padding: 1rem; display: grid; gap: .35rem; }
+.head small { color: var(--sapContent_LabelColor); font-size: .875rem; }
+.card { background: var(--sapGroup_ContentBackground); border-radius: var(--sapElement_BorderCornerRadius); padding: .75rem 1rem; }
+.card dl { margin: .35rem 0 0; display: grid; gap: .2rem; }
+.card dl > div { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; }
+.card dd { margin: 0; }

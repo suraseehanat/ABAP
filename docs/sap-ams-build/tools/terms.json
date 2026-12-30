@@ -1,0 +1,18 @@
+{
+"msg": {},
+"table": {
+"ANLA": "Asset Master Record Segment",
+"ANLZ": "Time-Dependent Asset Allocations"
+},
+"tcode": {
+"AS02": "Change Asset Master Record",
+"AS03": "Display Asset Master Record",
+"SE11": "ABAP Dictionary Maintenance",
+"SE16": "Data Browser",
+"SE24": "ABAP Class Builder",
+"SEGW": "Gateway Service Builder",
+"SLIN": "ABAP Extended Program Check",
+"ST22": "ABAP Dump Analysis",
+"SU21": "Maintain Authorization Objects"
+}
+}

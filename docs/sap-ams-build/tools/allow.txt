@@ -1,0 +1,9 @@
+# ชื่อที่คนตรวจแล้ว เพราะ ABAP repository บน sapdatasheet.org เป็นระดับ ECC และไม่รู้จักชื่อใหม่
+# รูปแบบ: ชื่อ [skip|table|tcode]  # คำอธิบาย (ขึ้นในดัชนีท้ายเล่ม)
+#   ไม่ใส่ชนิด = T-code ที่มีเฉพาะ S/4HANA    skip = ไม่ใช่รหัส SAP เช่น storage location ตัวอย่าง    table/tcode = ชื่อนี้เป็นได้ทั้งสองอย่าง ให้ใช้แบบนี้
+ACDOCA table  # Universal Journal Entry Line Items (S/4HANA)
+MATDOC table  # Material Documents (S/4HANA)
+LTMC          # Migration Cockpit, deprecated in favour of the Fiori app Migrate Your Data
+LTMOM         # Migration Object Modeler
+SCC1N         # Transport copies within one system, replaces SCC1 in S/4HANA
+RM01 skip     # storage location ตัวอย่าง ชื่อไปตรงกับ T-code
