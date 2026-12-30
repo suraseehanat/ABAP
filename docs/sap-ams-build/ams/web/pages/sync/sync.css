@@ -1,0 +1,31 @@
+/* pages about SAP, made for a PC. On a phone the tables fold their columns. */
+.sync-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+/* the text of a status is set too tight for Thai */
+.sync-facts dd :is(div, span) { line-height: inherit; }
+.sync-facts dd { line-height: 1.6; }
+@media (min-width: 60rem) { .sync-facts dl { grid-template-columns: 1fr 1fr; } }
+.sync-bar, .sync-overdue, .sync-text { font-size: .875rem; }
+.sync-block a { color: var(--sapLinkColor); text-decoration: none; }
+.sync-block a:hover { text-decoration: underline; }
+.sync-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; line-height: 1.6; }
+.sync-bar > :first-child { margin-right: auto; }
+.sync-two, .sync-failed { display: grid; justify-items: start; line-height: 1.6; }
+:is(.sync-two, .sync-failed, .sync-overdue) small { color: var(--sapContent_LabelColor); font-size: .875rem; }
+.sync-failed small { overflow-wrap: anywhere; }
+.sync-overdue { list-style: none; margin: 0; padding: 0; line-height: 1.6; }
+.sync-overdue li { display: grid; grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1fr); gap: 0 1rem; padding: .35rem 0; }
+.sync-overdue li + li { border-top: 1px solid var(--sapList_BorderColor); }
+.sync-filter { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.sync-filter > div { display: grid; flex: 0 1 13rem; }
+.sync-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; width: 100%; padding: .5rem 0; }
+.sync-text { margin: 0; line-height: 1.6; max-width: 32rem; }
+.sync-text + .sync-text { margin-top: .5rem; }
+.sync-amounts { display: grid; gap: .5rem; width: min(26rem, 85vw); padding: .25rem 0; }
+.sync-amounts > ui5-input { width: 100%; }
+.sync-amount { display: grid; grid-template-columns: 1fr 11rem; align-items: center; gap: .5rem; line-height: 1.6; }
+.sync-amount ui5-input { width: 100%; }
+.sync-amount ui5-input::part(input), .sync-sum { text-align: right; }
+.sync-sum { padding-right: .6rem; }
+.sync-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; line-height: 1.6; }
+.sync-total { font-family: var(--sapFontBoldFamily); }
+@media (max-width: 40rem) { .sync-overdue li { grid-template-columns: 1fr auto; } .sync-overdue small { grid-column: 1 / -1; } }

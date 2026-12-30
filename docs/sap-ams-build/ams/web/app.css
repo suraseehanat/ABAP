@@ -6,24 +6,35 @@
   --sapFontBoldFamily: "Sarabun Bold", Sarabun, sans-serif !important;
   --sapFontHeaderFamily: "Sarabun Bold", Sarabun, sans-serif !important;
   --sapFontSemiboldDuplexFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapFontSemiboldFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapFontLightFamily: Sarabun, sans-serif !important;
+  --sapButton_FontFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapButton_Emphasized_FontFamily: "Sarabun Bold", Sarabun, sans-serif !important;
 }
 html, body, #root { height: 100%; margin: 0; }
 body { background: var(--sapBackgroundColor); color: var(--sapTextColor); font-family: var(--sapFontFamily); }
-ui5-text, ui5-title, ui5-label { line-height: 1.6; }     /* room for Thai vowels and tone marks */
+/* room for Thai vowels and tone marks: UI5 sets its lines for Latin letters, and what sticks out is cut off */
+ui5-text, ui5-label, ui5-link, ui5-table-cell, .strip-lines { line-height: 1.6; }
+ui5-table-cell :is(div, span) { line-height: inherit; }
+ui5-title, ui5-button, ui5-segmented-button-item { line-height: 1.8; }
+ui5-select::part(label), ui5-input::part(input), ui5-illustrated-message::part(title) { line-height: 1.8; }
+ui5-li::part(additional-text) { line-height: 2; }
+.strip-lines { display: block; }
+.strip-lines small { display: block; font-size: inherit; color: var(--sapContent_LabelColor); }
 .page { min-height: 100%; display: flex; flex-direction: column; max-width: 40rem; margin: auto; }
-.page > main { flex: 1; padding: 1rem; display: grid; gap: 1rem; align-content: start; }
+.page > main { flex: 1; padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
 .page > footer { position: sticky; bottom: 0; padding: .5rem; }
 .start { text-align: center; display: grid; gap: .75rem; padding: 1.5rem 0 .5rem; }
 .start ui5-button { height: 3.25rem; }
 .typed { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: end; }
 .typed ui5-label { grid-column: 1 / -1; }
-.typed ui5-input { width: 100%; }
+.typed ui5-input { width: 100%; margin: 0; }
 .head { background: var(--sapObjectHeader_Background); padding: 1rem; display: grid; gap: .35rem; }
 .head small { color: var(--sapContent_LabelColor); font-size: .875rem; }
 .card { background: var(--sapGroup_ContentBackground); border-radius: var(--sapElement_BorderCornerRadius); padding: .75rem 1rem; }
 .card dl { margin: .35rem 0 0; display: grid; gap: .2rem; }
 .card dl > div { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; }
-.card dd { margin: 0; }
+.card dd { margin: 0; font-size: .875rem; }
 .shell { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .25rem; height: 2.75rem; padding: 0 .5rem; background: var(--sapShellColor); box-shadow: var(--sapShell_Shadow, 0 1px 4px #0002); }
 .shell .gap { flex: 1; }
 .page { min-height: calc(100% - 2.75rem); }

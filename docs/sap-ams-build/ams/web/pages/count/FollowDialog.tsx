@@ -1,0 +1,99 @@
+import { Button, Dialog, Input, Label, Option, Select, Title } from '@ui5/webcomponents-react';
+import { useState } from 'react';
+import { COUNT_FILE, type CountFollow, type RoundView, type User } from '../../../shared/types.ts';
+import { api } from '../../api.ts';
+import { go } from '../../router.ts';
+import { Card, place, Strip, time, useAction } from '../../ui.tsx';
+import { attach, confirmItem } from './evidence.ts';
+import { PaperDialog } from './PaperDialog.tsx';
+import { PickFile } from './parts.tsx';
+
+const NEXT: Record<string, string> = {
+  'หาไม่เจอ': 'ถ้าเจอ ให้สแกนที่ของในหน้าตรวจนับ ถ้าอยู่นอกโรงงาน ขอรูปจากผู้ถือครองหรือใช้เอกสาร ถ้าค้นแล้วไม่พบ ให้ขอตัดออก',
+  'ผิดที่': 'ถ้าจะใช้ที่ใหม่ต่อ ให้ขอย้ายที่ ถ้าไม่ ให้ยกกลับแล้วให้คนอื่นสแกนซ้ำ',
+  'นอกทะเบียน': 'สืบก่อนว่าเป็นของใคร ถ้าเป็นของบริษัท ให้รับเข้า AMS ติดป้าย แล้วสแกน ถ้าไม่ใช่ ให้คืนเจ้าของแล้วแนบหลักฐาน',
+};
+
+/** Everything about one open matter: what was seen, what has been tried, and the ways to settle it. */
+export function FollowDialog({ round, lines, user, onClose, onChange }: {
+  round: RoundView; lines: CountFollow[]; user: User; onClose: () => void; onChange: () => Promise<void>;
+}) {
+  const [id, setId] = useState(lines[0].lineId);
+  const [paper, setPaper] = useState(false);
+  const { error, run } = useAction();
+  const fresh = lines.map(l => round.follow.find(f => f.lineId === l.lineId) ?? l);
+  const f = fresh.find(l => l.lineId === id)!;
+  const may = f.mine && !f.answer && round.status === 'ตามของ';
+  const done = async () => { await onChange(); onClose(); };
+  async function addNote(note: string) {
+    for (const l of fresh) await api.post(`/lines/${l.lineId}/notes`, { note });
+    await onChange();
+  }
+  return <>
+    <Dialog open className="count-follow" headerText={`${f.name} ${f.result}`} onClose={onClose} footer={
+      <div className="count-buttons"><Button onClick={onClose}>ปิด</Button></div>}>
+      <div className="count-ask">
+        {error && <Strip design="Negative">{error}</Strip>}
+        {f.answer ? <Strip design="Positive">{f.answer}</Strip> : <p>{NEXT[f.result]}</p>}
+        {lines.length > 1 && <>
+          <Label for="which">ชิ้นไหน</Label>
+          <Select id="which" value={id} onChange={e => setId(e.detail.selectedOption.value!)}>
+            {lines.map(l => <Option key={l.lineId} value={l.lineId}>{l.tagNo ?? l.name}</Option>)}
+          </Select>
+        </>}
+        <Card rows={[
+          ['เลขป้าย', f.tagNo ?? 'ไม่มีป้าย'],
+          ['ในรายการ', f.want ? place(f.want) : 'ไม่อยู่ในรายการ'],
+          ['เจอที่', f.found.location ? place(f.found) : 'ไม่มีใครเห็น'],
+          ['คนตาม', f.who],
+          ['คำขอ', f.request ? `${f.request.requestNo} ${f.request.approved ? 'อนุมัติแล้ว' : 'รออนุมัติ'}` : undefined],
+        ]} />
+        {f.files.length > 0 && <div className="count-shots">{f.files.map(x => (
+          <a key={x.fileId} href={`/api/files/${x.fileId}`} target="_blank" rel="noreferrer">
+            {x.mime.startsWith('image/') && <img src={`/api/files/${x.fileId}`} alt="" />}{x.kind}
+          </a>
+        ))}</div>}
+        {may && <Ways f={f} roundNo={round.roundNo} user={user} run={run} onPaper={() => setPaper(true)} onDone={done} />}
+        <Title level="H5">บันทึกการตาม</Title>
+        {may && <NewNote pieces={lines.length} onNote={note => run(() => addNote(note))} />}
+        {f.notes.map((n, i) => <p key={i}>{n.note}<br /><small>{n.by} {time(n.at)}</small></p>)}
+        {!f.notes.length && <p>ยังไม่มีบันทึก</p>}
+      </div>
+    </Dialog>
+    {paper && <PaperDialog roundNo={round.roundNo} itemId={f.itemId!} name={f.name} recountOf={f.lineId}
+      onClose={() => setPaper(false)} onSaved={done} />}
+  </>;
+}
+
+/** What can settle the matter, by its result and by who looks. */
+function Ways({ f, roundNo, user, run, onPaper, onDone }: {
+  f: CountFollow; roundNo: string; user: User; onPaper: () => void; onDone: () => Promise<void>;
+  run: (action: () => Promise<unknown>) => Promise<boolean>;
+}) {
+  const keeper = user.roles.some(r => r.role === 'ผู้ดูแลพื้นที่' && (!r.location || r.location === f.want?.location));
+  const ask = (type: string) => go(`/requests/new?type=${encodeURIComponent(type)}&item=${f.itemId}`);
+  const fromPhoto = () => run(() => confirmItem(roundNo, f.itemId!, { method: 'รูป', recountOf: f.lineId }).then(onDone));
+  const returned = (file: File) => run(() => attach(f.lineId, COUNT_FILE.returned, file).then(onDone));
+  const hasPhoto = f.files.some(x => x.kind === COUNT_FILE.holder);
+  return (
+    <div className="count-ways">
+      {f.result === 'หาไม่เจอ' && keeper && <>
+        {hasPhoto && <Button design="Emphasized" onClick={fromPhoto}>รูปถูกต้อง บันทึกว่าเจอ</Button>}
+        <Button onClick={onPaper}>ยืนยันด้วยเอกสาร</Button>
+        <Button onClick={() => ask('ตัดออก')}>ขอตัดออก</Button>
+      </>}
+      {f.result === 'ผิดที่' && keeper && <Button onClick={() => ask('ย้ายที่')}>ขอย้ายที่</Button>}
+      {f.result === 'นอกทะเบียน' && <PickFile onPick={returned}>แนบหลักฐานคืนเจ้าของ</PickFile>}
+    </div>
+  );
+}
+function NewNote({ pieces, onNote }: { pieces: number; onNote: (note: string) => Promise<boolean> }) {
+  const [note, setNote] = useState('');
+  return (
+    <div className="typed">
+      <Label for="note">ค้นที่ไหน ถามใคร ได้ความว่าอย่างไร{pieces > 1 && ` บันทึกให้ทั้ง ${pieces} ชิ้น`}</Label>
+      <Input id="note" value={note} maxlength={200} onInput={e => setNote(e.target.value)} />
+      <Button disabled={!note.trim()} onClick={async () => { if (await onNote(note)) setNote(''); }}>บันทึก</Button>
+    </div>
+  );
+}

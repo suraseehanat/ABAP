@@ -1,19 +1,20 @@
-import { Button, Input, Label, MessageStrip, Title } from '@ui5/webcomponents-react';
+import { Button, Input, Label, Title } from '@ui5/webcomponents-react';
 import { useState } from 'react';
 import type { User } from '../shared/types.ts';
 import { api } from './api.ts';
-import { useAction } from './ui.tsx';
+import { whoAmI } from './offline/session.ts';
+import { Strip, useAction } from './ui.tsx';
 
 export function Login({ onLogin }: { onLogin: (u: User) => void }) {
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
   const { busy, error, run } = useAction();
-  const submit = () => run(async () => { await api.post('/login', { userId, password }); onLogin(await api.get<User>('/me')); });
+  const submit = () => run(async () => { await api.post('/login', { userId, password }); onLogin(await whoAmI()); });
   return (
     <div className="page"><main>
       <form className="login card" onSubmit={e => { e.preventDefault(); submit(); }}>
         <Title level="H3">AMS ไทยแคบิเนต</Title>
-        {error && <MessageStrip design="Negative" hideCloseButton>{error}</MessageStrip>}
+        {error && <Strip design="Negative">{error}</Strip>}
         <Label for="u" required>ชื่อผู้ใช้</Label>
         <Input id="u" value={userId} onInput={e => setUserId(e.target.value.trim())} />
         <Label for="p" required>รหัสผ่าน</Label>

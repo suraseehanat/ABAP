@@ -14,6 +14,7 @@
     "test": "node --test test/*.test.ts",
     "build": "vite build",
     "mock-sap": "node mock-sap/server.mjs",
+    "migrate": "node server/migrate.ts",
     "start": "node server/index.ts",
     "demo": "AMS_SCENE=${SCENE:-golive} node server/index.ts"
   },

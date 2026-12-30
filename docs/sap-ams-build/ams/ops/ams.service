@@ -1,0 +1,28 @@
+# /etc/systemd/system/ams.service      systemctl enable --now ams
+# One copy only: the same program answers the pages, reads SAP at 05:00 and sends the queue (AMS_JOBS=1).
+[Unit]
+Description=AMS, asset management of Thai Cabinet
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=ams
+WorkingDirectory=/opt/ams
+EnvironmentFile=/etc/ams/ams.env
+ExecStart=/usr/bin/node server/index.ts
+Restart=always
+RestartSec=5
+
+# the program may write its photos and nothing else
+StateDirectory=ams
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

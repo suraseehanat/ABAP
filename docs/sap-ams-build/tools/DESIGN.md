@@ -97,6 +97,30 @@ env: `SAP_PORT` (8000) `SAP_USER` `SAP_PASSWORD` `SAP_DAY` (2027-01-11) `HOST` �
 
 ฝั่ง AMS: `SAP_URL` `SAP_CLIENT` `SAP_USER` `SAP_PASSWORD` หรือ `SAP_CERT` กับ `SAP_KEY` (X.509)
 
+## ข้อเท็จจริงที่ค้นมาแล้วและกระทบโค้ด
+
+แหล่งและประโยคต้นทางอยู่ใน `tools/.build/facts/{setup,rights,odata,screens}.md` (ไม่ commit) ค้นที่นั่นก่อนค้นใหม่
+
+ฝั่ง ABAP
+- Gateway ไม่บังคับ sap:filterable ให้ โค้ดของเราต้องปฏิเสธ filter ที่ขาดหรือผิดเอง และ `$filter` ที่ไม่ได้เขียนรองรับจะถูกข้ามเงียบ ๆ
+- 7.50 ไม่มี OFFSET ใน Open SQL (มาใน 7.51) การแบ่งหน้าใช้ key สุดท้ายเป็น token กับ `ORDER BY` และ `UP TO n ROWS` ใช้ IO_TECH_REQUEST_CONTEXT เพราะพารามิเตอร์ IT_ กับ IV_ เลิกแนะนำแล้ว
+- นอก `$batch` เราต้อง commit เอง และการส่งคำตอบ HTTP ทำให้เกิด database commit เอง แถวใน ZAMS_MESSAGE จึงอาจรอดทั้งที่การแก้ทะเบียน (update task) หาย ลำดับที่ใช้: ล็อก message_id → หาใน ZAMS_MESSAGE → ทำงาน → เก็บคำตอบ → COMMIT WORK AND WAIT และต้อง ROLLBACK WORK ก่อนโยน exception ทุกครั้งหลังเขียนครั้งแรก พิจารณา `SET UPDATE TASK LOCAL`
+- ไม่ระบุ leading message แล้ว `error.code` จะไม่ใช่ `AA/003` ต้องบอกใน message container
+- Gateway ตอบ 500 กับ payload ที่ผิดได้ด้วย จึงห้ามแปล 500 ว่า ลองใหม่ได้ เสมอไป CSRF token ขาดได้ 403 พร้อม header `X-CSRF-Token: Required` และ 403 นั้นไม่แถม token ใหม่
+- `ChangeSet` ไม่เกี่ยวกับ change set ของ `$batch` (CHANGESET_BEGIN) บอกคนอ่านครั้งเดียว
+- ABAP Unit บน 7.50: `CL_ABAP_TESTDOUBLE` ใช้ได้กับ global interface test seam ใช้ได้ใน class pool และ function group ไม่มี `CL_OSQL_TEST_ENVIRONMENT` ทดสอบ sy-subrc 4 และ 12 ของ `AUTHORITY-CHECK` ด้วย
+
+ฝั่ง AMS
+- ส่ง client ของ SAP เป็น HTTP header `sap-client` ไม่ใส่ใน URL และส่ง `accept-language: en` ไม่งั้นข้อความ SAP มาตามภาษาของ user
+- เปิดผ่าน http ธรรมดาจะไม่มีทั้ง `navigator.mediaDevices`, `serviceWorker`, `caches`, `navigator.storage` และ `crypto.randomUUID` ให้ตรวจ `window.isSecureContext` ก่อน
+- แยกสาเหตุของกล้องด้วย `error.name` เท่านั้น `message` อาจว่าง ไฟฉายดูจาก `track.getCapabilities()`
+- แถวนับเขียนลง IndexedDB ด้วย `db.transaction(store, 'readwrite', { durability: 'strict' })` เพราะค่าตั้งต้นของ Chrome ไม่รอให้ลงดิสก์
+- service worker รุ่นใหม่ไม่เข้ามาเองเมื่อ reload ให้เสนอเป็นปุ่ม และไม่เสนอระหว่างนับ
+- `qrcode` ใช้ระดับ M เป็นค่าตั้งต้น ต้องสั่ง H ลิงก์ 34 ตัวที่ระดับ H จุดละ 0.5 มม. กว้าง 20.5 มม.
+- เรียงชื่อไทยด้วย `Intl.Collator('th', { ignorePunctuation: false })`
+- ปุ่มแบบ cozy ของ UI5 สูง 36 px ต่ำกว่าที่ Apple (44) กับ Android (48) แนะนำ ปุ่มที่ใช้หน้างานต้องขยาย ตัวหนังสือสีเตือนใช้ `sapCriticalTextColor`
+- ชื่อที่ห้ามตัดกลางคำใส่ `white-space: nowrap`
+
 ## ฟังก์ชันที่ข้ามโมดูล
 
 | ฟังก์ชัน | ไฟล์ | ใครเรียก |

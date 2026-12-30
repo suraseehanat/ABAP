@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_FUGR" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <AREAT>AMS: messages that are done</AREAT>
+   <INCLUDES>
+    <SOBJ_NAME>LZAMS_MESSAGETOP</SOBJ_NAME>
+    <SOBJ_NAME>SAPLZAMS_MESSAGE</SOBJ_NAME>
+   </INCLUDES>
+   <FUNCTIONS>
+    <item>
+     <FUNCNAME>Z_AMS_MESSAGE_ADD</FUNCNAME>
+     <UPDATE_TASK>1</UPDATE_TASK>
+     <SHORT_TEXT>AMS: remember a message that is done</SHORT_TEXT>
+     <IMPORT>
+      <RSIMP>
+       <PARAMETER>IS_MESSAGE</PARAMETER>
+       <TYP>ZAMS_MESSAGE</TYP>
+      </RSIMP>
+     </IMPORT>
+     <DOCUMENTATION>
+      <RSFDO>
+       <PARAMETER>IS_MESSAGE</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Message that is done</STEXT>
+      </RSFDO>
+     </DOCUMENTATION>
+    </item>
+   </FUNCTIONS>
+  </asx:values>
+ </asx:abap>
+</abapGit>

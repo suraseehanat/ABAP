@@ -1,0 +1,57 @@
+// One reading from SAP is one row in ams_sync_log, also when it fails. Of each kind only one run may be open.
+import type { SyncRunRow } from '../../shared/types.ts';
+import { now } from '../clock.ts';
+import type { Db } from '../db.ts';
+import { AppError } from '../http.ts';
+import { SapError } from '../sap/index.ts';
+
+export interface Run { runId: number; startedAt: string }
+const HOUR = 3600_000;
+
+/** Rows of ams_sync_log for the screens, the newest first. */
+export async function findRuns(db: Db, where: string, params: unknown[], limit = 1): Promise<SyncRunRow[]> {
+  const rows = await db.q<SyncRunRow>(
+    `select run_id as "runId", started_at as "startedAt", finished_at as "finishedAt", mode, about,
+            read_count as "readCount", changed_count as "changedCount", error
+     from ams_sync_log where ${where} order by run_id desc limit ${limit}`, params);
+  return rows.map(r => ({ ...r, running: !r.finishedAt && now().getTime() - Date.parse(r.startedAt) < HOUR }));
+}
+
+type Mode = 'master' | 'posted' | 'single' | 'codes';
+/** Starts a run, or refuses while one of the same kind is still working. One that has been open for an hour has crashed. */
+export async function openRun(db: Db, mode: Mode, about: string | null = null): Promise<Run> {
+  const at = now();
+  await db.q(`update ams_sync_log set finished_at = $2, error = 'sync_crashed'
+              where mode = $1 and finished_at is null and started_at < $3`,
+    [mode, at.toISOString(), new Date(at.getTime() - HOUR).toISOString()]);
+  const run = await db.one<Run>(`insert into ams_sync_log (started_at, mode, about) values ($1, $2, $3)
+                                 on conflict do nothing returning run_id as "runId", started_at as "startedAt"`,
+    [at.toISOString(), mode, about]);
+  if (!run) throw new AppError(409, 'sync_running');
+  return run;
+}
+
+/** The last statement of the transaction that writes the data: the data and the end of the run are stored together. */
+export async function closeRun(t: Db, run: Run, read: number, changed: number) {
+  const row = await t.one(`update ams_sync_log set finished_at = $2, read_count = $3, changed_count = $4
+                           where run_id = $1 and finished_at is null returning run_id`,
+    [run.runId, now().toISOString(), read, changed]);
+  if (!row) throw new AppError(409, 'sync_crashed');   // it took more than an hour and was given up, so its data is old
+}
+
+/** Does the work of a run. If it fails, the reason goes into the row and the copy stays as it was. */
+export async function work(db: Db, run: Run, job: () => Promise<void>): Promise<SyncRunRow> {
+  await job().catch(e => db.q('update ams_sync_log set finished_at = $2, error = $3 where run_id = $1 and finished_at is null',
+    [run.runId, now().toISOString(), reason(e)]));
+  return (await findRuns(db, 'run_id = $1', [run.runId]))[0];
+}
+/** A code of shared/messages.ts, then what the experts need: "sap_unreachable: ECONNREFUSED ..." */
+function reason(e: Error): string {
+  if (e instanceof SapError) return `sap_${e.kind}: ${[e.id && `${e.id} ${e.no}`, e.message].filter(Boolean).join(' ')}`;
+  if (e instanceof AppError) return e.detail ? `${e.code}: ${e.detail}` : e.code;
+  console.error(e);
+  return `server: ${e.message}`;
+}
+
+/** An answer in which many rows are missing at once is more likely wrong than true. */
+export const tooMany = (missing: number, before: number) => missing > 3 && missing > before * 0.05;

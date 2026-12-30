@@ -22,7 +22,10 @@ for (const m of MODULES) {
 
 const db = await openDb();
 await migrate(db);
-if (process.env.AMS_SCENE) await (await import('../story/scenes.ts')).play(db, process.env.AMS_SCENE);   // sample data of the book
+if (process.env.AMS_SCENE) {                          // sample data of the book
+  const { play } = await import('../story/scenes.ts');
+  await play(db, process.env.AMS_SCENE).catch(e => { console.error(e.message); process.exit(1); });
+}
 if (process.env.AMS_JOBS === '1') (await import('./jobs/scheduler.ts')).start(db);
 
 const port = +(process.env.PORT ?? 8080);

@@ -4,7 +4,8 @@ import { seesMoney, sight } from './auth.ts';
 import { now } from './clock.ts';
 import { audit, type Db } from './db.ts';
 
-// one row per item with the SAP number that is open today and the newest plan row of the main area
+// one row per item with the SAP number that is open today and the newest plan row of the main area. A retired item keeps
+// its last number: the head of its department still has to find it.
 const SELECT = `
   select i.*, k.name as keeper_name,
          l.company_code, l.asset_no, l.sub_no,
@@ -12,7 +13,9 @@ const SELECT = `
          s.holder_no as sap_holder, s.tag_no as sap_tag, s.serial_no as sap_serial, s.quantity,
          s.first_acq_date, s.deactivation_date, s.completeness, s.apc, s.read_at
   from ams_item i
-  left join ams_sap_link l on l.item_id = i.item_id and l.valid_to is null
+  left join lateral (select * from ams_sap_link x
+                     where x.item_id = i.item_id and (x.valid_to is null or i.status = 'ตัดออกแล้ว')
+                     order by x.valid_from desc limit 1) l on true
   left join lateral (select * from ams_sap_asset a join ams_company c using (company_code)
                      where (a.company_code, a.asset_no, a.sub_no) = (l.company_code, l.asset_no, l.sub_no)
                        and a.area = c.main_area and a.value_type = 'plan' order by a.value_date desc limit 1) s on true
@@ -30,6 +33,7 @@ export const itemByTag = (db: Db, tag: string) => findItems(db, 'i.tag_no = $1',
 export function accountStatus(r: Row): string {
   if (r.status === 'ตัดออกแล้ว') return 'ตัดออกหรือโอนออกแล้ว';
   if (!r.asset_no) return `ยังไม่มีเลข SAP${r.no_sap_reason ? ` (${r.no_sap_reason})` : ''}`;
+  if (!r.read_at) return 'ยังไม่ได้อ่านจาก SAP';      // AMS does not know what accounting has done, and must not guess
   if (r.deactivation_date) return 'ตัดออกหรือโอนออกแล้ว';
   if (r.asset_class === '00004000') return 'ยังสร้างหรือติดตั้งไม่เสร็จ';
   if (!r.first_acq_date) return 'รอบัญชีลงมูลค่า';
@@ -46,15 +50,17 @@ const sapPart = (r: Row): SapAsset | null => r.asset_no && r.read_at ? {
 
 /** The answer for this user. What the user may not see is not in the answer at all. */
 export function toItem(r: Row, user: User): Item {
-  const place = { plant: r.plant, location: r.location, holderNo: r.holder_no };
   const name = { itemId: r.item_id, tagNo: r.tag_no, name: r.name, status: r.status as ItemStatus, plant: r.plant, location: r.location, room: r.room, keeper: r.keeper_name ?? '-' };
-  if (sight(user, place, r.cost_center) === 'name') return { ...name, room: null };
+  if (!maySee(r, user)) return { ...name, room: null };
   return {
     ...name, parentItemId: r.parent_item_id, category: r.category, serialNo: r.serial_no, holderNo: r.holder_no,
     receivedOn: r.received_on, readyOn: r.ready_on, warrantyEnd: r.warranty_end,
     sap: sapPart(r), accountStatus: accountStatus(r),
   };
 }
+/** May this user see everything about the item? The others get its name and whom to ask. */
+export const maySee = (r: Row, user: User) =>
+  sight(user, { plant: r.plant, location: r.location, holderNo: r.holder_no }, r.cost_center) === 'full';
 export const maySeeMoney = (r: Row, user: User) => seesMoney(user, r as any, r.cost_center);
 
 /** Changes fields of an item and writes one audit line per field that really changed. */

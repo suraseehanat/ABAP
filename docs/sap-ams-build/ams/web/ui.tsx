@@ -2,20 +2,23 @@
 import { Bar, BusyIndicator, Button, IllustratedMessage, Label, MessageStrip, Text, Title } from '@ui5/webcomponents-react';
 import '@ui5/webcomponents-fiori/dist/illustrations/NoData.js';
 import '@ui5/webcomponents-icons/dist/nav-back.js';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { messageOf } from './api.ts';
 import { go } from './router.ts';
 
 /** Loads data for a page and can load it again. The old data stays on the screen while the new is on its way. */
 export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = []) {
   const [state, set] = useState<{ data?: T; error?: string; busy: boolean }>({ busy: true });
+  const asked = useRef(0);
   const again = useCallback(async () => {
+    const mine = ++asked.current;                     // a slow answer to an older question must not cover the newer one
     set(s => ({ ...s, busy: true, error: undefined }));
-    try { const data = await load(); set({ data, busy: false }); }
-    catch (e) { set(s => ({ data: s.data, busy: false, error: messageOf(e) })); }
+    const answer = await load().then(data => ({ data }), e => ({ error: messageOf(e) }));
+    if (mine === asked.current) set(s => ({ data: s.data, ...answer, busy: false }));
   }, deps);
   useEffect(() => { again(); }, [again]);
-  return { ...state, again, put: (data: T) => set({ data, busy: false }) };
+  const put = (data: T) => { asked.current++; set({ data, busy: false }); };
+  return { ...state, again, put };
 }
 /** Runs one action at a time and keeps the message when it fails. */
 export function useAction() {
@@ -34,13 +37,17 @@ export function Page({ children, error, wide, footer, busy }: { children: ReactN
   return (
     <div className={wide ? 'page wide' : 'page'}>
       <main aria-busy={busy}>
-        {error && <MessageStrip design="Negative" hideCloseButton>{error}</MessageStrip>}
+        {error && <Strip design="Negative">{error}</Strip>}
         {children}
       </main>
       {footer && <footer><Bar design="FloatingFooter" endContent={<>{footer}</>} /></footer>}
     </div>
   );
 }
+interface StripProps { design?: 'Information' | 'Positive' | 'Critical' | 'Negative'; children: ReactNode }
+/** A message that takes several lines. UI5 sets them so close that Thai vowels touch the line above. */
+export const Strip = ({ design = 'Information', children }: StripProps) =>
+  <MessageStrip design={design} hideCloseButton><span className="strip-lines">{children}</span></MessageStrip>;
 export const Waiting = () => <div className="center"><BusyIndicator active size="L" text="กำลังโหลด" /></div>;
 export const Empty = ({ title, hint }: { title: string; hint?: string }) =>
   <IllustratedMessage name="NoData" design="Auto" titleText={title} subtitleText={hint ?? ''} />;
@@ -56,7 +63,9 @@ export function Card({ title, rows = [], children }: { title?: string; rows?: [s
     </section>
   );
 }
-export const Back = ({ to }: { to: string }) => <Button design="Transparent" icon="nav-back" onClick={() => go(to)}>กลับ</Button>;
+/** Stands on the left of the bar at the bottom, away from the button that does something. */
+export const Back = ({ to }: { to: string }) =>
+  <Button slot="startContent" design="Transparent" icon="nav-back" onClick={() => go(to)}>กลับ</Button>;
 
 // ---------- how things are written on the screen
 export const short = (n: string | null | undefined) => (n ?? '').replace(/^0+(?=.)/, '');          // zeros are cut for the eye only

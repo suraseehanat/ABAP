@@ -16,6 +16,7 @@ const TMP = mkdtempSync(join(tmpdir(), 'ams-'));
 const freePort = () => new Promise(ok => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 const start = (args, env, ready) => new Promise((ok, no) => {
   const p = spawn('node', args, { cwd: ROOT, env: { ...process.env, ...env } });
+  process.on('exit', () => p.kill());                // also when a test forgot to stop its world
   p.stdout.on('data', d => String(d).includes(ready) && ok(p));
   p.stderr.on('data', d => process.env.VERBOSE && process.stderr.write(d));
   p.on('exit', c => no(new Error(`${args[0]} ended with ${c}`)));

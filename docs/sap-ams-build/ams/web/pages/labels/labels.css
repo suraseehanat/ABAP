@@ -1,0 +1,17 @@
+/* the page พิมพ์ป้าย */
+.tag-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.tag-bar ui5-input { flex: 1 1 14rem; max-width: 24rem; }
+/* minmax(0, ...) lets the table be narrower than its columns; on a phone it folds them */
+.tag-choose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; min-width: 0; }
+@media (min-width: 64rem) { .tag-choose { grid-template-columns: minmax(0, 1fr) calc(50mm + 2.5rem); } }
+@media screen { .tag-choose .tag-sheet { max-height: 60vh; overflow: auto; padding: 1px; } }
+.tag-purpose { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.tag-purpose ui5-button { flex: none; }
+.tag-question { display: grid; gap: .5rem; min-width: min(22rem, 80vw); padding: .5rem 0; }
+.tag-question ui5-input, .tag-question ui5-select { width: 100%; }
+
+/* the steps of พิมพ์ป้ายแทน on the phone */
+.tag-steps { display: grid; gap: .5rem; margin-top: .5rem; }
+.tag-steps ui5-input, .tag-steps ui5-button { width: 100%; }
+.tag-steps ui5-button { height: 3rem; }
+.tag-steps > img { max-width: 100%; max-height: 14rem; border-radius: .25rem; justify-self: start; }

@@ -58,9 +58,11 @@ export async function openDb(url = process.env.DATABASE_URL, dataDir = process.e
   });
 }
 
-/** Runs the scripts in db/ that this database has not seen yet, in the order of their names. */
+/** Runs the scripts in db/ that this database has not seen yet, in the order of their names. When there are none, nothing is
+ *  written: in production AMS logs on with a user who may not change tables (ops/roles.sql). */
 export async function migrate(db: Db, dir = join(import.meta.dirname, '../db')) {
-  await db.q('create table if not exists ams_migration (name varchar(60) primary key, applied_at timestamptz not null default now())');
+  if (!(await db.one(`select to_regclass('ams_migration') as found`))!.found)
+    await db.q('create table ams_migration (name varchar(60) primary key, applied_at timestamptz not null default now())');
   const done = new Set((await db.q<{ name: string }>('select name from ams_migration')).map(r => r.name));
   for (const name of (await readdir(dir)).filter(f => f.endsWith('.sql')).sort()) {
     if (done.has(name)) continue;

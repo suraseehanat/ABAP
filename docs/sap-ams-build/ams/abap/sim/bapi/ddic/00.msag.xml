@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>00</ARBGB>
+    <MASTERLANG>E</MASTERLANG>
+    <STEXT>Simulation of an SAP object</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>00</ARBGB>
+     <MSGNR>058</MSGNR>
+     <TEXT>Entry &amp;1 &amp;2 &amp;3 does not exist in &amp;4 (check entry)</TEXT>
+    </T100>
+   </T100>
+  </asx:values>
+ </asx:abap>
+</abapGit>
