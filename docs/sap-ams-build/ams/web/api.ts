@@ -4,9 +4,10 @@ import { say } from '../shared/messages.ts';
 export class ApiError extends Error {
   code: string; detail: any; status: number;
   constructor(code: string, status = 0, detail?: unknown) {
-    // 429 without a code of ours: the web server in front takes only so many calls at once. It gets words of
-    // its own, but the code stays server, because with that a phone sends its lines again (offline/send.ts).
-    super(say(status === 429 && code === 'server' ? 'too_many' : code));
+    // Without a code of ours the web server in front has answered: 429 too many calls at once, 413 a big file.
+    // They get words of their own, but the code stays server, because with that a phone sends its lines again.
+    const front = code === 'server' && { 429: 'too_many', 413: 'too_big' }[status];
+    super(say(front || code));
     this.code = code; this.status = status; this.detail = detail;
   }
 }

@@ -95,6 +95,7 @@ export async function addLink(t: Db, n: number, asset: string, from: string, rea
 /** Fills an empty database. The copy of SAP stays empty: the first reading round fills it. */
 export async function seed(db: Db) {
   await db.tx(async t => {
+    await t.q(`insert into ams_migration (name) values ('sample company')`);      // server/index.ts looks for it
     await t.q(`insert into ams_company values ('1000', '01', 2025, '2026-12-31')`);
     for (const p of PLANTS) await t.q(`insert into ams_ref_plant values ($1, '1000', $2, 'ใช้อยู่')`, p);
     for (const l of LOCATIONS) await t.q(`insert into ams_ref_location values ($1, $2, $3, 'ใช้อยู่')`, l);

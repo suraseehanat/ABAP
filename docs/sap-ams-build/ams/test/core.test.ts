@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { scryptSync } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setNow, today } from '../server/clock.ts';
 import { changeItem, findItems, itemRow, toItem } from '../server/items.ts';
 import { hashPassword, loadUser, login } from '../server/auth.ts';
-import { openDb, type Db } from '../server/db.ts';
+import { migrate, openDb, type Db } from '../server/db.ts';
 import { enqueue } from '../server/outbox.ts';
+import { seed } from '../story/seed.ts';
 import { world } from './world.ts';
 
 let w: Awaited<ReturnType<typeof world>>;
@@ -123,10 +125,18 @@ test('chairs share one number, so their places are not sent', async () => {
   assert.equal(await enqueue(w.db, { kind: 'ย้ายและส่งมอบ', itemId: 'M-000101', effectiveOn: '2027-01-11', payload: { room: 'B-201' } }), null);
 });
 
-test('the sample company never starts against an SAP on another computer', () => {
-  const env = { ...process.env, AMS_SCENE: 'golive', SAP_URL: 'https://sap.example.com', DATABASE_URL: '' };
-  const { status, stderr } = spawnSync('node', ['server/index.ts'],
-    { cwd: join(import.meta.dirname, '..'), env, encoding: 'utf8', timeout: 20_000 });
-  assert.equal(status, 1);
-  assert.match(stderr, /AMS_SCENE plays the sample company, SAP_URL names https:\/\/sap\.example\.com/);
+test('the sample company never starts against an SAP on another computer', async () => {
+  const start = (more: Record<string, string>) => spawnSync('node', ['server/index.ts'], {
+    cwd: join(import.meta.dirname, '..'), encoding: 'utf8', timeout: 20_000,
+    env: { ...process.env, DATABASE_URL: '', SAP_URL: 'https://sap.example.com', ...more } });
+  const byScene = start({ AMS_SCENE: 'golive' });
+  assert.equal(byScene.status, 1);
+  assert.match(byScene.stderr, /sample company, and SAP_URL names https:\/\/sap\.example\.com/);
+  // a folder that npm run demo has filled says so itself, also without AMS_SCENE
+  const AMS_DATA = mkdtempSync(join(tmpdir(), 'ams-sample-')), db = await openDb('', AMS_DATA);
+  await migrate(db);
+  await seed(db);
+  await db.close();
+  assert.equal(start({ AMS_DATA }).status, 1);
+  rmSync(AMS_DATA, { recursive: true });
 });

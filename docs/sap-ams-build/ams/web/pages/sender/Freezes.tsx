@@ -26,7 +26,7 @@ export function Freezes({ freezes, admin, onChange }: { freezes: Freeze[]; admin
           {admin && <Button onClick={() => setReleasing(f)}>ปลดงดส่ง</Button>}
         </div>
       ))}
-      {!open.length && <p>ตอนนี้ส่งได้ตามปกติ ทุก 15 นาที</p>}
+      {!open.length && <p>ตอนนี้ไม่มีช่วงงดส่ง</p>}
       {last && <small>
         ครั้งล่าสุด {last.reason} ตั้งแต่ {time(last.startsAt)} ปลดเมื่อ {time(last.releasedAt)} โดย{last.releasedBy}
       </small>}
