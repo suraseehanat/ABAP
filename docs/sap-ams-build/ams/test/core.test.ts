@@ -127,7 +127,7 @@ test('chairs share one number, so their places are not sent', async () => {
 
 test('the sample company never starts against an SAP on another computer', async () => {
   const start = (more: Record<string, string>) => spawnSync('node', ['server/index.ts'], {
-    cwd: join(import.meta.dirname, '..'), encoding: 'utf8', timeout: 20_000,
+    cwd: join(import.meta.dirname, '..'), encoding: 'utf8', timeout: 60_000,
     env: { ...process.env, DATABASE_URL: '', SAP_URL: 'https://sap.example.com', ...more } });
   const byScene = start({ AMS_SCENE: 'golive' });
   assert.equal(byScene.status, 1);

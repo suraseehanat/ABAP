@@ -140,7 +140,7 @@ await run({
     await see(page, 'งดส่งตั้งแต่ 14.01.2028 18:00 เพราะ ปิดปี'); await fits(page); await snap(page, 'freeze-open');
     await button(page, 'ปลดงดส่ง').click(); await page.getByRole('checkbox', { name: 'บัญชีปิดปี 2027 แล้ว' }).click();
     await snap(page, 'freeze-release');
-    await answer(page, 'ปลดงดส่ง').click(); await see(page, 'ตอนนี้ส่งได้ตามปกติ'); await see(page, 'โดยผู้ดูแลระบบ AMS');
+    await answer(page, 'ปลดงดส่ง').click(); await see(page, 'ตอนนี้ไม่มีช่วงงดส่ง'); await see(page, 'โดยผู้ดูแลระบบ AMS');
   }),
   'PC: a move into a closed year needs another day': () => after('2027-02-15', '2027-02-15T09:20', async p => {
     await p.morning('2027-02-15');

@@ -477,7 +477,7 @@ AMS เขียนข้อความชุดนี้เอง สามแ
 | The database is up to date. Run ops/roles.sql now, new tables have no rights yet. | สำเร็จแล้ว เหลืออีกขั้น | รัน `ops/roles.sql` ด้วย ams_owner | [20](#ch-20) |
 | ECONNREFUSED ตอนเปิด AMS | PostgreSQL ยังไม่ขึ้น หรือพอร์ตใน DATABASE_URL ผิด | **ผู้ดูแลเซิร์ฟเวอร์** ดู PostgreSQL ระหว่างนี้ systemd เปิด AMS ใหม่เองทุกห้าวินาทีจนกว่าจะต่อได้ | [20](#ch-20) |
 | password authentication failed for user … | รหัสผ่านใน DATABASE_URL ไม่ตรง | แก้ DATABASE_URL หรือให้ **ผู้ดูแลฐานข้อมูล** ตั้งรหัสใหม่ | [20](#ch-20) |
-| permission denied for schema public | ฐานข้อมูลยังไม่มีตาราง และ ams_web สร้างเองไม่ได้ | รัน `migrate` ด้วย ams_owner | [20](#ch-20) |
+| permission denied for schema public, must be owner of table … | ยังมีสคริปต์ใน `db` ที่ไม่ได้รัน และ ams_web สร้างหรือแก้ตารางเองไม่ได้ | รัน `migrate` แล้ว `ops/roles.sql` ด้วย ams_owner | [20](#ch-20) |
 | permission denied for table … | มีตารางใหม่ที่ ams_web ยังไม่มีสิทธิ์ | รัน `ops/roles.sql` | [20](#ch-20) |
 | value too long for type character varying(20) | ฐานข้อมูลไม่ได้เป็น UTF8 คำไทยจึงยาวเกินช่อง | สร้างฐานข้อมูลใหม่ด้วย `ops/database.sql` | [2](#ch-2),&nbsp;[20](#ch-20) |
 | role "ams_owner" already exists | เคยรัน `ops/database.sql` บนเครื่องนี้แล้ว | ไม่ต้องทำอะไร user ใช้ตัวเดิม | [20](#ch-20) |

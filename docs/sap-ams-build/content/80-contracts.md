@@ -198,18 +198,18 @@ quantity ใน ZAMS_S_ASSET เป็น DEC ไม่ใช่ QUAN จึง�
 
 | บทที่ | Object | สร้างใน | หมายเหตุ |
 |---|---|---|---|
-| [1](#ch-1) | ZCX_AMS_ASSET, ZCL_AMS_ASSET_READER | `SE24` | รุ่นเล็กจาก app/abap/src อ่านได้ทีละใบ |
+| [1](#ch-1) | ZCX_AMS_ASSET, ZCL_AMS_ASSET_READER | Eclipse หรือ `SE24` | รุ่นเล็กจาก app/abap/src อ่านได้ทีละใบ |
 | [1](#ch-1) | ZAMS_S_ASSET | `SE11` | 13 ช่องแรก |
 | [1](#ch-1) | Project ZAMS_ASSET_V1 | `SEGW` | ใส่โค้ดใน ZCL_ZAMS_ASSET_V1_DPC_EXT เฉพาะการถามแถวเดียว |
 | [2](#ch-2) | Package ZAMS กับ transport request ใบแรก | `SE80` | แล้วย้ายของบทที่ 1 เข้ามา |
-| [3](#ch-3) | ZCX_AMS_ASSET | `SE24` | ทับด้วยรุ่นเต็ม มีเจ็ดสาเหตุ |
+| [3](#ch-3) | ZCX_AMS_ASSET | Eclipse หรือ `SE24` | ทับด้วยรุ่นเต็ม มีเจ็ดสาเหตุ วางทั้งไฟล์ได้เฉพาะใน Eclipse (บทที่ 2) |
 | [3](#ch-3) | ZCL_AMS_ASSET_RIGHT | `SE24` | ตรวจสิทธิ์ตาม asset class |
 | [3](#ch-3) | ZCL_AMS_ASSET_READER | `SE24` | ทับด้วยรุ่นเต็ม อ่านทั้งบริษัทได้ |
 | [4](#ch-4) | ZCL_AMS_POSTED_VALUES | `SE24` | รวมยอดที่ลงแล้ว |
 | [4](#ch-4) | ZAMS_S_POSTED_VALUE | `SE11` | 13 ช่อง |
 | [4](#ch-4) | Project ZAMS_VALUE_V1 | `SEGW` | สร้างไว้ก่อน ใส่โค้ดในบทที่ 7 |
 | [5](#ch-5) | Message class ZAMS | `SE91` | ข้อความ 001 ถึง 008 |
-| [5](#ch-5) | ZCX_AMS_CHANGE | `SE24` | exception ที่พาเลขข้อความไปด้วย |
+| [5](#ch-5) | ZCX_AMS_CHANGE | Eclipse หรือ `SE24` | exception ที่พาเลขข้อความไปด้วย วิธีสร้างอยู่บทที่ 2 |
 | [5](#ch-5) | ตาราง ZAMS_MESSAGE | `SE11` | จำเลขรายการที่ทำแล้ว วิธีสร้างอยู่บทที่ 9 |
 | [5](#ch-5) | Function group ZAMS_MESSAGE กับ Z_AMS_MESSAGE_ADD | `SE80` | เป็น update function วิธีสร้างอยู่บทที่ 9 |
 | [5](#ch-5) | ZIF_AMS_CHANGE_SAP | `SE24` | interface รวมสิ่งที่ต้องขอจาก SAP |
@@ -403,7 +403,7 @@ Generate ใน `SEGW` แล้ว บริการยังเรียก�
 | PORT | port ของ AMS | 8080 | ให้ตรงกับใน ops/nginx.conf | [20](#ch-20) |
 | AMS_DIST | โฟลเดอร์หน้าจอที่ build แล้ว | ams/dist | ไม่ต้องตั้ง | |
 | AMS_SCENE | ชื่อฉากของบริษัทตัวอย่าง | `npm start` ไม่ใส่ข้อมูลให้ `npm run demo` ใช้ golive | **ห้ามตั้ง** | [2](#ch-2) |
-| AMS_NOW | ให้ AMS คิดว่าตอนนี้คือเวลานี้ | ใช้นาฬิกาของเครื่อง | **ห้ามตั้ง** | [19](#ch-19),&nbsp;[20](#ch-20) |
+| AMS_NOW | ให้ AMS คิดว่าตอนนี้คือเวลานี้ | ใช้นาฬิกาของเครื่อง | **ห้ามตั้ง** | [10](#ch-10),&nbsp;[19](#ch-19),&nbsp;[20](#ch-20) |
 
 ถ้าตั้ง AMS_SCENE ไว้ แต่ SAP_URL ชี้ไปเครื่องอื่น AMS จะไม่ยอมเปิด วันของแต่ละฉากอยู่ในหัวข้อ เรื่องในเล่มเกิดวันไหน ตอนต้นเล่ม
 
@@ -445,7 +445,7 @@ ops/backup.sh กับ ops/restore.sh ต้องมี DATABASE_URL กับ
 | SAP_DOWN | SAP จำลอง | 1 คือเปิดมาแล้วไม่ตอบใคร | ตอบตามปกติ | |
 | SAP_CA, SAP_TLS_KEY, SAP_TLS_CERT | SAP จำลอง | สามไฟล์สำหรับลอง https กับใบรับรอง ต้องครบทั้งสาม | http ธรรมดา | [10](#ch-10) |
 | ABAP_OUTPUT | SAP จำลอง | โฟลเดอร์ของ ABAP ที่แปลงแล้ว | abap/output | |
-| TEST_DATABASE_URL | `npm test` | ทดสอบกับ PostgreSQL จริง ชุดทดสอบล้างฐานข้อมูลนี้ทุกครั้ง | ใช้ PGlite และข้ามข้อที่ต้องมี PostgreSQL | [2](#ch-2),&nbsp;[13](#ch-13) |
+| TEST_DATABASE_URL | `npm test` | ทดสอบกับ PostgreSQL จริง ชุดทดสอบล้างฐานข้อมูลนี้ทุกครั้ง | ใช้ PGlite และข้ามข้อที่ต้องมี PostgreSQL | [2](#ch-2),&nbsp;[13](#ch-13),&nbsp;[14](#ch-14) |
 | ONLY | ชุดทดสอบหน้าจอใน e2e | รันเฉพาะข้อที่ชื่อมีคำนี้ | รันทุกข้อ | [14](#ch-14),&nbsp;[15](#ch-15),&nbsp;[17](#ch-17) |
 | SHOTS | ชุดทดสอบหน้าจอใน e2e | โฟลเดอร์ที่เก็บภาพจอ | ไม่เก็บ | |
 | VERBOSE | ชุดทดสอบหน้าจอใน e2e | แสดง error ของโปรแกรมที่มันเปิด | ไม่แสดง | |

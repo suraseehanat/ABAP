@@ -6,7 +6,8 @@
   "output_folder": "output",
   "libs": [
     {
-      "url": "https://github.com/open-abap/open-abap-core"
+      "url": "https://github.com/open-abap/open-abap-core",
+      "ref": "7c94164c5ec4071805ce72a74661bb22eb37e853"
     }
   ],
   "write_unit_tests": true,

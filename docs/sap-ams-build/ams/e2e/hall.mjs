@@ -15,6 +15,8 @@ const inRound = (make, test) => async () => {
   const w = await make();
   try { await test(w); } finally { await w.stop(); }
 };
+/** Asks again until there is an answer: a busy computer needs more than a fixed pause. */
+const soon = async (ask, tries = 40) => await ask() || (tries && await wait(200).then(() => soon(ask, tries - 1)));
 const gone = (page, text) => page.getByText(text).first().waitFor({ state: 'hidden' });
 const user = page => page.evaluate(() => document.querySelector('#me')?.tooltip);
 const states = async page => (await stored(page, 'lines')).map(l => l.state);
@@ -67,8 +69,7 @@ await run({
     assert.equal((await w.round()).areas.find(a => a.location === 'WELD').finishedAt, null);
     await logout(page);
     await login(page, 'count.a');
-    await wait(500);
-    assert.equal((await w.linesOf('TC-MC-0012'))[0].countedBy, 'คนนับ ก');
+    assert.equal((await soon(async () => (await w.linesOf('TC-MC-0012'))[0])).countedBy, 'คนนับ ก');
   }),
 
   'whoever takes the phone after a logout does not see the list': inRound(counting, async w => {
@@ -235,8 +236,7 @@ await run({
     w.rule = () => ({});
     await button(b, 'ส่งตอนนี้');
     await gone(b, /^ยังไม่ได้ส่ง/);
-    await wait(500);
-    assert.ok((await area()).finishedAt, 'the area has ended by itself');
+    assert.ok(await soon(async () => (await area()).finishedAt), 'the area has ended by itself');
   }),
 
   'the area is finished while photos still wait, and the page says so': inRound(behindProxy, async w => {
