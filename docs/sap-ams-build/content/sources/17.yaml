@@ -1,0 +1,24 @@
+# published at developer.mozilla.org
+mdn-swapi: {title: "MDN on GitHub: Service Worker API", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/service_worker_api/index.md", via: raw.githubusercontent.com}
+# published at https://web.dev/articles/service-worker-lifecycle
+gdev-sw: {title: "web.dev on GitHub: The service worker lifecycle (updated 2018-12-05)", url: "https://raw.githubusercontent.com/GoogleChrome/web.dev/main/src/site/content/en/reliable/service-worker-lifecycle/index.md", via: raw.githubusercontent.com}
+# published at developer.mozilla.org
+mdn-idb: {title: "MDN on GitHub: IndexedDB API", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/indexeddb_api/index.md", via: raw.githubusercontent.com}
+# published at developer.chrome.com
+gdev-idb: {title: "Chrome for Developers on GitHub: A change to the default durability mode in IndexedDB", url: "https://raw.githubusercontent.com/GoogleChrome/developer.chrome.com/main/site/en/blog/indexeddb-durability-mode-now-defaults-to-relaxed/index.md", via: raw.githubusercontent.com}
+# read in the installed package
+npm-idb: {title: "npm, idb 8.0.4", url: "https://www.npmjs.com/package/idb", via: npmjs.com}
+# published at developer.mozilla.org
+mdn-storage: {title: "MDN on GitHub: Storage quotas and eviction criteria", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/storage_api/storage_quotas_and_eviction_criteria/index.md", via: raw.githubusercontent.com}
+# published at https://web.dev/articles/persistent-storage
+gdev-persist: {title: "web.dev on GitHub: Persistent storage", url: "https://raw.githubusercontent.com/GoogleChrome/web.dev/main/src/site/content/en/blog/persistent-storage/index.md", via: raw.githubusercontent.com}
+# published at https://web.dev/articles/storage-for-the-web
+gdev-storage: {title: "web.dev on GitHub: Storage for the web (updated 2022-03-08)", url: "https://raw.githubusercontent.com/GoogleChrome/web.dev/main/src/site/content/en/blog/storage-for-the-web/index.md", via: raw.githubusercontent.com}
+webkit-itp: {title: "WebKit source: ResourceLoadStatisticsStore.cpp (removal of script written storage)", url: "https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebKit/NetworkProcess/Classifier/ResourceLoadStatisticsStore.cpp", via: raw.githubusercontent.com}
+# published at developer.mozilla.org
+mdn-bgsync: {title: "MDN on GitHub: Background Synchronization API", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/background_synchronization_api/index.md", via: raw.githubusercontent.com}
+bcd-sync: {title: "MDN browser-compat-data 8.1.14: SyncManager", url: "https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/SyncManager.json", via: raw.githubusercontent.com}
+# published at developer.mozilla.org
+mdn-online: {title: "MDN on GitHub: Navigator onLine", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/navigator/online/index.md", via: raw.githubusercontent.com}
+# published at developer.mozilla.org
+mdn-randomuuid: {title: "MDN on GitHub: Crypto randomUUID()", url: "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/crypto/randomuuid/index.md", via: raw.githubusercontent.com}
