@@ -1,0 +1,22 @@
+help-0a0925d2: {title: "SAP Help, SAPUI5 (current release): Using SAP Fiori Elements Floorplans (OData V2)", url: "https://help.sap.com/docs/SAPUI5/b2f662dd9d7a4ec680056733050b4d34/0a0925d2187c4523aa050ae0d5128ac5.html", via: help.sap.com}
+help-f412dea5: {title: "SAP Help, SAPUI5 (current release): Worklist Page", url: "https://help.sap.com/docs/SAPUI5/b2f662dd9d7a4ec680056733050b4d34/f412dea5317a4fc69a928acb7249c644.html", via: help.sap.com}
+help-8a069ff6: {title: "SAP Help, SAPUI5 (current release): Overview Page", url: "https://help.sap.com/docs/SAPUI5/b2f662dd9d7a4ec680056733050b4d34/8a069ff6d9b34102980b8b2f1fc14a2b.html", via: help.sap.com}
+gh-ui5-wizard: {title: "SAP on GitHub, OpenUI5: source of sap.m.Wizard with its documentation", url: "https://raw.githubusercontent.com/SAP/openui5/master/src/sap.m/src/sap/m/Wizard.js", via: raw.githubusercontent.com}
+help-e54f729d: {title: "SAP Help, SAPUI5 (current release): Content Densities", url: "https://help.sap.com/docs/SAPUI5/b2f662dd9d7a4ec680056733050b4d34/e54f729da8e3405fae5e4fe8ae7784c1.html", via: help.sap.com}
+help-2d5c898c: {title: "SAP Help, NetWeaver 7.50: Defining Configuration Parameters in Customizing (theme of the launchpad)", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/a7b390faab1140c087b8926571e942b7/2d5c898cb0d343519a716f7fab746b8a.html", via: help.sap.com}
+help-38ff8c27: {title: "SAP Help, SAPUI5 (current release): Supported Themes", url: "https://help.sap.com/docs/SAPUI5/b2f662dd9d7a4ec680056733050b4d34/38ff8c27b022475a92b591bcf6262551.html", via: help.sap.com}
+help-16411809: {title: "SAP Help, SAPUI5 (current release): Status Colors and Icons", url: "https://help.sap.com/docs/SAPUI5/b2f662dd9d7a4ec680056733050b4d34/16411809012845a993198bc94c8a99a5.html", via: help.sap.com}
+# read in the installed package (dist/Table.d.ts)
+npm-ui5-main: {title: "npm, @ui5/webcomponents 2.29.0: Table, property overflowMode", url: "https://www.npmjs.com/package/@ui5/webcomponents", via: npmjs.com}
+# read in the installed package
+npm-ui5-base: {title: "npm, @ui5/webcomponents-base 2.29.0: fonts and content density", url: "https://www.npmjs.com/package/@ui5/webcomponents-base", via: npmjs.com}
+# read in the installed package
+npm-ui5-theming: {title: "npm, @ui5/webcomponents-theming 2.29.0: theme parameters of sap_horizon", url: "https://www.npmjs.com/package/@ui5/webcomponents-theming", via: npmjs.com}
+# published at https://www.w3.org/TR/WCAG22/#contrast-minimum
+w3c-contrast: {title: "W3C, WCAG 2.2, Success Criterion 1.4.3 Contrast (Minimum)", url: "https://raw.githubusercontent.com/w3c/wcag/main/guidelines/sc/20/contrast-minimum.html", via: raw.githubusercontent.com}
+# published at https://www.w3.org/TR/WCAG22/#use-of-color
+w3c-color: {title: "W3C, WCAG 2.2, Success Criterion 1.4.1 Use of Color", url: "https://raw.githubusercontent.com/w3c/wcag/main/guidelines/sc/20/use-of-color.html", via: raw.githubusercontent.com}
+w3c-text: {title: "W3C, CSS Text Module Level 3 (source of the specification)", url: "https://raw.githubusercontent.com/w3c/csswg-drafts/main/css-text-3/Overview.bs", via: raw.githubusercontent.com}
+# read in /tutorials/data/design/human-interface-guidelines/buttons.json
+apple-hig-buttons: {title: "Apple, Human Interface Guidelines: Buttons", url: "https://developer.apple.com/design/human-interface-guidelines/buttons", via: developer.apple.com}
+android-touch: {title: "Android Developers: Make apps more accessible", url: "https://developer.android.com/guide/topics/ui/accessibility/apps", via: developer.android.com}

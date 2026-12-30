@@ -1,0 +1,12 @@
+ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
+ds-oias: {title: "ABAP Repository: transaction OIAS", url: "https://www.sapdatasheet.org/abap/tran/oias.html", via: sapdatasheet.org}
+ds-t001w: {title: "ABAP Dictionary: T001W", url: "https://www.sapdatasheet.org/abap/tabl/t001w.html", via: sapdatasheet.org}
+ds-t001k: {title: "ABAP Dictionary: T001K", url: "https://www.sapdatasheet.org/abap/tabl/t001k.html", via: sapdatasheet.org}
+ds-t499s: {title: "ABAP Dictionary: T499S", url: "https://www.sapdatasheet.org/abap/tabl/t499s.html", via: sapdatasheet.org}
+ds-csks: {title: "ABAP Dictionary: CSKS", url: "https://www.sapdatasheet.org/abap/tabl/csks.html", via: sapdatasheet.org}
+ds-cskt: {title: "ABAP Dictionary: CSKT", url: "https://www.sapdatasheet.org/abap/tabl/cskt.html", via: sapdatasheet.org}
+ds-bkzkp: {title: "ABAP Dictionary: data element BKZKP", url: "https://www.sapdatasheet.org/abap/dtel/bkzkp.html", via: sapdatasheet.org}
+help-790ad553: {title: "SAP Help, Controlling: Time Dependency of Master Data (1605)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/790ad553088f4308e10000000a174cb4.html", via: help.sap.com}
+help-b6b38883: {title: "SAP Help, S/4HANA: Operations for Cost Center, Read (API_COSTCENTER_SRV)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/b3438d89db5040508a3873ad6c6e55bc/b6b38883356446c5b71468b67465072e.html", via: help.sap.com}
+help-48cae5c9: {title: "SAP Help, NetWeaver 7.50, ICF: Determining the Logon Language", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/753088fc00704d0a80e7fbd6803c8adb/48cae5c9356c3254e10000000a42189b.html", via: help.sap.com}
+help-d5a32651: {title: "SAP Help, NetWeaver 7.50, SAP Gateway: Creating High-Quality OData Services", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/68bf513362174d54b58cddec28794093/d5a326519eff236ee10000000a445394.html", via: help.sap.com}
