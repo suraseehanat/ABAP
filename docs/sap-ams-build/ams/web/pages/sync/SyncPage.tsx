@@ -1,15 +1,15 @@
 // Did AMS read SAP this morning, and if not, who has to do what. Everybody else sees only the old time of reading.
-import { Button, CheckBox, Dialog, Title } from '@ui5/webcomponents-react';
+import { Button, CheckBox, Title } from '@ui5/webcomponents-react';
 import { useState } from 'react';
 import type { Overdue, SyncPage as Data } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
 import type { PageProps } from '../../pages.ts';
 import { go } from '../../router.ts';
 import { Empty, Page, Strip, time, useAction, useLoad, Waiting } from '../../ui.tsx';
+import { GoneDialog } from './GoneDialog.tsx';
 import { usePoll } from './poll.ts';
 import { RunTable } from './RunTable.tsx';
 import './sync.css';
-import { failure } from './words.ts';
 
 export function SyncPage({ user }: PageProps) {
   const [single, setSingle] = useState(false);
@@ -21,9 +21,9 @@ export function SyncPage({ user }: PageProps) {
   if (!data) return <Page><Waiting error={error} again={again} /></Page>;
 
   const newest = data.runs.find(r => r.mode === 'master');
-  const gone = newest?.error?.startsWith('sync_gone') ? failure(newest.error).detail : '';
+  const gone = newest?.error?.startsWith('sync_gone') && newest.missing;
   const admin = user.roles.some(r => r.role === 'ผู้ดูแลระบบ AMS');
-  const read = (missingIsTrue: boolean) => action.run(async () => {
+  const read = (missingIsTrue: string[]) => action.run(async () => {
     setAsking(false);
     await api.post('/sync', { missingIsTrue });
     setSingle(false);
@@ -32,7 +32,7 @@ export function SyncPage({ user }: PageProps) {
   return (
     <Page wide error={action.error || error} footer={admin && <>
       {gone && <Button disabled={running} onClick={() => setAsking(true)}>ทะเบียนถูกลบจริง</Button>}
-      <Button design="Emphasized" disabled={running || action.busy} onClick={() => read(false)}>
+      <Button design="Emphasized" disabled={running || action.busy} onClick={() => read([])}>
         {running ? 'กำลังอ่าน' : 'อ่านใหม่ทั้งบริษัท'}
       </Button>
     </>}>
@@ -47,16 +47,11 @@ export function SyncPage({ user }: PageProps) {
           : <Empty title={single ? 'ยังไม่มีใครกดอ่านใหม่ทีละใบ' : 'ยังไม่เคยอ่าน'}
             hint={single ? 'กดได้ที่หน้าเครื่อง' : 'รอบแรกเริ่มเองเวลา 05:00 หรือให้ผู้ดูแลระบบ AMS กดอ่าน'} />}
       </section>
-      {asking && <Dialog open headerText="ทะเบียนถูกลบจาก SAP จริงหรือไม่" onClose={() => setAsking(false)} footer={
-        <div className="ask-buttons">
-          <Button onClick={() => setAsking(false)}>ยังไม่แน่ใจ</Button>
-          <Button design="Emphasized" onClick={() => read(true)}>ลบจริง อ่านต่อ</Button>
-        </div>}>
-        <p className="sync-text">{gone}</p>
-        <p className="sync-text">
-          กดอ่านต่อเมื่อทีม SAP ยืนยันแล้วว่าทะเบียนเหล่านี้ถูกลบหรือย้ายไปเก็บถาวร AMS จะจดว่าหาไม่เจอ และเก็บสำเนาเดิมไว้
-        </p>
-      </Dialog>}
+      {asking && gone && <GoneDialog title="ทะเบียนถูกลบจาก SAP จริงหรือไม่" names={gone} onOk={read}
+        onClose={() => setAsking(false)}>
+        กดอ่านต่อเมื่อทีม SAP ยืนยันแล้วว่าทะเบียนเหล่านี้ถูกลบหรือย้ายไปเก็บถาวร
+        AMS จะจดว่าหาไม่เจอ และเก็บสำเนาเดิมไว้
+      </GoneDialog>}
     </Page>
   );
 }

@@ -29,7 +29,10 @@ async function find(c: Ctx, full = true): Promise<Row> {
 }
 
 // ---------- the list
-const COLUMN = { location: 'location', room: 'room', holder: 'holder_no', category: 'category' };
+// two plants can use the same code for a location, so the pages send the plant with it
+const COLUMN = {
+  plant: 'plant', location: 'location', room: 'room', holder: 'holder_no', category: 'category',
+};
 
 function filter(query: URLSearchParams) {
   const params: unknown[] = [], where = ['true'];

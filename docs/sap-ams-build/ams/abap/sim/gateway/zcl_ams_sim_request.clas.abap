@@ -13,6 +13,7 @@ CLASS zcl_ams_sim_request DEFINITION PUBLIC CREATE PUBLIC.
     DATA skip TYPE string.
     DATA orderby TYPE string.
     DATA inlinecount TYPE string.
+    DATA filter TYPE string.
   PRIVATE SECTION.
     DATA mt_values TYPE /iwbep/t_mgw_select_option.
     METHODS fill CHANGING cs_row TYPE any.
@@ -71,5 +72,9 @@ CLASS zcl_ams_sim_request IMPLEMENTATION.
 
   METHOD /iwbep/if_mgw_req_filter~get_filter_select_options.
     rt_filter_select_options = mt_values.
+  ENDMETHOD.
+
+  METHOD /iwbep/if_mgw_req_filter~get_filter_string.
+    rv_filter_string = filter.             " as in the URL, a real one is similar to a WHERE clause
   ENDMETHOD.
 ENDCLASS.

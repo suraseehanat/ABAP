@@ -16,9 +16,10 @@ const list = ({ db, query }: Ctx) => outboxPage(db, {
   status: query.get('status') || null, from: day(query.get('from')), to: day(query.get('to')),
   page: Math.max(1, Math.trunc(Number(query.get('page'))) || 1),
 });
-/** With effectiveOn a new message is made, and the page goes on to that one. */
+/** With effectiveOn or newNumber a new message is made, and the page goes on to that one. */
 async function retry(c: Ctx) {
   if (c.body.effectiveOn) return { messageId: await sendAnew(c.db, c.user, id(c), String(c.body.effectiveOn)) };
+  if (c.body.newNumber === true) return { messageId: await sendAnew(c.db, c.user, id(c)) };
   await sendAgain(c.db, c.user, id(c));
   return { messageId: id(c) };
 }

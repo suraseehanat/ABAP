@@ -85,12 +85,13 @@ export async function inSap(db: Db, id: number): Promise<InSap> {
     Object.fromEntries(Object.keys(m.payload).filter(f => f in row).map(f => [f, row[f]]));
   try {
     const row = await sap.asset({ companyCode: m.company_code, assetNo: m.asset_no, subNo: m.sub_no }, today());
-    return { live: true, readAt: now().toISOString(), values: pick(row) };
+    return { live: true, error: null, readAt: now().toISOString(), values: pick(row) };
   } catch (e) {
     if (!(e instanceof SapError)) throw e;
     const copy = await db.one(
       `select * from ams_sap_asset where (company_code, asset_no, sub_no) = ($1, $2, $3) and value_type = 'plan'
        order by value_date desc limit 1`, [m.company_code, m.asset_no, m.sub_no]);
-    return { live: false, readAt: copy?.read_at ?? null, values: copy ? pick(copy) : {} };
+    const values = copy ? pick(copy) : {};
+    return { live: false, error: `sap_${e.kind}`, readAt: copy?.read_at ?? null, values };
   }
 }

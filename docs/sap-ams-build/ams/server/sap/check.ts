@@ -2,7 +2,7 @@
 // reads. The change it sends is a test run with the room the asset has already, so nothing in SAP can differ after it.
 //   npm run check-sap -- 1000 200012-0 2027-01-11          company code, an asset that is in use, a day
 import { today } from '../clock.ts';
-import { connect, systemFromEnv } from './client.ts';
+import { connect, systemFromEnv, urlFromEnv } from './client.ts';
 import { zeros, type SapAssetRow } from './convert.ts';
 import { sap, SapError, type SapErrorKind } from './index.ts';
 
@@ -49,7 +49,7 @@ const STEPS: [name: string, step: () => Promise<string>][] = [
       message_id: 'CHECK', kind: 'MOVE', company_code: companyCode, asset_no: key.assetNo, sub_no: key.subNo,
       effective_on: day, fields: 'room', room: one!.room, test_run: 'X',
     });
-    return 'SAP would take a change of this asset';
+    return 'our own check passed, the BAPI was not called (same room)';
   }],
   ['a message SAP never got', async () => {
     expect(await sap.changeResult('CHECK') === null, 'SAP has kept the message of a test run');
@@ -57,13 +57,20 @@ const STEPS: [name: string, step: () => Promise<string>][] = [
   }],
 ];
 
-let bad = 0;
-console.log(`${systemFromEnv().url}  company ${companyCode}  asset ${asset}  day ${day}`);
-for (const [name, step] of STEPS) {
-  try { console.log(`ok    ${name}: ${await step()}`); } catch (e: any) {
-    bad++;
-    console.log(`FAIL  ${name}\n      ${[e.kind, e.id && `${e.id} ${e.no}`, e.message].filter(Boolean).join(' · ')}`);
-    if (e.kind === 'login') break;                    // every further attempt brings the user closer to being locked
+function failed(name: string, e: any) {
+  process.exitCode = 1;
+  const parts = [e.kind, e.id && `${e.id} ${e.no}`, e.message];
+  console.log(`FAIL  ${name}\n      ${parts.filter(Boolean).join(' · ')}`);
+}
+async function askAll() {
+  for (const [name, step] of STEPS) {
+    try { console.log(`ok    ${name}: ${await step()}`); } catch (e: any) {
+      failed(name, e);
+      // every further attempt brings the user closer to being locked
+      if (e.kind === 'login') return;
+    }
   }
 }
-process.exitCode = bad ? 1 : 0;
+console.log(`${urlFromEnv()}  company ${companyCode}  asset ${asset}  day ${day}`);
+// with wrong settings all eight would fail for the same reason
+try { systemFromEnv(); await askAll(); } catch (e) { failed('the settings of AMS', e); }

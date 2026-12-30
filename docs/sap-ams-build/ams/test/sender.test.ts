@@ -12,6 +12,7 @@ import { sendRound } from '../server/jobs/sender.ts';
 import { readAll } from '../server/jobs/sync.ts';
 import { enqueue, type Kind } from '../server/outbox.ts';
 import { routes } from '../server/routes/outbox.ts';
+import { sap } from '../server/sap/index.ts';
 import { meaningOf } from '../shared/sap-messages.ts';
 import { itemId } from '../story/seed.ts';
 import { world } from './world.ts';
@@ -265,6 +266,38 @@ test('cancelling a message without an answer asks SAP first', async () => {
   assert.equal((await admin.post(`/outbox/${lost}/cancel`, { reason: 'x' })).body.error, 'outbox_sending', 'on its way');
 });
 
+test('a newer interval, also one that has not begun: corrected in AS02, then the same message goes again', async () => {
+  setNow('2027-02-25T16:40:00+07:00');
+  const wrong = { asset: '200006-0', fields: { room: 'P-05' } };
+  await sim('change', { ...wrong, from: '2027-03-10' });
+  const id = await send(6, '2027-02-25', { location: 'PRESS', room: 'P-01' }), admin = await w.as('ams.admin');
+  assert.deepEqual(await round('2027-02-25T16:45'), [0, 0, 1]);
+  assert.deepEqual(await state(id), ['SAP ไม่รับ', 1, 'ZAMS', '003']);
+  assert.equal(meaningOf('ZAMS 003').then, 'person');
+  assert.equal((await admin.post(`/outbox/${id}/retry`, { effectiveOn: '2027-03-10' })).body.error, 'outbox_day',
+    'the day of the newest interval is no way out: it has not come yet');
+  for (const from of ['2027-02-25', '2027-03-10'])
+    await sim('change', { asset: '200006-0', from, fields: { location: 'PRESS', room: 'P-01' } });
+  assert.equal((await admin.post(`/outbox/${id}/retry`)).body.messageId, id);
+  assert.deepEqual(await round('2027-02-25T16:46'), [1, 0, 0]);
+});
+test('a number SAP has used for another change: the same change goes with a new number and the same day', async () => {
+  setNow('2027-02-25T16:47:00+07:00');
+  const id = await send(9, '2026-12-31', { serial_no: 'PB-9' }, TAG), admin = await w.as('ams.admin');
+  await sap.change({                                  // what AMS sent before its database was set back
+    message_id: String(id), kind: 'TAG', company_code: '1000', asset_no: '000000200008', sub_no: '0000',
+    effective_on: '2027-02-25', fields: 'serial_no', serial_no: 'OLD-1',
+  });
+  assert.deepEqual(await round('2027-02-25T16:48'), [0, 0, 1]);
+  assert.deepEqual(await state(id), ['SAP ไม่รับ', 1, 'ZAMS', '005']);
+  assert.deepEqual([meaningOf('ZAMS 005').then, meaningOf('ZAMS 005').sameDay], ['anew', true]);
+  const { messageId } = (await admin.post(`/outbox/${id}/retry`, { newNumber: true })).body;
+  assert.deepEqual([(await message(messageId)).effective_on, (await message(id)).status], ['2026-12-31', 'ยกเลิก'],
+    'a label may go with a day of the closed year');
+  assert.deepEqual(await round('2027-02-25T16:59'), [1, 0, 0]);
+  assert.equal((await message(messageId)).status, 'ส่งแล้ว');
+});
+
 test('the pages: who may look, who may press, filters, and what SAP has right now', async () => {
   setNow('2027-02-25T17:00:00+07:00');
   const id = await send(8, '2027-02-25', { location: 'PRESS', room: 'P-01', holder_no: '10000061' });
@@ -282,10 +315,16 @@ test('the pages: who may look, who may press, filters, and what SAP has right no
   const copy = (await reader.get(`/outbox/${id}/sap`)).body;
   assert.deepEqual([copy.live, copy.values.room], [false, 'P-02'], 'SAP is down: the copy, and the page says so');
   await sim('down', { on: false });
+  assert.equal(copy.error, 'sap_unreachable');
+  await sim('right', { object: 'A_S_ANLKL', asset_class: '00002000', on: false });
+  const refused = (await reader.get(`/outbox/${id}/sap`)).body;
+  assert.deepEqual([refused.live, refused.error, refused.values.room], [false, 'sap_no_permission', 'P-02'], 'SAP did answer');
+  await sim('right', { object: 'A_S_ANLKL', on: true });
+  assert.equal((await reader.get(`/outbox/${id}/sap`)).body.error, null);
 
   setNow('2027-02-25T18:01:00+07:00');
   const late = (await reader.get('/outbox?status=late')).body;
-  assert.deepEqual([late.total, late.rows[0].messageId, late.standsStill], [1, id, true], 'no round since 16:30');
+  assert.deepEqual([late.total, late.rows[0].messageId, late.standsStill], [1, id, true], 'no round since 16:59');
   await round('2027-02-25T18:15');
   const day = (await reader.get('/outbox?from=2027-02-25&to=2027-02-25&status=' + encodeURIComponent('ส่งแล้ว'))).body;
   assert.equal(day.total, day.counts['ส่งแล้ว']);
@@ -320,6 +359,20 @@ test('login refused, or a right is missing: one message is tried, then the whole
   await sim('right', { object: 'A_S_ANLKL', on: true });
   await admin.post(`/freezes/${f.freezeId}/release`);
   assert.deepEqual(await round('2027-02-26T09:45'), [2, 0, 0]);
+
+  // the same user, another right: he may not call the service at all, and nobody should look for asset classes
+  const third = await send(7, '2027-02-26', { serial_no: 'B-7' }, TAG);
+  await sim('right', { object: 'S_SERVICE', service: 'ZAMS_CHANGE_V1_SRV', on: false });
+  assert.deepEqual(await round('2027-02-26T09:46'), [0, 1, 0]);
+  const service = meaningOf('/IWFND/CM_CONSUMER 101');
+  assert.deepEqual([(await message(third)).sap_msg_id, service.then, service.who], ['/IWFND/CM_CONSUMER', 'stop', 'ทีมสิทธิ์ของ SAP']);
+  const [g] = (await admin.get('/freezes')).body;
+  assert.deepEqual([g.active, g.reason], [true, service.what]);
+  assert.notEqual(service.what, meaningOf('AA 048').what);
+  assert.match(service.next, /S_SERVICE/);
+  await sim('right', { object: 'S_SERVICE', on: true });
+  await admin.post(`/freezes/${g.freezeId}/release`);
+  assert.deepEqual(await round('2027-02-26T09:57'), [1, 0, 0]);
 
   // the last test with this SAP client: after a refused login it does not ask again until AMS starts anew
   const last = await send(9, '2027-02-26', { serial_no: 'A-3' }, TAG);

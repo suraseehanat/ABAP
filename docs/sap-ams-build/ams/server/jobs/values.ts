@@ -5,7 +5,7 @@ import { now, today } from '../clock.ts';
 import { audit, type Db } from '../db.ts';
 import { AppError, need } from '../http.ts';
 import { sap, SapError, type PostedRow } from '../sap/index.ts';
-import { HEAD, lockCopy, nameOf, writeCopy, type CopyRow } from './copy.ts';
+import { HEAD, lockCopy, nameOf, shortName, writeCopy, type CopyRow } from './copy.ts';
 import { label, lastDay, periodView } from './period.ts';
 import { closeRun, openRun, work, type Run } from './runs.ts';
 
@@ -63,6 +63,10 @@ export const readPeriod = (db: Db, run: Run, p: PeriodKey): Promise<SyncRunRow> 
 
 function postedRow(v: PostedRow, asset: CopyRow | undefined, run: Run): CopyRow {
   if (!asset) throw new AppError(409, 'sync_incomplete', nameOf(v));
+  // the usual reason: the year was not carried forward, so period 000 with the costs is missing.
+  // The depreciation of the period is right all the same, and nothing else would notice it
+  if (satang(v.nbv) < 0 || satang(v.apc) < 0)
+    throw new AppError(409, 'period_negative', shortName(v.asset_no, v.sub_no));
   // costs less depreciation can be more than the book value, because of an impairment, but never less
   if (satang(v.apc) - satang(v.accum_depr) < satang(v.nbv))
     throw new SapError('service', `the amounts of ${nameOf(v)} do not fit together`);

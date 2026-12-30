@@ -103,7 +103,8 @@ CLASS zcl_ams_posted_values IMPLEMENTATION.
       ls_value-nbv = ls_sum-amount.
       IF ls_sum-account IN ls_accounts-costs.
         ls_value-apc = ls_sum-amount.
-      ELSEIF ls_sum-account IN ls_accounts-depreciation.
+      ELSEIF ls_accounts-depreciation IS NOT INITIAL        " an empty range takes every account
+      AND ls_sum-account IN ls_accounts-depreciation.
         ls_value-accum_depr = - ls_sum-amount.
       ENDIF.                                " an impairment lowers the book value only
       COLLECT ls_value INTO rt_values.

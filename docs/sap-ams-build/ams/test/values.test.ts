@@ -8,7 +8,9 @@ import { readAll } from '../server/jobs/sync.ts';
 import { confirmPeriod, readPosted } from '../server/jobs/values.ts';
 import { routes as itemRoutes } from '../server/routes/items.ts';
 import { routes } from '../server/routes/values.ts';
+import { MESSAGES } from '../shared/messages.ts';
 import type { PeriodPage, PeriodView } from '../shared/types.ts';
+import { proxyTo } from './proxy.ts';
 import { world } from './world.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -133,6 +135,35 @@ test('June: the machine that was sold still has the depreciation of its last mon
     where asset_no = $1 and sub_no = '0000' and value_type = 'posted' and value_date = '2027-06-30'`, [no]);
   assert.deepEqual(await row('000000200005'), { apc: '0.00', nbv: '0.00', period_dep: '10000.00' });
   assert.equal((await row('000000200012'))!.nbv, '1060000.00');
+});
+test('amounts below zero are refused, a book value without costs is shown', async t => {
+  const sap = process.env.SAP_URL!, proxy = await proxyTo(sap), june = { company: '1000', year: 2027, period: 6 };
+  const say = (amounts: Record<string, string>) => {
+    proxy.middle = async (asked, pass) => {
+      const a = await pass(), { d } = JSON.parse(a.body);
+      if (!asked.url.includes('PostedValueSet')) return a;
+      const results = d.results.map((r: any) => r.asset_no === '200012' && !Number(r.sub_no) ? { ...r, ...amounts } : r);
+      return { ...a, body: JSON.stringify({ d: { ...d, results } }) };
+    };
+  };
+  process.env.SAP_URL = proxy.url;
+  t.after(() => { process.env.SAP_URL = sap; proxy.stop(); });
+  const before = await w.db.q(`select asset_no, apc, nbv from ams_sap_asset where value_type = 'posted' and value_date = '2027-06-30' order by 1, 2`);
+  // nobody has carried the balance forward: only the depreciation of six months is there, and its sum is right
+  say({ apc: '0.00', accum_depr: '120000.00', nbv: '-120000.00' });
+  const failed = await confirm(june);
+  assert.equal(failed.run!.error, 'period_negative: 200012-0');
+  assert.equal(MESSAGES.period_negative.includes('AW01N'), true);
+  say({ apc: '-100.00', accum_depr: '-200.00', nbv: '100.00' });
+  assert.equal((await confirm(june)).run!.error, 'period_negative: 200012-0');
+  assert.deepEqual(await w.db.q(`select asset_no, apc, nbv from ams_sap_asset where value_type = 'posted' and value_date = '2027-06-30' order by 1, 2`), before);
+
+  assert.deepEqual([failed.withoutCosts, failed.lines[1].assets], [[], 11]);
+  say({ apc: '0.00', accum_depr: '-5000.00', nbv: '5000.00', period_dep: '0.00' });
+  const rest = await confirm(june);
+  assert.deepEqual([rest.run!.error, rest.withoutCosts, rest.lines[1].assets], [null, ['200012-0'], 11], 'counted, and named');
+  proxy.middle = proxy.straight;
+  assert.deepEqual((await confirm(june)).withoutCosts, []);
 });
 test('an asset that is missing when the period is read again becomes zero', async () => {
   await w.db.q(

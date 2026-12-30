@@ -7,16 +7,17 @@ import { AppError } from '../http.ts';
 import { sap } from '../sap/index.ts';
 import { changes, lost, type Change } from './changes.ts';
 import { lastPlans, lockCopy, nameOf, shortName, writeCopy, type CopyRow } from './copy.ts';
-import { closeRun, openRun, tooMany, work, type Run } from './runs.ts';
+import { closeRun, openRun, stopIfGone, work, type Run } from './runs.ts';
 
 /** The daily run over all companies. It never throws for a failed
  *  reading: the row it gives back says what went wrong. */
-export const readAll = async (db: Db, missingIsTrue = false) =>
+export const readAll = async (db: Db, missingIsTrue: string[] = []) =>
   readRegister(db, await openRun(db, 'master'), missingIsTrue);
 
-/** missingIsTrue: the administrator has checked in SAP that the assets are really gone. */
+/** missingIsTrue: the assets the administrator has seen in the list of the last
+ *  run, and the SAP team says that they are really gone. */
 export const readRegister = (
-  db: Db, run: Run, missingIsTrue = false,
+  db: Db, run: Run, missingIsTrue: string[] = [],
 ): Promise<SyncRunRow> => work(db, run, async () => {
   const rows: CopyRow[] = [];
   for (const c of await db.q('select company_code, main_area from ams_company order by company_code'))
@@ -24,8 +25,7 @@ export const readRegister = (
   await db.tx(async t => {
     await lockCopy(t);
     const before = await lastPlans(t), missing = await missingIn(t, run, before, rows);
-    if (!missingIsTrue && tooMany(missing.gone.length, missing.of))
-      throw new AppError(409, 'sync_gone', names(missing.gone));
+    stopIfGone(missing.byCompany, missingIsTrue, 'sync_gone');
     await store(t, run, before, rows, missing.gone.map(lost));
   });
 });
@@ -67,8 +67,14 @@ async function missingIn(t: Db, run: Run, before: Map<string, CopyRow>, rows: Co
   const last = (await t.one(`select max(started_at) as at from ams_sync_log
                              where mode = 'master' and finished_at is not null and error is null`))!.at;
   const known = [...before.values()].filter(r => last && r.read_at >= last && r.read_at <= run.startedAt);
-  const here = new Set(rows.map(nameOf));
-  return { of: known.length, gone: known.filter(r => !here.has(nameOf(r))) };
+  const here = new Set(rows.map(nameOf)), gone = known.filter(r => !here.has(nameOf(r)));
+  const companies = [...new Set(known.map(r => r.company_code))];
+  // two companies can use the same number
+  const name = (r: CopyRow) =>
+    (companies.length > 1 ? `${r.company_code} ` : '') + shortName(r.asset_no, r.sub_no);
+  const byCompany = companies.map(c => ({
+    names: gone.filter(r => r.company_code === c).map(name),
+    of: known.filter(r => r.company_code === c).length,
+  }));
+  return { gone, byCompany };
 }
-const names = (rows: CopyRow[]) => rows.slice(0, 20).map(r => shortName(r.asset_no, r.sub_no)).join(', ')
-  + (rows.length > 20 ? ` และอีก ${rows.length - 20}` : '');

@@ -4,6 +4,7 @@ import { UNDER_CONSTRUCTION } from '../../shared/sap.ts';
 import type { PeriodKey, PeriodLine, PeriodPage, PeriodStatus, PeriodView } from '../../shared/types.ts';
 import { today } from '../clock.ts';
 import type { Db } from '../db.ts';
+import { shortName } from './copy.ts';
 import { findRuns } from './runs.ts';
 
 export const label = (p: PeriodKey) => `${String(p.period).padStart(2, '0')}/${p.year}`;
@@ -23,7 +24,10 @@ export async function periodView(db: Db, p: PeriodKey): Promise<PeriodView | nul
     [p.company, p.year, p.period, lastDay(p)]);
   if (!head) return null;
   const lines = await compareClasses(db, p, head.area);
-  return { ...p, ...head, valueDate: lastDay(p), status: statusOf(head, lines), run, lines };
+  return {
+    ...p, ...head, valueDate: lastDay(p), status: statusOf(head, lines), run, lines,
+    withoutCosts: await restsOf(db, p, head.area),
+  };
 }
 function statusOf({ confirmedAt, readAt, publishedAt }: Head, lines: PeriodLine[]): PeriodStatus {
   if (publishedAt && publishedAt >= confirmedAt) return 'เผยแพร่แล้ว';
@@ -36,10 +40,21 @@ const compareClasses = (db: Db, p: PeriodKey, area: string) => db.q<PeriodLine>(
   `select asset_class as "assetClass", coalesce(assets, 0) as assets, coalesce(read, 0)::numeric(23,2) as read,
           coalesce(dep_amount, 0) as confirmed, (coalesce(read, 0) - coalesce(dep_amount, 0))::numeric(23,2) as difference
    from (select asset_class, dep_amount from ams_period where (company_code, area, fiscal_year, period) = ($1, $2, $3, $4)) said
-   full join (select asset_class, sum(period_dep) as read, count(*) filter (where apc <> 0 or period_dep <> 0)::int as assets
+   full join (select asset_class, sum(period_dep) as read,
+                     count(*) filter (where apc <> 0 or nbv <> 0 or period_dep <> 0)::int as assets
               from ams_sap_asset where company_code = $1 and area = $2 and value_type = 'posted' and value_date = $5
               group by asset_class) posted using (asset_class)
    order by asset_class`, [p.company, area, p.year, p.period, lastDay(p)]);
+
+/** Assets with a book value and no costs: a mistake in
+ *  the ledger that no sum of depreciation shows. */
+async function restsOf(db: Db, p: PeriodKey, area: string): Promise<string[]> {
+  const rests = await db.q(
+    `select asset_no, sub_no from ams_sap_asset
+     where company_code = $1 and area = $2 and value_type = 'posted' and value_date = $3
+       and apc = 0 and nbv <> 0 order by 1, 2`, [p.company, area, lastDay(p)]);
+  return rests.map(r => shortName(r.asset_no, r.sub_no));
+}
 
 /** The last twelve months and one more, the period accounting
  *  has to confirm next, and the classes it has to confirm. */

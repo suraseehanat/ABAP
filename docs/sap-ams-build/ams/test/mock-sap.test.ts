@@ -1,6 +1,6 @@
 // The simulated SAP over HTTP: the three services that read, the calendar of the company, rights, login and bad requests.
 import assert from 'node:assert/strict';
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import https from 'node:https';
 import { tmpdir } from 'node:os';
@@ -191,6 +191,19 @@ test('a missing right refuses the whole list, never a shorter one', async () => 
   await yearEnd.sim('right', { object: 'S_SERVICE', on: false });
   assert.equal((await yearEnd.get('ZAMS_CODE_V1_SRV/PlantSet')).error.code, '/IWFND/CM_CONSUMER/101');
   await yearEnd.sim('right', { object: 'S_SERVICE', on: true });
+
+  // the usual case: one entry of the role is missing, the other services answer
+  const values = 'ZAMS_VALUE_V1_SRV', codes = 'ZAMS_CODE_V1_SRV/PlantSet';
+  await yearEnd.sim('right', { object: 'S_SERVICE', service: values, on: false });
+  const refused = await yearEnd.get(valuesOf('2027', '012'));
+  assert.deepEqual([refused.status, refused.error.message.value], [403, `No authorization to access Service '${values}'`]);
+  assert.equal((await yearEnd.get(codes)).status, 200);
+  await yearEnd.sim('right', { object: 'S_SERVICE', service: values, on: true });
+  assert.equal((await yearEnd.get(valuesOf('2027', '012'))).status, 200);
+  await yearEnd.sim('right', { object: 'S_SERVICE', service: values, on: false });
+  await yearEnd.sim('right', { object: 'S_SERVICE', on: true });
+  assert.equal((await yearEnd.get(valuesOf('2027', '012'))).status, 200, 'without a name everything comes back');
+  assert.equal((await yearEnd.sim('right', { object: 'S_SERVICE', service: 'ZAMS_VALUES', on: false })).status, 400, 'misspelt');
 });
 
 test('a bad question gets a clear answer', async () => {
@@ -206,6 +219,8 @@ test('a bad question gets a clear answer', async () => {
   assert.deepEqual(await ask(assetsOf('2027-12-31').replace("'1000'", "'10001'")),
     [400, "Filter not supported: company_code eq '...' is missing or too long"], 'not the assets of company 1000');
   assert.deepEqual(await ask("ZAMS_CODE_V1_SRV/PlantSet?$filter=plant eq '9999'"), [400, 'Filter not supported: plant']);
+  assert.deepEqual(await ask("ZAMS_CODE_V1_SRV/PlantSet?$filter=plant eq '1000' or name eq 'x'"),
+    [400, 'Filter not supported: only name eq value, joined by and'], 'not all plants');
   for (const option of ['$top=1', '$skip=1', '$orderby=description desc', '$inlinecount=allpages'])
     assert.deepEqual(await ask(`${assetsOf('2027-12-31')}&${option}`),
       [400, 'Filter not supported: $top, $skip, $orderby, $count, $inlinecount']);
@@ -216,6 +231,13 @@ test('a bad question gets a clear answer', async () => {
   assert.equal((await yearEnd.get('ZAMS_ASSET_V1_SRV/NothingSet')).status, 404);
   assert.equal((await yearEnd.sim('nothing')).status, 404);
   assert.equal((await yearEnd.sim('change', { asset: '999999-0', fields: { room: 'X' } })).status, 400);
+});
+
+test('without the transpiled ABAP it says which command is missing', () => {
+  const env = { ...process.env, SAP_PORT: '0', ABAP_OUTPUT: 'abap/nothing-here' };
+  const { status, stderr } = spawnSync('node', ['mock-sap/server.mjs'], { cwd: ROOT, env, encoding: 'utf8' });
+  assert.equal(status, 1);
+  assert.match(stderr, /^Run npm run abap:build first[^\n]*\n$/, 'one line, no stack trace');
 });
 
 test('many readers at the same time all get their own answer', async () => {

@@ -19,6 +19,7 @@
 .sync-filter > div { display: grid; flex: 0 1 13rem; }
 .sync-text { margin: 0; line-height: 1.6; max-width: 32rem; }
 .sync-text + .sync-text { margin-top: .5rem; }
+.sync-names { max-height: 40vh; overflow: auto; }     /* hundreds of numbers may be missing */
 .sync-amounts { display: grid; gap: .5rem; width: min(26rem, 85vw); padding: .25rem 0; }
 .sync-amounts > ui5-input { width: 100%; }
 .sync-amount { display: grid; grid-template-columns: 1fr 11rem; align-items: center; gap: .5rem; line-height: 1.6; }

@@ -4,17 +4,17 @@ import {
 } from '@ui5/webcomponents-react';
 import { useState } from 'react';
 import { say } from '../../../shared/messages.ts';
-import type { PeriodKey, PeriodPage, PeriodStatus, PeriodView } from '../../../shared/types.ts';
+import type { PeriodKey, PeriodPage, PeriodView } from '../../../shared/types.ts';
 import { api } from '../../api.ts';
 import type { PageProps } from '../../pages.ts';
-import { Card, day, Empty, money, Page, Strip, time, useAction, useLoad, Waiting } from '../../ui.tsx';
+import {
+  Card, day, Empty, money, Page, Strip, time, tone, useAction, useLoad, Waiting,
+} from '../../ui.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { usePoll } from './poll.ts';
 import './sync.css';
 import { className, failure, periodName } from './words.ts';
 
-const COLOUR: Record<PeriodStatus, 'Information' | 'Negative' | 'Critical' | 'Positive'> =
-  { 'รออ่าน': 'Information', 'ยอดไม่ตรง': 'Negative', 'รอเผยแพร่': 'Critical', 'เผยแพร่แล้ว': 'Positive' };
 const keyOf = ({ company, year, period }: PeriodKey): PeriodKey => ({ company, year, period });
 
 export function ValuesPage({ user }: PageProps) {
@@ -76,7 +76,8 @@ function Period({ view: v }: { view: PeriodView }) {
   return (
     <>
       <div className="sync-facts"><Card title={`งวด ${periodName(v)}`} rows={[
-        ['สถานะ', <ObjectStatus state={COLOUR[v.status]}>{running ? 'กำลังอ่าน' : v.status}</ObjectStatus>],
+        ['สถานะ',
+          <ObjectStatus state={tone(v.status)}>{running ? 'กำลังอ่าน' : v.status}</ObjectStatus>],
         ['มูลค่า ณ วันที่', day(v.valueDate)],
         ['ขอบเขต', `Company code ${v.company} · area ${v.area}`],
         ['บัญชียืนยัน', `${time(v.confirmedAt)} โดย${v.confirmedBy}`],
@@ -85,6 +86,11 @@ function Period({ view: v }: { view: PeriodView }) {
       ]} /></div>
       {failed && <Strip design="Negative">{say(failed.code)}<small>{failed.detail}</small></Strip>}
       {!running && <Advice view={v} />}
+      {!running && v.withoutCosts.length > 0 && <Strip design="Critical">
+        ทะเบียนนี้มีมูลค่าสุทธิแต่ไม่มีราคาทุน ตารางข้างล่างเทียบแค่ค่าเสื่อม จึงไม่ขึ้นเป็นยอดต่าง
+        ให้บัญชีดูใน AW01N
+        <small>{v.withoutCosts.join(', ')}</small>
+      </Strip>}
       {v.readAt && <Lines view={v} />}
     </>
   );

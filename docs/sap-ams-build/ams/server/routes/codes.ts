@@ -1,10 +1,11 @@
 // Codes belong to SAP, here they can only be opened. Rooms
 // belong to AMS, because SAP takes any text as a room.
 import { ROOM_LENGTH, roomName, roomSound } from '../../shared/room.ts';
-import type { CodePage, Role, Room } from '../../shared/types.ts';
+import type { CodePage, Renamed, Role, Room } from '../../shared/types.ts';
 import { now, today } from '../clock.ts';
 import { audit, type Db } from '../db.ts';
 import { AppError, need, type Ctx, type Route } from '../http.ts';
+import { inWords } from '../jobs/codes.ts';
 import { findRuns } from '../jobs/runs.ts';
 
 const NEW = 'ใหม่ รอเปิดใช้', OPEN = 'ใช้อยู่', CLOSED = 'ปิดไม่ให้เลือก';
@@ -21,11 +22,24 @@ async function codes({ db }: Ctx): Promise<CodePage> {
     costCenters: await db.q(
       `select controlling_area as "controllingArea", cost_center as "costCenter", name, status
        from ams_ref_cost_center where $1 between valid_from and valid_to order by 1, 2`, [today()]),
-    renamed: await db.q(
-      `select row_key as code, old_value as "from", new_value as "to" from ams_audit
-       where table_name like 'ams_ref_%' and field = 'name' and changed_by = 'SAP' and changed_at >= $1 order by 1`,
-      [lastRun?.startedAt ?? now().toISOString()]),
+    renamed: await renamedSince(db, lastRun?.startedAt ?? now().toISOString()),
   };
+}
+/** A cost center can have its new name only from its next
+ *  period on, while the list shows the name of today. */
+async function renamedSince(db: Db, since: string): Promise<Renamed[]> {
+  const rows = await db.q(
+    `select table_name, row_key, old_value, new_value, valid_from
+     from ams_audit left join ams_ref_cost_center on table_name = 'ams_ref_cost_center'
+       and row_key = concat_ws(' ', controlling_area, cost_center, valid_to)
+     where table_name like 'ams_ref_%' and field = 'name'
+       and changed_by = 'SAP' and changed_at >= $1
+     order by table_name, row_key`, [since]);
+  return rows.map(r => {
+    const { what, code, of } = inWords(r.table_name, r.row_key);
+    const plant = what === 'ที่ตั้ง' ? of : null;
+    return { what, code, plant, validFrom: r.valid_from, from: r.old_value, to: r.new_value };
+  });
 }
 
 /** Opens one plant, location or cost center that came from SAP. Opening it twice changes nothing. */

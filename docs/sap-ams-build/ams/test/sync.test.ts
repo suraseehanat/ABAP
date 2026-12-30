@@ -9,7 +9,7 @@ import { setNow } from '../server/clock.ts';
 import { changes } from '../server/jobs/changes.ts';
 import { readCodes } from '../server/jobs/codes.ts';
 import { overdue, workingDay } from '../server/jobs/remind.ts';
-import { openRun } from '../server/jobs/runs.ts';
+import { openRun, stopIfGone, type Gone } from '../server/jobs/runs.ts';
 import { due, start, tick } from '../server/jobs/scheduler.ts';
 import { readAll, readOne } from '../server/jobs/sync.ts';
 import { routes as codeRoutes } from '../server/routes/codes.ts';
@@ -141,6 +141,7 @@ test('assets that disappear: a few are told once, many stop the run until somebo
   let stop = await without(['320011', '200006', '200007', '200008']);
   const stopped = await readAll(w.db);
   assert.equal(stopped.error, 'sync_gone: 200006-0, 200007-0, 200008-0, 320011-0');
+  assert.deepEqual(stopped.missing, ['200006-0', '200007-0', '200008-0', '320011-0']);
   stop();
   stop = await without(['320011']);
   const run = await readAll(w.db);
@@ -150,9 +151,61 @@ test('assets that disappear: a few are told once, many stop the run until somebo
   stop();
   stop = await without(['320011', '200006', '200007', '200008', '200009']);
   assert.deepEqual((await readAll(w.db)).error, 'sync_gone: 200006-0, 200007-0, 200008-0, 200009-0');
-  assert.deepEqual([(await readAll(w.db, true)).changedCount, (await readAll(w.db)).error], [4, null], 'the administrator says it is true');
+  // the dialog named three of them, and one more has gone since then
+  const again = await readAll(w.db, ['200006-0', '200007-0', '200008-0']);
+  assert.deepEqual([again.error?.slice(0, 9), again.missing], ['sync_gone', ['200006-0', '200007-0', '200008-0', '200009-0']]);
+  const admin = await w.as('ams.admin'), newest = async () => (await admin.get('/sync')).body.runs[0];
+  const confirm = async (missingIsTrue: unknown) => {
+    const { runId } = (await admin.post('/sync', { missingIsTrue })).body;
+    for (;;) { const run = await newest(); if (run.runId === runId && !run.running) return run; await new Promise(ok => setTimeout(ok, 20)); }
+  };
+  assert.match((await confirm(true)).error, /^sync_gone/, 'a page that was open before the update confirms nothing');
+  assert.deepEqual([(await confirm((await newest()).missing)).changedCount, (await readAll(w.db)).error], [4, null], 'the administrator says it is true');
   stop();
   assert.equal((await readAll(w.db)).changedCount, 0, 'all back, nothing about them has changed');
+});
+test('every company code is counted for itself: a small one does not vanish behind a big one', async () => {
+  await w.db.q(`insert into ams_company values ('2000', '01', 2026, '2026-12-31')`);
+  let sold: string[] = [];
+  // the second company has three assets, under numbers that the first one uses as well
+  const server = http.createServer(async (req, res) => {
+    const asked = decodeURIComponent(req.url!.replaceAll('+', ' ')), second = asked.includes("company_code eq '2000'");
+    const answer = await fetch(sapUrl + encodeURI(asked.replace("eq '2000'", "eq '1000'")), { headers: { authorization: req.headers.authorization! } });
+    const body: any = await answer.json();
+    if (second) {
+      const rows = body.d.results.filter((r: any) => /^20000[5-7]$/.test(r.asset_no) && !sold.includes(r.asset_no));
+      body.d.results = rows.map((r: any) => ({ ...r, company_code: '2000' }));
+      body.d.__next = body.d.__next?.replace('1000', '2000');           // the filter stands in the link
+    }
+    res.writeHead(answer.status).end(JSON.stringify(body));
+  });
+  await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
+  process.env.SAP_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const first = await readAll(w.db), of = Number((await w.db.one(`select count(distinct asset_no) as n from ams_sap_asset where company_code = '2000'`))!.n);
+  assert.deepEqual([first.error, of], [null, 3]);
+  sold = ['200005', '200006', '200007'];
+  const run = await readAll(w.db);
+  assert.deepEqual(run.missing, sold.map(no => `2000 ${no}-0`), 'the number alone would name the asset of the other company as well');
+  sold = sold.slice(0, 2);
+  const two = await readAll(w.db);
+  assert.deepEqual([two.error, two.changedCount], [null, 2], 'a few are told as before');
+  server.closeAllConnections(); server.close();
+  await w.db.q(`delete from ams_sap_event where company_code = '2000'`);
+  await w.db.q(`delete from ams_sap_asset where company_code = '2000'`);
+  await w.db.q(`delete from ams_company where company_code = '2000'`);
+});
+test('how many may be missing: counted for each part, and all names of a part have to be confirmed', () => {
+  const names = (n: number) => Array.from({ length: n }, (_, i) => `${i + 1}`), big = { names: [], of: 1000 };
+  const stopped = (parts: Gone[], confirmed: string[] = []) => {
+    try { stopIfGone(parts, confirmed, 'x'); return null; } catch (e: any) { return e.detail; }
+  };
+  assert.deepEqual(stopped([big, { names: names(4), of: 40 }]), names(4), 'four of 1040 would be next to nothing');
+  assert.equal(stopped([big, { names: names(3), of: 40 }]), null);
+  assert.equal(stopped([{ names: names(40), of: 1000 }]), null, 'less than one in twenty');
+  assert.deepEqual(stopped([{ names: names(1), of: 1 }]), ['1'], 'nothing is left');
+  assert.equal(stopped([{ names: [], of: 0 }]), null, 'the first reading');
+  assert.deepEqual(stopped([{ names: names(5), of: 9 }], names(4)), names(5));
+  assert.equal(stopped([{ names: names(5), of: 9 }], names(6)), null);
 });
 test('an answer that comes late does not write over a newer one', async () => {
   let goOn = () => { };
@@ -218,7 +271,8 @@ test('codes: a new one waits, a renamed one is written down, one that vanished i
   const admin = await w.as('ams.admin'), page = async () => (await admin.get('/codes')).body;
   const status = async (location: string) => (await page()).locations.find((l: any) => l.location === location).status;
   assert.equal(await status('WH02'), 'ใหม่ รอเปิดใช้');
-  assert.deepEqual((await page()).renamed, [{ code: '1000 WELD', from: 'Welding area', to: 'Welding hall' }]);
+  assert.deepEqual((await page()).renamed,
+    [{ what: 'ที่ตั้ง', code: 'WELD', plant: '1000', validFrom: null, from: 'Welding area', to: 'Welding hall' }]);
   assert.equal((await admin.post('/codes/open', { plant: '1100', location: 'WH02' })).status, 200);
   assert.equal((await admin.post('/codes/open', { plant: '1100', location: 'WH02' })).status, 200, 'twice does no harm');
   assert.equal(await status('WH02'), 'ใช้อยู่');
@@ -245,6 +299,52 @@ test('a cost center that goes on in a new period needs nobody to open it', async
   assert.deepEqual(rows, [
     { valid_from: '2017-01-01', valid_to: '2028-06-30', status: 'ใช้อยู่' },
     { valid_from: '2028-07-01', valid_to: '9999-12-31', status: 'ใช้อยู่' }]);
+});
+test('many cost centers get an end date: the codes are still there, and they stay open', async () => {
+  const until = `/Date(${Date.UTC(2028, 11, 31)})/`, forever = `/Date(${Date.UTC(9999, 11, 31)})/`;
+  for (let n = 1; n <= 5; n++) {
+    const key = { kokrs: '1000', kostl: `000000900${n}`, datbi: '99991231' };
+    await sim('put', { table: 'CSKS', row: { ...key, datab: '20170101', bukrs: '1000' } });
+    await sim('put', { table: 'CSKT', row: { ...key, spras: 'E', ktext: `Team ${n}` } });
+  }
+  await readCodes(w.db);
+  const admin = await w.as('ams.admin');
+  for (let n = 1; n <= 4; n++) await admin.post('/codes/open', { controllingArea: '1000', costCenter: `000000900${n}` });
+  const teams = async (valid_to: string) => (await w.db.q(
+    `select status from ams_ref_cost_center where cost_center like '000000900%' and valid_to = $1 order by cost_center`, [valid_to])).map(r => r.status);
+  let stop = await between((d, url) => {
+    if (url.includes('CostCenterSet')) for (const c of d.results) if (c.cost_center.startsWith('900') && c.valid_to === forever) c.valid_to = until;
+  });
+  assert.equal((await readCodes(w.db)).error, null); stop();
+  const closed = Array(5).fill('ปิดไม่ให้เลือก'), asBefore = [...Array(4).fill('ใช้อยู่'), 'ใหม่ รอเปิดใช้'];
+  assert.deepEqual([await teams('2028-12-31'), await teams('9999-12-31')], [asBefore, closed]);
+  await readCodes(w.db);
+  assert.deepEqual([await teams('2028-12-31'), await teams('9999-12-31')], [closed, asBefore], 'the end date is taken back');
+
+  // now they are really gone. Together with them a location gets another name, which has to wait
+  await sim('put', { table: 'T499S', row: { werks: '1100', stand: 'WH02', ktext: 'Main gate' } });
+  stop = await between((d, url) => { if (url.includes('CostCenterSet')) d.results = d.results.filter((c: any) => !c.cost_center.startsWith('900')); });
+  const names = [1, 2, 3, 4, 5].map(n => `cost center 900${n} (1000)`);
+  const stopped = await readCodes(w.db);
+  assert.deepEqual([stopped.error, stopped.missing], [`sync_codes_gone: ${names.join(', ')}`, names]);
+  assert.deepEqual(await teams('9999-12-31'), asBefore);
+  assert.match((await readCodes(w.db, names.slice(1))).error!, /^sync_codes_gone/, 'one of them was not in the dialog');
+  const { runId } = (await admin.post('/sync', { what: 'codes', missingIsTrue: stopped.missing })).body;
+  let page: any;
+  do page = (await admin.get('/codes')).body; while (page.lastRun.runId !== runId || page.lastRun.running);
+  stop();
+  assert.deepEqual([page.lastRun.error, page.lastRun.missing, await teams('9999-12-31')], [null, null, closed]);
+  assert.equal(page.locations.find((l: any) => l.location === 'WH02').name, 'Main gate', 'the other tables go on as well');
+});
+test('a renamed cost center: its number as people write it, and the day from which the name holds', async () => {
+  const cc = { kokrs: '1000', kostl: '0000001030' };
+  await sim('put', { table: 'CSKS', row: { ...cc, datbi: '20280630', datab: '20170101', bukrs: '1000' } });
+  await sim('put', { table: 'CSKT', row: { ...cc, datbi: '20280630', spras: 'E', ktext: 'Warehouse Bangna' } });
+  await sim('put', { table: 'CSKS', row: { ...cc, datbi: '99991231', datab: '20280701', bukrs: '1000' } });
+  await sim('put', { table: 'CSKT', row: { ...cc, datbi: '99991231', spras: 'E', ktext: 'Bangna logistics' } });
+  await readCodes(w.db);
+  assert.deepEqual((await (await w.as('ams.admin')).get('/codes')).body.renamed, [{
+    what: 'cost center', code: '1030', plant: null, validFrom: '2028-07-01', from: 'Warehouse Bangna', to: 'Bangna logistics' }]);
 });
 test('rooms: 8 characters, no second name for the same room unless somebody insists', async () => {
   const admin = await w.as('ams.admin'), weld = { plant: '1000', location: 'WELD' };
@@ -330,5 +430,11 @@ test('the list of what waits too long', async () => {
   assert.deepEqual([of('หัวหน้าแผนกยังไม่ตอบ')!.count, of('หัวหน้าแผนกยังไม่ตอบ')!.since!.slice(0, 10)], [1, '2028-01-20']);
   assert.deepEqual([of('12/2026')!.who, of('รอเปิดใช้')!.count], ['บัญชีสินทรัพย์', 1]);
   assert.equal(of('ไม่สำเร็จ'), undefined, 'the newest run was good');
+  await w.db.q(`insert into ams_ref_plant values ('1200', '1000', 'Phuket shop', 'ใหม่ รอเปิดใช้')`);
+  await w.db.q(`insert into ams_ref_cost_center values ('1000', '0000001050', '2028-12-31', '2028-01-01', 'Shop', 'ใหม่ รอเปิดใช้'),
+    ('1000', '0000001050', '9999-12-31', '2029-01-01', 'Shop', 'ใหม่ รอเปิดใช้'), ('1000', '0000001060', '9999-12-31', '2029-01-01', 'Later', 'ใหม่ รอเปิดใช้')`);
+  const codes = (await overdue(w.db)).filter(o => o.path === '/codes').map(o => [o.title, o.count]);
+  assert.deepEqual(codes, [['โรงงานใหม่จาก SAP รอเปิดใช้', 1], ['ที่ตั้งใหม่จาก SAP รอเปิดใช้', 1], ['Cost center ใหม่จาก SAP รอเปิดใช้', 6]],
+    'the five teams that are back, and 1050 once with its two periods, but not 1060 that begins next year');
   assert.ok(of('ยังไม่มีของใน AMS')!.count > 0);
 });

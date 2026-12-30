@@ -57,8 +57,9 @@ async function list(set, url) {
   const unknown = filters.find(f => !(f.property in fields));
   if (unknown)
     throw new GatewayError(400, '/IWBEP/CM_MGW_RT/020', `Property ${unknown.property} not found in type ${set.type}`);
-  const options = Object.fromEntries(['skiptoken', 'top', 'skip', 'orderby', 'inlinecount']
-    .map(name => [name, url.searchParams.get(`$${name}`) ?? '']));
+  const names = ['filter', 'skiptoken', 'top', 'skip', 'orderby', 'inlinecount'];
+  const option = name => url.searchParams.get(`$${name}`) ?? '';
+  const options = Object.fromEntries(names.map(name => [name, option(name)]));
   const { result, next } = await call(set.class, method, 'ET_ENTITYSET', filters, options);
   const results = result.array().map(row => entry(set, row));
   return json(200, next ? { results, __next: nextLink(set, url, next) } : { results });

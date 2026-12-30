@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { today } from '../server/clock.ts';
 import { changeItem, findItems, itemRow, toItem } from '../server/items.ts';
@@ -38,6 +41,19 @@ test('a body that is no object is refused before anybody reads it', async () => 
   const post = async (body: string) => (await fetch(w.url + '/api/login', {
     method: 'POST', body, headers: { 'x-ams': '1', 'content-type': 'application/json' } })).json();
   for (const body of ['null', '5', '{']) assert.deepEqual(await post(body), { error: 'bad_json' }, body);
+});
+test('the pages were never built: the browser says which command is missing', () => {
+  const env = { ...process.env, AMS_DIST: join(tmpdir(), 'ams-no-pages') };
+  const said = execFileSync('node', ['--input-type=module', '-e', `
+    const { createServer } = await import('${import.meta.dirname}/../server/http.ts');
+    const server = createServer({}, []).listen(0, '127.0.0.1', async () => {
+      const ask = async path => { const r = await fetch('http://127.0.0.1:' + server.address().port + path); return [r.status, await r.text()]; };
+      console.log(JSON.stringify([await ask('/'), await ask('/items'), await ask('/no.js')])); server.close(); server.closeAllConnections();
+    });`], { env, encoding: 'utf8' });
+  const [first, page, file] = JSON.parse(said);
+  assert.match(first.join(' '), /^503 .*npm run build/);
+  assert.deepEqual(page, first, 'every address of the app');
+  assert.deepEqual(file, [404, '{"error":"no_such_address"}']);
 });
 test('a tx inside a tx can fail alone', async () => {
   const add = (db: Db, room: string) => db.q(`insert into ams_room values ('1000', 'WELD', $1)`, [room]);

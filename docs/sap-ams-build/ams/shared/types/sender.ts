@@ -25,9 +25,11 @@ export interface OutboxMessage extends OutboxLine {
   origin: { requestNo: string | null; conflictId: number | null; roundNo: string | null; by: string | null };
   openFrom: string; today: string; mayAct: boolean;
 }
-/** What SAP has now in the fields of a message. live = false:
- *  no answer, these are the values of the last reading. */
-export interface InSap { live: boolean; readAt: string | null; values: Record<string, string | null> }
+/** What SAP has now in the fields of a message. live = false: these are the values of the last
+ *  reading. error says why, with a code of shared/messages.ts: SAP was silent, or it refused. */
+export interface InSap {
+  live: boolean; error: string | null; readAt: string | null; values: Record<string, string | null>;
+}
 
 export const FREEZE_REASONS = ['รันค่าเสื่อม', 'ยกยอด', 'ปิดปี', 'user ที่ใช้เชื่อมมีปัญหา'] as const;
 /** active: nothing is sent now. closes: the year that may

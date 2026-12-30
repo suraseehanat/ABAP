@@ -159,6 +159,64 @@ await run({
     await w.sim('down', { on: true }); await page.reload();
     await see(page, 'SAP ไม่ตอบ ค่าทางขวาอ่านไว้เมื่อ 15.02.2027 05:00'); await snap(page, 'message-sap-down');
   }),
+  'PC: a value that was changed after SAP had saved it': () =>
+    after('2027-02-15', '2027-02-15T15:46', async p => {
+    await p.morning('2027-02-15');
+    await changeItem(p.db, itemId(12), { room: 'W-02' }, 'weld.keeper');
+    await p.send(12, MOVE, '2027-02-15', { location: 'WELD', room: 'W-02' });
+    await p.round('2027-02-15T15:15');
+  }, async w => {
+    const page = await w.open('ams.admin', '/sap/outbox/1', { device: 'pc' });
+    await cell(page, 'W-02').waitFor(); await see(page, 'อ่านซ้ำแล้วค่าตรงกับที่ส่ง');
+    await w.sim('change', { asset: '200012-0', from: '2027-02-15', fields: { room: 'W-01' } });
+    await page.reload();
+    await see(page, 'แต่หลังจากนั้นค่าถูกแก้อีก'); await cell(page, 'W-01').waitFor();
+    await snap(page, 'message-changed-after');
+    assert.equal(await page.getByText('อ่านซ้ำแล้วค่าตรงกับที่ส่ง').count(), 0);
+    await w.sim('right', { object: 'A_S_ANLKL', on: false, asset_class: '00002000' });
+    await page.reload();
+    await see(page, 'AMS ไม่มีสิทธิ์อ่านทะเบียนนี้'); await snap(page, 'message-no-right');
+    await see(page, 'ค่าทางขวาอ่านไว้เมื่อ 15.02.2027 15:15');
+    assert.equal(await page.getByText('SAP ไม่ตอบ').count(), 0, 'SAP did answer: it refused');
+  }),
+  'PC: accounting corrects a newer interval while the page is open, then the same message goes again': () =>
+    after('2027-02-15', '2027-02-15T15:46', async p => {
+    await p.morning('2027-02-15');
+    await p.sim('change', { asset: '200012-0', from: '2027-03-01', fields: { room: 'W-03' } });
+    await changeItem(p.db, itemId(12), { room: 'W-02' }, 'weld.keeper');
+    await p.send(12, MOVE, '2027-02-15', { location: 'WELD', room: 'W-02' });
+    await p.round('2027-02-15T15:15');
+  }, async w => {
+    const page = await w.open('ams.admin', '/sap/outbox/1', { device: 'pc' });
+    await see(page, 'ให้บัญชีแก้ทุกช่วงตั้งแต่วันที่มีผลใน AS02'); await cell(page, 'W-01').waitFor();
+    assert.equal(await button(page, 'ส่งใหม่ด้วยวันที่อื่น').count(), 0, 'another day would not help');
+    await snap(page, 'message-newer');
+    for (const from of ['2027-02-15', '2027-03-01'])
+      await w.sim('change', { asset: '200012-0', from, fields: { room: 'W-02' } });
+    await button(page, 'ส่งซ้ำ').click(); await see(page, 'ส่งไป 0 ครั้ง');
+    await cell(page, 'W-01').waitFor({ state: 'detached' });          // what SAP has now, asked again
+  }),
+  'PC: a number SAP knows from another change gets a new one, with the same day': () =>
+    after('2027-02-15', '2027-02-15T15:16', async p => {
+    await p.morning('2027-02-15');
+    await changeItem(p.db, itemId(12), { room: 'W-02' }, 'weld.keeper');
+    await p.send(12, MOVE, '2027-02-15', { location: 'WELD', room: 'W-02' });
+    await p.round('2027-02-15T15:15');
+    // AMS was restored from an old copy and gives the number 1 again
+    await p.db.q('delete from ams_outbox');
+    await p.db.q('alter sequence ams_outbox_message_id_seq restart');
+    await p.send(5, MOVE, '2027-02-11', { location: 'WELD', room: 'W-02' });
+    await p.round('2027-02-15T15:30');
+  }, async w => {
+    const page = await w.open('ams.admin', '/sap/outbox/1', { device: 'pc' });
+    await see(page, 'เลขรายการนี้เคยใช้กับการแก้ครั้งอื่นแล้ว');
+    assert.equal(await button(page, 'ส่งใหม่ด้วยวันที่อื่น').count(), 0);
+    await button(page, 'ส่งใหม่ด้วยเลขใหม่').click(); await see(page, 'วันที่มีผลเดิม 11.02.2027');
+    assert.equal(await page.locator('#on').count(), 0, 'there is no day to choose');
+    await snap(page, 'message-new-number');
+    await answer(page, 'สร้างรายการใหม่').click();
+    await page.waitForURL('**/sap/outbox/2'); await see(page, '11.02.2027'); await see(page, 'ยังไม่ได้ส่ง');
+  }),
   'phone: the keeper looks at the machine, scans, and decides that AMS is right': () =>
     after('2027-02-15', '2027-03-02T09:20', typedOver, async w => {
     const page = await w.open('weld.keeper', '/', { label: 'TC-MC-0012', name: 'เครื่องเชื่อมจุด 35 kVA' });

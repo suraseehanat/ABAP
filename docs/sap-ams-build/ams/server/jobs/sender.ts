@@ -2,7 +2,7 @@
 // is working: a message is first marked as tried, then sent, then its answer is
 // written down. If AMS stops in between, the message looks like one without an answer.
 import type { AssetKey } from '../../shared/types.ts';
-import { meaningOf } from '../../shared/sap-messages.ts';
+import { isKnown, meaningOf } from '../../shared/sap-messages.ts';
 import { now, today } from '../clock.ts';
 import type { Db } from '../db.ts';
 import { freeze } from '../freezes.ts';
@@ -86,14 +86,19 @@ const changeOf = (m: Message): Change => ({
 });
 
 async function failed(db: Db, m: Message, e: SapError): Promise<Outcome> {
-  const code = e.id ? `${e.id} ${e.no}` : e.kind === 'unreachable' ? 'no_answer' : e.kind === 'login' ? 'login' : 'service';
+  const number = e.id ? `${e.id} ${e.no}` : '';
+  // A number we have no words for counts only when SAP has refused the change (400).
+  // After a breakdown (500) nobody knows whether SAP has saved, so the message stays
+  const said = !!number && (e.kind === 'refused' || isKnown(number));
+  const silent = e.kind === 'unreachable' ? 'no_answer' : e.kind === 'login' ? 'login' : 'service';
+  const code = said ? number : silent;
   const meaning = meaningOf(code), forgotten = code === 'AA 003' && m.tries >= LOCKED_ROUNDS;
   const waits = meaning.then === 'stop' || (meaning.then === 'again' && !forgotten);
-  const text = (e.id ? e.message : `${code}: ${e.message}`).slice(0, 220);
+  const text = (said ? e.message : `${code}: ${`${number} ${e.message}`.trim()}`).slice(0, 220);
   await db.q(
     `update ams_outbox set status = $2, sap_msg_id = $3, sap_msg_no = $4, last_error = $5
      where message_id = $1 and status = 'รอส่ง'`,
-    [m.message_id, waits ? 'รอส่ง' : 'SAP ไม่รับ', e.id ?? null, e.no ?? null, text]);
+    [m.message_id, waits ? 'รอส่ง' : 'SAP ไม่รับ', said ? e.id : null, said ? e.no : null, text]);
   if (meaning.then === 'stop') {
     await freeze(db, meaning.what);                   // the next message would fail for the same reason
     return 'stopped';

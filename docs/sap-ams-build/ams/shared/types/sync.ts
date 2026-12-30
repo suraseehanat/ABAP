@@ -6,6 +6,9 @@ export interface SyncRunRow {
   runId: number; mode: string; about: string | null; startedAt: string; finishedAt: string | null;
   readCount: number | null; changedCount: number | null; error: string | null;
   running: boolean;                                   // open, and not for so long that it has crashed
+  /** What stopped the run, because too many were gone at once: 200006-0, or cost center 1030
+   *  (1000). Whoever confirms that they are really gone sends exactly these names back. */
+  missing: string[] | null;
 }
 /** Something that waits too long, and the role that has to do it. */
 export interface Overdue { title: string; who: Role; path: string; count: number; since: string | null }
@@ -33,6 +36,7 @@ export interface PeriodKey { company: string; year: number; period: number }
 export interface PeriodView extends PeriodKey {
   area: string; valueDate: string; status: PeriodStatus; confirmedBy: string; confirmedAt: string;
   readAt: string | null; publishedAt: string | null; lines: PeriodLine[];
+  withoutCosts: string[];                             // 200012-0 has a book value and no costs
   run: SyncRunRow | null;                             // the newest reading of the period
 }
 /** Depreciation of one asset class in one period: what SAP
@@ -49,6 +53,12 @@ export interface LocationCode { plant: string; location: string; name: string; s
 export interface CostCenterCode { controllingArea: string; costCenter: string; name: string; status: CodeStatus }
 export interface CodePage {
   lastRun: SyncRunRow | null; plants: PlantCode[]; locations: LocationCode[]; costCenters: CostCenterCode[];
-  renamed: { code: string; from: string; to: string }[];                 // by the newest run
+  renamed: Renamed[];                                 // by the newest run
+}
+/** plant: only for a location. validFrom: only for a cost
+ *  center, the day from which it has the new name. */
+export interface Renamed {
+  what: 'โรงงาน' | 'ที่ตั้ง' | 'cost center'; code: string; plant: string | null;
+  validFrom: string | null; from: string; to: string;
 }
 export interface Room { plant: string; location: string; room: string; items: number }

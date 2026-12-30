@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { systemFromEnv } from '../server/sap/client.ts';
 import { sapOn, SapError, type Change } from '../server/sap/index.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -98,6 +99,43 @@ test('the check of a new system: eight questions, or what is wrong with it', asy
   assert.deepEqual([failed, why.match(/^FAIL/gm)?.length], [1, 1], 'one wrong password is enough');
   await fetch(`http://127.0.0.1:${other}/sim/right`, { method: 'POST', body: JSON.stringify({ object: 'A_S_ANLKL', asset_class: '00002000', on: false }) });
   assert.match((await check())[1], /FAIL  one asset\n      no_permission · SY 530 · No authorization for this asset/);
+  assert.match(said, /as a test run: .*the BAPI was not called/, 'it promises no more than was tried');
+
+  // wrong settings are said in the same way, before anything is asked
+  const line = async (env: Record<string, string>) => (await check(env)).map(v => String(v).split('\n').slice(1).join('\n'))[1];
+  const half = /^FAIL  the settings of AMS\n      login · SAP_CERT and SAP_KEY belong together/;
+  assert.match(await line({ SAP_CERT: 'package.json' }), half);
+  assert.match(await line({ SAP_KEY: 'package.json' }), half);
+  const [stopped, noFile] = await check({ SAP_CERT: '/etc/ams/no.crt', SAP_KEY: '/etc/ams/no.key' });
+  assert.match(noFile, /FAIL  the settings of AMS\n      unreachable · SAP_CERT: ENOENT.*no\.crt'\n$/);
+  assert.equal(stopped, 1);
+});
+test('the word demo goes to the simulated SAP only', async () => {
+  const at = (env: Record<string, string>) => {
+    const { SAP_URL, SAP_PASSWORD, SAP_CERT, SAP_KEY } = process.env;
+    Object.assign(process.env, { SAP_PASSWORD: '', SAP_CERT: '', SAP_KEY: '', ...env });
+    try { return systemFromEnv(); } finally {
+      for (const [name, was] of Object.entries({ SAP_URL, SAP_PASSWORD, SAP_CERT, SAP_KEY }))
+        if (was === undefined) delete process.env[name]; else process.env[name] = was;
+    }
+  };
+  const real = 'https://sap.example.com:44300';
+  for (const SAP_URL of ['', 'http://localhost:8000', 'http://127.0.0.1:8031', 'https://localhost'])
+    assert.equal(at({ SAP_URL }).password, 'demo', SAP_URL);
+  assert.equal(at({ SAP_URL: '' }).url, 'http://localhost:8000');
+  for (const SAP_URL of [real, 'http://localhost.example.com:8000'])
+    assert.throws(() => at({ SAP_URL }), { kind: 'login', message: /^SAP_PASSWORD is missing/ }, SAP_URL);
+  assert.equal(at({ SAP_URL: real, SAP_PASSWORD: 'x' }).password, 'x');
+  assert.throws(() => at({ SAP_URL: real, SAP_PASSWORD: 'x', SAP_CERT: 'package.json' }), { kind: 'login', message: /belong together/ });
+  assert.equal(at({ SAP_CERT: 'package.json', SAP_KEY: 'package.json' }).password, undefined);
+
+  // the same words reach the row of the run, not "SAP does not answer"
+  await fails(sapOn(() => at({ SAP_URL: real })).codes(), 'login', /^SAP_PASSWORD is missing/);
+  const later = { missing: true };
+  const renewed = sapOn(() => at(later.missing ? { SAP_CERT: 'no.crt', SAP_KEY: 'no.key' } : { SAP_URL: `http://127.0.0.1:${port}` }));
+  await fails(renewed.codes(), 'unreachable', /^SAP_CERT: ENOENT/);
+  later.missing = false;
+  assert.equal((await renewed.codes()).plants.length, 2, 'the file is there again: no restart');
 });
 
 test('a refused login is asked once and never again', async () => {
@@ -141,7 +179,9 @@ test('a list that ends in the middle is an error, not a short list', async () =>
 test('an asset without its amounts is refused, whole amounts get their two places', async () => {
   const good = {
     company_code: '1000', asset_no: '200012', sub_no: '0', asset_class: '2000', description: 'x', holder_no: '61',
-    quantity: '1', plan_apc: '-5', plan_nbv: '0.5',
+    cost_center: '', plant: '1000', location: '', room: '', tag_no: '', serial_no: '', quantity: '1', completeness: '2',
+    first_acq_date: null, deactivation_date: null, dep_key: '', life_years: '5', life_periods: '0', dep_start: null,
+    plan_date: null, plan_apc: '-5', plan_nbv: '0.5', orig_asset: '',
   };
   const answer = async (d: object) =>
     (await standIn((_, res) => send(res, 200, { d }))).sap.asset(key('200012-0'), '2027-02-03');
@@ -149,6 +189,13 @@ test('an asset without its amounts is refused, whole amounts get their two place
   assert.deepEqual([a.apc, a.nbv, a.quantity, a.holder_no], ['-5.00', '0.50', '1.000', '00000061']);
   await fails(answer({ ...good, plan_apc: undefined }), 'service', /plan_apc is not an amount/);
   await fails(answer({}), 'service', /without an asset number/);
+
+  // a service of an older version: empty is an answer, a field that is not there would look like one
+  const nobody = await answer({ ...good, holder_no: '00000000' });
+  assert.deepEqual([nobody.holder_no, nobody.location, nobody.deactivation_date], [null, null, null]);
+  for (const field of Object.keys(good))
+    await fails(answer({ ...good, [field]: undefined }), 'service', /asset number|not an amount|is missing/);
+  await fails(answer({ ...good, holder_no: undefined }), 'service', /^holder_no is missing in the answer$/);
 });
 test('SAP that stalls is given up', { timeout: 20_000 }, async () => {
   const { sap } = await standIn((_, res) => { res.writeHead(200).write('{"d":'); });       // and then nothing more

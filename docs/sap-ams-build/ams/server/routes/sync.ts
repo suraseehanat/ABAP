@@ -28,7 +28,9 @@ async function runs(c: Ctx): Promise<SyncPage> {
  *  this only starts the run. The page asks how it goes on. */
 async function readNow({ db, body }: Ctx) {
   const codes = body.what === 'codes', run = await openRun(db, codes ? 'codes' : 'master');
-  (codes ? readCodeTables(db, run) : readRegister(db, run, body.missingIsTrue === true)).catch(console.error);
+  // the names that stood in the dialog when the administrator said yes
+  const missingIsTrue = Array.isArray(body.missingIsTrue) ? body.missingIsTrue.map(String) : [];
+  (codes ? readCodeTables : readRegister)(db, run, missingIsTrue).catch(console.error);
   return { runId: run.runId };
 }
 

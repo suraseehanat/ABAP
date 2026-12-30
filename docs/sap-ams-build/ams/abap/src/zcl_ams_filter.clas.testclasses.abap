@@ -5,6 +5,7 @@ CLASS ltd_filter DEFINITION FOR TESTING.
     INTERFACES /iwbep/if_mgw_req_filter PARTIALLY IMPLEMENTED.
     DATA top TYPE string.
     DATA count TYPE abap_bool.
+    DATA filter_string TYPE string.
     METHODS add IMPORTING iv_property TYPE string iv_low TYPE string iv_option TYPE string DEFAULT 'EQ'.
   PRIVATE SECTION.
     DATA mt_options TYPE /iwbep/t_mgw_select_option.
@@ -16,6 +17,9 @@ CLASS ltd_filter IMPLEMENTATION.
   ENDMETHOD.
   METHOD /iwbep/if_mgw_req_filter~get_filter_select_options.
     rt_filter_select_options = mt_options.
+  ENDMETHOD.
+  METHOD /iwbep/if_mgw_req_filter~get_filter_string.
+    rv_filter_string = filter_string.
   ENDMETHOD.
   METHOD /iwbep/if_mgw_req_entityset~get_filter.
     ro_filter = me.
@@ -46,6 +50,8 @@ CLASS ltcl_filter DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHOR
     METHODS value_that_does_not_fit FOR TESTING.
     METHODS field_nobody_asked_for FOR TESTING.
     METHODS only_a_part_of_the_list FOR TESTING.
+    METHODS filter_without_options FOR TESTING.
+    METHODS no_filter_at_all FOR TESTING RAISING zcx_ams_asset.
 ENDCLASS.
 
 CLASS ltcl_filter IMPLEMENTATION.
@@ -93,5 +99,20 @@ CLASS ltcl_filter IMPLEMENTATION.
     CLEAR mo_double->top.
     mo_double->count = abap_true.
     cl_abap_unit_assert=>assert_equals( act = text_of_refusal( ) exp = lv_text ).
+  ENDMETHOD.
+  METHOD filter_without_options.
+    " the codes have no field that must be there, so value( ) never notices it
+    mo_double->filter_string = `( PLANT = '1000' or NAME = 'x' )`.
+    TRY.
+        NEW zcl_ams_filter( mo_double )->nothing_left( ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH zcx_ams_asset INTO DATA(lx_asset).
+        cl_abap_unit_assert=>assert_equals(
+          act = lx_asset->get_text( )
+          exp = `Filter not supported: only name eq value, joined by and` ).
+    ENDTRY.
+  ENDMETHOD.
+  METHOD no_filter_at_all.
+    NEW zcl_ams_filter( mo_double )->nothing_left( ).
   ENDMETHOD.
 ENDCLASS.

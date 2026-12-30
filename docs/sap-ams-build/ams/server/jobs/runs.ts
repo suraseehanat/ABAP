@@ -13,7 +13,7 @@ const HOUR = 3600_000;
 export async function findRuns(db: Db, where: string, params: unknown[], limit = 1): Promise<SyncRunRow[]> {
   const rows = await db.q<SyncRunRow>(
     `select run_id as "runId", started_at as "startedAt", finished_at as "finishedAt", mode, about,
-            read_count as "readCount", changed_count as "changedCount", error
+            read_count as "readCount", changed_count as "changedCount", error, missing
      from ams_sync_log where ${where} order by run_id desc limit ${limit}`, params);
   return rows.map(r => ({ ...r, running: !r.finishedAt && now().getTime() - Date.parse(r.startedAt) < HOUR }));
 }
@@ -50,17 +50,32 @@ export async function closeRun(t: Db, run: Run, read: number, changed: number) {
 
 /** Does the work of a run. If it fails, the reason goes into the row and the copy stays as it was. */
 export async function work(db: Db, run: Run, job: () => Promise<void>): Promise<SyncRunRow> {
-  await job().catch(e => db.q('update ams_sync_log set finished_at = $2, error = $3 where run_id = $1 and finished_at is null',
-    [run.runId, now().toISOString(), reason(e)]));
+  await job().catch(e => db.q(
+    `update ams_sync_log set finished_at = $2, error = $3, missing = $4
+     where run_id = $1 and finished_at is null`,
+    [run.runId, now().toISOString(), reason(e), Array.isArray(e.detail) ? e.detail : null]));
   return (await findRuns(db, 'run_id = $1', [run.runId]))[0];
 }
 /** A code of shared/messages.ts, then what the experts need: "sap_unreachable: ECONNREFUSED ..." */
 function reason(e: Error): string {
   if (e instanceof SapError) return `sap_${e.kind}: ${[e.id && `${e.id} ${e.no}`, e.message].filter(Boolean).join(' ')}`;
-  if (e instanceof AppError) return e.detail ? `${e.code}: ${e.detail}` : e.code;
+  if (e instanceof AppError) return e.detail ? `${e.code}: ${short(e.detail)}` : e.code;
   console.error(e);
   return `server: ${e.message}`;
 }
 
-/** An answer in which many rows are missing at once is more likely wrong than true. */
-export const tooMany = (missing: number, before: number) => missing > 3 && missing > before * 0.05;
+/** A hundred names are too many for a line of the list. All of them stand in the column missing. */
+const short = (detail: unknown) => !Array.isArray(detail) ? detail
+  : detail.slice(0, 20).join(', ') + (detail.length > 20 ? ` และอีก ${detail.length - 20}` : '');
+
+/** One company or one table: the names that SAP does not send any more, and how many there were. */
+export interface Gone { names: string[]; of: number }
+/** An answer in which many rows are missing at once, or all, is more likely wrong than true.
+ *  The run stops, until the administrator has confirmed every single one. Each part is counted
+ *  for itself: otherwise a small company could vanish behind a big one. */
+export function stopIfGone(parts: Gone[], confirmed: string[], code: string) {
+  const names = parts.filter(p => tooMany(p.names.length, p.of)).flatMap(p => p.names);
+  if (names.some(n => !confirmed.includes(n))) throw new AppError(409, code, names);
+}
+const tooMany = (missing: number, before: number) =>
+  (missing > 3 && missing > before * 0.05) || (missing > 0 && missing === before);

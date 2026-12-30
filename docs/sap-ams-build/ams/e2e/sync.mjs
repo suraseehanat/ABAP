@@ -34,6 +34,16 @@ const LOST = [
    values ('1000', '00000029900${n}', '0000', '01', 'plan', '2027-12-31', '00002000', 'Test machine ${n}', 1000, 900,
            '2027-01-14T22:00:00Z')`)];
 
+// five cost centers SAP does not know any more
+const GONE = [1, 2, 3, 4, 5].map(n => `insert into ams_ref_cost_center
+  values ('1000', '000000900${n}', '9999-12-31', '2017-01-01', 'Team ${n}', 'ใช้อยู่')`);
+/** What the next click sends to the server. */
+const sent = async (page, click) => {
+  const post = page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/api/sync'));
+  await click();
+  return (await post).postDataJSON();
+};
+
 await run({
   'PC: the first reading, then what has changed since': async () => during(await world('golive'), async w => {
     const page = await w.open('ams.admin', '/sap/sync', { device: 'pc' });
@@ -64,7 +74,11 @@ await run({
     await w.sim('down', { on: false });
     await button(page, 'อ่านใหม่ทั้งบริษัท').click(); await see(page, 'ทะเบียนหายพร้อมกันหลายใบ'); await snap(page, 'sync-gone');
     await button(page, 'ทะเบียนถูกลบจริง').click(); await see(page, 'กดอ่านต่อเมื่อทีม SAP ยืนยันแล้ว'); await snap(page, 'sync-gone-dialog');
-    await button(page, 'ลบจริง อ่านต่อ').click();
+    // only what the dialog has shown is confirmed: a sixth number would stop the next run again
+    const shown = await page.locator('.sync-names').textContent();
+    assert.equal(shown, '299001-0, 299002-0, 299003-0, 299004-0, 299005-0');
+    const body = await sent(page, () => button(page, 'ลบจริง อ่านต่อ').click());
+    assert.deepEqual(body, { missingIsTrue: shown.split(', ') });
     await see(page, 'ทะเบียนที่แสดงอยู่อ่านเมื่อ 21.01.2027');
     assert.equal(await button(page, 'ทะเบียนถูกลบจริง').count(), 0);
   }),
@@ -114,11 +128,75 @@ await run({
     const places = await (await w.as('weld.keeper')).get('/places');
     assert.deepEqual(places.body.locations.find(l => l.location === 'WH02').rooms, ['YARD-01']);
   }),
+  'PC: all that waits is counted, a new name is a sentence': async () => during(await world('january'), async w => {
+    const put = (table, row) => w.sim('put', { table, row });
+    const costCenter = async (kostl, datab, datbi, ktext) => {
+      const key = { kokrs: '1000', kostl, datbi };
+      await put('CSKS', { ...key, datab, bukrs: '1000' }); await put('CSKT', { ...key, spras: 'E', ktext });
+    };
+    await put('T499S', { werks: '1000', stand: 'WELD', ktext: 'Welding hall' });
+    await costCenter('0000001050', '20170101', '99991231', 'Yard');
+    // from 1 July 2027 the cost center 1030 has another name, so SAP has two rows of it
+    await costCenter('0000001030', '20170101', '20270630', 'Warehouse Bangna');
+    await costCenter('0000001030', '20270701', '99991231', 'Bangna logistics');
+    const page = await w.open('ams.admin', '/codes', { device: 'pc' });
+    await button(page, 'อ่านรหัสจาก SAP ใหม่').click();
+    await see(page, 'มี cost center ใหม่รอเปิดใช้ 1 รหัส');
+    await see(page, 'ที่ตั้ง WELD (1000) เปลี่ยนชื่อจาก Welding area เป็น Welding hall');
+    await see(page, 'cost center 1030 เปลี่ยนชื่อจาก Warehouse Bangna'
+      + ' เป็น Bangna logistics ตั้งแต่ 01.07.2027');
+    await snap(page, 'codes-waiting');
+    await put('T499S', { werks: '1100', stand: 'WH02', ktext: 'Bangna yard' });
+    await button(page, 'อ่านรหัสจาก SAP ใหม่').click();
+    await see(page, 'มีที่ตั้งใหม่รอเปิดใช้ 1 รหัส และ cost center ใหม่รอเปิดใช้ 1 รหัส');
+    await page.getByRole('row').filter({ hasText: 'WELD' }).getByRole('link').click();    // its things
+    await page.waitForURL('**/items?plant=1000&location=WELD'); await see(page, '3 ชิ้น');
+  }),
+  'PC: many codes are really gone': async () => during(await on('2027-01-21', '09:00', GONE), async w => {
+    const page = await w.open('ams.admin', '/codes', { device: 'pc' });
+    await button(page, 'อ่านรหัสจาก SAP ใหม่').click(); await see(page, 'รหัสหายพร้อมกันหลายตัว');
+    await snap(page, 'codes-gone');
+    await button(page, 'รหัสถูกลบจริง').click(); await see(page, 'กดอ่านต่อเมื่อทีม SAP ยืนยันแล้ว');
+    await page.waitForTimeout(400); await snap(page, 'codes-gone-dialog');
+    const names = [1, 2, 3, 4, 5].map(n => `cost center 900${n} (1000)`);
+    assert.equal(await page.locator('.sync-names').textContent(), names.join(', '));
+    const body = await sent(page, () => button(page, 'ลบจริง อ่านต่อ').click());
+    assert.deepEqual(body, { what: 'codes', missingIsTrue: names });
+    await see(page, 'อ่านจาก SAP ล่าสุด 21.01.2027');
+    assert.equal(await button(page, 'รหัสถูกลบจริง').count(), 0);
+    await page.getByRole('row', { name: '9003' }).filter({ hasText: 'ปิดไม่ให้เลือก' }).waitFor();
+  }),
+  'PC: a book value without costs is shown': async () => during(await world('january'), async w => {
+    const page = await w.open('acc.asset', '/', { device: 'pc' });
+    await page.route('**/api/periods', async r => {
+      const answer = await r.fetch(), json = await answer.json();
+      json.periods[0].withoutCosts = ['200005-0'];
+      await r.fulfill({ json });
+    });
+    await page.goto(w.url + '/sap/values');
+    await see(page, 'มีมูลค่าสุทธิแต่ไม่มีราคาทุน'); await see(page, '200005-0');
+    await snap(page, 'values-without-costs');
+    await page.unrouteAll(); await page.reload(); await see(page, 'ค่าเสื่อมของงวด');
+    assert.equal(await page.getByText('ไม่มีราคาทุน').count(), 0);
+  }),
+  // two administrators have the page open, and the second one does not see the room of the first
+  'PC: a similar room that came in the meantime': async () => during(await world('january'), async w => {
+    const page = await w.open('ams.admin', '/codes', { device: 'pc' }); await see(page, 'Bangna');
+    const added = await (await w.as('ams.admin')).post('/rooms', { plant: '1100', location: 'WH01', room: 'B-20' });
+    assert.equal(added.status, 200);
+    await page.getByRole('row').filter({ hasText: 'WH01' }).getByRole('button', { name: 'เพิ่มห้อง' }).click();
+    await page.locator('#room input').fill('B20'); await button(page, 'เพิ่มห้อง').last().click();
+    await see(page, 'ชื่อคล้ายกับ B-20'); await see(page, 'ห้องที่มีแล้ว B-20');
+    await snap(page, 'codes-similar-new');
+    await button(page, 'คนละห้อง เพิ่มเลย').click();
+    await cell(page, 'B-20, B20').waitFor();
+  }),
   'phone: the same pages fold their tables and fit': async () => during(await on('2027-01-21', '09:00', LOST), async w => {
     const admin = await w.as('ams.admin');
     const settled = () => new Promise(ok => setTimeout(ok, 1500));
     await admin.post('/sync'); await settled();
-    await admin.post('/sync', { missingIsTrue: true }); await admin.post('/sync', { what: 'codes' }); await settled();
+    await admin.post('/sync', { missingIsTrue: [1, 2, 3, 4, 5].map(n => `29900${n}-0`) });
+    await admin.post('/sync', { what: 'codes' }); await settled();
     const page = await w.open('ams.admin', '/sap/sync');
     for (const [path, text] of [['/sap/sync', 'รอบอ่าน'], ['/sap/events', 'เรื่อง'], ['/codes', 'WELD']]) {
       await page.goto(w.url + path); await see(page, text); await page.waitForTimeout(500); await fits(page);

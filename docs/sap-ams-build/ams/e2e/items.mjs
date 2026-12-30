@@ -123,6 +123,28 @@ await run({
       }
     }));
   }),
+  'pc: a location code that two plants use': async () => during(await office([
+    `insert into ams_ref_location values ('1100', 'PRESS', 'Bangna press', 'ใช้อยู่')`,
+    `insert into ams_ref_location values ('1100', 'YARD 2', 'Bangna yard', 'ใช้อยู่')`,
+    `insert into ams_room values ('1100', 'PRESS', 'B-01')`,
+    `insert into ams_item (item_id, name, status, plant, location, room)
+     values ('M-000900', 'เครื่องปั๊มบางนา', 'พร้อมใช้', '1100', 'PRESS', 'B-01')`,
+  ]), async w => {
+    const page = await w.open('acc.asset', '/items', { device: 'pc' }); await see(page, '63 ชิ้น');
+    const choose = async (label, text) => {
+      await page.locator(`ui5-select[accessible-name="${label}"]`).click();
+      await page.getByRole('option', { name: text, exact: true }).click();
+    };
+    const address = question => page.waitForURL(url => url.search === question);
+    await choose('ที่ตั้ง', 'PRESS (1100)'); await see(page, '1 ชิ้น'); await see(page, 'เครื่องปั๊มบางนา');
+    await snap(page, 'pc-two-plants');
+    await choose('ห้อง', 'B-01'); await address('?plant=1100&location=PRESS&room=B-01'); await see(page, '1 ชิ้น');
+    await choose('ที่ตั้ง', 'PRESS (1000)'); await see(page, '5 ชิ้น');
+    await choose('ที่ตั้ง', 'WELD'); await address('?plant=1000&location=WELD');     // one plant, so no number
+    await choose('ที่ตั้ง', 'YARD 2'); await address('?plant=1100&location=YARD+2');   // SAP allows the blank
+    await choose('ที่ตั้ง', 'ทั้งหมด'); await see(page, '63 ชิ้น'); await address('');
+    await page.goto(w.url + '/items?location=PRESS'); await see(page, '6 ชิ้น');  // an old link knows no plant
+  }),
   'pc: accounting filters, reloads, reads the sum and takes the list to Excel': async () => during(await office(), async w => {
     const page = await w.open('acc.asset', '/items', { device: 'pc' });
     await see(page, '62 ชิ้น'); await see(page, 'จาก 4 เลขสินทรัพย์'); await snap(page, 'pc-list');

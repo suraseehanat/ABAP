@@ -1,9 +1,14 @@
 // Runs the ABAP of the book. The transpiled ABAP has one memory for everybody (sy-subrc for example), so one request at a time.
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { today } from '../abap/sim/calendar.mjs';
 
 const output = resolve(import.meta.dirname, '..', process.env.ABAP_OUTPUT || 'abap/output', 'init.mjs');
+if (!existsSync(output)) {
+  console.error(`Run npm run abap:build first, ${output} is missing.`);
+  process.exit(1);
+}
 await import(pathToFileURL(output).href);
 export const { abap } = globalThis;
 export const database = abap.context.databaseConnections.DEFAULT;

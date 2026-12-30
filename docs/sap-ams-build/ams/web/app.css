@@ -53,8 +53,10 @@ ui5-li::part(additional-text) { line-height: 2; }
 .ask p { margin: 0; font-size: .875rem; line-height: 1.6; }
 .ask-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; width: 100%; padding: .5rem 0; }
 .unbroken { white-space: nowrap; }                    /* W-02 and RQ-2027-0015 stay in one piece at the end of a line */
-/* a thumb in a glove needs 48 pixels, UI5 gives a button 36 */
+/* UI5 gives a button 36 pixels. A thumb needs 44, and what ends the work of a page gets 48 */
 @media (max-width: 60rem) {
+  ui5-button, ui5-segmented-button-item { height: 2.75rem; min-width: 2.75rem; }
+  ui5-input:has(+ ui5-button) { height: 2.75rem; }    /* a field and its button stand in one line */
   :is(.shell, ui5-bar, .ask-buttons) ui5-button { height: 3rem; min-width: 3rem; }
   ui5-bar { height: 3.5rem; }
 }

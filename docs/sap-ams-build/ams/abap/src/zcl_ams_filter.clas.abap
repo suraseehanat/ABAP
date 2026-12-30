@@ -53,5 +53,14 @@ CLASS zcl_ams_filter IMPLEMENTATION.
         EXPORTING reason = zcx_ams_asset=>wrong_filter
                   detail = `$top, $skip, $orderby, $count, $inlinecount`.
     ENDIF.
+    " A filter that does not fit into select options, an OR over two
+    " fields for example, leaves them empty. Only the string shows it.
+    DATA(lo_filter) = mo_request->get_filter( ).
+    IF lo_filter->get_filter_string( ) IS NOT INITIAL
+    AND lo_filter->get_filter_select_options( ) IS INITIAL.
+      RAISE EXCEPTION TYPE zcx_ams_asset
+        EXPORTING reason = zcx_ams_asset=>wrong_filter
+                  detail = `only name eq value, joined by and`.
+    ENDIF.
   ENDMETHOD.
 ENDCLASS.

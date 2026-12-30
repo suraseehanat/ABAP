@@ -16,6 +16,7 @@ ENDCLASS.
 CLASS ltd_values DEFINITION INHERITING FROM zcl_ams_posted_values FOR TESTING.
   PUBLIC SECTION.
     DATA mv_no_accounts TYPE abap_bool.
+    DATA mv_no_depreciation TYPE abap_bool.
     METHODS add
       IMPORTING iv_account TYPE acdoca-racct
                 iv_amount  TYPE acdoca-hsl
@@ -44,6 +45,9 @@ CLASS ltd_values IMPLEMENTATION.
                              depreciation = VALUE #( ( sign = 'I' option = 'EQ' low = 'D' ) )
                              impairment   = VALUE #( ( sign = 'I' option = 'EQ' low = 'I' ) ) ).
     ENDIF.
+    IF mv_no_depreciation = abap_true.
+      CLEAR rs_accounts-depreciation.
+    ENDIF.
   ENDMETHOD.
   METHOD select_sums.
     rt_sums = COND #( WHEN it_kinds IS INITIAL THEN mt_balances ELSE mt_run ).
@@ -67,6 +71,7 @@ CLASS ltcl_values DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHOR
     METHODS gone_asset_is_left_out FOR TESTING RAISING zcx_ams_asset.
     METHODS rest_without_costs_stays FOR TESTING RAISING zcx_ams_asset.
     METHODS written_off_asset_stays FOR TESTING RAISING zcx_ams_asset.
+    METHODS area_without_depreciation FOR TESTING RAISING zcx_ams_asset.
     METHODS no_accounts_stops FOR TESTING.
     METHODS period_from_001_to_016 FOR TESTING.
     METHODS reason_of_period IMPORTING iv_period TYPE acdoca-poper RETURNING VALUE(rv_reason) TYPE string.
@@ -121,6 +126,16 @@ CLASS ltcl_values IMPLEMENTATION.
     mo_values->add( iv_account = 'C' iv_amount = 36000 ).
     mo_values->add( iv_account = 'D' iv_amount = -36000 ).
     cl_abap_unit_assert=>assert_equals( act = lines( read( ) ) exp = 1 ).
+  ENDMETHOD.
+
+  METHOD area_without_depreciation.
+    " only an account for the impairment: it must not be taken for depreciation
+    mo_values->mv_no_depreciation = abap_true.
+    mo_values->add( iv_account = 'C' iv_amount = 2400000 ).
+    mo_values->add( iv_account = 'I' iv_amount = -240000 ).
+    DATA(lt_values) = read( ).
+    cl_abap_unit_assert=>assert_equals( act = lt_values[ 1 ]-accum_depr exp = 0 ).
+    cl_abap_unit_assert=>assert_equals( act = lt_values[ 1 ]-nbv exp = 2160000 ).
   ENDMETHOD.
 
   METHOD no_accounts_stops.

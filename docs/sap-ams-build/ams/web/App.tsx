@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { tagFromScan } from '../shared/tag.ts';
 import type { User } from '../shared/types.ts';
+import { Boundary } from './Boundary.tsx';
 import { Login, LoginAgain } from './Login.tsx';
 import { logout, whoAmI } from './offline/session.ts';
 import { mayOpen, PAGES } from './pages.ts';
@@ -44,7 +45,9 @@ export function App() {
       {!El ? <Page><Empty title="ไม่มีหน้านี้" hint="ที่อยู่เว็บอาจพิมพ์ผิด หรือหน้านี้ถูกย้าย" /></Page>
         : !mayOpen(page!, user)
           ? <Page><Empty title="บทบาทของคุณเปิดหน้านี้ไม่ได้" hint="ถ้าต้องใช้ แจ้งผู้ดูแลระบบ AMS" /></Page>
-          : <El key={user.userId + path} user={user} params={match(page!.path, path)!} query={new URLSearchParams(query)} />}
+          : <Boundary key={user.userId + path}>
+            <El user={user} params={match(page!.path, path)!} query={new URLSearchParams(query)} />
+          </Boundary>}
     </Shell>
   );
 }

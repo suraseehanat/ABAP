@@ -12,6 +12,7 @@ import { confirmPeriod, readPosted } from '../server/jobs/values.ts';
 import { loadUser } from '../server/auth.ts';
 import { enqueue } from '../server/outbox.ts';
 import { cancelMessage } from '../server/outbox-steps.ts';
+import { codeOf, meaningOf } from '../shared/sap-messages.ts';
 import { assetKey, itemId } from '../story/seed.ts';
 import { proxyTo, type Answer } from './proxy.ts';
 import { world } from './world.ts';
@@ -68,6 +69,22 @@ test('something else answers instead of our program: every message stays, and go
   proxy.middle = proxy.straight;
   assert.deepEqual(await round('15T14:15'), [4, 0, 0]);
   assert.equal((await message(ids[0])).status, 'ส่งแล้ว');
+});
+
+test('SAP broke down while it worked on a message: nobody knows whether it has saved, so the message stays', async () => {
+  const id = await move(5, 'W-01');
+  for (const [n, code] of ['SY/530', 'ZAMS/999', 'XY/001'].entries()) {
+    const body = JSON.stringify({ error: { code, message: { value: 'Internal error' } } });
+    proxy.middle = async (asked, pass) => asked.method === 'POST' ? { status: 500, type: 'application/json', body } : pass();
+    assert.deepEqual(await round(`15T14:${15 * n + 16}`), [0, 1, 0], code);
+    const m = await message(id);
+    assert.deepEqual([m.status, m.sap_msg_id, m.last_error], ['รอส่ง', null, `service: ${code.replace('/', ' ')} Internal error`]);
+    assert.equal(meaningOf(codeOf(null, m.last_error)).who, 'ทีม ABAP', 'the page says who has to look');
+  }
+  const refused = JSON.stringify({ error: { code: 'XY/001', message: { value: 'No' } } });
+  proxy.middle = async (asked, pass) => asked.method === 'POST' ? { status: 400, type: 'application/json', body: refused } : pass();
+  assert.deepEqual(await round('15T14:58'), [0, 0, 1], '400: SAP has looked at the change and does not want it');
+  assert.deepEqual([(await message(id)).sap_msg_id, (await message(id)).last_error], ['XY', 'No']);
 });
 
 test('three messages without an answer do not keep the others from going', async () => {

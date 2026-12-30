@@ -15,7 +15,7 @@ const newerInterval = async p => {
   await p.round(p.db, '2027-02-15 15:15');
 };
 const late = await world('moved', { play: newerInterval });
-await message(late, 3, 'ZAMS 003', 'newer', 552);
+await message(late, 3, 'ZAMS 003', 'newer', 576);
 await late.stop();
 
 const sent = await world('sent');

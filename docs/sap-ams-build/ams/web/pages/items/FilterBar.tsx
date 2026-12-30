@@ -23,6 +23,13 @@ function Choice({ label, value, options, onChoose }: ChoiceProps) {
   );
 }
 
+/** Two plants may both have a WH01. Only then the list says which is which. */
+const keyOf = (l: { plant: string; location: string }) => `${l.plant} ${l.location}`;
+const areas = ({ locations }: Places) => locations.map((l): [string, string] => {
+  const twice = locations.some(o => o.location === l.location && o.plant !== l.plant);
+  return [keyOf(l), twice ? `${l.location} (${l.plant})` : l.location];
+});
+
 export function FilterBar({ filter, onChange }: { filter: Filter; onChange: (change: Filter) => void }) {
   const places = useLoad(() => api.get<Places>('/places')).data ?? NONE;
   const [text, setText] = useState({ q: '', holder: '' });
@@ -31,7 +38,9 @@ export function FilterBar({ filter, onChange }: { filter: Filter; onChange: (cha
 
   const all: [string, string] = ['', 'ทั้งหมด'];
   const same = (code: string): [string, string] => [code, code];
-  const rooms = places.locations.find(l => l.location === filter.location)?.rooms ?? [];
+  const area = places.locations.find(l =>
+    l.location === filter.location && (!filter.plant || l.plant === filter.plant));
+  const rooms = area?.rooms ?? [];
   const noRoom: [string, string] = ['', filter.location ? 'ไม่มีห้อง' : 'เลือกที่ตั้งก่อน'];
   const chosen = ['location', 'room', 'category', 'holder'].filter(k => filter[k]).length;
   return (
@@ -43,8 +52,11 @@ export function FilterBar({ filter, onChange }: { filter: Filter; onChange: (cha
         <Button className="more" icon="filter" tooltip="ตัวกรอง" onClick={() => setOpen(!open)}>{chosen || ''}</Button>
       </div>
       <div className={open ? 'choices open' : 'choices'}>
-        <Choice label="ที่ตั้ง" value={filter.location ?? ''} onChoose={location => onChange({ location, room: '' })}
-          options={[all, ...places.locations.map(l => same(l.location))]} />
+        <Choice label="ที่ตั้ง" value={area ? keyOf(area) : ''} options={[all, ...areas(places)]}
+          onChoose={key => {
+            const { plant = '', location = '' } = places.locations.find(l => keyOf(l) === key) ?? {};
+            onChange({ plant, location, room: '' });
+          }} />
         <Choice label="ห้อง" value={filter.room ?? ''} onChoose={room => onChange({ room })}
           options={rooms.length ? [all, ...rooms.map(same)] : [noRoom]} />
         <Choice label="ประเภท" value={filter.category ?? ''} onChoose={category => onChange({ category })}

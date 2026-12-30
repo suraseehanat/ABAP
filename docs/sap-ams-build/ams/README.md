@@ -6,7 +6,7 @@
 
 ## เริ่ม
 
-ต้องมี Node.js 22.18 ขึ้นไป กับ git และต้องเข้า github.com ได้ เพราะ `abap:build` ดึง open-abap-core มาจากที่นั่น
+ต้องมี Node.js 22.18 ขึ้นไป กับ git และต้องเข้า github.com ได้ เพราะ `abap:build` กับ `abap:lint` ดึง open-abap-core มาจากที่นั่นทุกครั้งที่รัน `abap:build` ใช้รุ่นที่ปักไว้ใน `abap/transpile.json` ส่วน `abap:lint` ใช้รุ่นล่าสุด
 
 ```bash
 npm ci
@@ -86,11 +86,13 @@ create database ams_test encoding 'UTF8' locale 'C.UTF-8' template template0;
 TEST_DATABASE_URL=postgres://postgres@localhost/ams_test node --test --test-concurrency=1 test/*.test.ts
 ```
 
-ลองบริการในระบบ SAP ของตัวเอง (หรือของจำลอง) ด้วยคำสั่งนี้ อ่านอย่างเดียว ส่วนการแก้ส่งแบบ test run เลือกทะเบียนที่ยังใช้อยู่หนึ่งใบ
+ลองบริการในระบบ SAP ของตัวเอง (หรือของจำลอง) ด้วยคำสั่งนี้ อ่านอย่างเดียว ส่วนการแก้ส่งแบบ test run ด้วยห้องเดิม จึงตรวจได้แค่สิทธิ์ในโค้ดของเรา ยังไม่ถึง BAPI เลือกทะเบียนที่ยังใช้อยู่หนึ่งใบ
 
 ```bash
 SAP_URL=http://localhost:8000 npm run check-sap -- 1000 200012-0 2027-01-11
 ```
+
+SAP จริงต้องตั้ง `SAP_USER` กับ `SAP_PASSWORD` หรือตั้ง `SAP_CERT` กับ `SAP_KEY` ให้ครบทั้งคู่ รหัสผ่าน `demo` ใช้เองเฉพาะเมื่อ `SAP_URL` ชี้มาที่เครื่องเดียวกัน
 
 ทดสอบบนเบราว์เซอร์จริงต้องมี Playwright (`npm i --no-save playwright && npx playwright install chromium`) และต้อง `npm run build` ก่อน
 

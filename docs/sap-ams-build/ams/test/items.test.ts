@@ -78,6 +78,16 @@ test('filters work together', async () => {
   assert.deepEqual(await names('acc.asset', 'holder=10000061'), ['M-000045']);
   assert.deepEqual(await names('acc.asset', `category=${encodeURIComponent('รถยก')}&status=${encodeURIComponent('พร้อมใช้')}`), ['M-000031']);
 });
+test('the same location code in two plants: with the plant the list has the things of one of them', async () => {
+  await w.db.q(`insert into ams_ref_location values ('1100', 'WELD', 'Repair corner', 'ใช้อยู่')`);
+  await w.db.q(`update ams_item set plant = '1100', location = 'WELD', room = null where item_id = 'M-000009'`);
+  const here = await names('acc.asset', 'plant=1000&location=WELD');
+  assert.deepEqual(await names('acc.asset', 'plant=1100&location=WELD'), ['M-000009']);
+  assert.ok(here.includes('M-000012') && !here.includes('M-000009'));
+  assert.equal((await names('acc.asset', 'location=WELD')).length, here.length + 1, 'without the plant as before');
+  await w.db.q(`update ams_item set plant = '1000', location = 'PRESS', room = 'P-02' where item_id = 'M-000009'`);
+  await w.db.q(`delete from ams_ref_location where plant = '1100' and location = 'WELD'`);
+});
 test('a sum counts a SAP number once and says where it comes from', async () => {
   const { value } = (await get('acc.asset', '/items')).body;
   assert.deepEqual(value, {

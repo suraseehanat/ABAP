@@ -20,10 +20,19 @@ export const staleSince = () => new Date(now().getTime() - 26 * 3600_000).toISOS
 /** Each sql gives one row per thing that waits: since when, or null
  *  when it needs no waiting time. days: how long is normal. */
 type Question = Omit<Overdue, 'count' | 'since'> & { days: number; sql: string };
+/** Codes that the page of the codes offers to open. */
+const newCode = (table: string) =>
+  `select null::timestamptz as since from ${table} where status = 'ใหม่ รอเปิดใช้'`;
 const QUESTIONS: Question[] = [
   { title: 'รอบอ่าน SAP ครั้งล่าสุดไม่สำเร็จ', who: 'ผู้ดูแลระบบ AMS', path: '/sap/sync', days: 0, sql: FAILED_RUNS },
+  { title: 'โรงงานใหม่จาก SAP รอเปิดใช้', who: 'ผู้ดูแลระบบ AMS', path: '/codes', days: 0,
+    sql: newCode('ams_ref_plant') },
   { title: 'ที่ตั้งใหม่จาก SAP รอเปิดใช้', who: 'ผู้ดูแลระบบ AMS', path: '/codes', days: 0,
-    sql: `select null::timestamptz as since from ams_ref_location where status = 'ใหม่ รอเปิดใช้'` },
+    sql: newCode('ams_ref_location') },
+  { title: 'Cost center ใหม่จาก SAP รอเปิดใช้', who: 'ผู้ดูแลระบบ AMS', path: '/codes', days: 0,
+    // the page shows it from its first day on. $1 is now, because days is 0
+    sql: newCode('ams_ref_cost_center')
+      + ` and ($1::timestamptz at time zone 'Asia/Bangkok')::date between valid_from and valid_to` },
   { title: 'ทะเบียนใน SAP ที่ยังไม่มีของใน AMS', who: 'บัญชีสินทรัพย์', path: '/sap/events?kind=ทะเบียนใหม่', days: LATE_DAYS,
     sql: `select min(started_at) as since
           from ams_sap_event e join ams_sync_log using (run_id)

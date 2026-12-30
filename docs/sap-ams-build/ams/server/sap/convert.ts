@@ -20,15 +20,25 @@ function decimal(d: Raw, field: string, places = 2): string {
   if (whole === undefined || part.length > places) throw new SapError('service', `${field} is not an amount: ${d[field]}`);
   return `${whole}.${part.padEnd(places, '0')}`;
 }
-const key = (d: Raw) => {
+/** The number of the asset. others: what has to be there as well. An empty field is an answer,
+ *  but a service that is older than AMS leaves a field out, and every asset would seem to
+ *  have lost its holder. */
+const key = (d: Raw, others: string[]) => {
   if (!d.company_code || !d.asset_no) throw new SapError('service', 'SAP answered without an asset number');
+  const missing = ['sub_no', ...others].find(field => d[field] === undefined);
+  if (missing) throw new SapError('service', `${missing} is missing in the answer`);
   return { company_code: d.company_code as string, asset_no: zeros(d.asset_no, 12), sub_no: zeros(d.sub_no, 4) };
 };
 
 /** One asset with the plan for the end of its year. The names are the columns of ams_sap_asset. */
 export type SapAssetRow = ReturnType<typeof toAsset>;
+const ASSET = [
+  'asset_class', 'description', 'cost_center', 'plant', 'location', 'room', 'holder_no', 'tag_no',
+  'serial_no', 'first_acq_date', 'deactivation_date', 'completeness', 'dep_key', 'life_years',
+  'life_periods', 'dep_start', 'plan_date', 'orig_asset',
+];
 export const toAsset = (d: Raw) => ({
-  ...key(d), asset_class: zeros(d.asset_class, 8), description: d.description as string,
+  ...key(d, ASSET), asset_class: zeros(d.asset_class, 8), description: d.description as string,
   cost_center: code(d.cost_center, 10), plant: text(d.plant), location: text(d.location), room: text(d.room),
   holder_no: /^0*$/.test(d.holder_no) ? null : zeros(d.holder_no, 8),
   tag_no: text(d.tag_no), serial_no: text(d.serial_no)?.replace(/^0+(?=\d+$)/, '') ?? null,
@@ -40,7 +50,8 @@ export const toAsset = (d: Raw) => ({
 
 export type PostedRow = ReturnType<typeof toPosted>;
 export const toPosted = (d: Raw) => ({
-  ...key(d), area: d.area as string, value_date: day(d.value_date), asset_class: zeros(d.asset_class, 8),
+  ...key(d, ['area', 'value_date', 'asset_class']), area: d.area as string,
+  value_date: day(d.value_date), asset_class: zeros(d.asset_class, 8),
   apc: decimal(d, 'apc'), accum_depr: decimal(d, 'accum_depr'), nbv: decimal(d, 'nbv'), period_dep: decimal(d, 'period_dep'),
 });
 

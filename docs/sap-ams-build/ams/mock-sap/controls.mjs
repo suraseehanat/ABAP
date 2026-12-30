@@ -3,10 +3,12 @@ import { changeAsset, goTo, put, startAgain, today, whereAsset } from '../abap/s
 import { abap, database } from './abap.mjs';
 import { controls as writing, setUp } from './change.mjs';
 import { GatewayError } from './errors.mjs';
+import { services } from './services.mjs';
 
 export const state = { down: process.env.SAP_DOWN === '1' };
 
-// The technical user has every right until somebody takes one away: A_S_ANLKL, S_SERVICE, or A_S_ANLKL 00003200 for one class.
+// The technical user has every right until somebody takes one away: A_S_ANLKL or S_SERVICE as a
+// whole, A_S_ANLKL 00003200 for one class, S_SERVICE ZAMS_VALUE_V1_SRV for one service.
 const revoked = new Set();
 abap.Classes.KERNEL_AUTHORITY_CHECK.call = async ({ object, fields }) => {          // every AUTHORITY-CHECK ends here
   const name = object.get().trim(), assetClass = fields.find(f => f.id.get().trim() === 'ANLKL')?.field.get();
@@ -14,7 +16,7 @@ abap.Classes.KERNEL_AUTHORITY_CHECK.call = async ({ object, fields }) => {      
 };
 /** SAP Gateway asks for S_SERVICE before our ABAP runs. */
 export function checkService(name) {
-  if (revoked.has('S_SERVICE'))
+  if (revoked.has('S_SERVICE') || revoked.has(`S_SERVICE ${name}`))
     throw new GatewayError(403, '/IWFND/CM_CONSUMER/101', `No authorization to access Service '${name}'`);
 }
 
@@ -42,8 +44,11 @@ const controls = {
   },
   /** { on: true }: nobody answers any more */
   async down({ on }) { state.down = on; },
-  /** { object: 'A_S_ANLKL', on: false }, for one class only with asset_class: '00003200' */
-  async right({ object, asset_class: only = '', on }) {
+  /** { object: 'A_S_ANLKL', on: false }, for one class only with asset_class: '00003200'.
+   *  { object: 'S_SERVICE', on: false }, for one service only with service: 'ZAMS_VALUE_V1_SRV' */
+  async right({ object, asset_class, service, on }) {
+    if (service && !services[service]) throw new Error(`There is no service ${service}`);
+    const only = asset_class ?? service ?? '';
     const right = `${object} ${only}`.trim();
     if (!on) revoked.add(right);
     else for (const r of revoked) if (r === right || (!only && r.startsWith(right))) revoked.delete(r);

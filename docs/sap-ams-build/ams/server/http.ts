@@ -34,6 +34,8 @@ const TYPE: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
 };
+// only for whoever installs AMS: with the pages missing there is no screen that could say it
+const NOT_BUILT = 'ยังไม่ได้สร้างหน้าจอของ AMS รัน npm run build ในโฟลเดอร์ ams แล้วโหลดหน้านี้ใหม่';
 const LIMIT = 12_000_000;                            // a photo of a phone, already made smaller
 
 async function readBody(req: http.IncomingMessage) {
@@ -84,6 +86,8 @@ export function createServer(db: Db, routes: Route[]) {
     const name = normalize(join(WEB, extname(path) ? path : 'index.html'));
     need(name.startsWith(WEB + sep), 404, 'no_such_address');
     const body = await readFile(name).catch(() => null);
+    if (!body && name === join(WEB, 'index.html'))
+      return res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' }).end(NOT_BUILT);
     need(body, 404, 'no_such_address');
     res.writeHead(200, {
       'content-type': TYPE[extname(name)] ?? 'application/octet-stream',

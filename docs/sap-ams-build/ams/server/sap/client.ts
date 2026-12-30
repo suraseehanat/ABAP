@@ -6,11 +6,25 @@ import https from 'node:https';
 import { SapError, sortError } from './error.ts';
 
 export interface System { url: string; client?: string; user?: string; password?: string; cert?: Buffer; key?: Buffer }
+export const urlFromEnv = () => process.env.SAP_URL || 'http://localhost:8000';
 /** With a certificate there is no password that somebody could guess wrong until SAP locks the user. */
 export function systemFromEnv(): System {
-  const { SAP_URL: url = 'http://localhost:8000', SAP_CLIENT: client, SAP_CERT, SAP_KEY } = process.env;
-  if (SAP_CERT && SAP_KEY) return { url, client, cert: readFileSync(SAP_CERT), key: readFileSync(SAP_KEY) };
-  return { url, client, user: process.env.SAP_USER ?? 'AMSRFC01', password: process.env.SAP_PASSWORD ?? 'demo' };
+  const { SAP_CLIENT: client, SAP_CERT, SAP_KEY, SAP_USER, SAP_PASSWORD } = process.env;
+  const url = urlFromEnv();
+  if (SAP_CERT && SAP_KEY)
+    return { url, client, cert: file('SAP_CERT', SAP_CERT), key: file('SAP_KEY', SAP_KEY) };
+  if (SAP_CERT || SAP_KEY)
+    throw new SapError('login', 'SAP_CERT and SAP_KEY belong together, only one of them is set');
+  // a real SAP would count the password of the simulated one as a wrong logon
+  const password = SAP_PASSWORD || (ON_THIS_COMPUTER.test(url) ? 'demo' : '');
+  if (!password) throw new SapError('login', 'SAP_PASSWORD is missing, so AMS did not ask SAP');
+  return { url, client, user: SAP_USER || 'AMSRFC01', password };
+}
+const ON_THIS_COMPUTER = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i;
+/** unreachable: the file may be there again at the next question, without a restart. */
+function file(name: string, path: string): Buffer {
+  try { return readFileSync(path); }
+  catch (e: any) { throw new SapError('unreachable', `${name}: ${e.message}`); }
 }
 
 interface Question { method?: 'GET' | 'POST'; headers?: OutgoingHttpHeaders; body?: string; seconds?: number }
@@ -21,16 +35,21 @@ export function connect(settings: () => System) {
   const cookies = new Map<string, string>();
   let token = '', loginRefused = false;
 
-  async function send(path: string, { method = 'GET', headers, body, seconds = 60 }: Question) {
-    const { url: base, client, user, password, cert, key } = settings(), url = new URL(path, base);
-    const request = (url.protocol === 'https:' ? https : http).request(url, {
+  /** Wrong settings are thrown before there is a request, so
+   *  they never look like a SAP that does not answer. */
+  const send = (path: string, question: Question) => request(settings(), path, question);
+  async function request(system: System, path: string, question: Question) {
+    const { url: base, client, user, password, cert, key } = system, url = new URL(path, base);
+    const { method = 'GET', headers, body, seconds = 60 } = question;
+    const out = (url.protocol === 'https:' ? https : http).request(url, {
       method, cert, key, auth: user && `${user}:${password}`, signal: AbortSignal.timeout(seconds * 1000),
       headers: {
         accept: 'application/json', 'accept-language': 'en', ...(client && { 'sap-client': client }),
         ...(cookies.size && { cookie: [...cookies].map(pair => pair.join('=')).join('; ') }), ...headers,
       },
     });
-    const res = await new Promise<http.IncomingMessage>((ok, no) => request.on('response', ok).on('error', no).end(body));
+    const res = await new Promise<http.IncomingMessage>((ok, no) =>
+      out.on('response', ok).on('error', no).end(body));
     let text = '';
     for await (const part of res.setEncoding('utf8')) text += part;
     for (const c of res.headers['set-cookie'] ?? []) cookies.set(...c.split(';')[0].split(/=(.*)/s, 2) as [string, string]);
@@ -98,4 +117,7 @@ export function connect(settings: () => System) {
 const parse = (text: string) => { try { return JSON.parse(text); } catch { return text.startsWith('<') ? null : undefined; } };
 /** SAP writes the name it knows itself by into __next. Only the
  *  path counts: the password goes to our address and no other. */
-const pathOf = (link: string) => { const { pathname, search } = new URL(link, 'http://sap'); return pathname + search; };
+const pathOf = (link: string) => {
+  const { pathname, search } = new URL(link, 'http://sap');
+  return pathname + search;
+};

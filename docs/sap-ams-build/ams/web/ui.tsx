@@ -89,7 +89,9 @@ export const Back = ({ to }: { to: string }) =>
 /** Zeros in front are cut for the eye only. */
 export const short = (n: string | null | undefined) => (n ?? '').replace(/^0+(?=.)/, '');
 export const assetNo = (a: { assetNo: string; subNo: string }) => `${short(a.assetNo)}-${short(a.subNo)}`;
-export const day = (iso: string | null | undefined) => iso ? iso.slice(0, 10).split('-').reverse().join('.') : '';
+/** 2027-02-15 is a day already. A time comes as UTC: after 17:00 it is the next day in Thailand. */
+export const day = (iso: string | null | undefined) =>
+  iso && iso.length > 10 ? time(iso).slice(0, 10) : (iso ?? '').split('-').reverse().join('.');
 export const time = (iso: string | null | undefined) => iso ? new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
 }).format(new Date(iso)).replace(',', '').replaceAll('/', '.') : '';
@@ -97,12 +99,16 @@ export const money = (v: string | null | undefined) =>
   v == null ? '' : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(Number(v));
 export const place = (p: { location?: string | null; room?: string | null }) =>
   [p.location, p.room].filter(Boolean).join(' / ') || '-';
-type Tone = 'Positive' | 'Negative' | 'Critical' | 'Information' | 'None';
-const TONES: [Tone, string[]][] = [
-  ['Positive', ['พร้อมใช้', 'ส่งแล้ว', 'เสร็จ', 'ตรง', 'ปิดแล้ว', 'มีมูลค่าแล้ว']],
-  ['Negative', ['SAP ไม่รับ', 'หาไม่เจอ', 'ไม่อนุมัติ']],
-  ['Critical', ['รอส่ง', 'รออนุมัติ', 'รอบัญชี', 'ผิดที่', 'นอกทะเบียน', 'รอดูของ', 'รอตัดสิน', 'รอตัดออก', 'ยังไม่ส่งมอบ', 'ตามของ']],
-  ['Information', ['กำลังนับ', 'เตรียม', 'ร่าง', 'ส่งซ่อม', 'ให้ยืม']],
-];
-/** The colour of a status, the same on every page. */
-export const tone = (status: string): Tone => TONES.find(([, all]) => all.includes(status))?.[0] ?? 'None';
+const TONES = [
+  ['Positive', ['พร้อมใช้', 'ส่งแล้ว', 'เสร็จ', 'ตรง', 'ปิดแล้ว', 'มีมูลค่าแล้ว', 'เผยแพร่แล้ว', 'ใช้อยู่']],
+  ['Negative', ['SAP ไม่รับ', 'หาไม่เจอ', 'ไม่อนุมัติ', 'ยอดไม่ตรง']],
+  ['Critical', ['รอส่ง', 'รออนุมัติ', 'รอบัญชี', 'ผิดที่', 'นอกทะเบียน', 'รอดูของ', 'รอตัดสิน', 'รอตัดออก',
+    'ยังไม่ส่งมอบ', 'ตามของ', 'รอเผยแพร่', 'ใหม่ รอเปิดใช้']],
+  ['Information', ['กำลังนับ', 'เตรียม', 'ร่าง', 'ส่งซ่อม', 'ให้ยืม', 'รออ่าน']],
+  ['None', ['ตัดออกแล้ว', 'ยกเลิก', 'ปิดไม่ให้เลือก', 'ยังไม่นับ', 'รอปิดรอบ', 'ไม่ส่ง']],
+] as const;
+/** Only the words above: when a page shows another one, npm run typecheck stops there. */
+export type Status = typeof TONES[number][1][number];
+/** The colour of a status, the same on every page. A word this page does not know yet is orange. */
+export const tone = (status: Status) =>
+  TONES.find(([, all]) => (all as readonly string[]).includes(status))?.[0] ?? 'Critical';
