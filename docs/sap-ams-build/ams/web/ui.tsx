@@ -1,0 +1,75 @@
+// The few building blocks every page uses, so that waiting, empty and error look the same everywhere.
+import { Bar, BusyIndicator, Button, IllustratedMessage, Label, MessageStrip, Text, Title } from '@ui5/webcomponents-react';
+import '@ui5/webcomponents-fiori/dist/illustrations/NoData.js';
+import '@ui5/webcomponents-icons/dist/nav-back.js';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { messageOf } from './api.ts';
+import { go } from './router.ts';
+
+/** Loads data for a page and can load it again. The old data stays on the screen while the new is on its way. */
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = []) {
+  const [state, set] = useState<{ data?: T; error?: string; busy: boolean }>({ busy: true });
+  const again = useCallback(async () => {
+    set(s => ({ ...s, busy: true, error: undefined }));
+    try { const data = await load(); set({ data, busy: false }); }
+    catch (e) { set(s => ({ data: s.data, busy: false, error: messageOf(e) })); }
+  }, deps);
+  useEffect(() => { again(); }, [again]);
+  return { ...state, again, put: (data: T) => set({ data, busy: false }) };
+}
+/** Runs one action at a time and keeps the message when it fails. */
+export function useAction() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const run = async (action: () => Promise<unknown>) => {
+    if (busy) return false;
+    setBusy(true); setError('');
+    try { await action(); return true; } catch (e) { setError(messageOf(e)); return false; } finally { setBusy(false); }
+  };
+  return { busy, error, run, clear: () => setError('') };
+}
+
+/** One page: its body, the messages at the top and the buttons at the bottom. */
+export function Page({ children, error, wide, footer, busy }: { children: ReactNode; error?: string; wide?: boolean; footer?: ReactNode; busy?: boolean }) {
+  return (
+    <div className={wide ? 'page wide' : 'page'}>
+      <main aria-busy={busy}>
+        {error && <MessageStrip design="Negative" hideCloseButton>{error}</MessageStrip>}
+        {children}
+      </main>
+      {footer && <footer><Bar design="FloatingFooter" endContent={<>{footer}</>} /></footer>}
+    </div>
+  );
+}
+export const Waiting = () => <div className="center"><BusyIndicator active size="L" text="กำลังโหลด" /></div>;
+export const Empty = ({ title, hint }: { title: string; hint?: string }) =>
+  <IllustratedMessage name="NoData" design="Auto" titleText={title} subtitleText={hint ?? ''} />;
+
+/** A card with a title and lines of label and value. An empty value shows a dash, a missing one is left out. */
+export function Card({ title, rows = [], children }: { title?: string; rows?: [string, ReactNode | undefined][]; children?: ReactNode }) {
+  return (
+    <section className="card">
+      {title && <Title level="H5">{title}</Title>}
+      {rows.length > 0 && <dl>{rows.filter(([, v]) => v !== undefined).map(([label, value]) =>
+        <div key={label}><dt><Label>{label}</Label></dt><dd>{typeof value === 'object' && value !== null ? value : <Text>{String(value || '-')}</Text>}</dd></div>)}</dl>}
+      {children}
+    </section>
+  );
+}
+export const Back = ({ to }: { to: string }) => <Button design="Transparent" icon="nav-back" onClick={() => go(to)}>กลับ</Button>;
+
+// ---------- how things are written on the screen
+export const short = (n: string | null | undefined) => (n ?? '').replace(/^0+(?=.)/, '');          // zeros are cut for the eye only
+export const assetNo = (a: { assetNo: string; subNo: string }) => `${short(a.assetNo)}-${short(a.subNo)}`;
+export const day = (iso: string | null | undefined) => iso ? iso.slice(0, 10).split('-').reverse().join('.') : '';
+export const time = (iso: string | null | undefined) => iso ? new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+}).format(new Date(iso)).replace(',', '').replaceAll('/', '.') : '';
+export const money = (v: string | null | undefined) => v == null ? '' : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(Number(v));
+export const place = (p: { location?: string | null; room?: string | null }) => [p.location, p.room].filter(Boolean).join(' / ') || '-';
+/** The colour of a status, the same on every page. */
+export const tone = (status: string): 'Positive' | 'Critical' | 'Negative' | 'Information' | 'None' =>
+  ['พร้อมใช้', 'ส่งแล้ว', 'เสร็จ', 'ตรง', 'ปิดแล้ว', 'มีมูลค่าแล้ว'].includes(status) ? 'Positive'
+    : ['SAP ไม่รับ', 'หาไม่เจอ', 'ไม่อนุมัติ'].includes(status) ? 'Negative'
+      : ['รอส่ง', 'รออนุมัติ', 'รอบัญชี', 'ผิดที่', 'รอดูของ', 'รอตัดสิน', 'รอตัดออก', 'ยังไม่ส่งมอบ', 'ตามของ', 'นอกทะเบียน'].includes(status) ? 'Critical'
+        : ['กำลังนับ', 'เตรียม', 'ร่าง', 'ส่งซ่อม', 'ให้ยืม'].includes(status) ? 'Information' : 'None';

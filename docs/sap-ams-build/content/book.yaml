@@ -4,7 +4,7 @@ subtitle: "ตั้งแต่ ABAP กับ OData ไปถึงหน้�
 kicker: "สำหรับคนที่จะลงมือสร้างเอง"
 short: "สร้างระบบ AMS ต่อกับ SAP"
 search: "Thai hands-on guide to building an asset management web app beside SAP S/4HANA Finance 1605: ABAP, OData with SEGW, Fiori-style UI, mobile stock take with QR codes."
-edition: "บทตัวอย่าง ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605 (NetWeaver 7.50)"
+edition: "ฉบับแรก ธันวาคม 2026 · อ้างอิง SAP S/4HANA Finance 1605 (NetWeaver 7.50)"
 file: "AMS-Build-Guide-TH"
 footer: "สร้างระบบ AMS ต่อกับ SAP"
 hint: "SEGW, QR, ANLZ"
@@ -13,6 +13,12 @@ system: "S4D (1) 100"
 user: "AMSDEV01"
 parts:
   - {start: "01", title: "ภาค 1 เดินให้ครบหนึ่งรอบ", sub: "จากป้ายบนเครื่องไปถึงตารางใน SAP แล้วกลับมาที่จอ"}
+  - {start: "03", title: "ภาค 2 ABAP ที่ AMS ต้องใช้", sub: "อ่านทะเบียน อ่านยอด และเขียนกลับ"}
+  - {start: "07", title: "ภาค 3 OData", sub: "บริการสี่ตัวระหว่าง SAP กับ AMS"}
+  - {start: "11", title: "ภาค 4 UX/UI แบบ Fiori", sub: "จอที่คนหน้างานและคนสำนักงานใช้ทุกวัน"}
+  - {start: "14", title: "ภาค 5 ตรวจนับด้วยมือถือ", sub: "ป้าย QR จอสแกน รอบนับ และการนับตอนไม่มีสัญญาณ"}
+  - {start: "19", title: "ภาค 6 ขึ้นใช้จริง", sub: "งานตั้งเวลา ชุดทดสอบ และวันเปิดใช้"}
+  - {start: "80", title: "ภาคผนวก", sub: "ค้นเร็ว"}
 cover:
   tcode: "/IWFND/GW_CLIENT"
   title: "SAP Gateway Client"

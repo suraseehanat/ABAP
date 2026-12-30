@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every code block that names a file must stand in that file, line by line:  python3 check_code.py
+"""Every code block that names a file of app/ or ams/ must stand in that file, line by line:  python3 check_code.py
 
     ```abap app/abap/src/zcl_ams_asset_reader.clas.abap
 
@@ -9,7 +9,7 @@ import pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 bad = n = 0
 for md in sorted((ROOT / "content").glob("[0-9][0-9]-*.md")):
-    for m in re.finditer(r"^```(\w+) +(app/\S+)\n(.*?)^```", md.read_text(encoding="utf-8"), re.M | re.S):
+    for m in re.finditer(r"^```(\w+) +((?:app|ams)/\S+)\n(.*?)^```", md.read_text(encoding="utf-8"), re.M | re.S):
         n += 1
         line = md.read_text(encoding="utf-8")[:m.start()].count("\n") + 1
         src = [x.strip() for x in (ROOT / m[2]).read_text(encoding="utf-8").splitlines()]
