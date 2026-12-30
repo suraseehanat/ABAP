@@ -15,4 +15,4 @@ if (scene) {                                          // sample data of the book
 }
 if (jobs === '1') start(db);
 
-createServer(db, routes).listen(+port, host, () => console.log('AMS on', port));
+createServer(db, routes).listen(+port, host, () => console.log(`AMS on ${port}`));

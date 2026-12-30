@@ -51,4 +51,4 @@ const certificates = () => ({
   requestCert: true, rejectUnauthorized: false,       // without a certificate the password is asked for
 });
 const server = tls ? https.createServer(certificates(), listener) : http.createServer(listener);
-server.listen(+(env.SAP_PORT || 8000), env.HOST || '127.0.0.1', () => console.log('simulated SAP on', server.address().port));
+server.listen(+(env.SAP_PORT || 8000), env.HOST || '127.0.0.1', () => console.log(`simulated SAP on ${server.address().port}`));

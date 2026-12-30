@@ -231,7 +231,7 @@ test('a certificate in place of the password', async () => {
   const tls = await startSap({ SAP_CA: file('ca.crt'), SAP_TLS_KEY: file('localhost.key'), SAP_TLS_CERT: file('localhost.crt') });
   // Node reads the certificate of a private CA only when it starts, so this one runs in a program of its own
   const ask = (env: Record<string, string>) => execFileSync('node', ['--input-type=module', '-e',
-    `import { sap } from '${ROOT}/server/sap/index.ts'; console.log(await sap.codes().then(c => c.plants.length, e => e.kind))`],
+    `import { sap } from '${ROOT}/server/sap/index.ts'; console.log(String(await sap.codes().then(c => c.plants.length, e => e.kind)))`],
     { env: { ...process.env, SAP_URL: `https://localhost:${tls}`, NODE_EXTRA_CA_CERTS: file('ca.crt'), SAP_PASSWORD: 'wrong', ...env } }).toString().trim();
   assert.equal(ask({ SAP_CERT: file('AMSRFC01.crt'), SAP_KEY: file('AMSRFC01.key') }), '2');
   assert.equal(ask({}), 'login', 'without a certificate the wrong password counts');

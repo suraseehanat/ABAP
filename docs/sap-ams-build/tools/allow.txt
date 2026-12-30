@@ -7,3 +7,7 @@ LTMC          # Migration Cockpit, deprecated in favour of the Fiori app Migrate
 LTMOM         # Migration Object Modeler
 SCC1N         # Transport copies within one system, replaces SCC1 in S/4HANA
 RM01 skip     # storage location ตัวอย่าง ชื่อไปตรงกับ T-code
+FAAV_ANLC table  # Compatibility view for ANLC (S/4HANA)
+STUSERTRACE   # User trace for authorization checks
+ROOM skip     # ช่องของ BAPI1022_FEGLG003 และของบริการเรา
+COUNTED_ON skip  # ช่องของ ZAMS_S_CHANGE
