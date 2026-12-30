@@ -1,0 +1,18 @@
+help-6d3dde53: {title: "SAP Help, S/4HANA Finance 1605: Depreciation for Multiple-Shift Operation and Shutdown", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/6d3dde531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-8f40de53: {title: "SAP Help, S/4HANA Finance 1605: Inventory Interface for Non-SAP Systems", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/8f40de531ed3424de10000000a174cb4.html", via: help.sap.com}
+help-2606ae51: {title: "SAP Help, S/4HANA Finance 1605: Changes to Master Data", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/2606ae516cdc1e49e10000000a445394.html", via: help.sap.com}
+help-4dd3cf7c: {title: "SAP Help, NetWeaver 7.50: Service BAPIs for Help Functions", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/166400f6be7b46e8adc6b90fd20f3516/4dd3cf7cc1b964dfe10000000a42189e.html", via: help.sap.com}
+help-4d5b102b: {title: "SAP Help, NetWeaver 7.50: Transaction Model for Developing BAPIs", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/166400f6be7b46e8adc6b90fd20f3516/4d5b102ba1483d8fe10000000a42189e.html", via: help.sap.com}
+help-9167d406: {title: "SAP Help, NetWeaver 7.50, ABAP Workbench Tools: Testing a Class", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/bd833c8355f34e96a6e83096b38bf192/9167d406f53a11d194dc00a0c94260a5.html", via: help.sap.com}
+help-9167d3f7: {title: "SAP Help, NetWeaver 7.50, ABAP Workbench Tools: Creating Instances", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/bd833c8355f34e96a6e83096b38bf192/9167d3f7f53a11d194dc00a0c94260a5.html", via: help.sap.com}
+help-9167d3fd: {title: "SAP Help, NetWeaver 7.50, ABAP Workbench Tools: Testing Methods", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/bd833c8355f34e96a6e83096b38bf192/9167d3fdf53a11d194dc00a0c94260a5.html", via: help.sap.com}
+help-d18019b3: {title: "SAP Help, NetWeaver 7.50, ABAP Workbench Tools: Where-used Lists", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/bd833c8355f34e96a6e83096b38bf192/d18019b3454211d189710000e8322d00.html", via: help.sap.com}
+abap-750-commit: {title: "ABAP Keyword Documentation 7.50: COMMIT WORK", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapcommit.htm", via: help.sap.com}
+abap-750-rollback: {title: "ABAP Keyword Documentation 7.50: ROLLBACK WORK", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abaprollback.htm", via: help.sap.com}
+ds-bapi-change: {title: "ABAP Repository: BAPI_FIXEDASSET_CHANGE", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_change.html", via: sapdatasheet.org}
+ds-bapi-create1: {title: "ABAP Repository: BAPI_FIXEDASSET_CREATE1", url: "https://www.sapdatasheet.org/abap/func/bapi_fixedasset_create1.html", via: sapdatasheet.org}
+ds-feglg003: {title: "ABAP Dictionary: BAPI1022_FEGLG003, Time-dependent data", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_feglg003.html", via: sapdatasheet.org}
+ds-feglg011: {title: "ABAP Dictionary: BAPI1022_FEGLG011, Inventory", url: "https://www.sapdatasheet.org/abap/tabl/bapi1022_feglg011.html", via: sapdatasheet.org}
+ds-bapiupdate: {title: "ABAP Dictionary: data element BAPIUPDATE (update parameter of a BAPI)", url: "https://www.sapdatasheet.org/abap/dtel/bapiupdate.html", via: sapdatasheet.org}
+ds-aist-001: {title: "ABAP Repository: message AIST 001, long text", url: "https://www.sapdatasheet.org/abap/msag/aist-001.html", via: sapdatasheet.org}
+ds-inken: {title: "ABAP Dictionary: INKEN (Inventory indicator)", url: "https://www.sapdatasheet.org/abap/dtel/inken.html", via: sapdatasheet.org}

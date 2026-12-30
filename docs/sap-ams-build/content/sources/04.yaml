@@ -1,0 +1,11 @@
+abap-750-collect: {title: "ABAP Keyword Documentation 7.50: COLLECT", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapcollect.htm", via: help.sap.com}
+abap-750-seltab: {title: "ABAP Keyword Documentation 7.50: WHERE, IN seltab", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenwhere_logexp_seltab.htm", via: help.sap.com}
+ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/abap/tabl/anla.html", via: sapdatasheet.org}
+ds-t093: {title: "ABAP Dictionary: T093", url: "https://www.sapdatasheet.org/abap/tabl/t093.html", via: sapdatasheet.org}
+ds-t095: {title: "ABAP Dictionary: T095 (Balance sheet accounts for depreciation areas)", url: "https://www.sapdatasheet.org/abap/tabl/t095.html", via: sapdatasheet.org}
+ds-t095b: {title: "ABAP Dictionary: T095B (G/L accounts value adjustment)", url: "https://www.sapdatasheet.org/abap/tabl/t095b.html", via: sapdatasheet.org}
+help-642c8a53: {title: "SAP Help, DataSource 0FI_AA_12: Posted Depreciation (adjusted for Simple Finance 1503 and higher)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/67e323b7117e4c91869c258933f47182/642c8a535af43d58e10000000a174cb4.html", via: help.sap.com}
+help-8a4fd753: {title: "SAP Help, S/4HANA Finance 1605: Ledgers", url: "https://help.sap.com/doc/d7bf6052e7d1ea5fe10000000a423f68/3.6/en-US/8a4fd7531a4d424de10000000a174cb4.html", via: help.sap.com}
+help-8f93ff57: {title: "SAP Help, What's New in S/4HANA Finance 1605: Subsequent Introduction of a Further Accounting Principle", url: "https://help.sap.com/doc/099345563d6bfa1ae10000000a441470/3.6/en-US/8f93ff577f8d0579e10000000a44147b.html", via: help.sap.com}
+help-b4c46652: {title: "SAP Help, S/4HANA Finance 1605: Asset Explorer", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/b4c466520b1f755fe10000000a441470.html", via: help.sap.com}
+help-f5fde154: {title: "SAP Help, S/4HANA Finance 1605: FI-AA (New): Functions", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f5fde15459e0713be10000000a44176d.html", via: help.sap.com}
