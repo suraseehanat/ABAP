@@ -16,7 +16,8 @@ with tempfile.TemporaryDirectory() as raw:
         phone = im.width < 1300                       # a phone picture has 3 pixels per point, a PC picture 2
         k = 2 / 3 if phone else 0.8
         im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-        im = im.quantize(256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE)   # the default method loses the green of one small word
+        # the default method loses the green of one small word; kmeans brings the grey of the page back to its exact value
+        im = im.quantize(256, method=Image.Quantize.MAXCOVERAGE, kmeans=2, dither=Image.Dither.NONE)
         im.save(ROOT / "content/shots" / f"{no}-{p.name}", optimize=True)
         print(f"content/shots/{no}-{p.name}", im.size)
 sys.exit(done.returncode)
