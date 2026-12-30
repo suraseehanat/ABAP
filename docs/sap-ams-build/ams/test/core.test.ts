@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { scryptSync } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -121,4 +121,12 @@ test('a second message of the same day replaces the waiting one and keeps its fi
 });
 test('chairs share one number, so their places are not sent', async () => {
   assert.equal(await enqueue(w.db, { kind: 'ย้ายและส่งมอบ', itemId: 'M-000101', effectiveOn: '2027-01-11', payload: { room: 'B-201' } }), null);
+});
+
+test('the sample company never starts against an SAP on another computer', () => {
+  const env = { ...process.env, AMS_SCENE: 'golive', SAP_URL: 'https://sap.example.com', DATABASE_URL: '' };
+  const { status, stderr } = spawnSync('node', ['server/index.ts'],
+    { cwd: join(import.meta.dirname, '..'), env, encoding: 'utf8', timeout: 20_000 });
+  assert.equal(status, 1);
+  assert.match(stderr, /AMS_SCENE plays the sample company, SAP_URL names https:\/\/sap\.example\.com/);
 });

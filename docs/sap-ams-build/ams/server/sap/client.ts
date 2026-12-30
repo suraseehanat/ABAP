@@ -20,7 +20,7 @@ export function systemFromEnv(): System {
   if (!password) throw new SapError('login', 'SAP_PASSWORD is missing, so AMS did not ask SAP');
   return { url, client, user: SAP_USER || 'AMSRFC01', password };
 }
-const ON_THIS_COMPUTER = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i;
+export const ON_THIS_COMPUTER = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i;
 /** unreachable: the file may be there again at the next question, without a restart. */
 function file(name: string, path: string): Buffer {
   try { return readFileSync(path); }
