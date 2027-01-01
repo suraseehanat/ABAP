@@ -1,0 +1,9 @@
+ds-anla: {title: "ABAP Dictionary: ANLA", url: "https://www.sapdatasheet.org/abap/tabl/anla.html", via: sapdatasheet.org}
+ds-anlz: {title: "ABAP Dictionary: ANLZ", url: "https://www.sapdatasheet.org/abap/tabl/anlz.html", via: sapdatasheet.org}
+ds-anlb: {title: "ABAP Dictionary: ANLB", url: "https://www.sapdatasheet.org/abap/tabl/anlb.html", via: sapdatasheet.org}
+ds-anlc: {title: "ABAP Dictionary: ANLC", url: "https://www.sapdatasheet.org/abap/tabl/anlc.html", via: sapdatasheet.org}
+abap-750-join: {title: "ABAP Keyword Documentation 7.50: SELECT, JOIN", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect_join.htm", via: help.sap.com}
+abap-750-arith: {title: "ABAP Keyword Documentation 7.50: Open SQL, arithmetic expressions", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abensql_arith.htm", via: help.sap.com}
+help-cefbe154: {title: "SAP Help, S/4HANA Finance 1605: FI-AA (New): Effects on Existing Data", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/cefbe15459e0713be10000000a44176d.html", via: help.sap.com}
+help-f5fde154: {title: "SAP Help, S/4HANA Finance 1605: FI-AA (New): Functions", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f5fde15459e0713be10000000a44176d.html", via: help.sap.com}
+help-4f729251: {title: "SAP Help, S/4HANA Finance 1605: Deactivation - Deletion - Blocking", url: "https://help.sap.com/doc/7851ec9a16b04ee9926e2487da804f31/3.6/en-US/4f729251d8462c0ae10000000a445394.html", via: help.sap.com}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>AIST</ARBGB>
+    <MASTERLANG>E</MASTERLANG>
+    <STEXT>Simulation of an SAP object</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>AIST</ARBGB>
+     <MSGNR>001</MSGNR>
+     <TEXT>According to screen layout &amp;4, field &amp;1 of asset &amp;2 &amp;3 cannot be changed</TEXT>
+    </T100>
+   </T100>
+  </asx:values>
+ </asx:abap>
+</abapGit>

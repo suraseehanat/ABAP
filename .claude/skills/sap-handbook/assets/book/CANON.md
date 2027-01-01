@@ -68,6 +68,8 @@ BOM: ตู้ 1 PC = โครง 1 + กุญแจ 1 + กล่อง 1 · 
 
 เลขที่เล่ม Asset Accounting ใช้แล้วอยู่ใน `docs/sap-aa-guide/tools/CANON.md` เช่น ผู้ขาย 100010 ถึง 100013 และ FI 1900000451 ขึ้นไป ถ้าไม่มีโฟลเดอร์นี้ใน branch ที่ใช้อยู่ ดูด้วย `git log --all --oneline -- docs/sap-aa-guide/tools/CANON.md`
 
+เลขที่เล่มสร้างระบบ AMS ใช้แล้ว (รายละเอียดอยู่ใน `docs/sap-ams-build/tools/CANON.md` ใช้เรื่องปี 2027 ของเล่ม Asset Accounting ต่อ): คำขอ RQ-2027-0045 · รหัสของ M-000022 ป้าย TC-MC-0022 · object ใน SAP ขึ้นต้นด้วย ZAMS, ZCL_AMS และ ZCX_AMS · role ZAMS_INTERFACE · ผู้ใช้ AMSDEV01 และผู้ใช้ของแอปตัวอย่าง เช่น weld.keeper, acc.asset
+
 ## เลขบัญชี G/L ตัวอย่าง
 
 สมมติทั้งหมด ชุดเดียวกับเล่ม MM บอกคนอ่านทุกครั้งว่าเป็นเลขตัวอย่าง

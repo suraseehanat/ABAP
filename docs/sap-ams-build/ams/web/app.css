@@ -1,0 +1,62 @@
+/* UI5 asks for a bold font by its name, not by its weight */
+@font-face { font-family: "Sarabun Bold"; src: url("@fontsource/sarabun/files/sarabun-thai-700-normal.woff2") format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; font-display: swap; }
+@font-face { font-family: "Sarabun Bold"; src: url("@fontsource/sarabun/files/sarabun-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; font-display: swap; }
+:root {
+  --sapFontFamily: Sarabun, sans-serif !important;
+  --sapFontBoldFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapFontHeaderFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapFontSemiboldDuplexFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapFontSemiboldFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapFontLightFamily: Sarabun, sans-serif !important;
+  --sapButton_FontFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+  --sapButton_Emphasized_FontFamily: "Sarabun Bold", Sarabun, sans-serif !important;
+}
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--sapBackgroundColor); color: var(--sapTextColor); font-family: var(--sapFontFamily); }
+/* room for Thai vowels and tone marks: UI5 sets its lines for Latin letters, and what sticks out is cut off */
+ui5-text, ui5-label, ui5-link, ui5-table-cell, .strip-lines { line-height: 1.6; }
+ui5-table-cell :is(div, span) { line-height: inherit; }
+ui5-title, ui5-button, ui5-segmented-button-item { line-height: 1.8; }
+ui5-select::part(label), ui5-input::part(input), ui5-illustrated-message::part(title) { line-height: 1.8; }
+ui5-li::part(additional-text) { line-height: 2; }
+.strip-lines { display: block; }
+.strip-lines small { display: block; font-size: inherit; color: var(--sapContent_LabelColor); }
+.page { min-height: calc(100% - 3rem); display: flex; flex-direction: column; max-width: 40rem; margin: auto; }
+.page > main { flex: 1; padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
+.page > footer { position: sticky; bottom: 0; padding: .5rem; }
+.start { text-align: center; display: grid; gap: .75rem; padding: 1.5rem 0 .5rem; }
+.start ui5-button { height: 3.25rem; }
+.typed { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: end; }
+.typed ui5-label { grid-column: 1 / -1; }
+.typed ui5-input { width: 100%; margin: 0; }
+.head { background: var(--sapObjectHeader_Background); padding: 1rem; display: grid; gap: .35rem; }
+.head small { color: var(--sapContent_LabelColor); font-size: .875rem; }
+.card { background: var(--sapGroup_ContentBackground); border-radius: var(--sapElement_BorderCornerRadius); padding: .75rem 1rem; }
+.card dl { margin: .35rem 0 0; display: grid; gap: .2rem; }
+.card dl > div { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; }
+.card dd { margin: 0; font-size: .875rem; }
+.shell { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .25rem; height: 3rem; padding: 0 .5rem; background: var(--sapShellColor); box-shadow: var(--sapShell_Shadow, 0 1px 4px #0002); }
+.shell h1 { flex: 1; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; outline: none; }
+.shell h1 { font: 400 1rem/1.8 var(--sapFontBoldFamily); color: var(--sapTitleColor); }
+.page.wide { max-width: 80rem; }
+.center { display: grid; place-items: center; min-height: 12rem; }
+.at-door { display: grid; gap: .5rem; margin-top: 10vh; padding: 1.5rem; }
+.login { display: grid; gap: .5rem; }
+.login ui5-input { width: 100%; }
+.login ui5-button { margin-top: .75rem; }
+/* stays below the bar at the top, wherever the page has been scrolled to */
+.login-again { position: sticky; top: 3rem; z-index: 9; padding: .5rem; background: var(--sapBackgroundColor); }
+.login-again { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; }
+.roles { margin: 0 0 .5rem; max-width: 18rem; }
+.ask { display: grid; gap: .5rem; width: min(26rem, 82vw); padding: .25rem 0; }
+.ask > * { width: 100%; }
+.ask p { margin: 0; font-size: .875rem; line-height: 1.6; }
+.ask-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; width: 100%; padding: .5rem 0; }
+.unbroken { white-space: nowrap; }                    /* W-02 and RQ-2027-0015 stay in one piece at the end of a line */
+/* UI5 gives a button 36 pixels. A thumb needs 44, and what ends the work of a page gets 48 */
+@media (max-width: 60rem) {
+  ui5-button, ui5-segmented-button-item { height: 2.75rem; min-width: 2.75rem; }
+  ui5-input:has(+ ui5-button) { height: 2.75rem; }    /* a field and its button stand in one line */
+  :is(.shell, ui5-bar, .ask-buttons) ui5-button { height: 3rem; min-width: 3rem; }
+  ui5-bar { height: 3.5rem; }
+}

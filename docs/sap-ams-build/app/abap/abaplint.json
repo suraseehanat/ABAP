@@ -1,0 +1,26 @@
+{
+  "global": {
+    "files": "/{src,sim}/**/*.*"
+  },
+  "dependencies": [
+    {
+      "url": "https://github.com/open-abap/open-abap-core",
+      "folder": "/deps",
+      "files": "/src/**/*.*"
+    }
+  ],
+  "syntax": {
+    "version": "v750",
+    "errorNamespace": "^(Z|Y|LCL_|LTCL_|ANL|/IWBEP/)"
+  },
+  "rules": {
+    "parser_error": true,
+    "check_syntax": true,
+    "unknown_types": true,
+    "obsolete_statement": true,
+    "unused_variables": true,
+    "line_length": {
+      "length": 130
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "ams",
+  "private": true,
+  "type": "module",
+  "description": "The asset management system of the AMS build handbook",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "abap:lint": "cd abap && abaplint",
+    "abap:build": "cd abap && abap_transpile transpile.json",
+    "abap:test": "cd abap && node output/index.mjs",
+    "typecheck": "tsc -p .",
+    "test": "node --test test/*.test.ts",
+    "build": "vite build",
+    "mock-sap": "node mock-sap/server.mjs",
+    "check-sap": "node server/sap/check.ts",
+    "migrate": "node server/migrate.ts",
+    "start": "node server/index.ts",
+    "demo": "node server/demo.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource/sarabun": "^6.0.1",
+    "@ui5/webcomponents": "^2.29.0",
+    "@ui5/webcomponents-base": "^2.29.0",
+    "@ui5/webcomponents-fiori": "^2.29.0",
+    "@ui5/webcomponents-icons": "^2.29.0",
+    "@ui5/webcomponents-react": "^2.29.2",
+    "idb": "^8.0.4",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@abaplint/cli": "^2.120.156",
+    "@abaplint/database-sqlite": "^2.14.35",
+    "@abaplint/runtime": "^2.15.7",
+    "@abaplint/transpiler-cli": "^2.15.7",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

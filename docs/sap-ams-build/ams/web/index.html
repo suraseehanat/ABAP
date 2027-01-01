@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AMS</title>
+    <!-- with these two links the phone offers to put AMS on the home screen -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <!-- Sarabun ships with the app, so nothing is fetched from outside the company network -->
+    <script data-ui5-config type="application/json">{ "defaultFontLoading": false, "theme": "sap_horizon" }</script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_FUGR" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <AREAT>Simulation of an SAP object</AREAT>
+   <INCLUDES>
+    <SOBJ_NAME>L1022TOP</SOBJ_NAME>
+    <SOBJ_NAME>SAPL1022</SOBJ_NAME>
+   </INCLUDES>
+   <FUNCTIONS>
+    <item>
+     <FUNCNAME>BAPI_FIXEDASSET_CHANGE</FUNCNAME>
+     <SHORT_TEXT>Changes an Asset</SHORT_TEXT>
+     <IMPORT>
+      <RSIMP>
+       <PARAMETER>COMPANYCODE</PARAMETER>
+       <TYP>BAPI1022_1-COMP_CODE</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>ASSET</PARAMETER>
+       <TYP>BAPI1022_1-ASSETMAINO</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>SUBNUMBER</PARAMETER>
+       <TYP>BAPI1022_1-ASSETSUBNO</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>GENERALDATA</PARAMETER>
+       <TYP>BAPI1022_FEGLG001</TYP>
+       <OPTIONAL>X</OPTIONAL>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>GENERALDATAX</PARAMETER>
+       <TYP>BAPI1022_FEGLG001X</TYP>
+       <OPTIONAL>X</OPTIONAL>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>INVENTORY</PARAMETER>
+       <TYP>BAPI1022_FEGLG011</TYP>
+       <OPTIONAL>X</OPTIONAL>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>INVENTORYX</PARAMETER>
+       <TYP>BAPI1022_FEGLG011X</TYP>
+       <OPTIONAL>X</OPTIONAL>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>TIMEDEPENDENTDATA</PARAMETER>
+       <TYP>BAPI1022_FEGLG003</TYP>
+       <OPTIONAL>X</OPTIONAL>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>TIMEDEPENDENTDATAX</PARAMETER>
+       <TYP>BAPI1022_FEGLG003X</TYP>
+       <OPTIONAL>X</OPTIONAL>
+      </RSIMP>
+     </IMPORT>
+     <EXPORT>
+      <RSEXP>
+       <PARAMETER>RETURN</PARAMETER>
+       <TYP>BAPIRET2</TYP>
+      </RSEXP>
+     </EXPORT>
+    </item>
+   </FUNCTIONS>
+  </asx:values>
+ </asx:abap>
+</abapGit>

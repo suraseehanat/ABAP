@@ -1,0 +1,9 @@
+# /etc/systemd/system/ams-backup.service, started by ams-backup.timer
+[Unit]
+Description=Backup of AMS
+
+[Service]
+Type=oneshot
+User=ams
+EnvironmentFile=/etc/ams/backup.env
+ExecStart=/opt/ams/ops/backup.sh

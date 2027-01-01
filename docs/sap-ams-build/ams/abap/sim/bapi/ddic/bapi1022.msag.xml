@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>BAPI1022</ARBGB>
+    <MASTERLANG>E</MASTERLANG>
+    <STEXT>Simulation of an SAP object</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>BAPI1022</ARBGB>
+     <MSGNR>008</MSGNR>
+     <TEXT>Asset &amp;1, subnumber &amp;2 was changed</TEXT>
+    </T100>
+   </T100>
+  </asx:values>
+ </asx:abap>
+</abapGit>

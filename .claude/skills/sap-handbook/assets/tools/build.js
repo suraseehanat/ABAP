@@ -1,7 +1,7 @@
 // node build.js [--only 03,04] [--no-pdf] [--draft] [--check]   content/*.md -> dist/index.html + dist/*.pdf
 const fs = require('fs'), path = require('path'), yaml = require('js-yaml');
 const MD = require('markdown-it'), attrs = require('markdown-it-attrs'), container = require('markdown-it-container');
-const sapgui = require('./sapgui'), fiori = require('./fiori'), flow = require('./flow'), { esc } = sapgui, { nb } = require('./thai');
+const sapgui = require('./sapgui'), fiori = require('./fiori'), flow = require('./flow'), shot = require('./shot'), { esc } = sapgui, { nb } = require('./thai');
 const MarkdownIt = MD.default || MD, attrsP = attrs.default || attrs, containerP = container.default || container;
 const ROOT = path.join(__dirname, '..'), CONTENT = path.join(ROOT, 'content');
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] || ''; }, has = k => process.argv.includes(k);
@@ -26,7 +26,7 @@ md.renderer.rules.cite = (t, i) => '<sup class="ci">[' + t[i].meta.map(k => {
   if (!cited.includes(k)) cited.push(k); return `<a href="#src-${k}">${cited.indexOf(k) + 1}</a>`;
 }).join(',') + ']</sup>';
 md.renderer.rules.text = (t, i) => nb(t[i + 1]?.type === 'cite' ? t[i].content.replace(/ $/, '\u00a0') : t[i].content);   // a source number stays with its sentence
-const inline = s => md.renderInline(String(s)), FIG = { sapgui, fiori, flow };
+const inline = s => md.renderInline(String(s)), FIG = { sapgui, fiori, flow, shot };
 // a figure with "id: name" can be linked from any chapter: [](#fig:name) prints as "รูปที่ 28-3"
 const figName = {}, figLinks = h => h.replace(/<a href="#fig:([\w-]+)">.*?<\/a>/g, (_, k) => { if (!figName[k]) { problems.push(`unknown figure name #fig:${k}`); return '?'; } return `<a class="nb" href="#fig-${figName[k]}">รูปที่ ${figName[k]}</a>`; });
 md.renderer.rules.fence = (t, i) => {
@@ -41,7 +41,8 @@ md.renderer.rules.fence = (t, i) => {
     catch (e) { problems.push(`${ch.file}:${(t[i].map?.[0] ?? 0) + 1}: ${lang} ${e.message.split('\n')[0]}`); return `<pre class="err">${esc(e.message)}</pre>`; }
   }
   if (lang === 'index') return `<!--index:${src.trim()}:${ch.no}-->`;   // filled in when all chapters are rendered
-  return `<pre class="code"><code>${esc(src)}</code></pre>`;
+  const file = t[i].info.trim().split(/\s+/)[1];   // ```abap path/to/file: the name is printed above the code
+  return `${file ? `<p class="src-file"><code>${esc(file)}</code></p>` : ''}<pre class="code"><code>${esc(src)}</code></pre>`;
 };
 md.renderer.rules.table_open = () => '<div class="scroll tb"><table>\n';
 md.renderer.rules.table_close = () => '</table></div>\n';

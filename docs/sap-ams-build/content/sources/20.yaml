@@ -1,0 +1,11 @@
+# published at https://www.postgresql.org/docs/16/app-pgdump.html
+gh-pg-dump: {title: "PostgreSQL 16 Documentation: pg_dump (source of the page)", url: "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/doc/src/sgml/ref/pg_dump.sgml", via: raw.githubusercontent.com}
+# published at https://www.postgresql.org/docs/16/continuous-archiving.html
+gh-pg-pitr: {title: "PostgreSQL 16 Documentation: Continuous Archiving and Point-in-Time Recovery (source of the page)", url: "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/doc/src/sgml/backup.sgml", via: raw.githubusercontent.com}
+# published at https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html
+gh-sd-exec: {title: "systemd: systemd.exec, ProtectSystem and StateDirectory (source of the page)", url: "https://raw.githubusercontent.com/systemd/systemd/main/man/systemd.exec.xml", via: raw.githubusercontent.com}
+# published at https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html
+gh-sd-timer: {title: "systemd: systemd.timer, Persistent (source of the page)", url: "https://raw.githubusercontent.com/systemd/systemd/main/man/systemd.timer.xml", via: raw.githubusercontent.com}
+# published at https://nginx.org/en/docs/http/ngx_http_limit_req_module.html
+gh-ngx-limit: {title: "nginx documentation: Module ngx_http_limit_req_module (source of the page)", url: "https://raw.githubusercontent.com/nginx/nginx.org/main/xml/en/docs/http/ngx_http_limit_req_module.xml", via: raw.githubusercontent.com}
+help-ba0732ef: {title: "SAP Help, S/4HANA: Country/Region-Specific Role Authorizations", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/3cc1da1e1e364fadb9b1af653a9597d2/ba0732ef314b4083a7290cb3f5ae3c4b.html", via: help.sap.com}

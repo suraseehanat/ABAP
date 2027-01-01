@@ -1,0 +1,35 @@
+/* A label of 50 x 25 mm. The QR is 20.5 mm wide: 41 squares of 0.5 mm, the white edge included */
+.tag-label {
+  box-sizing: border-box; width: 50mm; height: 25mm; padding: 0 1mm; overflow: hidden; background: #fff; color: #000;
+  display: grid; grid-template-columns: 20.5mm minmax(0, 1fr); align-items: center;
+}
+.tag-label img { width: 20.5mm; height: 20.5mm; display: block; }
+.tag-label div { line-height: 1.5; }                  /* less would cut the vowels above and below Thai letters */
+.tag-label small, .tag-label b { display: block; white-space: nowrap; }
+.tag-label small { font-size: 6.5pt; }
+.tag-label b { font-size: 13pt; }                     /* read out on the phone, and typed when the QR is torn */
+/* two lines, cut a little before their end, or the tone marks of a third line would show */
+.tag-label span {
+  font-size: 8pt; line-height: 1.7; max-height: 3.2em; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.tag-sheet { display: flex; flex-wrap: wrap; gap: 3mm; }
+@media screen { .tag-label { outline: 1px solid var(--sapGroup_TitleBorderColor); } }
+
+/* a label printer takes one label as one page; an A4 page holds 4 x 11 and is cut along the thin lines */
+@page roll { size: 50mm 25mm; margin: 0; }
+@page a4 { size: A4; margin: 10mm 5mm; }
+@media print {
+  /* only the labels go on paper: hide what is beside them, flatten what is around them */
+  body:has(.tag-sheet) :not(:has(.tag-sheet), .tag-sheet, .tag-sheet *) { display: none !important; }
+  :is(html, body, body *):has(.tag-sheet) {
+    display: block !important; height: auto !important; min-height: 0 !important; max-width: none !important;
+    margin: 0 !important; padding: 0 !important;
+  }
+  .tag-sheet { display: block; }
+  .tag-sheet.roll { page: roll; }
+  .tag-sheet.roll .tag-label { break-after: page; }
+  .tag-sheet.roll .tag-label:last-child { break-after: auto; }
+  .tag-sheet.a4 { page: a4; display: grid; grid-template-columns: repeat(4, 50mm); gap: 0; }
+  .tag-sheet.a4 .tag-label { break-inside: avoid; border: 0 solid #bbb; border-width: 0 0.1mm 0.1mm 0; }
+}

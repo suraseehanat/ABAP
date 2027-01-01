@@ -1,0 +1,25 @@
+/* A phone in one hand: the picture takes the upper half, what the thumb needs stays below */
+.scanner {
+  container-type: size; position: relative; overflow: hidden;
+  height: min(100vw, 50svh); max-height: 26rem;
+  color: #fff; background: #111; line-height: 1.6; border-radius: var(--sapElement_BorderCornerRadius);
+}
+.scanner video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the frame shows where to aim; the reader looks a little further around it, see camera.ts */
+.scanner .aim {
+  position: absolute; inset: 0; margin: auto; width: 66cqmin; height: 66cqmin;
+  border: 3px solid #fff; border-radius: 1rem; box-shadow: 0 0 0 100vmax #0006;
+}
+.scanner p {
+  position: absolute; inset: auto 0 0; margin: 0; padding: .2rem .5rem .2rem 1rem; min-height: 2.5rem;
+  display: flex; align-items: center; justify-content: space-between; background: #000a;
+}
+.scanner .off {
+  position: absolute; inset: 0; padding: 1rem; background: #111; text-align: center;
+  display: grid; gap: 1rem; place-content: center; justify-items: center;
+}
+/* the hint may take a second line, the torch keeps its name */
+.scanner p ui5-button { flex: none; }
+/* gloves */
+.scanner ui5-button, .scanner + .typed ui5-button, .scanner + .typed ui5-input { height: 3rem; }
+.scanner + .typed ui5-button { min-width: 5rem; }
