@@ -172,7 +172,7 @@ ZFIR_AR_AGING เพิ่ม include _T99 กับ FORM find_due_date แล�
 
 ### บทที่ 13
 
-Validation ZFI1000 (callup point 2, step 003, exit U901 ในโปรแกรม ZGGBR000 กับ _T99) ตรวจแค่งวด 03 ถึง 05 ไม่ดูปี เพราะเขียนไว้ให้แคมเปญมีนาคมถึงพฤษภาคม 2027 กฎใหม่ ค่าขนส่งของ cost center 1050 ต้องมีใบสั่งงานทั้งปี · ใบค่าขนส่ง RH-7103-002 ผู้ขาย 100022 ลงวันที่ 03.03.2028 7,800.00 บัญชี 5460100 cost center 1010 · BAdI INVOICE_UPDATE implementation ZFI_INVOICE_CHECK class ZCL_IM_FI_INVOICE_CHECK ใบเกิน 100,000.00 ต้องมีเลขบันทึกในหัวเอกสาร ยกเว้นผู้ขายสัญญารายปี 100001 กับ 100012 · ใบเหล็ก 2,250 KG x 48.00 รวม VAT 115,560.00 · message class ZFI 021 และ 034 · request S4DK900281 (U901) S4DK900283 (BAdI) · ZBCR_EXIT_LIST โปรแกรมรวมรายการจุดแทรก
+Validation ZFI1000 (callup point 2, step 003, exit U901 ในโปรแกรม ZGGBR000 กับ _T99) ตรวจแค่งวด 03 ถึง 05 ไม่ดูปี เพราะเขียนไว้ให้แคมเปญมีนาคมถึงพฤษภาคม 2027 กฎใหม่ ค่าขนส่งของ cost center 1050 ต้องมีใบสั่งงานทั้งปี · ใบค่าขนส่ง RH-7103-002 ผู้ขาย 100022 ลงวันที่ 03.03.2028 7,800.00 บัญชี 5460100 cost center 1010 · BAdI INVOICE_UPDATE implementation ZFI_INVOICE_CHECK class ZCL_IM_FI_INVOICE_CHECK ใบเกิน 100,000.00 ต้องมีเลขบันทึกในหัวเอกสาร ยกเว้นผู้ขายสัญญารายปี 100001 กับ 100012 · ใบเหล็ก 2,250 KG x 47.50 รวม VAT 114,356.25 · message class ZFI 021 และ 034 · request S4DK900281 (U901) S4DK900283 (BAdI) · ZBCR_EXIT_LIST โปรแกรมรวมรายการจุดแทรก
 
 ### บทที่ 16
 

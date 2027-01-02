@@ -373,6 +373,8 @@ S4D กับ S4Q ไม่มีใครเจอเรื่องนี้ �
       go_alv->get_layout( )->set_key( VALUE #( report = sy-repid ) ).
       go_alv->get_layout( )->set_save_restriction( if_salv_c_layout=>restrict_none ).
       go_alv->display( ).
+...
+  ENDTRY.
 ```
 
 ไม่มี field catalog หัวคอลัมน์และรูปแบบมาจาก data element ของแต่ละช่อง จะเพิ่มคอลัมน์ก็เพิ่มที่ SELECT ที่เดียว สองบรรทัดของ get_layout ต้องใส่เอง เพราะค่าเริ่มต้นคือบันทึก layout ไม่ได้ [@help-4ec27b1e] ใส่แล้วก็ได้ปัญหาของขั้นที่ 6 มาด้วยเหมือนกัน

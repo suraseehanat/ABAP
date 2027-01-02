@@ -5,9 +5,9 @@ const invoice = (row) => ({ gjahr: '2028', bukrs: '1000', waers: 'THB', xrech: '
 export const save = {
   RBKP: [
     invoice({ belnr: '1', lifnr: '0000100001', rmwwr: 25680 }),
-    invoice({ belnr: '2', lifnr: '0000100001', rmwwr: 115560 }),
-    invoice({ belnr: '3', lifnr: '0000100023', rmwwr: 115560 }),
-    invoice({ belnr: '4', lifnr: '0000100023', rmwwr: 115560, bktxt: 'MEMO-7103-002' }),
+    invoice({ belnr: '2', lifnr: '0000100001', rmwwr: 114356.25 }),
+    invoice({ belnr: '3', lifnr: '0000100023', rmwwr: 114356.25 }),
+    invoice({ belnr: '4', lifnr: '0000100023', rmwwr: 114356.25, bktxt: 'MEMO-7103-002' }),
   ],
 };
 

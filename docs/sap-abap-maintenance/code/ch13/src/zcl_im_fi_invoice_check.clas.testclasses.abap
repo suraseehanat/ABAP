@@ -22,19 +22,19 @@ ENDCLASS.
 CLASS ltc_memo_missing IMPLEMENTATION.
   METHOD contract_vendor_over_limit.
     cl_abap_unit_assert=>assert_equals(
-      act = missing_for( iv_lifnr = '0000100001' iv_rmwwr = '115560.00' )
+      act = missing_for( iv_lifnr = '0000100001' iv_rmwwr = '114356.25' )
       exp = abap_false ).
   ENDMETHOD.
 
   METHOD other_vendor_over_limit.
     cl_abap_unit_assert=>assert_equals(
-      act = missing_for( iv_lifnr = '0000100023' iv_rmwwr = '115560.00' )
+      act = missing_for( iv_lifnr = '0000100023' iv_rmwwr = '114356.25' )
       exp = abap_true ).
   ENDMETHOD.
 
   METHOD other_vendor_with_memo.
     cl_abap_unit_assert=>assert_equals(
-      act = missing_for( iv_lifnr = '0000100023' iv_rmwwr = '115560.00' iv_bktxt = 'MEMO-7103-002' )
+      act = missing_for( iv_lifnr = '0000100023' iv_rmwwr = '114356.25' iv_bktxt = 'MEMO-7103-002' )
       exp = abap_false ).
   ENDMETHOD.
 
@@ -46,7 +46,7 @@ CLASS ltc_memo_missing IMPLEMENTATION.
 
   METHOD credit_memo_over_limit.
     cl_abap_unit_assert=>assert_equals(
-      act = missing_for( iv_lifnr = '0000100023' iv_rmwwr = '115560.00' iv_xrech = '' )
+      act = missing_for( iv_lifnr = '0000100023' iv_rmwwr = '114356.25' iv_xrech = '' )
       exp = abap_false ).
   ENDMETHOD.
 

@@ -55,8 +55,9 @@ PO-2028-0045;08/03/2028;FG-CABINET-004;6.000;รุ่นใหม่ สีเ�
 
 ```sapgui
 id: ch11-open
-caption: รายงานค้างส่งของลูกค้า 200001 วันที่ 21.02.2028 (รูปตัดคอลัมน์ Customer, Name, Delivered, SU และ Curr. ออก)
+caption: รายงานค้างส่งของลูกค้า 200001 วันที่ 21.02.2028 (รูปตัดคอลัมน์ Conf. date, Customer, Name, Delivered, SU, Curr. และบรรทัดยอดย่อยออก)
 tcode: ZSDOO
+sys: S4P (1) 300
 title: Open sales orders
 menu: [List, Edit, Goto, Settings, System, Help]
 body:
@@ -328,7 +329,7 @@ WITH AUTHORITY-CHECK กันไม่ให้คนที่ไม่มี�
   ENDIF.
 ```
 
-ถ้าใบที่ได้ไม่ตรงกับไฟล์ key_orders หยุดทันที ไม่ส่งใบถัดไป มีการเทียบนี้ตั้งแต่เช้าจะมีใบผิดแค่ใบเดียว
+ถ้าใบที่ได้ไม่ตรงกับไฟล์ FORM key_orders ที่วนส่งทีละ PO จะหยุดทันที ไม่ส่งใบถัดไป ถ้ามีการเทียบนี้ตั้งแต่เช้า จะมีใบผิดแค่ใบเดียว
 
 ::: dev ถ้าโปรแกรมที่ได้มาสร้าง session แทน
 บางโปรแกรมไม่ใช้ CALL TRANSACTION แต่เรียก BDC_OPEN_GROUP, BDC_INSERT และ BDC_CLOSE_GROUP เก็บงานเป็น session ไว้ใน `SM35` แล้วค่อยมีคนหรืองานเบื้องหลังมาประมวลผล session ที่มีใบผิดมี log ให้ดู [@help-4bc46f70] และแก้แล้วรันต่อได้โดยไม่คีย์ใบที่ผ่านแล้วซ้ำ [@help-4bc46eca]
