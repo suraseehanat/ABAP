@@ -1,0 +1,33 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "อ่าน ไล่ และแก้โปรแกรม Z ด้วย ABAP"
+subtitle: "รับช่วงโปรแกรมที่คนอื่นเขียน หาต้นเหตุให้เจอ แก้เท่าที่ต้องแก้ แล้วส่งขึ้นระบบโดยไม่พังของเดิม บน SAP S/4HANA Finance 1605"
+kicker: "สำหรับทีม ABAP และทีม SAP ที่ต้องดูแลโปรแกรมที่ตัวเองไม่ได้เขียน"
+short: "แก้โปรแกรม Z ด้วย ABAP"
+search: "Thai-language handbook on maintaining custom ABAP programs on SAP S/4HANA Finance 1605: reading inherited code, debugging, fixing, unit tests and transport, with simulated SAP GUI screens and code that was run."
+edition: "ฉบับแรก มกราคม 2027 · อ้างอิง SAP S/4HANA Finance 1605 และ ABAP 7.50"
+file: "ABAP-Maintenance-Handbook-TH"  # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
+footer: "อ่าน ไล่ และแก้โปรแกรม Z ด้วย ABAP"
+hint: "READ TABLE, breakpoint, SE38"
+menu: [Program, Edit, Goto, System, Help]   # เมนูของจอ sapgui ที่ไม่ได้ใส่ menu: เอง
+system: "S4D (1) 100"                # มุมขวาล่างของจอ sapgui
+user: "DEVUSER01"                    # ผู้ใช้ตัวอย่าง
+parts:
+  - {start: "01", title: "รับช่วง", sub: "ภาค 1"}
+  - {start: "04", title: "ไล่ปัญหา", sub: "ภาค 2"}
+  - {start: "09", title: "แก้ของที่คนใช้เห็น", sub: "ภาค 3"}
+  - {start: "13", title: "โค้ดที่ฝังในงานมาตรฐาน", sub: "ภาค 4"}
+  - {start: "14", title: "ส่งงานให้ปลอดภัย", sub: "ภาค 5"}
+  - {start: "80", title: "ภาคผนวก", sub: "ค้นเร็ว"}
+cover:                               # จอบนปก เขียนแบบเดียวกับบล็อก sapgui แต่ไม่มี caption
+  tcode: ""
+  title: "(1) - ABAP Debugger controls session 1 (exclusive mode)"
+  menu: [Debugger, Edit, Goto, Breakpoints, Settings, System, Help]
+  body:
+    - table:
+        sel: false
+        cols: [{h: "Variable", w: 18}, {h: "Value", w: 20}]
+        rows:
+          - ["sy-subrc", "4"]
+          - ["gs_memo-rebzg", "1800000058"]
+          - ["gs_memo-rebzj", "2027"]
+          - ["gs_memo-gjahr", "2028"]

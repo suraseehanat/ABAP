@@ -1,0 +1,3 @@
+INTERFACE if_salv_c_layout PUBLIC.
+  CONSTANTS restrict_none TYPE i VALUE 1.
+ENDINTERFACE.

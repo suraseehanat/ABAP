@@ -2,7 +2,10 @@
 """Read SAP Help Portal pages straight from help.sap.com. This is the reader to prefer: a URL names one
 page of one product, while sapdocs.py fetch looks a page up by its number and may return the SAP ERP copy.
 
-  saphelp.py page URL [URL ...]     text of one or more pages (URL as sapdocs.py search prints it)
+  saphelp.py search PRODUCT "words" ["more words"]   pages of one product, with their URL. PRODUCT as it stands in a URL:
+                                    SAP_NETWEAVER_750 (ABAP Workbench, debugger, transport), SAP_S4HANA_ON-PREMISE, SAP_ERP
+  saphelp.py page URL [URL ...]     text of one or more pages (URL as search prints it). Also takes the ABAP keyword
+                                    documentation: https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapread_table.htm
   saphelp.py toc URL [regex]        table of contents of the guide a page belongs to, with the URL of every page
   saphelp.py guide URL [regex]      cache every page of that guide whose title matches, for grep
 
@@ -23,10 +26,29 @@ def get(u):
 def parts(url):
     """(product, guide, page) of a page URL, or None. Some ECC guides are served as plain files: /doc/<guide>/<release>/en-US/<page>.html"""
     url = urllib.parse.unquote(url)
-    m = re.search(r"/docs/([^/]+)/([0-9a-f]{32})/([^/?#]+?)(?:\.html)?(?:[?#].*)?$", url)
+    m = re.search(r"/docs/([^/]+)/([0-9a-f]{32}|[a-z][a-z0-9_-]*)/([^/?#]+?)(?:\.html)?(?:[?#].*)?$", url)
     if m: return m.groups()
     m = re.search(r"help\.sap\.com/doc/([0-9a-f]{32})/([^/]+)/[\w-]+/([^/?#]+?)\.html(?:[?#].*)?$", url)
     return ("doc-" + re.sub(r"\W+", "_", m[2]), m[1], m[3]) if m else None
+
+def keyword(url):
+    """(product, page) of a page of the ABAP keyword documentation, or None"""
+    m = re.search(r"help\.sap\.com/doc/(abapdocu_\d+)_index_htm/[^/]+/[\w-]+/([\w-]+)\.htm$", url)
+    return (m[1], m[2]) if m else None
+
+def read_keyword(url):
+    """a page that does not exist answers with the start page of the documentation"""
+    product, page = keyword(url); f = cached(product, page)
+    if os.path.exists(f): return open(f, encoding="utf-8").read()
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r:
+        if not r.geturl().endswith(f"/{page}.htm"): raise ValueError("no such page")
+        h = r.read().decode("utf-8", "replace")
+    h = re.sub(r"<pre[^>]*>", "\n", h); m = re.search(r"(?s)<title>(.*?)</title>", h)
+    return keep(product, page, html.unescape(m[1]).strip() if m else page, url, text(h))
+
+def search(product, words):
+    q = dict(area="content", language="en-US", state="PRODUCTION", q=words, transtype="standard,html", product=product, to=14, advancedSearch=0, excludeNotSearchable=1)
+    return [((r.get("title") or "(no title)").strip(), "https://help.sap.com" + r["url"].split("?")[0]) for r in get("elasticsearch?" + urllib.parse.urlencode(q)).get("results", []) if r.get("url")]
 
 def need(url):
     if not (p := parts(url)): sys.exit(f"need a page URL like https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/<guide>/<page>.html, got: {url}")
@@ -81,11 +103,20 @@ def toc(url):
 
 if __name__ == "__main__":
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # quiet when piped into head
-    if len(sys.argv) < 3 or sys.argv[1] not in ("page", "toc", "guide"): sys.exit(__doc__)
+    if len(sys.argv) < 3 or sys.argv[1] not in ("search", "page", "toc", "guide"): sys.exit(__doc__)
+    if sys.argv[1] == "search":
+        for words in sys.argv[3:]:
+            print(f"# {words}")
+            for t, u in search(sys.argv[2], words): print(f"  {t}  {u}")
+        sys.exit()
     cmd, pat = sys.argv[1], re.compile(sys.argv[3], re.I) if len(sys.argv) > 3 and sys.argv[1] != "page" else None
     if cmd == "page":
         bad = 0
         for u in sys.argv[2:]:
+            if keyword(u):
+                try: print(read_keyword(u))
+                except Exception as e: bad = 1; print(f"NOT READ: {u} ({e!r})"[:300])
+                continue
             p = need(u); f = cached(p[0], p[2])
             try: print(open(f, encoding="utf-8").read() if os.path.exists(f) else plain(u) if p[0].startswith("doc-") else pull(deliverable(*p), *p))
             except Exception as e: bad = 1; print(f"NOT READ: {u} ({e!r})"[:300])

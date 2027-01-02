@@ -1,0 +1,33 @@
+abap-750-tables: {title: "ABAP Keyword Documentation 7.50: TABLES", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abaptables.htm", via: help.sap.com}
+abap-750-like: {title: "ABAP Keyword Documentation 7.50: Obsolete Typing, LIKE", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenlike_obsolete.htm", via: help.sap.com}
+abap-750-occurs: {title: "ABAP Keyword Documentation 7.50: DATA, OCCURS", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapdata_occurs.htm", via: help.sap.com}
+abap-750-begin-occurs: {title: "ABAP Keyword Documentation 7.50: DATA, BEGIN OF OCCURS", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapdata_begin_of_occurs.htm", via: help.sap.com}
+abap-750-header-line: {title: "ABAP Keyword Documentation 7.50: Internal Tables with Header Line", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenitab_header_line.htm", via: help.sap.com}
+abap-750-short-forms: {title: "ABAP Keyword Documentation 7.50: READ, LOOP, INSERT, COLLECT, APPEND, MODIFY, DELETE, Short Forms", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenitab_short_forms.htm", via: help.sap.com}
+abap-750-clear: {title: "ABAP Keyword Documentation 7.50: CLEAR", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapclear.htm", via: help.sap.com}
+abap-750-refresh: {title: "ABAP Keyword Documentation 7.50: REFRESH", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abaprefresh_itab.htm", via: help.sap.com}
+abap-750-select: {title: "ABAP Keyword Documentation 7.50: SELECT", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect.htm", via: help.sap.com}
+abap-750-select-short: {title: "ABAP Keyword Documentation 7.50: SELECT, Short Form", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect_obsolete.htm", via: help.sap.com}
+abap-750-single: {title: "ABAP Keyword Documentation 7.50: SELECT, SINGLE", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect_single.htm", via: help.sap.com}
+abap-750-into: {title: "ABAP Keyword Documentation 7.50: SELECT, INTO", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapinto_clause.htm", via: help.sap.com}
+abap-750-db-commit: {title: "ABAP Keyword Documentation 7.50: Database Commit", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abendb_commit.htm", via: help.sap.com}
+abap-750-corresponding: {title: "ABAP Keyword Documentation 7.50: Assigning Structure Components", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abencorresponding.htm", via: help.sap.com}
+abap-750-form: {title: "ABAP Keyword Documentation 7.50: FORM", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapform.htm", via: help.sap.com}
+abap-750-check-loop: {title: "ABAP Keyword Documentation 7.50: CHECK, loop", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapcheck_loop.htm", via: help.sap.com}
+abap-750-check-block: {title: "ABAP Keyword Documentation 7.50: CHECK, processing_block", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapcheck_processing_blocks.htm", via: help.sap.com}
+abap-750-exit-loop: {title: "ABAP Keyword Documentation 7.50: EXIT, loop", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapexit_loop.htm", via: help.sap.com}
+abap-750-exit-block: {title: "ABAP Keyword Documentation 7.50: EXIT, processing_block", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapexit_processing_blocks.htm", via: help.sap.com}
+abap-750-continue: {title: "ABAP Keyword Documentation 7.50: CONTINUE", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapcontinue.htm", via: help.sap.com}
+abap-750-read-free: {title: "ABAP Keyword Documentation 7.50: READ TABLE, free_key", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapread_table_free.htm", via: help.sap.com}
+abap-750-at: {title: "ABAP Keyword Documentation 7.50: AT, Control Level Processing", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapat_itab.htm", via: help.sap.com}
+abap-750-sum: {title: "ABAP Keyword Documentation 7.50: SUM", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapsum.htm", via: help.sap.com}
+abap-750-define: {title: "ABAP Keyword Documentation 7.50: DEFINE", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapdefine.htm", via: help.sap.com}
+abap-750-assign: {title: "ABAP Keyword Documentation 7.50: ASSIGN, static_dobj", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapassign_mem_area_static_dobj.htm", via: help.sap.com}
+abap-750-ranges: {title: "ABAP Keyword Documentation 7.50: RANGES", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapranges.htm", via: help.sap.com}
+abap-750-on-change: {title: "ABAP Keyword Documentation 7.50: ON CHANGE OF", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapon.htm", via: help.sap.com}
+ds-ekko: {title: "ABAP Dictionary: EKKO", url: "https://www.sapdatasheet.org/abap/tabl/ekko.html", via: sapdatasheet.org}
+ds-ekpo: {title: "ABAP Dictionary: EKPO", url: "https://www.sapdatasheet.org/abap/tabl/ekpo.html", via: sapdatasheet.org}
+help-af63bd53: {title: "SAP Help, ERP 6.0, Inventory Management: Underdeliveries, Overdeliveries, and Final Deliveries", url: "https://help.sap.com/docs/SAP_ERP/96bf9ad642cf4b26a29595e3d573fb8c/af63bd534f22b44ce10000000a174cb4.html", via: help.sap.com}
+help-49253578: {title: "SAP Help, NetWeaver 7.50, ABAP Test and Analysis Tools: Breakpoints Tool", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/ba879a6e2ea04d9bb94c7ccd7cdac446/492535784d7216b5e10000000a42189d.html", via: help.sap.com}
+help-4917c5f1: {title: "SAP Help, NetWeaver 7.50, ABAP Test and Analysis Tools: Layout of the User Interface", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/ba879a6e2ea04d9bb94c7ccd7cdac446/4917c5f1a2e314d3e10000000a42189b.html", via: help.sap.com}
+abap-750-fs-untyped: {title: "ABAP Keyword Documentation 7.50: FIELD-SYMBOLS, obsolete typing", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapfield-symbols_obsolete_typing.htm", via: help.sap.com}
