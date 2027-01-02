@@ -1,6 +1,5 @@
 help-d18019b3: {title: "SAP Help, NetWeaver 7.50, ABAP Workbench Tools: Where-used Lists", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/bd833c8355f34e96a6e83096b38bf192/d18019b3454211d189710000e8322d00.html", via: help.sap.com}
 help-d1801b3e: {title: "SAP Help, NetWeaver 7.50, ABAP Workbench Tools: Maintaining Messages", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/bd833c8355f34e96a6e83096b38bf192/d1801b3e454211d189710000e8322d00.html", via: help.sap.com}
-help-4926e11d: {title: "SAP Help, NetWeaver 7.50, ABAP Test and Analysis Tools: Breakpoints at Statements", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/ba879a6e2ea04d9bb94c7ccd7cdac446/4926e11dc93016b8e10000000a42189d.html", via: help.sap.com}
 help-49255e63: {title: "SAP Help, NetWeaver 7.50, ABAP Test and Analysis Tools: Stack", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/ba879a6e2ea04d9bb94c7ccd7cdac446/49255e6329ac16b7e10000000a42189d.html", via: help.sap.com}
 help-c3bed953: {title: "SAP Help, S/4HANA Finance 1605: Using the Analysis Tool (Validations/Substitutions)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/c3bed953189a424de10000000a174cb4.html", via: help.sap.com}
 help-d473c253: {title: "SAP Help, S/4HANA Finance 1605: Creating a Validation", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d473c2531bb9b44ce10000000a174cb4.html", via: help.sap.com}
@@ -46,3 +45,4 @@ ds-sxc-attr: {title: "ABAP Dictionary: SXC_ATTR", url: "https://www.sapdatasheet
 ds-modattr: {title: "ABAP Dictionary: MODATTR", url: "https://www.sapdatasheet.org/abap/tabl/modattr.html", via: sapdatasheet.org}
 ds-tbe24: {title: "ABAP Dictionary: TBE24", url: "https://www.sapdatasheet.org/abap/tabl/tbe24.html", via: sapdatasheet.org}
 ds-if-invoice-update: {title: "ABAP Repository: BAdI interface IF_EX_INVOICE_UPDATE", url: "https://www.sapdatasheet.org/abap/intf/if_ex_invoice_update.html", via: sapdatasheet.org}
+help-e6c58564: {title: "SAP Help, NetWeaver 7.50, ABAP Test and Analysis Tools: Managing Breakpoints in the ABAP Debugger", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/ba879a6e2ea04d9bb94c7ccd7cdac446/e6c585648f054f33ac6384ba6a2e3bf2.html", via: help.sap.com}
