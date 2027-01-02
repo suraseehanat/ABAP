@@ -1,0 +1,32 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "คู่มือ SAP QM งานคุณภาพ"
+subtitle: "ตรวจของที่ซื้อ ของที่ผลิต และของที่ส่ง ร้องเรียนและตามจนปิดเรื่อง บน SAP S/4HANA Finance 1605"
+kicker: "สำหรับผู้ตรวจ หัวหน้า QA และทีม SAP ที่ดูแล QM"
+short: "คู่มือ SAP QM"
+search: "Thai-language handbook on SAP Quality Management (QM) on SAP S/4HANA Finance 1605: inspection lots, results, usage decisions, quality notifications, vendor and customer complaints, with simulated SAP GUI screens."
+edition: "บทตัวอย่าง มกราคม 2027 · อ้างอิง SAP S/4HANA Finance 1605 (งานคุณภาพเป็น SAP ERP 6.0 EHP8)"
+file: "SAP-QM-Handbook-TH"            # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
+footer: "คู่มือ SAP QM งานคุณภาพ"
+hint: "QM01, blocked, IM 269"
+menu: [Edit, Goto, System, Help]     # เมนูของจอ sapgui ที่ไม่ได้ใส่ menu: เอง
+system: "S4D (1) 100"                # มุมขวาล่างของจอ sapgui
+user: "QMUSER01"                     # ผู้ใช้ตัวอย่าง
+parts:
+  - {start: "01", title: "งานประจำวันกับของที่ซื้อเข้ามา", sub: "ภาค 1"}
+  - {start: "06", title: "เตรียมให้พร้อมก่อนรถมาถึง", sub: "ภาค 2"}
+  - {start: "11", title: "ของที่โรงงานทำเอง", sub: "ภาค 3"}
+  - {start: "14", title: "ตู้ถึงมือลูกค้า", sub: "ภาค 4"}
+  - {start: "16", title: "คุมงานคุณภาพ และทีม SAP", sub: "ภาค 5"}
+  - {start: "80", title: "ภาคผนวก", sub: "ค้นเร็ว"}
+cover:                               # จอบนปก เขียนแบบเดียวกับบล็อก sapgui แต่ไม่มี caption
+  tcode: "QM12"
+  title: "Change List of Tasks"
+  menu: [List, Edit, Goto, Settings, Environment, System, Help]
+  body:
+    - table:
+        sel: false
+        cols: [{h: "Notification", w: 12}, {h: "Task text", w: 26}, {h: "Planned finish", w: 14}, {h: "Status", w: 8}]
+        rows:
+          - ["200000045", "Return goods to vendor", "05.01.2027", "TSCO"]
+          - ["200000045", "Get cause and correction", "08.01.2027", "TSCO"]
+          - ["200000045", "Check next delivery", "21.01.2027", "TSRL"]

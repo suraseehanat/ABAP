@@ -1,0 +1,39 @@
+{
+"msg": {
+"IM 265": "Completion not possible, since not all tasks carried out",
+"IM 267": "Notification is completed -> can only be displayed",
+"IM 269": "Notification & can not be completed since task(s) still outstanding",
+"IM 405": "Notification & saved",
+"IM 507": "Planned task end is after desired notification end",
+"IM 554": "Task &1 for notification &2 cannot be changed as already completed",
+"M7 021": "Deficit of & & & &",
+"M7 325": "A reason has to be entered for movement type &",
+"QM 003": "Vendor &1 has not been created for purchasing organization &2",
+"QM 008": "Enter both material document number and item",
+"QM 009": "Enter both purchasing document number and item",
+"QM 102": "Closing date cannot be in the future",
+"QM 103": "Closing date cannot precede notification date",
+"QM 195": "Material document is not valid for the purchasing document you entered"
+},
+"table": {
+"QMEL": "Quality Notification",
+"QMFE": "Quality notification - items",
+"QMMA": "Quality notification - activities",
+"QMSM": "Quality notification - tasks",
+"QMUR": "Quality notification - causes"
+},
+"tcode": {
+"IQS9": "Worklist: Tasks (General)",
+"MB52": "List of Warehouse Stocks on Hand",
+"ME23N": "Display Purchase Order",
+"MIGO": "Goods Movement",
+"MMBE": "Stock Overview",
+"QA11": "Record usage decision",
+"QA33": "Display data for inspection lot",
+"QM01": "Create quality notification",
+"QM02": "Change quality notification",
+"QM10": "Change list of quality notifications",
+"QM12": "Change list of tasks",
+"QS41": "Process Code Groups and Codes"
+}
+}
