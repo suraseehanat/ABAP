@@ -35,9 +35,25 @@ export const interfaceXml = (name) => xml('INTF', `<VSEOINTERF><CLSNAME>${name.t
 const withInto = (source) => source.replace(/^([ \t]*SELECT\s+SINGLE\s+\*\s+FROM\s+)(\w+)\b([^.]*\.)/gim,
   (all, head, table, rest) => (/\bINTO\b/i.test(rest) ? all : `${head}${table} INTO ${table}${rest}`));
 
+// READ TABLE itab WITH KEY ... without INTO fills the header line of itab. The transpiler leaves the header as it was.
+export function headerLines(sources) {
+  const names = new Set();
+  for (const source of sources) {
+    const text = source.replace(/^\*.*$/gm, '').replace(/"[^\n']*$/gm, '');
+    for (const [, name] of text.matchAll(/\bBEGIN\s+OF\s+(\w+)\s+OCCURS\b/gi)) names.add(name.toLowerCase());
+    for (const [, name] of text.matchAll(/(?:^|[,:]|\bDATA)\s*(\w+)\s+(?:TYPE|LIKE)\b[^,.]*?(?:WITH\s+HEADER\s+LINE|\bOCCURS\s+\d+)/gim)) names.add(name.toLowerCase());
+    for (const [, list] of text.matchAll(/^\s*FORM\s+\w+\s+TABLES\s+([\s\S]*?)(?=\bUSING\b|\bCHANGING\b|\.)/gim)) {
+      for (const [, name] of list.matchAll(/(\w+)(?:\s+(?:STRUCTURE|TYPE|LIKE)\s+\S+)?/gi)) names.add(name.toLowerCase());
+    }
+  }
+  return names;
+}
+const withHeader = (source, headers) => source.replace(/^([ \t]*READ\s+TABLE\s+)(\w+)\b([^.]*\.)/gim,
+  (all, head, table, rest) => (headers.has(table.toLowerCase()) && !/\b(INTO|ASSIGNING|TRANSPORTING)\b/i.test(rest) ? `${head}${table} INTO ${table}${rest}` : all));
+
 // The transpiler knows no selection screen. Its statements become DATA, INITIALIZATION and AT SELECTION-SCREEN become
 // FORMs that run.mjs calls in the order SAP does: initialization, input, at selection-screen, start-of-selection.
-export function forSimulation(source) {
+export function forSimulation(source, headers = new Set()) {
   const names = [];
   const defaults = [];
   const item = (kind, text) => {
@@ -52,7 +68,7 @@ export function forSimulation(source) {
     if (value) defaults.push(`  ${name} = ${value}.`);
     return `DATA ${name} ${type}.`;
   };
-  let text = withInto(source).replace(/^[ \t]*SELECTION-SCREEN\b[\s\S]*?\.[ \t]*$/gim, '');
+  let text = withHeader(withInto(source), headers).replace(/^[ \t]*SELECTION-SCREEN\b[\s\S]*?\.[ \t]*$/gim, '');
   text = text.replace(/^[ \t]*(PARAMETERS|SELECT-OPTIONS)\b\s*(:?)([\s\S]*?)\.[ \t]*(?:"[^\n]*)?$/gim, (_, kind, colon, body) =>
     (colon ? body.split(',') : [body]).map((one) => item(kind.toUpperCase(), one.replace(/"[^\n]*/g, ''))).join('\n'));
   const EVENT = /^[ \t]*(INITIALIZATION|AT SELECTION-SCREEN(?: OUTPUT| ON [^.]*)?|START-OF-SELECTION|END-OF-SELECTION|TOP-OF-PAGE|AT LINE-SELECTION|AT USER-COMMAND)\s*\.[ \t]*$/gim;

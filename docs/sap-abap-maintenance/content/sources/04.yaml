@@ -21,3 +21,4 @@ abap-750-read-result: {title: "ABAP Keyword Documentation 7.50: READ TABLE, resu
 abap-750-fae: {title: "ABAP Keyword Documentation 7.50: WHERE, FOR ALL ENTRIES", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenwhere_logexp_itab.htm", via: help.sap.com}
 abap-750-compare: {title: "ABAP Keyword Documentation 7.50: sql_cond, Relational Operators", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenwhere_logexp_compare.htm", via: help.sap.com}
 ds-bsid: {title: "ABAP Dictionary: BSID", url: "https://www.sapdatasheet.org/abap/tabl/bsid.html", via: sapdatasheet.org}
+help-c769bcc6: {title: "SAP Help, NetWeaver 7.50, Auditing and Logging: Logging of Specific Activities", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/56bf1265a92e4b4d9a72448c579887af/c769bcc6f36611d3a6510000e835363f.html", via: help.sap.com}

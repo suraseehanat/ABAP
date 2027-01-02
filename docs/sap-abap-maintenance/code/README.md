@@ -27,4 +27,9 @@ node run.mjs 04 all
 - ALV พิมพ์เป็นข้อความ
 - `APPENDING TABLE` คู่กับ `FOR ALL ENTRIES` ล้างตารางปลายทางก่อน ซึ่ง SAP ไม่ทำ
 - `MESSAGE` แบบ E ไม่หยุดโปรแกรม ซึ่ง SAP หยุด
-- `SUM` ใน AT END OF, `CALL TRANSACTION` และ `SUBMIT` รันไม่ได้
+- `INTO TABLE` ใส่ค่าตามชื่อช่อง ส่วน SAP ใส่ตามลำดับ ช่องที่สลับลำดับกันจึงจับไม่ได้จากการรัน ต้องอ่านด้วยตา
+- `SUM` ใน AT END OF, `CALL TRANSACTION`, `SUBMIT` และ `LEAVE LIST-PROCESSING` รันไม่ได้
+
+ชุดจำลองเติมให้สองเรื่องก่อนแปลง คือ `SELECT SINGLE * FROM` กับ `READ TABLE` ที่ไม่มี INTO ซึ่ง SAP ใส่ค่าลง work area ของ TABLES กับ header line ให้เอง
+
+`node ch08/compare.mjs` เทียบรายการของทุกรุ่นในบทที่ 8 ว่าเหมือนกันทุกบรรทัด

@@ -6,7 +6,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classXml, interfaceXml, programXml, tableXml, typePoolXml, forSimulation } from './abap.mjs';
+import { classXml, headerLines, interfaceXml, programXml, tableXml, typePoolXml, forSimulation } from './abap.mjs';
 import { tables as shared } from './tables.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -40,6 +40,7 @@ async function collect(chapter, name, { overlay = [], change = {}, leaveOut = []
   for (const [table, definition] of Object.entries({ ...shared, ...own })) write(`${table.toLowerCase()}.tabl.xml`, tableXml(table, definition));
 
   const files = readdirSync(src);
+  const headers = headerLines(files.filter((f) => f.endsWith('.prog.abap')).map(read));
   for (const file of files) {
     const base = file.split('.')[0];
     if (file.endsWith('.clas.abap') && !files.includes(`${base}.clas.xml`)) write(`${base}.clas.xml`, classXml(base));
@@ -49,7 +50,7 @@ async function collect(chapter, name, { overlay = [], change = {}, leaveOut = []
     const isMain = /^\s*(REPORT|PROGRAM)\b/im.test(read(file));
     write(`${base}.prog.xml`, programXml(base, !isMain));
     if (!screen) {
-      const plain = forSimulation(read(file));
+      const plain = forSimulation(read(file), headers);
       write(file, plain.source);
       if (plain.names.length) writeFileSync(join(dir, `${base}.screen.json`), JSON.stringify(plain.names));
     }
