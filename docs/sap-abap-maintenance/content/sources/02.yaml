@@ -14,3 +14,4 @@ help-5738de9b: {title: "SAP Help, NetWeaver 7.50, Change and Transport System: S
 help-5738dea8: {title: "SAP Help, NetWeaver 7.50, Change and Transport System: Client Control", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/4a368c163b08418890a406d413933ba7/5738dea84eb711d182bf0000e829fbfe.html", via: help.sap.com}
 ds-tk: {title: "ABAP message class TK (Transport Organizer)", url: "https://www.sapdatasheet.org/abap/msag/tk.html", via: sapdatasheet.org}
 ds-eu: {title: "ABAP message class EU (Development Environment)", url: "https://www.sapdatasheet.org/abap/msag/eu.html", via: sapdatasheet.org}
+help-5738e182: {title: "SAP Help, NetWeaver 7.50, Change and Transport System: Change Requests", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/4a368c163b08418890a406d413933ba7/5738e1824eb711d182bf0000e829fbfe.html", via: help.sap.com}
