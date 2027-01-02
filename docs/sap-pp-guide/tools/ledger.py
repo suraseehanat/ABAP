@@ -95,7 +95,7 @@ ORD = O((o.no, o) for o in [
      gi=[("29.06", FR, 100, "4900001417"), ("29.06", LO, 100, "4900001417"), ("29.06", CA, 50, "4900001419"), ("30.06", CA, 50, "4900001424")]),
  Ord("1000918", FG, 100, "28.06", "30.06", "01.07", "05.07", cn=21541),
  Ord("1000919", FR, 100, "28.06", "30.06", "01.07", "06.07", scr=3, cn=21543)])
-OLD = [("1000880", "06.05", 100, 2, 0, 98), ("1000884", "11.05", 100, 3, 0, 97), ("1000887", "18.05", 100, 4, 0, 96), ("1000891", "27.05", 100, 2, 0, 98)]   # frame orders of May: receipt day, in, scrap, rework, received
+OLD = [("1000880", "06.05", 100, 2, 0, 98), ("1000884", "11.05", 100, 3, 0, 97), ("1000887", "18.05", 100, 4, 0, 96), ("1000891", "24.05", 100, 2, 0, 98)]   # frame orders of May: receipt day, in, scrap, rework, received
 # ---- purchasing: PR, material, quantity, PR from MRP run of, PO, PO created, delivery date in the PO [(from day, date)], goods receipt (day, document)
 PO = [
  ("10000411", ST, 500, "25.05", "4500001488", "27.05", [("27.05", "11.06")], ("11.06", "5000006099")), ("10000412", ST, 1000, "25.05", "4500001489", "01.06", [("01.06", "16.06"), ("04.06", "17.06"), ("07.06", "16.06")], ("16.06", "5000006121")),
@@ -116,6 +116,12 @@ TECO93 = D("07.06")
 MATS = [FG, F2, F3, FR, LO, CA, ST]
 ceil = lambda x: int(-(-x // 1))
 def when(s): return (D(s[:5]), s.endswith("pm"))
+def plno(mat, av, now):
+    """number of a proposal: a converted planned order is gone, and the nightly run gives a new number when the quantity changes"""
+    n = PL.get((mat, av))
+    if not n or any(o.mat == mat and o.fin == av and done(o.cre, now) for o in ORD.values()): return "(new)"
+    if mat == FR and (now[0] > SCRAP3 or now == (SCRAP3, True)): return "(new)"
+    return n + ("/STCK*" if mat == F2 and done(D("11.06"), now) else "/STCK")
 def done(d, now): return d < now[0] or (d == now[0] and now[1])
 def moves(mat):
     """every goods movement of a material: day, order in the day, quantity, text, document"""
@@ -201,7 +207,7 @@ def plan(now):
                         out.append([av, 1, "PurRqs", f"{PR.get((mat, av), '(new PR)')}/00010", lot, "", None, (opn, dl)]); log.append((e, before, short, lot, opn, dl, av))
                     else:
                         extra = ceil(short * .03) if mat == FR and (now[0] > SCRAP3 or now == (SCRAP3, True)) else 0
-                        lot = short; st = wd(e[0], -MAKE[mat]); out.append([e[0], 1, "PldOrd", f"{PL.get((mat, e[0]), '(new)')}/STCK", lot, "", None, (st, e[0], extra)]); log.append((e, before, short, lot + extra, st, e[0], e[0]))
+                        lot = short; st = wd(e[0], -MAKE[mat]); out.append([e[0], 1, "PldOrd", plno(mat, e[0], now), lot, "", None, (st, e[0], extra)]); log.append((e, before, short, lot + extra, st, e[0], e[0]))
                         for c, q in BOM[mat].items(): dep[c].append((st, mat, q * (lot + extra)))
                     a += lot
                 else: log.append((e, before, 0, 0, None, None, None))
@@ -230,9 +236,9 @@ def loads(after=False):
     L = defaultdict(lambda: defaultdict(list))
     def put(wc, mat, name, q, day, op):
         for d, h in spread(mat, q, D(day), op).items(): L[wc][d].append((name, h))
-    for name, q, b, w in (("1000905", 100, "14.06", "15.06"), ("1000908", 100, "17.06", "18.06"), ("PldOrd 38133", 100, "21.06", "22.06"), ("PldOrd 38134", 100, "24.06", "25.06"), ("PldOrd 38135", 100, "28.06", "29.06")):
+    for name, q, b, w in (("1000905", 100, "14.06", "15.06"), ("1000908", 100, "17.06", "18.06"), ("PldOrd 38133", 100, "21.06", "22.06"), ("PldOrd 38134", 100, "24.06", "25.06"), ("PldOrd 38135", 100, "28.06", "29.06"), ("PldOrd 38136", 100, "01.07", "02.07")):
         put("BEND01", FR, f"{name} {FR}", q, b, "0010"); put("WELD01", FR, f"{name} {FR}", q, w, "0020")
-    for name, q, a in (("1000903", 60, "14.06"), ("1000906", 100, "17.06"), ("PldOrd 38123", 100, "22.06"), ("PldOrd 38124", 100, "24.06"), ("PldOrd 38125", 100, "29.06")): put("ASSY01", FG, f"{name} {FG}", q, a, "0010")
+    for name, q, a in (("1000903", 60, "14.06"), ("1000906", 100, "17.06"), ("PldOrd 38123", 100, "22.06"), ("PldOrd 38124", 100, "24.06"), ("PldOrd 38125", 100, "29.06"), ("PldOrd 38126", 100, "01.07")): put("ASSY01", FG, f"{name} {FG}", q, a, "0010")
     n = f"PldOrd 38141 {F2}"; put("BEND01", F2, n, 40, "22.06", "0010"); put("WELD01", F2, n, 40, "24.06" if after else "23.06", "0020"); put("ASSY01", F2, n, 40, "28.06" if after else "24.06", "0030")
     return L
 def load(day, wc, after=False):
