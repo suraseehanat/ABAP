@@ -165,6 +165,10 @@ ZFIF_CREDIT_MEMO (_TOP, _F01, _T99) เขียน ZFIT_CM_LOG หลังพ�
 
 ไฟล์ของลูกค้า 200001 bom_20280221.csv PO-2028-0041 ถึง 0045 · ปกติ SDUSER01 รัน (DD.MM.YYYY) วันนั้น SDUSER02 รันแทน (MM/DD/YYYY) · ใน S4P ได้ 15101 (ผิด เป็น 03.02) 15102 (ถูกโดยบังเอิญ) 15103 (ผิด เป็น 03.06) ส่วน 0044 กับ 0045 ไม่ได้ใบขาย · ใน S4Q รุ่น BAPI ได้ 15111 ถึง 15114 · โปรแกรม ZSDB_ORDER_UPLOAD (_TOP, _SEL, _F01, _T99) กับ include ที่ใช้ร่วม ZSDB_ORDER_TYPES และ ZSDB_ORDER_CREATE (FORM create_orders USING lt_line lv_test CHANGING lt_result)
 
+### บทที่ 14
+
+ZFIR_AR_AGING เพิ่ม include _T99 กับ FORM find_due_date และ put_in_bucket · ช่วงอายุตามวันครบกำหนด ณ 31.01.2028: Not due 82,818.00 · 1-30 139,100.00 · 31-60 20,125.00 · 61-90 0.00 · Over 90 11,128.00 รวม 253,171.00 เท่าเดิม ยอดต่อลูกค้าไม่เปลี่ยน · วันครบกำหนดคือ ZFBDT บวกช่องสุดท้ายที่มีค่าใน ZBD1T ถึง ZBD3T ครบกำหนดพอดีวัน key date นับเป็น Not due ใบลดหนี้และรับบางส่วนตามใบที่อ้าง · test 18 ข้อ · คำ: ตรึงของเดิม, รอยต่อ
+
 ### บทที่ 13
 
 Validation ZFI1000 (callup point 2, step 003, exit U901 ในโปรแกรม ZGGBR000 กับ _T99) ตรวจแค่งวด 03 ถึง 05 ไม่ดูปี เพราะเขียนไว้ให้แคมเปญมีนาคมถึงพฤษภาคม 2027 กฎใหม่ ค่าขนส่งของ cost center 1050 ต้องมีใบสั่งงานทั้งปี · ใบค่าขนส่ง RH-7103-002 ผู้ขาย 100022 ลงวันที่ 03.03.2028 7,800.00 บัญชี 5460100 cost center 1010 · BAdI INVOICE_UPDATE implementation ZFI_INVOICE_CHECK class ZCL_IM_FI_INVOICE_CHECK ใบเกิน 100,000.00 ต้องมีเลขบันทึกในหัวเอกสาร ยกเว้นผู้ขายสัญญารายปี 100001 กับ 100012 · ใบเหล็ก 2,250 KG x 48.00 รวม VAT 115,560.00 · message class ZFI 021 และ 034 · request S4DK900281 (U901) S4DK900283 (BAdI) · ZBCR_EXIT_LIST โปรแกรมรวมรายการจุดแทรก
