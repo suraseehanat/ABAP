@@ -33,7 +33,7 @@ def parts(url):
 
 def keyword(url):
     """(product, page) of a page of the ABAP keyword documentation, or None"""
-    m = re.search(r"help\.sap\.com/doc/(abapdocu_\d+)_index_htm/[^/]+/[\w-]+/(\w+)\.htm$", url)
+    m = re.search(r"help\.sap\.com/doc/(abapdocu_\d+)_index_htm/[^/]+/[\w-]+/([\w-]+)\.htm$", url)
     return (m[1], m[2]) if m else None
 
 def read_keyword(url):

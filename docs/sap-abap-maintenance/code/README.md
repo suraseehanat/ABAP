@@ -28,6 +28,9 @@ node run.mjs 04 all
 - `APPENDING TABLE` คู่กับ `FOR ALL ENTRIES` ล้างตารางปลายทางก่อน ซึ่ง SAP ไม่ทำ
 - `MESSAGE` แบบ E ไม่หยุดโปรแกรม ซึ่ง SAP หยุด
 - `INTO TABLE` ใส่ค่าตามชื่อช่อง ส่วน SAP ใส่ตามลำดับ ช่องที่สลับลำดับกันจึงจับไม่ได้จากการรัน ต้องอ่านด้วยตา
+- `AT NEW` กับ `AT END OF` เทียบแค่ช่องที่ระบุ ส่วน SAP เทียบช่องทางซ้ายด้วย และใส่ดอกจันในช่องทางขวา
+- `READ TABLE ... BINARY SEARCH` กับตารางที่ไม่ได้เรียงอาจเจอแถวที่ SAP หาไม่เจอ
+- `MOVE-CORRESPONDING` ระหว่างตารางที่มี header line คัดลอกทั้งตาราง ส่วน SAP คัดลอกแค่ header line
 - `SUM` ใน AT END OF, `CALL TRANSACTION`, `SUBMIT` และ `LEAVE LIST-PROCESSING` รันไม่ได้
 
 ชุดจำลองเติมให้สองเรื่องก่อนแปลง คือ `SELECT SINGLE * FROM` กับ `READ TABLE` ที่ไม่มี INTO ซึ่ง SAP ใส่ค่าลง work area ของ TABLES กับ header line ให้เอง
