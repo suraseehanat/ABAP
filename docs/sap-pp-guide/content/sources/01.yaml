@@ -1,5 +1,4 @@
 help-88abce53: {title: "SAP Help, S/4HANA Finance 1605: Calculating Basic Dates", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/88abce5314894208e10000000a174cb4.html", via: help.sap.com}
-help-b2abce53: {title: "SAP Help, S/4HANA Finance 1605: Calculating the Provision Date for Components", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/b2abce5314894208e10000000a174cb4.html", via: help.sap.com}
 help-5a23bf53: {title: "SAP Help, S/4HANA Finance 1605: Consumption Strategies and Logic", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/5a23bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
 help-8898b653: {title: "SAP Help, S/4HANA Finance 1605: Working with Individual MRP Elements", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/8898b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
 help-0819ba53: {title: "SAP Help, S/4HANA Finance 1605: MRP List and Stock/Requirements List", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/0819ba53422bb54ce10000000a174cb4.html", via: help.sap.com}
@@ -25,10 +24,6 @@ help-f404b753: {title: "SAP Help, S/4HANA Finance 1605: Individual Object List",
 help-1604b753: {title: "SAP Help, S/4HANA Finance 1605: Goods Movements for Confirmation", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/1604b753128eb44ce10000000a174cb4.html", via: help.sap.com}
 help-e003b753: {title: "SAP Help, S/4HANA Finance 1605: Automatic Goods Receipt", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/e003b753128eb44ce10000000a174cb4.html", via: help.sap.com}
 help-2801b753: {title: "SAP Help, S/4HANA Finance 1605: Technical Completion of a Production Order", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2801b753128eb44ce10000000a174cb4.html", via: help.sap.com}
-help-a497b653: {title: "SAP Help, S/4HANA Finance 1605: Planning Mode", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a497b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
 help-e8ce1556-s4: {title: "SAP Help, S/4HANA: Monitor External Requirements", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/e8ce1556d22c0033e10000000a44538d.html", via: help.sap.com}
 help-75bcb653-s4: {title: "SAP Help, S/4HANA: Archiving Material Documents (MM-IM)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/75bcb6531de6b64ce10000000a174cb4.html", via: help.sap.com}
-ds-co: {title: "ABAP Repository: message class CO", url: "https://www.sapdatasheet.org/abap/msag/co.html", via: sapdatasheet.org}
-ds-m7: {title: "ABAP Repository: message class M7", url: "https://www.sapdatasheet.org/abap/msag/m7.html", via: sapdatasheet.org}
-ds-ru: {title: "ABAP Repository: message class RU", url: "https://www.sapdatasheet.org/abap/msag/ru.html", via: sapdatasheet.org}
 ds-vl: {title: "ABAP Repository: message class VL", url: "https://www.sapdatasheet.org/abap/msag/vl.html", via: sapdatasheet.org}

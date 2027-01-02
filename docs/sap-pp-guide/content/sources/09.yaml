@@ -35,3 +35,6 @@ help-c3bc4453-s4: {title: "SAP Help, S/4HANA: Manufacturing Unitized Products", 
 help-5a4ab031-s4: {title: "SAP Help, S/4HANA: Convert Planned Orders", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/5a4ab0310c694ed18b94fdd7a4da8b58.html", via: help.sap.com}
 help-e45ca7ee-s4: {title: "SAP Help, S/4HANA: Manage Planned Orders", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/e45ca7eed9f44f828768e720e8d6f7ad.html", via: help.sap.com}
 help-cb711356-s4: {title: "SAP Help, S/4HANA: Schedule Order Conversion Runs", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/fe39e10a9a864a8f8dc9537704f0fa13/cb711356b594612de10000000a441470.html", via: help.sap.com}
+help-1601b753: {title: "SAP Help, S/4HANA Finance 1605: Dispatching and Deallocating Without the Planning Board", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/1601b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+ds-dadj2: {title: "ABAP Dictionary: domain DADJ2", url: "https://www.sapdatasheet.org/abap/doma/dadj2.html", via: sapdatasheet.org}
+help-ade0ba53: {title: "SAP Help, S/4HANA Finance 1605: Reservation", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ade0ba538c95b54ce10000000a174cb4.html", via: help.sap.com}

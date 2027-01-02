@@ -63,3 +63,7 @@ help-fe05c453: {title: "SAP Help, S/4HANA Finance 1605: Entering a Lead-Time Off
 help-2106c453: {title: "SAP Help, S/4HANA Finance 1605: Item Status", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2106c453f57eb44ce10000000a174cb4.html", via: help.sap.com}
 help-4205c453: {title: "SAP Help, S/4HANA Finance 1605: Defining the Item Status with the BOM Usage", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4205c453f57eb44ce10000000a174cb4.html", via: help.sap.com}
 help-5e641f76-s4: {title: "SAP Help, S/4HANA: Feature Comparison for Bills of Material Apps", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/18ee18df146f46e9a7738186eebceaa7/5e641f76c48f43aea26fa0a1f698d689.html", via: help.sap.com}
+help-2702b753: {title: "SAP Help, S/4HANA Finance 1605: Data from the Material Master Record", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2702b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-29adce53: {title: "SAP Help, S/4HANA Finance 1605: Process Components in Planned Order", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/29adce5314894208e10000000a174cb4.html", via: help.sap.com}
+help-c807c453: {title: "SAP Help, S/4HANA Finance 1605: Starting a Mass Change", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/c807c453f57eb44ce10000000a174cb4.html", via: help.sap.com}
+ds-tcs03: {title: "ABAP Dictionary: TCS03", url: "https://www.sapdatasheet.org/abap/tabl/tcs03.html", via: sapdatasheet.org}
