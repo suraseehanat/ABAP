@@ -26,7 +26,7 @@ def get(u):
 def parts(url):
     """(product, guide, page) of a page URL, or None. Some ECC guides are served as plain files: /doc/<guide>/<release>/en-US/<page>.html"""
     url = urllib.parse.unquote(url)
-    m = re.search(r"/docs/([^/]+)/([0-9a-f]{32})/([^/?#]+?)(?:\.html)?(?:[?#].*)?$", url)
+    m = re.search(r"/docs/([^/]+)/([0-9a-f]{32}|[a-z][a-z0-9_-]*)/([^/?#]+?)(?:\.html)?(?:[?#].*)?$", url)
     if m: return m.groups()
     m = re.search(r"help\.sap\.com/doc/([0-9a-f]{32})/([^/]+)/[\w-]+/([^/?#]+?)\.html(?:[?#].*)?$", url)
     return ("doc-" + re.sub(r"\W+", "_", m[2]), m[1], m[3]) if m else None
