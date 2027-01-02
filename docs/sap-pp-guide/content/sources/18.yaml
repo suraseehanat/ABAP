@@ -1,0 +1,31 @@
+help-c06cb653: {title: "SAP Help, S/4HANA Finance 1605: Production Order Phases, Preparation and Customizing (system status numbers)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/c06cb6531de6b64ce10000000a174cb4.html", via: help.sap.com}
+help-e804b753: {title: "SAP Help, S/4HANA Finance 1605: Order Information System", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/e804b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-7370bd53: {title: "SAP Help, S/4HANA Finance 1605: Authorizations (PP-SFC)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/7370bd534f22b44ce10000000a174cb4.html", via: help.sap.com}
+help-d7ffb753: {title: "SAP Help, S/4HANA Finance 1605: PP-PDC Interface", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d7ffb753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-4805b753: {title: "SAP Help, S/4HANA Finance 1605: Reprocessing Confirmations", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4805b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-cc6cb653: {title: "SAP Help, S/4HANA Finance 1605: Confirmation Variances, Preparation and Customizing (CONFPP05)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/cc6cb6531de6b64ce10000000a174cb4.html", via: help.sap.com}
+help-75bcb653-s4: {title: "SAP Help, S/4HANA: Archiving Material Documents (MM-IM)", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/75bcb6531de6b64ce10000000a174cb4.html", via: help.sap.com}
+help-8aecfa1e-s4: {title: "SAP Help, S/4HANA: Extended Material Number in SAP Fiori Apps", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html", via: help.sap.com}
+abap-750-update-local: {title: "ABAP Keyword Documentation 7.50: SET UPDATE TASK LOCAL", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapset_update_task_local.htm", via: help.sap.com}
+ds-affw: {title: "ABAP Dictionary: AFFW", url: "https://www.sapdatasheet.org/abap/tabl/affw.html", via: sapdatasheet.org}
+ds-auftyp: {title: "ABAP Dictionary: domain AUFTYP", url: "https://www.sapdatasheet.org/abap/doma/auftyp.html", via: sapdatasheet.org}
+ds-ruek: {title: "ABAP Dictionary: domain RUEK", url: "https://www.sapdatasheet.org/abap/doma/ruek.html", via: sapdatasheet.org}
+ds-aueru: {title: "ABAP Dictionary: domain AUERU_VS", url: "https://www.sapdatasheet.org/abap/doma/aueru_vs.html", via: sapdatasheet.org}
+ds-ru: {title: "ABAP Repository: message class RU", url: "https://www.sapdatasheet.org/abap/msag/ru.html", via: sapdatasheet.org}
+ds-create-tt: {title: "ABAP Repository: function module BAPI_PRODORDCONF_CREATE_TT", url: "https://www.sapdatasheet.org/abap/func/bapi_prodordconf_create_tt.html", via: sapdatasheet.org}
+ds-caro: {title: "ABAP Repository: function module CARO_ROUTING_READ", url: "https://www.sapdatasheet.org/abap/func/caro_routing_read.html", via: sapdatasheet.org}
+ds-corf-105: {title: "ABAP Repository: function module EXIT_SAPLCORF_105", url: "https://www.sapdatasheet.org/abap/func/exit_saplcorf_105.html", via: sapdatasheet.org}
+ds-cozf: {title: "ABAP Repository: function module EXIT_SAPLCOZF_001", url: "https://www.sapdatasheet.org/abap/func/exit_saplcozf_001.html", via: sapdatasheet.org}
+ds-if-wo-confirm: {title: "ABAP Repository: interface IF_EX_WORKORDER_CONFIRM", url: "https://www.sapdatasheet.org/abap/intf/if_ex_workorder_confirm.html", via: sapdatasheet.org}
+ds-if-wo-update: {title: "ABAP Repository: interface IF_EX_WORKORDER_UPDATE", url: "https://www.sapdatasheet.org/abap/intf/if_ex_workorder_update.html", via: sapdatasheet.org}
+ds-img-wo-confirm: {title: "ABAP Repository: IMG activity Influence Operation Confirmation (WORKORDER_CONFIRM)", url: "https://www.sapdatasheet.org/abap/cus0/workorder_confirm.html", via: sapdatasheet.org}
+ds-img-wo-goodsmvt: {title: "ABAP Repository: IMG activity BAdI: Automatic Goods Movements (WORKORDER_GOODSMVT)", url: "https://www.sapdatasheet.org/abap/cus0/workorder_goodsmvt.html", via: sapdatasheet.org}
+ds-img-wo-info: {title: "ABAP Repository: IMG activity BAdI: PP and PI Order Information System (WORKORDER_INFOSYSTEM)", url: "https://www.sapdatasheet.org/abap/cus0/workorder_infosystem.html", via: sapdatasheet.org}
+ds-img-t399x: {title: "ABAP Repository: IMG activity Define order type-dependent parameters", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpf399x.html", via: sapdatasheet.org}
+ds-img-opkp: {title: "ABAP Repository: IMG activity Define production scheduling profile", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpfopkp.html", via: sapdatasheet.org}
+ds-img-opjk: {title: "ABAP Repository: IMG activity Define Checking Control", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpfopjk.html", via: sapdatasheet.org}
+ds-img-opk4: {title: "ABAP Repository: IMG activity Define Confirmation Parameters", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpfopk4.html", via: sapdatasheet.org}
+ds-img-opk0: {title: "ABAP Repository: IMG activity Define Single Screen Entry", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpfopk0.html", via: sapdatasheet.org}
+ds-img-opki: {title: "ABAP Repository: IMG activity Confirmation Parameters for Collective Confirmation/Fast Entry", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpfopki.html", via: sapdatasheet.org}
+ds-img-opkc: {title: "ABAP Repository: IMG activity Define Time for Confirmation Processes", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpfopkc.html", via: sapdatasheet.org}
+ds-cozf-2: {title: "ABAP Repository: function module EXIT_SAPLCOZF_002", url: "https://www.sapdatasheet.org/abap/func/exit_saplcozf_002.html", via: sapdatasheet.org}

@@ -44,6 +44,7 @@ FG, F2, F3, FR, LO, CA, ST = "FG-CABINET-001", "FG-CABINET-002", "FG-CABINET-003
 NAME = {FG: "Steel cabinet 2 doors", F2: "Steel cabinet 3 doors", F3: "Steel cabinet 2 doors, coated", FR: "Cabinet frame welded", LO: "Cabinet lock set", CA: "Carton box cabinet", ST: "Steel sheet 1.2 mm"}
 UNIT = defaultdict(lambda: "PC", {ST: "KG"})
 STD = {FG: 1000, F2: 1250, F3: 1200, FR: 700, LO: 120, CA: 30, ST: 45}
+NEW = {**STD, FG: 1054.5, F2: 1321.5, FR: 744}      # from 01.07.2027, costing run of the CO book (without the 3 % scrap)
 BOM = {FG: O([(FR, 1), (LO, 1), (CA, 1)]), F2: O([(ST, 18), (LO, 1), (CA, 1)]), F3: O([(FR, 1), (LO, 1), (CA, 1)]), FR: O([(ST, 12)])}
 # routing: operation, work center, text, setup h, labor h per piece
 RT = {FR: [("0010", "BEND01", "Cut and bend", 0, .4), ("0020", "WELD01", "Weld and grind", 0, 1.2)],
@@ -177,6 +178,7 @@ def plan(now):
             elif o.mat == mat:
                 got = sum(q for d, q, _ in o.gr if done(d, now)); lost = sum(c[3] for c in o.conf if done(c[0], now))
                 q = o.total(now[0]) - (o.scr if o.total(now[0]) > o.good else 0) - got - max(0, lost - (o.scr if o.total(now[0]) > o.good else 0))
+                if o.conf and all(done(c[0], now) for c in o.conf) and o.no != "1000893": q = sum(x for _, x, _ in o.gr) - got     # finally confirmed: what is still to come is the confirmed yield
                 el.append([o.fin, 1, "PrdOrd", f"{o.no}/PP01/{'Rel.' if o.rel and done(o.rel, now) else 'Crtd'}", q, "07" if o.fin < now[0] else "", None, None])
             if done(o.cre, now) and "TECO" not in status(o, now) and mat in BOM[o.mat]:
                 need = BOM[o.mat][mat] * o.total(now[0]) - sum(q for d, m, q, _ in o.gi if m == mat and done(d, now))
@@ -249,6 +251,8 @@ def load(day, wc, after=False):
         print(f"  {DAY[x.weekday()]} {F(x)}  load {h:6.1f} h  capacity {c:3} h  {100 * h / c if c else 0:5.0f} %  remaining {c - h:6.1f}   " + "; ".join(f"{n} {a:g}" for n, a in L[x]))
     print(f"  week {d.isocalendar()[1]}          load {T:6.1f} h  capacity {C:3} h  {100 * T / C:5.1f} %  remaining {C - T:6.1f}")
 def order(no):
+    old = [x for x in OLD if x[0] == no]
+    if old: return print(f"{no} {FR} {old[0][2]} PC, order of May: start {F(wd(D(old[0][1]), -3))}, basic finish and receipt {F(D(old[0][1]))}, received {old[0][5]}, scrap {old[0][3]}, TECO 23.06.2027. Nothing else of it is told.")
     o = ORD[no]; t = o.total(); print(f"{no} {o.mat} {NAME[o.mat]} {t} PC" + (f" (good {o.good} + planned scrap {o.scr}" + (f", entered {F(o.scrfrom)}" if o.scrfrom else "") + ")" if o.scr else ""))
     print(f"  created {F(o.cre)}  released {F(o.rel) if o.rel else '-'}  basic start {F(o.start)}  basic finish {F(o.fin)}" + (f"  TECO {F(o.teco)}" if o.teco else ""))
     for c, q in BOM[o.mat].items(): print(f"  component {c:16} {q * t:>6,} {UNIT[c]}   issued " + ("; ".join(f"{S(d)} {n:,} ({x})" for d, m, n, x in o.gi if m == c) or "-"))
@@ -259,8 +263,8 @@ def order(no):
         for k, c in enumerate([c for c in o.conf if c[1] == op], 1): print(f"       {DAY[c[0].weekday()]} {F(c[0])}  yield {c[2]:>3} scrap {c[3]} rework {c[4]}  labor {c[5]:g} h" + (f" + setup {c[6]:g} h" if c[6] else ""))
     print("  receipts  " + ("; ".join(f"{S(d)} {q} ({x})" for d, q, x in o.gr) or "-") + f"   total {sum(q for _, q, _ in o.gr)} of {o.good}")
     if o.conf and no != "1000893":
-        m = sum(q * STD[c] for _, c, q, _ in o.gi); l = sum(c[5] * 100 + c[6] * 500 for c in o.conf); x = 7200 if no == "1000899" else 0; g = sum(q for _, q, _ in o.gr) * STD[o.mat]
-        print(f"  hours plan {P:g} actual {H:g}\n  money at standard prices (until 30.06.2027): material {m:,.2f} + activities {l:,.2f}" + (f" + external {x:,.2f}" if x else "") + f" - receipts {g:,.2f} = balance {m + l + x - g:,.2f}")
+        m = sum(q * STD[c] for _, c, q, _ in o.gi); l = sum(c[5] * 100 + c[6] * 500 for c in o.conf); x = 7200 if no == "1000899" else 0; g = sum(q * (STD if d <= D("30.06") else NEW)[o.mat] for d, q, _ in o.gr)
+        print(f"  hours plan {P:g} actual {H:g}\n  money at standard prices (receipts from 01.07.2027 on at the new prices 744.00 and 1,054.50): material {m:,.2f} + activities {l:,.2f}" + (f" + external {x:,.2f}" if x else "") + f" - receipts {g:,.2f} = balance {m + l + x - g:,.2f}")
 def check():
     bad = []
     def ok(c, t):
@@ -316,11 +320,15 @@ def main(a):
         now = when(a[1]); p, so = demand(now)
         for d, q in PIR: print(f"PIR {F(d)}  planned {q}  consumed {q - p[d]:>3}  open {p[d]:>3}")
         for av, n, m, q in so: print(f"sales order {n} {m} open {q} for {F(av)}")
-    elif c == "mrp": show(when(a[1]), a[2] if len(a) > 2 else None)
+    elif c == "mrp":
+        if not D("25.05") <= when(a[1])[0] <= D("02.07"): sys.exit("the story of this MRP runs from 25.05. to 02.07.; chapters 15 and 16 (July, August) take their figures from CANON.md")
+        show(when(a[1]), a[2] if len(a) > 2 else None)
     elif c == "net":
         now = when(a[1]); m = a[2]; r = plan(now)[m]; print(f"{m} on the {'evening' if now[1] else 'morning'} of {F(now[0])}, stock {r[0]:,}")
         for e, b, sh, lot, x, y, av in r[2]: print(f"  {F(e[0])} {e[2]:7}{e[3]:26} needs {-e[4]:>6,}  available before {b:>6,}  " + (f"short {sh:>5,} -> lot {lot:>5,}  {'start' if m in MAKE else 'release'} {F(x)} {'finish' if m in MAKE else 'delivery'} {F(y)} available {F(av)}" if sh else "covered"))
-    elif c == "load": load(a[1], a[2], "after" in a)
+    elif c == "load":
+        if len(a) < 3 or a[2] not in WC: sys.exit("ledger.py load 21.06 BEND01 | WELD01 | ASSY01 [after]")
+        load(a[1], a[2], "after" in a)
     elif c == "orders":
         now = (D(a[1]) if len(a) > 1 else D("30.06"), True); print(f"production orders, end of {F(now[0])}")
         for n, g, q, s, r, got in OLD: print(f"{n} {FR:16}{q:>4} PC  received {got:>3}  " + ("TECO CNF DLV" if done(D("23.06"), now) else "REL CNF DLV") + "   (order of May)")
