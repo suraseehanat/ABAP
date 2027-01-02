@@ -1,0 +1,25 @@
+ds-06: {title: "ABAP message class 06: Purchasing", url: "https://www.sapdatasheet.org/abap/msag/06.html", via: sapdatasheet.org}
+ds-qa: {title: "ABAP message class QA: Inspection lots", url: "https://www.sapdatasheet.org/abap/msag/qa.html", via: sapdatasheet.org}
+ds-qb: {title: "ABAP message class QB: Message IDs for QM in procurement", url: "https://www.sapdatasheet.org/abap/msag/qb.html", via: sapdatasheet.org}
+ds-qc: {title: "ABAP message class QC: Quality certificates", url: "https://www.sapdatasheet.org/abap/msag/qc.html", via: sapdatasheet.org}
+ds-qcstatus: {title: "ABAP Dictionary: domain QCSTATUS (QM certificate status)", url: "https://www.sapdatasheet.org/abap/doma/qcstatus.html", via: sapdatasheet.org}
+ds-qmsgart: {title: "ABAP Dictionary: domain QMSGART (Message type)", url: "https://www.sapdatasheet.org/abap/doma/qmsgart.html", via: sapdatasheet.org}
+ds-qmsgzg: {title: "ABAP Dictionary: domain QMSGZG (Notification control in case of missing certificate for GR)", url: "https://www.sapdatasheet.org/abap/doma/qmsgzg.html", via: sapdatasheet.org}
+ds-tq08: {title: "ABAP Dictionary: TQ08 (Control of QM in procurement)", url: "https://www.sapdatasheet.org/abap/tabl/tq08.html", via: sapdatasheet.org}
+help-2015756d-s4: {title: "SAP Help, S/4HANA: Manage Quality Info Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/2015756d2e3a4a4fbfebe9f34cac0ff7.html", via: help.sap.com}
+help-5ee8dee6-s4: {title: "SAP Help, S/4HANA: Quality Certificates in Goods Receipt with Synchronous Goods Posting", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/5ee8dee6df094e0d875fd3c87f9d9b12.html", via: help.sap.com}
+help-646dbbf6-s4: {title: "SAP Help, S/4HANA: Creating Certificate Receipts", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/646dbbf63afd44588da4df24dc608995.html", via: help.sap.com}
+help-6fa8b953-s4: {title: "SAP Help, S/4HANA: Quality Certificates for Goods Receipt", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/6fa8b9537cceb44ce10000000a174cb4.html", via: help.sap.com}
+help-6fa8b953: {title: "SAP Help, S/4HANA Finance 1605: Quality Certificate for Goods Receipt", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/6fa8b9537cceb44ce10000000a174cb4.html", via: help.sap.com}
+help-7717bf53: {title: "SAP Help, S/4HANA Finance 1605: Inspection Skip for Certified Vendors", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/7717bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
+help-8b17bf53-s4: {title: "SAP Help, S/4HANA: Editing Quality Info Records", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2bc3ee8d1c83404e8cf62418640004f2/8b17bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
+help-8b17bf53: {title: "SAP Help, S/4HANA Finance 1605: Creating a Quality Information Record", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/8b17bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
+help-9117bf53: {title: "SAP Help, S/4HANA Finance 1605: Source Inspection", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9117bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
+help-9417bf53: {title: "SAP Help, S/4HANA Finance 1605: The Vendor Master Record", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9417bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
+help-9717bf53: {title: "SAP Help, S/4HANA Finance 1605: Blocking a Vendor", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9717bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
+help-9f17bf53: {title: "SAP Help, S/4HANA Finance 1605: Release Criteria for Procurement Functions", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9f17bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
+help-a217bf53: {title: "SAP Help, S/4HANA Finance 1605: Blocking Information", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a217bf53d25ab64ce10000000a174cb4.html", via: help.sap.com}
+help-af22bd53: {title: "SAP Help, S/4HANA Finance 1605: Creating and Changing QM Data for a Material", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/af22bd534f22b44ce10000000a174cb4.html", via: help.sap.com}
+help-d164bd53: {title: "SAP Help, S/4HANA Finance 1605: General Information on Stock Types", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d164bd534f22b44ce10000000a174cb4.html", via: help.sap.com}
+help-e8d9b853: {title: "SAP Help, S/4HANA Finance 1605: Overview (QM in Procurement)", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/e8d9b853dcfcb44ce10000000a174cb4.html", via: help.sap.com}
+sap46c-7a81372a: {title: "SAP Help, R/3 4.6C: Sending a Reminder and Confirming Certificate Receipt", url: "https://help.sap.com/saphelp_46c/helpdata/en/12/7a81372ad5566de10000009b38f889/content.htm", via: help.sap.com}
