@@ -1,0 +1,35 @@
+# สร้างไฟล์: cd tools && npm ci && node build.js      ได้ HTML และ PDF ใน dist/
+title: "คู่มือ SAP PP วางแผนและผลิต"
+subtitle: "จากแผนขายถึงของเข้าคลัง วางแผน ปล่อยงาน และยืนยันการผลิตให้ตรงกับหน้างาน บน SAP S/4HANA Finance 1605"
+kicker: "สำหรับคนวางแผน หัวหน้ากะ คนคีย์งานผลิต และทีม SAP ที่ดูแล PP"
+short: "คู่มือ SAP PP"
+search: "Thai-language handbook on SAP Production Planning (PP) on SAP S/4HANA Finance 1605: bills of material, routings, MRP, capacity, production orders and confirmations, with simulated SAP GUI screens."
+edition: "ฉบับร่าง มกราคม 2027 · อ้างอิง SAP S/4HANA Finance 1605 (งานผลิตเป็น SAP ERP 6.0 EHP8)"
+file: "SAP-PP-Handbook-TH"            # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
+footer: "คู่มือ SAP PP วางแผนและผลิต"
+hint: "CO11N, CO13, MD04"
+menu: [Edit, Goto, System, Help]     # เมนูของจอ sapgui ที่ไม่ได้ใส่ menu: เอง
+system: "S4D (1) 100"                # มุมขวาล่างของจอ sapgui
+user: "PPUSER01"                     # ผู้ใช้ตัวอย่าง
+parts:
+  - {start: "01", title: "ข้อมูลที่การผลิตต้องใช้", sub: "ภาค 1"}
+  - {start: "05", title: "วางแผน", sub: "ภาค 2"}
+  - {start: "10", title: "ใบสั่งผลิตบนหน้างาน", sub: "ภาค 3"}
+  - {start: "15", title: "งานที่ไม่ตรงไปตรงมา", sub: "ภาค 4"}
+  - {start: "17", title: "คุมงานและทีม SAP", sub: "ภาค 5"}
+  - {start: "80", title: "ภาคผนวก", sub: "ค้นเร็ว"}
+cover:                               # จอบนปก เขียนแบบเดียวกับบล็อก sapgui แต่ไม่มี caption
+  tcode: "CO11N"
+  title: "Enter Time Ticket for Production Order"
+  menu: [Confirmation, Edit, Goto, Extras, Environment, System, Help]
+  apptb: [Goods Movements, Actual Data]
+  body:
+    - rows:
+        - [{l: "Order", v: "1000905", w: 13}, {v: "Cabinet frame welded", w: 28}]
+        - [{l: "Oper./Activity", v: "0020", w: 5}]
+    - table:
+        cols: [{h: "", w: 10}, {h: "Curr. t. be conf.", w: 16, r: true}, {h: "Unit", w: 5}, {h: "Confirmed to date", w: 17, r: true}]
+        rows:
+          - ["Yield", "48", "PC", "49"]
+          - ["Scrap", "2", "PC", "1"]
+          - ["Labor", "61", "H", "62"]

@@ -1,0 +1,30 @@
+{
+"msg": {
+"RU 013": "No confirmations can be made, order is not fully (or partially) released",
+"RU 014": "Operation &1 of sequence &2 is already finally confirmed",
+"RU 037": "Confirmed quantity is smaller than underdelivery tolerance",
+"RU 059": "Enter a reason for scrap variance",
+"RU 290": "Activity type missing - confirmation will be saved without actual costs",
+"RU 428": "Posting period & & is locked (check posting date)",
+"RU 443": "Up until now only & & confirmed for preceding operation &"
+},
+"table": {
+"AFRU": "Order Confirmations",
+"TRUG": "Reason for variances in completion confirmations"
+},
+"tcode": {
+"CO02": "Change Production Order",
+"CO03": "Display Production Order",
+"CO11N": "Single Screen Entry of Confirmations",
+"CO13": "Cancel confirmation of prod. order",
+"CO16N": "Postprocessing Confirmation",
+"COFC": "Reprocessing Errors Actual Costs",
+"COGI": "Postprocess Faulty Goods Movements",
+"COOIS": "Production Order Information System",
+"MB51": "Material Doc. List",
+"MD02": "MRP - Single-item, Multi-level -",
+"MD04": "Display Stock/Requirements Situation",
+"MIGO": "Goods Movement",
+"OPK4": "Confirmation Parameters"
+}
+}
