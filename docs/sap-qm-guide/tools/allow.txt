@@ -20,3 +20,4 @@ EXIT_SAPMQEVA_007 skip  # customer exit: compulsory comment and long text of the
 EXIT_SAPMQEVA_010 skip  # customer exit: Checking the Usage Decision, confirmed (func)
 EXIT_SAPLQPL1_002 skip  # customer exit: change the QALS work area, confirmed (func)
 EXIT_SAPLQEEM_003 skip  # customer exit: functions after valuating inspection characteristics, confirmed (func)
+RM08RELEASE skip  # โปรแกรม Release Blocked Invoices ยืนยันใน repository (prog)

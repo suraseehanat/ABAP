@@ -18,8 +18,11 @@ help-e6dfbd53: {title: "SAP Help, S/4HANA Finance 1605: Inspection Type", url: "
 help-b579b653: {title: "SAP Help, S/4HANA Finance 1605: Changing a Usage Decision", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/b579b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
 help-a979b653: {title: "SAP Help, S/4HANA Finance 1605: Before You Make a Usage Decision", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/a979b6535fe6b74ce10000000a174cb4.html", via: help.sap.com}
 help-ee67ee39-s4: {title: "SAP Help, S/4HANA: Example: Recording Inspection Results in an External System", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/a08e12a754cf4891b41a01a285d065bb/ee67ee396a574231a29cd6f58c4c76cc.html", via: help.sap.com}
+help-f309c453: {title: "SAP Help, S/4HANA Finance 1605: Inspection for a Delivery", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/f309c453f57eb44ce10000000a174cb4.html", via: help.sap.com}
+help-ff09c453: {title: "SAP Help, S/4HANA Finance 1605: Default Customer Specifications", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ff09c453f57eb44ce10000000a174cb4.html", via: help.sap.com}
 abap-750-update-local: {title: "ABAP Keyword Documentation 7.50: SET UPDATE TASK LOCAL", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapset_update_task_local.htm", via: help.sap.com}
 ds-qamv: {title: "ABAP Dictionary: QAMV (Characteristic specifications for inspection processing)", url: "https://www.sapdatasheet.org/abap/tabl/qamv.html", via: sapdatasheet.org}
+ds-qapp: {title: "ABAP Dictionary: QAPP (Inspection point)", url: "https://www.sapdatasheet.org/abap/tabl/qapp.html", via: sapdatasheet.org}
 ds-qave: {title: "ABAP Dictionary: QAVE (Inspection processing: Usage decision)", url: "https://www.sapdatasheet.org/abap/tabl/qave.html", via: sapdatasheet.org}
 ds-qase: {title: "ABAP Dictionary: QASE (Results table for the sample unit)", url: "https://www.sapdatasheet.org/abap/tabl/qase.html", via: sapdatasheet.org}
 ds-rqeva: {title: "ABAP Dictionary: structure RQEVA (QM: Usage Decision and Stock Postings)", url: "https://www.sapdatasheet.org/abap/tabl/rqeva.html", via: sapdatasheet.org}
