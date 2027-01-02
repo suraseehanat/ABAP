@@ -1,0 +1,14 @@
+help-86efd353: {title: "SAP Help, S/4HANA Finance 1605: Displaying Account Line Items", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/86efd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
+help-89efd353: {title: "SAP Help, S/4HANA Finance 1605: Functions in the Line Item Display", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/89efd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
+help-5dead353: {title: "SAP Help, S/4HANA Finance 1605: Clearing Open Items with a Future Posting Date: Example", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/5dead353ca9f4408e10000000a174cb4.html", via: help.sap.com}
+help-6becd353: {title: "SAP Help, S/4HANA Finance 1605: Displaying Special G/L Transactions", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/6becd353ca9f4408e10000000a174cb4.html", via: help.sap.com}
+help-ab80d153: {title: "SAP Help, S/4HANA Finance 1605: Resetting Clearing", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/ab80d1538cdf4608e10000000a174cb4.html", via: help.sap.com}
+help-872f6152: {title: "SAP Help, S/4HANA Finance 1605: Migration to SAP S/4HANA Finance", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/872f6152b82bf35fe10000000a423f68.html", via: help.sap.com}
+help-1fcd9254: {title: "SAP Help, S/4HANA Finance 1605: Universal Journal Entry", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/1fcd9254f55aa327e10000000a441470.html", via: help.sap.com}
+abap-750-join: {title: "ABAP Keyword Documentation 7.50: SELECT, JOIN", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect_join.htm", via: help.sap.com}
+abap-750-select-clause: {title: "ABAP Keyword Documentation 7.50: SELECT, select_clause (DISTINCT)", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect_clause.htm", via: help.sap.com}
+abap-750-write-options: {title: "ABAP Keyword Documentation 7.50: WRITE, format_options (CURRENCY)", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapwrite_to_options.htm", via: help.sap.com}
+ds-bsid: {title: "ABAP Dictionary: BSID", url: "https://www.sapdatasheet.org/abap/tabl/bsid.html", via: sapdatasheet.org}
+ds-bsad: {title: "ABAP Dictionary: BSAD", url: "https://www.sapdatasheet.org/abap/tabl/bsad.html", via: sapdatasheet.org}
+ds-knb1: {title: "ABAP Dictionary: KNB1", url: "https://www.sapdatasheet.org/abap/tabl/knb1.html", via: sapdatasheet.org}
+ds-shkzg: {title: "ABAP Dictionary: domain SHKZG", url: "https://www.sapdatasheet.org/abap/doma/shkzg.html", via: sapdatasheet.org}
