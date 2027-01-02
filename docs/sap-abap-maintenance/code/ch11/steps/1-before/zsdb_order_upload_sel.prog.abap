@@ -1,0 +1,5 @@
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
+PARAMETERS: p_file  LIKE rlgrap-filename OBLIGATORY LOWER CASE,
+            p_kunnr LIKE vbak-kunnr OBLIGATORY DEFAULT '0000200001',
+            p_mode  TYPE ctu_params-dismode DEFAULT 'N'.
+SELECTION-SCREEN END OF BLOCK b1.
