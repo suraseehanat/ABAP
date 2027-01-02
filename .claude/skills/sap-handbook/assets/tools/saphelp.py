@@ -48,7 +48,7 @@ def read_keyword(url):
 
 def search(product, words):
     q = dict(area="content", language="en-US", state="PRODUCTION", q=words, transtype="standard,html", product=product, to=14, advancedSearch=0, excludeNotSearchable=1)
-    return [(r["title"].strip(), "https://help.sap.com" + r["url"].split("?")[0]) for r in get("elasticsearch?" + urllib.parse.urlencode(q)).get("results", []) if r.get("url")]
+    return [((r.get("title") or "(no title)").strip(), "https://help.sap.com" + r["url"].split("?")[0]) for r in get("elasticsearch?" + urllib.parse.urlencode(q)).get("results", []) if r.get("url")]
 
 def need(url):
     if not (p := parts(url)): sys.exit(f"need a page URL like https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/<guide>/<page>.html, got: {url}")
