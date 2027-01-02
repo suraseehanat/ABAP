@@ -11,7 +11,7 @@
 - แหล่งหลัก: SAP Help คลังรุ่น 1605 `https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/<เลขหน้า 32 ตัว>.html` คู่มือ Production Orders (PP-SFC) 389 หน้า เปิดสารบัญด้วย `python3 saphelp.py toc` ที่หน้า `fe03b753128eb44ce10000000a174cb4` key ปกติไม่มีคำต่อท้าย หน้าของ S/4HANA รุ่นเต็มลงท้าย `-s4`
 - repo เป็น public ห้ามใส่ชื่อบริษัทจริง ชื่อคน หรือข้อมูลของผู้ใช้
 - ผู้ใช้ตัวอย่าง: PPUSER01 คือคนอ่าน คนในเรื่องเรียกด้วยตำแหน่ง (คนวางแผน หัวหน้ากะ คนคีย์ คลัง)
-- คำที่ใช้: ยืนยันการผลิต = confirmation · ครั้ง = หนึ่งรายการยืนยัน (counter) · ใบสั่งผลิต หรือ ใบ = production order · ขั้นตอน = operation · ของดี = yield · ของเสีย = scrap · งานแก้ = rework · ใบลงงาน = กระดาษที่หน้างานจดจำนวนกับชั่วโมง · รับเข้าคลัง = goods receipt 101 · คนวางแผน = MRP controller หรือ production planner
+- คำที่ใช้: ยืนยันการผลิต = confirmation · ครั้ง = หนึ่งรายการยืนยัน (counter) · ใบสั่งผลิต หรือ ใบ = production order · ขั้นตอน = operation · ของดี = yield · ของเสีย = scrap · งานแก้ = rework · ใบลงงาน = กระดาษที่หน้างานจดจำนวนกับชั่วโมง · รับเข้าคลัง = goods receipt 101 · คนวางแผน = MRP controller หรือ production planner · ลักษณนาม: ตู้เป็นตู้ โครงเป็นตัว กุญแจเป็นชุด กล่องกับเอกสารเป็นใบ BOM เป็นตัว routing เป็นชุด · กำลังผลิต = available capacity, ภาระงาน = capacity load · backflush เขียนว่า ตัดสต็อก ไม่ใช่ ตัด เฉย ๆ · น่าจะ = เอกสารของ SAP ไม่ได้บอกตรง ๆ
 
 ### บทและเลขบท (ร่าง ใช้อ้างข้ามบทด้วยคำว่า "บทที่ N")
 
@@ -19,9 +19,9 @@
 |---|---|---|
 | 0 | 00-before-you-start.md | ก่อนเริ่ม |
 | | | **ภาค 1 ข้อมูลที่การผลิตต้องใช้** |
-| 1 | 01-one-cabinet-through-pp.md | ตู้หนึ่งใบเดินผ่าน PP อย่างไร ตั้งแต่แผนขายถึงของเข้าคลัง |
+| 1 | 01-one-cabinet-through-pp.md | ตู้หนึ่งล็อตเดินผ่าน PP อย่างไร ตั้งแต่แผนขายถึงของเข้าคลัง |
 | 2 | 02-bom.md | BOM ที่ใช้ผลิตได้จริง (`CS01`, `CS02`, `CS12`, `CS15`) |
-| 3 | 03-work-center.md | Work center, กำลังการผลิต และปฏิทินโรงงาน (`CR01`) |
+| 3 | 03-work-center.md | Work center, กำลังผลิต และปฏิทินโรงงาน (`CR01`) |
 | 4 | 04-routing-production-version.md | Routing และ production version (`CA01`, `C223`) |
 | | | **ภาค 2 วางแผน** |
 | 5 | 05-demand.md | แผนขายและการหักใบขายออกจากแผน (`MD61`, strategy) |
