@@ -1,28 +1,30 @@
 # โค้ดของหนังสือ อ่าน ไล่ และแก้โปรแกรม Z
 
-| โฟลเดอร์ | คืออะไร |
-|---|---|
-| `src` | โปรแกรม ZFIR_CREDIT_MEMO ของบทที่ 4 หลังแก้แล้ว กับ ZFIR_CM_CROSS_YEAR ที่ใช้หาใบที่ออกผิดไปแล้ว |
-| `steps/1-before` | include _F01 ตอนรับมา มีจุดผิดของบทที่ 4 |
-| `steps/2-moved` | include _F01 หลังย้ายส่วนค้นหาออกมาเป็น FORM แต่ยังไม่แก้ |
-| `sim` | ของจำลองสำหรับรันนอก SAP เท่านั้น ห้ามสร้างในระบบ SAP |
-
-ต้องมี Node.js 22 ขึ้นไป
+โปรแกรม ABAP ทุกตัวในเล่ม พร้อมชุดจำลองที่รันได้นอก SAP ต้องมี Node.js 22 ขึ้นไป
 
 ```bash
 npm ci
-npm run build
+node build.mjs 04
+node run.mjs 04 all
 ```
 
-- `npm run list` รายการก่อนและหลังแก้
-- `npm run test` unit test ก่อนและหลังแก้
-- `npm run cross` ใบลดหนี้ที่อ้างใบแจ้งหนี้ของปีอื่น
-- `npm run trace` สิ่งที่ READ TABLE ได้รับและตอบ ในรุ่นที่ยังผิด
-- `npm run lint` ตรวจ syntax ของ `src` ที่ระดับ ABAP 7.50
+- `node run.mjs 04` บอกว่าบทนั้นมีอะไรให้รันบ้าง
+- `node build.mjs 04 lint` ตรวจ syntax ที่ระดับ ABAP 7.50 รวมจอเลือกข้อมูลด้วย
+- `node build.mjs all` กับ `node build.mjs all lint` ทำทุกบท
 
-ตัวแปลง ABAP เป็น JavaScript ทำงานต่างจาก SAP สองเรื่อง จึงเขียนเลี่ยงไว้
+| ที่ | คืออะไร |
+|---|---|
+| `base` | โปรแกรมใบขายค้างส่ง ตอนรับมา หลายบทใช้ร่วมกัน |
+| `chNN/src` | โปรแกรมของบทนั้นหลังแก้แล้ว สร้างใน SAP ได้ |
+| `chNN/steps` | รุ่นก่อนแก้และรุ่นระหว่างทาง |
+| `chNN/case.mjs` | มีกี่รุ่น และรันด้วยค่าอะไร |
+| `chNN/data.mjs`, `tables.mjs`, `functions.mjs` | ข้อมูลตัวอย่าง ตาราง และ function module จำลองของบทนั้น |
+| `sim`, `*.mjs` | ชุดจำลองกลาง ห้ามสร้างใน SAP |
 
-- รันจอเลือกข้อมูลไม่ได้ `sim/zsim_credit_memo.prog.abap` จึงแทนโปรแกรมหลักกับ include _SEL ส่วน _TOP, _F01 และ _T99 รันตัวจริง
-- `APPENDING TABLE` คู่กับ `FOR ALL ENTRIES` ล้างตารางปลายทางก่อน ซึ่ง SAP ไม่ทำ โปรแกรมจึงอ่านลง GT_CLEARED แล้ว `APPEND LINES OF`
+ของจำลองต่างจาก SAP หลายเรื่อง ผลที่ได้จึงใช้ดูตรรกะของโปรแกรม ไม่ใช่หน้าตาหรือความเร็ว
 
-ALV ในที่นี้พิมพ์เป็นข้อความ จอจริงต้องดูใน SAP
+- จอเลือกข้อมูลถูกแปลงเป็นตัวแปร ค่าที่กรอกอยู่ใน `inputs` ของ `case.mjs`
+- ALV พิมพ์เป็นข้อความ
+- `APPENDING TABLE` คู่กับ `FOR ALL ENTRIES` ล้างตารางปลายทางก่อน ซึ่ง SAP ไม่ทำ
+- `MESSAGE` แบบ E ไม่หยุดโปรแกรม ซึ่ง SAP หยุด
+- `SUM` ใน AT END OF, `CALL TRANSACTION` และ `SUBMIT` รันไม่ได้

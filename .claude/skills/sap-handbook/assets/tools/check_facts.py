@@ -51,6 +51,8 @@ print("NOT CHECKED (site unreachable, run again)"); [print("  " + m) for m in mi
 src = {}
 for f in glob.glob(D + "/sources/*.yaml"):
     for k, u in re.findall(r"^(help-[\w-]+):.*?(https://help\.sap\.com/[^\"'}\n]+)", open(f, encoding="utf-8").read(), re.M): src[k] = saphelp.parts(u.strip())
-keys = sorted({k for f in files for k in re.findall(r"@(help-[\w-]+)", open(f, encoding="utf-8").read())})
+    for k, u in re.findall(r"^(abap-[\w-]+):.*?(https://help\.sap\.com/doc/abapdocu[^\"'}\n]+)", open(f, encoding="utf-8").read(), re.M):
+        if saphelp.keyword(u.strip()): product, page = saphelp.keyword(u.strip()); src[k] = (product, "", page)
+keys = sorted({k for f in files for k in re.findall(r"@((?:help|abap)-[\w-]+)", open(f, encoding="utf-8").read())})
 print("CITED BUT NOT OPENED HERE (open them with saphelp.py page, or drop the citation)"); print("  " + " ".join(k for k in keys if not src.get(k) or not os.path.exists(saphelp.cached(src[k][0], src[k][2]))))
 sys.exit(1 if bad else 2 if missed else 0)

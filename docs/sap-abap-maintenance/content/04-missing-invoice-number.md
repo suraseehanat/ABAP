@@ -102,7 +102,7 @@ notes:
 
 เปิดชื่อนั้นใน `SE38` แบบ Display ตัวโปรแกรมหลักสั้นมาก
 
-```abap code/src/zfir_credit_memo.prog.abap
+```abap code/ch04/src/zfir_credit_memo.prog.abap
 INCLUDE zfir_credit_memo_top.
 INCLUDE zfir_credit_memo_sel.
 
@@ -116,7 +116,7 @@ START-OF-SELECTION.
 
 อย่าไล่อ่านตั้งแต่บรรทัดแรก ให้ค้นจากสิ่งที่เห็นบนจอ หัวคอลัมน์เขียนว่า Original invoice จึงเปิดเมนู Edit > Find/Replace ใส่คำนั้น แล้วเลือก In main program เพื่อให้ค้นครบทุก include [@help-d1801aa2] จะเจอบรรทัดที่ตั้งหัวให้ช่องชื่อ INV_XBLNR ค้นชื่อช่องนี้ต่ออีกรอบ เจอสามที่ คือที่ประกาศ ที่ตั้งหัว และที่เดียวที่ใส่ค่า
 
-```abap code/steps/1-before/zfir_credit_memo_f01.prog.abap
+```abap code/ch04/steps/1-before/zfir_credit_memo_f01.prog.abap
     READ TABLE gt_invoice INTO gs_invoice
       WITH KEY bukrs = gs_memo-bukrs
                belnr = gs_memo-rebzg
@@ -131,7 +131,7 @@ READ TABLE หาหนึ่งแถวใน internal table (ตาราง�
 
 ย้อนขึ้นไปดูว่าใครเติม gt_invoice
 
-```abap code/steps/1-before/zfir_credit_memo_f01.prog.abap
+```abap code/ch04/steps/1-before/zfir_credit_memo_f01.prog.abap
   SELECT bukrs kunnr belnr gjahr buzei budat xblnr dmbtr rebzg rebzj
     FROM bsid INTO TABLE gt_invoice
     FOR ALL ENTRIES IN gt_memo
@@ -234,7 +234,7 @@ notes:
 
 ตอนนี้ READ TABLE อยู่กลาง LOOP เรียกแยกมาทดสอบไม่ได้ ย้ายออกมาเป็น FORM ของตัวเองก่อน **โดยยังไม่แก้จุดที่ผิด**
 
-```abap code/steps/2-moved/zfir_credit_memo_f01.prog.abap
+```abap code/ch04/steps/2-moved/zfir_credit_memo_f01.prog.abap
 FORM find_invoice USING    ps_memo    TYPE ty_item
                   CHANGING ps_invoice TYPE ty_item.
   CLEAR ps_invoice.
@@ -247,7 +247,7 @@ ENDFORM.
 
 ใน LOOP เหลือแค่เรียกแล้วหยิบค่า
 
-```abap code/steps/2-moved/zfir_credit_memo_f01.prog.abap
+```abap code/ch04/steps/2-moved/zfir_credit_memo_f01.prog.abap
     PERFORM find_invoice USING gs_memo CHANGING gs_invoice.
     gs_output-inv_xblnr = gs_invoice-xblnr.
     gs_output-inv_dmbtr = gs_invoice-dmbtr.
@@ -257,7 +257,7 @@ CLEAR บรรทัดแรกของ FORM จำเป็น เพรา�
 
 จากนั้นสร้าง include ชื่อ ZFIR_CREDIT_MEMO_T99 ไว้ท้ายโปรแกรม แล้วเขียน test class ลงไป โปรแกรมแบบ report ใส่ test class ไว้ท้ายโค้ดได้เลย [@help-556bac6c]
 
-```abap code/src/zfir_credit_memo_t99.prog.abap
+```abap code/ch04/src/zfir_credit_memo_t99.prog.abap
   METHOD setup.
     gt_invoice = VALUE #( bukrs = '1000'
       ( belnr = '1800000003' gjahr = '2027' xblnr = 'TC-7001-0006' )
@@ -297,7 +297,7 @@ Test ไปกับ transport ได้โดยไม่มีผลกับ�
 
 ## ขั้นที่ 5 แก้คำเดียว
 
-```abap code/src/zfir_credit_memo_f01.prog.abap
+```abap code/ch04/src/zfir_credit_memo_f01.prog.abap
   READ TABLE gt_invoice INTO ps_invoice
     WITH KEY bukrs = ps_memo-bukrs
              belnr = ps_memo-rebzg
@@ -321,7 +321,7 @@ gjahr ตัวหลังเปลี่ยนเป็น rebzj เลขเ�
 
 คนที่ลืมปีที่หนึ่ง มักลืมที่อื่นด้วย ค้น belnr ทั้งโปรแกรม แล้วดูว่าที่ไหนใช้เลขโดยไม่มีปี เจออีกที่หนึ่ง คือการนับว่าเคยพิมพ์กี่ครั้ง
 
-```abap code/src/zfir_credit_memo_f01.prog.abap
+```abap code/ch04/src/zfir_credit_memo_f01.prog.abap
     LOOP AT gt_log TRANSPORTING NO FIELDS WHERE belnr = gs_memo-belnr.
       gs_output-printed = gs_output-printed + 1.
     ENDLOOP.
@@ -349,7 +349,7 @@ gjahr ตัวหลังเปลี่ยนเป็น rebzj เลขเ�
 
 โปรแกรมที่แก้แล้วไม่ได้เรียกกระดาษกลับมาให้ จึงต้องหาว่ามีใบไหนอีก เงื่อนไขคือใบลดหนี้ที่ปีของใบเดิมไม่ตรงกับปีของตัวเอง เขียนเป็นโปรแกรมอ่านอย่างเดียวสั้น ๆ
 
-```abap code/src/zfir_cm_cross_year.prog.abap
+```abap code/ch04/src/zfir_cm_cross_year.prog.abap
   SELECT belnr, gjahr, budat, kunnr, rebzg, rebzj
     FROM bsid
     WHERE bukrs = '1000' AND blart = 'DG'

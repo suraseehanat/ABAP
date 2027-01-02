@@ -4,7 +4,7 @@ subtitle: "รับช่วงโปรแกรมที่คนอื่น
 kicker: "สำหรับทีม ABAP และทีม SAP ที่ต้องดูแลโปรแกรมที่ตัวเองไม่ได้เขียน"
 short: "แก้โปรแกรม Z ด้วย ABAP"
 search: "Thai-language handbook on maintaining custom ABAP programs on SAP S/4HANA Finance 1605: reading inherited code, debugging, fixing, unit tests and transport, with simulated SAP GUI screens and code that was run."
-edition: "ฉบับบทตัวอย่าง มกราคม 2027 · อ้างอิง SAP S/4HANA Finance 1605 และ ABAP 7.50"
+edition: "ฉบับแรก มกราคม 2027 · อ้างอิง SAP S/4HANA Finance 1605 และ ABAP 7.50"
 file: "ABAP-Maintenance-Handbook-TH"  # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
 footer: "อ่าน ไล่ และแก้โปรแกรม Z ด้วย ABAP"
 hint: "READ TABLE, breakpoint, SE38"

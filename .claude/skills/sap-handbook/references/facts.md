@@ -7,6 +7,8 @@
 | อยากรู้ | ใช้ | ข้อจำกัด |
 |---|---|---|
 | ขั้นตอน เมนู ชื่อปุ่ม พฤติกรรม | `python3 sapdocs.py search "คำอังกฤษ"` แล้ว `python3 saphelp.py page URL` | ค่าตั้งต้นคือ S/4HANA on-premise ใส่ `--ecc` เพื่อค้นของ ECC เปิดอ่านด้วย URL ที่ search พิมพ์ เพราะ `sapdocs.py fetch ID` อาจได้หน้าของอีกรุ่น หรือตอบ NOT SERVED |
+| ABAP Workbench, debugger, transport, ABAP Unit | `python3 saphelp.py search SAP_NETWEAVER_750 "คำอังกฤษ"` แล้ว `page URL` | ค้นทีละ product ใช้กับ product อื่นได้ด้วย เช่น `SAP_ERP` |
+| ไวยากรณ์ ABAP | `python3 saphelp.py page https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapread_table.htm` | ไม่มีสารบัญให้ค้น เดาชื่อหน้าจากคำสั่ง (abap + คำสั่ง) ถ้าไม่มีหน้านั้นจะตอบ NOT READ ตั้ง key เป็น `abap-750-...` |
 | หน้าอื่นในคู่มือเดียวกัน | `python3 saphelp.py toc URL [คำ]` | เร็วกว่าค้นทีละคำ ใช้วางโครงบทได้ด้วย ใช้กับหน้าแบบ `/doc/...` ของรุ่นเก่า เช่น S/4HANA Finance 1605 ได้ด้วย แต่ `guide` ใช้ไม่ได้ |
 | อ่านทั้งหัวข้อใหญ่แล้ว grep | `python3 saphelp.py guide URL [คำ]` | เก็บใน `.build/help` ใช้ค้นคว้าเท่านั้น ห้าม commit |
 | ฟิลด์ในตาราง | `python3 sapds.py tabl QALS [คำ]` | repository ระดับ ECC ไม่มีของที่เกิดใน S/4HANA |

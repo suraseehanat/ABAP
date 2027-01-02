@@ -4,12 +4,8 @@
   "type": "module",
   "description": "ABAP of the handbook on maintaining Z programs, and a simulation that runs it outside SAP",
   "scripts": {
-    "build": "node build.mjs",
-    "lint": "node build.mjs lint",
-    "list": "node run.mjs list",
-    "test": "node run.mjs test",
-    "cross": "node run.mjs cross",
-    "trace": "node run.mjs trace"
+    "build": "node build.mjs all",
+    "lint": "node build.mjs all lint"
   },
   "devDependencies": {
     "@abaplint/cli": "^2.120.156",
