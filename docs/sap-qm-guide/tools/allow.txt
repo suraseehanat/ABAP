@@ -8,3 +8,15 @@ LTMOM         # Migration Object Modeler
 SCC1N         # Transport copies within one system, replaces SCC1 in S/4HANA
 RM01 skip     # storage location ตัวอย่าง ชื่อไปตรงกับ T-code
 QDQL_U_D_WORST_CASE skip  # function module ที่คิดผลรวมของล็อตสำหรับ quality level ยืนยันใน repository แล้ว
+RQEVAI60 skip  # รายงานตัดสินล็อตเก่าของ origin 03, 13, 14 ที่ไม่มีใครใช้ ยืนยันจากคู่มือ 1605 หน้า ef84b855 (มากับ EHP6 SP16 / EHP7 SP10) ไม่มีใน repository
+BAPI_INSPLOT_GETLIST skip  # function module, confirmed on sapdatasheet (func). check_facts.py passes; the line only silences make_terms.py, which looks up tran and tabl only
+BAPI_INSPLOT_GETDETAIL skip  # function module, confirmed (func)
+BAPI_INSPLOT_SETUSAGEDECISION skip  # function module, confirmed (func)
+BAPI_INSPOPER_GETDETAIL skip  # function module, confirmed (func)
+BAPI_QUALNOT_CREATE skip  # function module, confirmed (func)
+BAPI_QUALNOT_SAVE skip  # function module, confirmed (func)
+BAPI_TRANSACTION_COMMIT skip  # function module of SAP, listed on sapdatasheet among the modules BAPI_INSPOPER_RECORDRESULTS uses
+EXIT_SAPMQEVA_007 skip  # customer exit: compulsory comment and long text of the usage decision, confirmed (func)
+EXIT_SAPMQEVA_010 skip  # customer exit: Checking the Usage Decision, confirmed (func)
+EXIT_SAPLQPL1_002 skip  # customer exit: change the QALS work area, confirmed (func)
+EXIT_SAPLQEEM_003 skip  # customer exit: functions after valuating inspection characteristics, confirmed (func)
