@@ -37,4 +37,6 @@ node run.mjs 04 all
 
 ชุดจำลองเติมให้สองเรื่องก่อนแปลง คือ `SELECT SINGLE * FROM` กับ `READ TABLE` ที่ไม่มี INTO ซึ่ง SAP ใส่ค่าลง work area ของ TABLES กับ header line ให้เอง
 
+บทที่ 12 มีโฟลเดอร์ไฟล์จำลองในหน่วยความจำ และ `MESSAGE` แบบ E หยุด job จริงในบทนั้น
+
 `node ch08/compare.mjs` เทียบรายการของทุกรุ่นในบทที่ 8 ว่าเหมือนกันทุกบรรทัด

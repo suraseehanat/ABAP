@@ -130,7 +130,7 @@ ZFIR_AR_AGING กับ include _TOP, _SEL, _F01 จอเลือก p_bukrs, 
 ZSDR_OPEN_ORDER ชื่อ Open sales orders package ZSD สร้าง 09.06.2014 แก้ล่าสุด 21.03.2017 โดย DEVUSER09 ไม่มี authorization group · สถิติ `ST03N` รายเดือนเก็บไว้ 13 เดือน 12.2026 ถึง 12.2027 · คนใช้คนเดียวคือ SDUSER01 ไม่มี job ไม่มี variant where-used ว่าง ถ้าโปรแกรมหยุดใช้ `VA05` แทน
 ผลรัน 10.01.2028: เฉพาะ 200002 3 บรรทัด 49,500.00 13 SELECT · ค่าตั้งต้น 7 บรรทัด 165,000.00 31 SELECT · ถึง 31.01 8 บรรทัด 255,000.00 35 SELECT
 บัตรประจำโปรแกรม มีข้อสงสัยหกข้อ: Delivary (บท 2) · ช่วง 14 วัน (บท 2) · SELECT ใน LOOP (บท 8) · วันเริ่ม 01.01.2014 (บท 8) · ไม่มี AUTHORITY-CHECK (บท 15) · Delivered นับใบส่งของที่ยังไม่ตัดสต็อกด้วย (ถามฝ่ายขาย)
-ใน 5 ตัวที่เขียนข้อมูลมี ZSDB_ORDER_UPLOAD
+ใน 5 ตัวที่เขียนข้อมูลมี ZSDB_ORDER_UPLOAD, ZSDI_ORDER_FILE และ ZFIF_CREDIT_MEMO (จดบันทึกการพิมพ์)
 
 ### บทที่ 8
 
@@ -165,6 +165,10 @@ ZFIF_CREDIT_MEMO (_TOP, _F01, _T99) เขียน ZFIT_CM_LOG หลังพ�
 ### บทที่ 11
 
 ไฟล์ของลูกค้า 200001 bom_20280221.csv PO-2028-0041 ถึง 0045 · ปกติ SDUSER01 รัน (DD.MM.YYYY) วันนั้น SDUSER02 รันแทน (MM/DD/YYYY) · ใน S4P ได้ 15101 (ผิด เป็น 03.02) 15102 (ถูกโดยบังเอิญ) 15103 (ผิด เป็น 03.06) ส่วน 0044 กับ 0045 ไม่ได้ใบขาย · ใน S4Q รุ่น BAPI ได้ 15111 ถึง 15114 · โปรแกรม ZSDB_ORDER_UPLOAD (_TOP, _SEL, _F01, _T99) กับ include ที่ใช้ร่วม ZSDB_ORDER_TYPES และ ZSDB_ORDER_CREATE (FORM create_orders USING lt_line lv_test CHANGING lt_result)
+
+### บทที่ 12
+
+ZSDI_ORDER_FILE (_TOP, _CHK, _F01, _T99) เขียน 14.05.2019 ใช้ ZSDB_ORDER_CREATE ของบทที่ 11 ตั้งแต่ 24.02.2028 แก้ 01.03.2028 เป็นหนึ่งใน 5 ตัวที่เขียนข้อมูล · job ZSD_ORDER_FILE variant NIGHT 01:30 user BATCHUSER · ไฟล์ bom_20280228.csv (PO-2028-0045 ถึง 0050) กับ bom_20280229.csv (0051, 0052 และ 0048 ที่แก้จำนวน 6 เป็น 8) · S4P อังคาร 29.02: รอบ 01:30 ได้ 15121 ถึง 15123 แล้วล้ม รอบ 07:32 ได้ 15124 ถึง 15129 ใบซ้ำ 15124 ถึง 15126 ลบแล้ว · พุธ 01.03 ได้ 15130, 15131 · S4Q 15141 ถึง 15148 · ตาราง ZSDT_FILE_LOG · lock object EZSDT_FILE_LOG · logical file ZSD_ORDER_IN, ZSD_ORDER_DONE · คำ: ลายนิ้วมือ (hash ของ PO), คนเข้าเวร
 
 ### บทที่ 14
 
