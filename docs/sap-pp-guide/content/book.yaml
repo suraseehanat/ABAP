@@ -4,7 +4,7 @@ subtitle: "จากแผนขายถึงของเข้าคลัง
 kicker: "สำหรับคนวางแผน หัวหน้ากะ คนคีย์งานผลิต และทีม SAP ที่ดูแล PP"
 short: "คู่มือ SAP PP"
 search: "Thai-language handbook on SAP Production Planning (PP) on SAP S/4HANA Finance 1605: bills of material, routings, MRP, capacity, production orders and confirmations, with simulated SAP GUI screens."
-edition: "ฉบับร่าง มกราคม 2027 · อ้างอิง SAP S/4HANA Finance 1605 (งานผลิตเป็น SAP ERP 6.0 EHP8)"
+edition: "ฉบับแรก มกราคม 2027 · อ้างอิง SAP S/4HANA Finance 1605 (งานผลิตเป็น SAP ERP 6.0 EHP8)"
 file: "SAP-PP-Handbook-TH"            # ชื่อไฟล์ PDF ไม่ต้องใส่ .pdf
 footer: "คู่มือ SAP PP วางแผนและผลิต"
 hint: "CO11N, CO13, MD04"
