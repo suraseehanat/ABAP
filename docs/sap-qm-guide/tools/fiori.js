@@ -51,13 +51,15 @@ function lab(pts, i) {
   return `x="${(p.x + dx).toFixed(1)}" y="${(p.y - 7).toFixed(1)}"`;
 }
 // points = [[label, value], ...] drawn as columns, or as one line when curve is true; line = a dashed threshold
+// lines = [[value, label], ...] several horizontal lines (a control chart), min = where the axis starts, vals: false = no number at the points
 function chart(c) {
-  keys(c, ['title', 'points', 'curve', 'line', 'lineLabel', 'unit', 'n', 'h'], 'chart');
-  const W = 620, H = c.h || 130, top = 20, base = H - 20, max = Math.max(...c.points.map(p => p[1]), c.line || 0) * 1.08 || 1, s = (W - 46) / c.points.length, y = v => base - (base - top) * v / max;
+  keys(c, ['title', 'points', 'curve', 'line', 'lineLabel', 'lines', 'min', 'vals', 'unit', 'n', 'h'], 'chart');
+  const lines = c.lines || (c.line ? [[c.line, c.lineLabel || '']] : []), lo = c.min || 0, hi = Math.max(...c.points.map(p => p[1]), ...lines.map(l => l[0])) - lo;
+  const W = 620, H = c.h || 130, top = 20, base = H - 20, max = hi * 1.08 || 1, s = (W - 46) / c.points.length, y = v => base - (base - top) * (v - lo) / max;
   const pts = c.points.map(([l, v], i) => ({ l, v, x: +(40 + s * (i + .5)).toFixed(1), y: +y(v).toFixed(1) })), w = +(s * .56).toFixed(1);
   const marks = c.curve ? `<path d="M${pts.map(p => p.x + ' ' + p.y).join('L')}" fill="none" stroke="#168eff" stroke-width="2"/>${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#168eff"/>`).join('')}`
     : pts.map(p => `<rect x="${(p.x - w / 2).toFixed(1)}" y="${p.y}" width="${w}" height="${(base - p.y).toFixed(1)}" fill="#168eff"/>`).join('');
-  return `<div class="fi-th"><b>${esc(c.title)}</b>${mark(c.n)}</div><svg class="fi-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title)}"><path d="M40 ${base}H${W}" stroke="#a8b3bd"/>${marks}${pts.map((p, i) => `<text x="${p.x}" y="${H - 6}">${esc(p.l)}</text><text ${c.curve ? lab(pts, i) : `x="${p.x}" y="${(p.y - 4).toFixed(1)}"`} class="v">${esc(p.v.toLocaleString('en-US'))}</text>`).join('')}${c.line ? `<path d="M40 ${y(c.line)}H${W}" stroke="#aa0808" stroke-dasharray="4 3"/><text x="${W}" y="${y(c.line) - 4}" class="l">${esc(c.lineLabel || '')}</text>` : ''}<text x="34" y="${base}" class="u">0</text>${c.unit ? `<text x="34" y="${top + 4}" class="u">${esc(c.unit)}</text>` : ''}</svg>`;
+  return `<div class="fi-th"><b>${esc(c.title)}</b>${mark(c.n)}</div><svg class="fi-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title)}"><path d="M40 ${base}H${W}" stroke="#a8b3bd"/>${marks}${pts.map((p, i) => `<text x="${p.x}" y="${H - 6}">${esc(p.l)}</text>${c.vals === false ? '' : `<text ${c.curve ? lab(pts, i) : `x="${p.x}" y="${(p.y - 4).toFixed(1)}"`} class="v">${esc(p.v.toLocaleString('en-US'))}</text>`}`).join('')}${lines.map(([v, l]) => `<path d="M40 ${y(v)}H${W}" stroke="#aa0808" stroke-dasharray="4 3"/><text x="${W}" y="${y(v) - 4}" class="l">${esc(l)}</text>`).join('')}<text x="34" y="${base}" class="u">${esc(lo.toLocaleString('en-US'))}</text>${c.unit ? `<text x="34" y="${top + 4}" class="u">${esc(c.unit)}</text>` : ''}</svg>`;
 }
 const card = h => `<div class="fi-cd">${h}</div>`;
 const strip = s => `<div class="fi-sp ${st(s.k || 'I')[0]}">${dot(s.k || 'I')}<span>${esc(s.t)}${mark(s.n)}</span></div>`;

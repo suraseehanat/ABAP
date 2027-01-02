@@ -95,6 +95,7 @@ body:
     cols: 3
   - table: {title: "Plants (2)", actions: [Create, {icon: gear}, {icon: sheet}], sel: true, nav: true, cols: [Plant, {h: Stock, r: true}], rows: [[{v: Rayong Plant, s: "1000", link: true}, "250"], {c: [{v: Bangna, s: "1100"}, "0"], on: true, n: 4}]}
   - chart: {title: ..., points: [["12.2026", 1500]], line: 500, lineLabel: Safety stock, unit: KG}   # curve: true = เส้น
+  # กราฟควบคุม: curve: true, min: 2011.4 (แกนเริ่มที่ไหน), lines: [[2012.46, Upper limit], [2011.99, Centre line]], vals: false (ไม่พิมพ์เลขที่จุด)
   - strip: {k: W, t: ข้อความในแถบ}
   - tiles: [{t: ชื่อแอป, s: คำรอง, num: 8, unit: Products}]
 dialog: {title: ..., body: [], buttons: [{t: OK, e: true}, Cancel]}      # มีแต่ dialog ก็ได้ ไม่ต้องใส่ app
