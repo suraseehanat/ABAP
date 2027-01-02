@@ -29,3 +29,8 @@ ds-img-opk0: {title: "ABAP Repository: IMG activity Define Single Screen Entry",
 ds-img-opki: {title: "ABAP Repository: IMG activity Confirmation Parameters for Collective Confirmation/Fast Entry", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpfopki.html", via: sapdatasheet.org}
 ds-img-opkc: {title: "ABAP Repository: IMG activity Define Time for Confirmation Processes", url: "https://www.sapdatasheet.org/abap/cus0/simg_cfmenuolpfopkc.html", via: sapdatasheet.org}
 ds-cozf-2: {title: "ABAP Repository: function module EXIT_SAPLCOZF_002", url: "https://www.sapdatasheet.org/abap/func/exit_saplcozf_002.html", via: sapdatasheet.org}
+ds-wil-create-tt: {title: "ABAP Repository: function modules used by BAPI_PRODORDCONF_CREATE_TT", url: "https://www.sapdatasheet.org/wil/abap/func/bapi_prodordconf_create_tt/func.html", via: sapdatasheet.org}
+ds-wil-ri-tt: {title: "ABAP Repository: function modules used by CO_RI_TIMETICKETCONF_CREATE", url: "https://www.sapdatasheet.org/wil/abap/func/co_ri_timeticketconf_create/func.html", via: sapdatasheet.org}
+ds-ri-tt: {title: "ABAP Repository: function module CO_RI_TIMETICKETCONF_CREATE (parameter TESTRUN)", url: "https://www.sapdatasheet.org/abap/func/co_ri_timeticketconf_create.html", via: sapdatasheet.org}
+ds-bapi_requirements_change: {title: "ABAP Repository: BAPI_REQUIREMENTS_CHANGE", url: "https://www.sapdatasheet.org/abap/func/bapi_requirements_change.html", via: sapdatasheet.org}
+help-b9cc8327-s4: {title: "SAP Help, S/4HANA: Integration of Extended Warehouse Management into PP With Synchronous Goods Movements", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/2d95c3180a974e0aad07556ee4d28e94/b9cc83277e5645d780aba27800777163.html", via: help.sap.com}

@@ -45,9 +45,9 @@ edges:
 
 - **AUFPL กับ APLZL** ขั้นตอนไม่ได้ผูกด้วยเลขใบ `AFVC` ไม่มีช่อง AUFNR ต้องเอา `AFKO-AUFPL` ไปหา แล้วใช้ AUFPL คู่กับ APLZL ต่อไปที่ `AFVV` กับ `KBED` (ภาระงาน บทที่ 8)
 - **RUECK กับ RMZHL** `AFVC-RUECK` คือเลขยืนยันของขั้นตอน `AFRU` หนึ่งแถวคือหนึ่งครั้งของเลขนั้น รายการที่ตัดหรือรับไม่สำเร็จใน `AFFW` ก็อ้างคู่นี้ [@ds-affw]
-- **OBJNR** เลข object ของสถานะ หัวใบขึ้นต้นด้วย OR ใน `JEST` เก็บรหัสภายใน เช่น I0002 คือ REL และ I0045 คือ TECO [@help-c06cb653] ชื่อย่ออยู่ที่ `TJ02T`
+- **OBJNR** เลข object ของสถานะ หัวใบขึ้นต้นด้วย OR ใน `JEST` เก็บรหัสภายใน เช่น I0002 คือ REL และ I0045 คือ TECO [@help-c06cb653] นับเฉพาะแถวที่ `JEST-INACT` ว่าง เพราะสถานะที่ถูกถอนแล้วยังอยู่ในตาราง ชื่อย่ออยู่ที่ `TJ02T`
 
-`AUFK` ใช้ร่วมกันหลายโมดูล ทั้งใบสั่งงานของ CO และใบซ่อมของ PM ใส่ `AUFK-AUTYP` = 10 เสมอเพื่อเอาเฉพาะใบสั่งผลิต [@ds-auftyp] ของเข้าออกของใบอยู่ที่ `MSEG` ค้นด้วย `MSEG-AUFNR` ชั่วโมงที่คิดเงินไม่ได้และรอใน `COFC` อยู่ที่ `AFRC`
+`AUFK` ใช้ร่วมกันหลายโมดูล ทั้งใบสั่งงานของ CO และใบซ่อมของ PM ใส่ `AUFK-AUTYP` = 10 เสมอเพื่อเอาเฉพาะใบสั่งผลิต [@ds-auftyp] ชั่วโมงที่คิดเงินไม่ได้และรอใน `COFC` อยู่ที่ `AFRC`
 
 ## โจทย์ที่ 1 รายงานที่ตอบว่าของดีอยู่ที่ไหน
 
@@ -86,7 +86,7 @@ notes:
 
 ถ้าแถวที่ 3 เก็บเป็นบวก คนที่รวม `AFRU` ทุกแถวของขั้นตอนเชื่อมจะได้ 49 + 50 + 50 + 48 = 197 เท่ากันพอดี ใบ 1000908 ไม่เคยถูกยกเลิก จึงแยกสองแบบนี้ออกจากกันได้ บวกทุกขั้นตอนได้ 100 + 98 = 198 บวกเฉพาะขั้นตอนเชื่อมได้ 49 + 49 = 98 รายงานเก่าบอก 198 ต้นเหตุจึงเป็นแบบแรก
 
-ถ้าต้องอ่านทีละครั้ง ตัดแถวที่ `AFRU-STOKZ` มีค่าและแถวที่ `AFRU-STZHL` ไม่เป็นศูนย์ออกทั้งคู่ ผลจะถูกไม่ว่าแถวที่ 3 เป็นบวกหรือลบ โจทย์นี้ไม่ต้องใช้ เพราะยอดสุทธิของขั้นตอนอยู่ที่ `AFVV` แล้ว
+ถ้าต้องอ่านทีละครั้ง ตัดแถวที่ `AFRU-STOKZ` มีค่าและแถวที่ `AFRU-STZHL` ไม่เป็นศูนย์ออกทั้งคู่ แถวที่ 3 จะเป็นบวกหรือลบก็ได้ผลถูก โจทย์นี้ไม่ต้องใช้ เพราะยอดสุทธิของขั้นตอนอยู่ที่ `AFVV` แล้ว
 
 ### ขั้นที่ 3 เขียนโปรแกรมอ่าน
 
@@ -96,9 +96,9 @@ REPORT zpp_order_progress.
 TYPES: BEGIN OF ty_out,
          aufnr TYPE aufk-aufnr,  matnr TYPE afpo-matnr,  vornr TYPE afvc-vornr,
          psmng TYPE afpo-psmng,  good  TYPE afvv-lmnga,  scrap TYPE afvv-xmnga,
-         todo  TYPE afpo-psmng,  wemng TYPE afpo-wemng,  floor TYPE afpo-wemng,
-         meins TYPE afpo-meins,  gltrp TYPE afko-gltrp,  sttxt TYPE bsvx-sttxt,
-         objnr TYPE aufk-objnr,
+         todo  TYPE p LENGTH 7 DECIMALS 3,  wemng TYPE afpo-wemng,
+         floor TYPE p LENGTH 7 DECIMALS 3,  meins TYPE afpo-meins,
+         gltrp TYPE afko-gltrp,  sttxt TYPE bsvx-sttxt,  objnr TYPE aufk-objnr,
        END OF ty_out.
 DATA: gt_out  TYPE STANDARD TABLE OF ty_out,  gs_afpo TYPE afpo,
       gs_afko TYPE afko,  gv_last TYPE aufk-aufnr,  gv_done TYPE abap_bool.
@@ -107,15 +107,14 @@ SELECT-OPTIONS: s_werks FOR gs_afpo-dwerk OBLIGATORY,
                 s_aufnr FOR gs_afpo-aufnr, s_gstrp FOR gs_afko-gstrp.
 
 START-OF-SELECTION.
-  SELECT steus, ruek, rework FROM t430 INTO TABLE @DATA(gt_ctrl).
-
   SELECT k~aufnr, k~objnr, i~matnr, i~psmng, i~wemng, i~meins, h~gltrp,
-         o~vornr, o~steus, q~lmnga, q~xmnga
+         o~vornr, q~lmnga, q~xmnga, c~ruek, c~rework
     FROM aufk AS k
     INNER JOIN afko AS h ON h~aufnr = k~aufnr
     INNER JOIN afpo AS i ON i~aufnr = k~aufnr
     INNER JOIN afvc AS o ON o~aufpl = h~aufpl
     INNER JOIN afvv AS q ON q~aufpl = o~aufpl AND q~aplzl = o~aplzl
+    INNER JOIN t430 AS c ON c~plnaw = h~plnaw AND c~steus = o~steus
     WHERE k~autyp = '10'        AND k~loekz = @space
       AND h~ftrmi <> '00000000' AND k~idat2 = '00000000'
       AND i~posnr = '0001'      AND i~dwerk IN @s_werks
@@ -132,10 +131,9 @@ START-OF-SELECTION.
       gv_done = abap_false.
     ENDIF.
     <out>-scrap = <out>-scrap + <op>-xmnga.    " ของเสียบวกทุกขั้นตอน
-    READ TABLE gt_ctrl INTO DATA(gs_ctrl) WITH KEY steus = <op>-steus.
-    CHECK gv_done = abap_false AND gs_ctrl-ruek <> '3'.   " 3 = ยืนยันไม่ได้
+    CHECK gv_done = abap_false AND <op>-ruek <> '3'.   " 3 = ยืนยันไม่ได้
     <out>-good = <out>-good + <op>-lmnga.
-    IF gs_ctrl-rework = abap_false.    " งานแก้ต่อท้าย: บวกแล้วถอยไปอีกขั้น
+    IF <op>-rework = abap_false.    " งานแก้ต่อท้าย: บวกแล้วถอยไปอีกขั้น
       <out>-vornr = <op>-vornr.
       gv_done = abap_true.
     ENDIF.
@@ -171,6 +169,7 @@ START-OF-SELECTION.
 | ของเสียบวกทุกขั้นตอน | ของที่ทิ้งตั้งแต่ตอนพับหายไปจากรายงาน |
 | ข้ามขั้นตอนงานแก้ (`T430-REWORK`) | ใบ 1000910 มีขั้นตอน 0030 แก้แนวเชื่อม (บทที่ 14) จะเห็นของดี 4 แทนที่จะเป็น 98 + 4 = 102 |
 | ข้าม control key ที่ยืนยันไม่ได้ (`T430-RUEK` = 3) | ขั้นตอนท้ายที่ไม่มีใครยืนยันทำให้ของดีเป็น 0 ทั้งใบ [@ds-ruek] |
+| ต่อ `T430` ด้วย `T430-PLNAW` คู่กับ STEUS | key ของตารางมีสองช่อง ใช้ STEUS ช่องเดียวอาจได้ control key ชื่อเดียวกันของโมดูลอื่น |
 | `AFVC-LOEKZ` ว่าง `AFVC-SUMNR` เป็นศูนย์ | ขั้นตอนที่ลบแล้วหรือขั้นตอนย่อยถูกหยิบเป็นขั้นตอนสุดท้าย |
 | `AUFK-IDAT2` (วันที่ TECO) ว่าง | ใบเก่าที่ปิดแล้วปนมาทุกปี |
 
@@ -178,7 +177,7 @@ START-OF-SELECTION.
 
 หัวใบมีของดีที่ยืนยันแล้วให้ที่ `AFKO-IGMNG` ใช้สอบทานได้ แต่เราไม่พบเอกสารว่านับงานแก้อย่างไร จึงไม่ใช้เป็นตัวหลัก
 
-SELECT ไม่ตรวจสิทธิ์ให้ ถ้าคนของโรงงานหนึ่งไม่ควรเห็นของอีกโรงงาน ต้องใส่ AUTHORITY-CHECK เอง ตัวที่คุม plant ของ order type คือ C_AFKO_AWK [@help-7370bd53] ดูช่องของมันใน `SU21`
+SELECT ไม่ตรวจสิทธิ์ให้ ถ้าคนของโรงงานหนึ่งไม่ควรเห็นของอีกโรงงาน ต้องใส่ AUTHORITY-CHECK เอง ตัวที่คุม plant ของ order type คือ C_AFKO_AWK [@help-7370bd53] ช่องที่ต้องส่งดูใน `SU21`
 
 ### ขั้นที่ 4 เทียบกับของที่รู้คำตอบ
 
@@ -186,7 +185,7 @@ SELECT ไม่ตรวจสิทธิ์ให้ ถ้าคนของ
 
 ```sapgui
 id: ch18-progress
-caption: ผลของ ZPP_ORDER_PROGRESS (ผูกกับ T-code ZPP_PROGRESS) ของเย็นวันศุกร์ 18.06.2027 แสดงเฉพาะสถานะหลัก
+caption: ผลของ ZPP_ORDER_PROGRESS (ผูกกับ T-code ZPP_PROGRESS) ของเย็นวันศุกร์ 18.06.2027 แสดงเฉพาะสถานะหลัก และตัดคอลัมน์หน่วยกับวันเสร็จออก
 tcode: ZPP_PROGRESS
 title: Order Progress
 menu: [List, Edit, Goto, Views, Settings, System, Help]
@@ -206,7 +205,7 @@ body:
 notes:
   - "ขั้นตอนที่ใช้นับของดี ใส่ไว้ให้คนอ่านตรวจได้"
   - "97 ไม่ใช่ 197"
-  - "ตู้สามใบที่รอโครง"
+  - "สามตู้ที่รอโครง"
   - "โครงดีที่อยู่บนพื้น ยังไม่รับเข้าคลัง"
   - "รวมของเสียที่เผื่อไว้ 3 ตัว เก็บที่ `AFPO-PSMNG`"
   - "พับครบแล้ว 3 ตัว แต่ยังไม่ผ่านขั้นตอนสุดท้าย ของดีจึงเป็น 0"
@@ -218,7 +217,7 @@ notes:
 |---|---|
 | ใบ 1000905 | 97 ตรงกับ Yield ของขั้นตอน 0020 ใน `COOIS` รายการ Operations |
 | ใส่เลขใบ 1000893 ซึ่ง TECO ไปเมื่อ 07.06 | ไม่ขึ้น |
-| ใบ 1000910 ด้วยข้อมูลเย็นวันพุธ 23.06 | ของดี 102 ของเสีย 1 เหลือ 0 ยังไม่รับเข้า 102 |
+| ใบ 1000910 เมื่อมีข้อมูลถึงเย็นวันพุธ 23.06 | ของดี 102 ของเสีย 1 เหลือ 0 ยังไม่รับเข้า 102 |
 
 ## โจทย์ที่ 2 ส่งใบลงงานจากไฟล์เข้า SAP
 
@@ -226,7 +225,7 @@ notes:
 
 ### ขั้นที่ 1 ตกลงหน้าตาไฟล์
 
-หนึ่งแถวคือหนึ่งใบลงงาน เรียงเป็น ใบ ขั้นตอน วันที่ทำงาน ใบที่ ของดี ของเสีย เหตุผล ชั่วโมงเตรียม ชั่วโมงแรงงาน ข้อความ ไฟล์ของวันศุกร์ที่ 18.06 มีสามแถว
+หนึ่งแถวคือหนึ่งใบลงงาน ไม่มีแถวหัวตาราง เรียงเป็น ใบ ขั้นตอน วันที่ทำงาน ใบที่ ของดี ของเสีย เหตุผล ชั่วโมงเตรียม ชั่วโมงแรงงาน ข้อความ ไฟล์ของวันศุกร์ที่ 18.06 มีสามแถว
 
 ```
 1000906;0010;18.06.2027;1;47;0;;0;48;
@@ -237,15 +236,18 @@ notes:
 - **ใบที่** ปกติเป็น 1 วันที่ขั้นตอนเดียวเสียด้วยสองสาเหตุจะมีใบที่ 2 เพราะหนึ่งครั้งใส่เหตุผลได้รหัสเดียว (บทที่ 12)
 - **ชั่วโมงเป็น H ทุกแถว** routing ของตู้ใช้ MIN ของโครงใช้ H ให้ระบบแปลงหน่วยเอง อย่าให้คนคูณ 60
 - **ไม่มีช่อง Final** โปรแกรมส่ง fin_conf เป็น 1 ให้ระบบตัดสินจากจำนวน [@ds-aueru] งานที่จบก่อนครบให้คีย์เองใน `CO11N`
+- **ระวัง Excel สองเรื่อง** ขั้นตอน 0010 มักเหลือ 10 โค้ดเติมศูนย์ให้ ส่วนตัวคั่นขึ้นกับเครื่องที่บันทึก บางเครื่องได้ , แทน ; เปิดไฟล์แรกดูด้วย Notepad ก่อน
 
 ### ขั้นที่ 2 กันไม่ให้ใบเดียวลงสองครั้ง
 
-ไฟล์ถูกส่งซ้ำเสมอ ส่วนใหญ่เพราะแก้แถวเดียวแล้วส่งมาใหม่ทั้งไฟล์ ถ้าลงซ้ำ ของดี กล่องที่ตัด และตู้ในคลังจะเกินจริงพร้อมกัน ตารางของบริษัทชื่อ ZPP_CONF_LOG จึงเก็บหนึ่งแถวต่อหนึ่งใบลงงาน key คือ MANDT, AUFNR, VORNR, BUDAT และ SEQNO (ใบที่) ซึ่งเป็นสิ่งที่อยู่บนใบลงงาน อย่าใช้เลขแถวในไฟล์ แทรกแถวเดียวเลขก็เลื่อนหมด ช่องที่เหลือคือ RUECK กับ RMZHL ไว้เปิด `CO14` ตามดู และ LMNGA, XMNGA, ERNAM, ERDAT
+ไฟล์ถูกส่งซ้ำเสมอ ส่วนใหญ่เพราะแก้แถวเดียวแล้วส่งมาใหม่ทั้งไฟล์ ถ้าลงซ้ำ ของดี กล่องที่ตัด และตู้ในคลังจะเกินจริงพร้อมกัน ตารางของบริษัทชื่อ ZPP_CONF_LOG จึงเก็บหนึ่งแถวต่อหนึ่งใบลงงาน key คือ MANDT, AUFNR, VORNR, BUDAT และ SEQNO (ใบที่) ซึ่งเป็นสิ่งที่อยู่บนใบลงงาน อย่าใช้เลขแถวในไฟล์ แทรกแถวเดียวเลขก็เลื่อนหมด ช่องที่เหลือคือ RUECK กับ RMZHL ไว้เปิด `CO14` ตามดู และ LMNGA, XMNGA, ERNAM, ERSDA
+
+SEQNO เป็น NUMC 2 ช่องอื่นใช้ data element เดียวกับ `AFRU` ตอนสร้างใน `SE11` ต้องบอกหน่วยของ LMNGA กับ XMNGA ด้วย ให้อ้าง `AFVV-MEINH` ไม่อย่างนั้น activate ไม่ผ่าน
 
 ทำจบทีละใบลงงาน แถวที่ผิดจะได้ไม่ถ่วงแถวที่ถูก
 
 1. ดู log ถ้าใบนี้เคยลงแล้ว บอกเลขครั้งเดิมแล้วข้าม
-2. INSERT log เพื่อจองไว้ ยังไม่ commit ถ้ามีคนโหลดไฟล์เดียวกันพร้อมกัน คนที่สองจะติดตรงนี้
+2. INSERT log เพื่อจองไว้ ยังไม่ commit ถ้ามีคนโหลดไฟล์เดียวกันพร้อมกัน คนที่สองจะรอตรงนี้ แล้วได้ข้อความ 013
 3. เรียก BAPI ซึ่งยืนยัน ตัดกล่อง และรับตู้เข้าคลังในครั้งเดียว
 4. ผ่านก็ COMMIT ไม่ผ่านก็ ROLLBACK แถวใน log กับการยืนยันอยู่หรือหายไปด้วยกัน
 5. นับแถวใน `AFFW` เพราะการยืนยันผ่านได้ทั้งที่ของตัดไม่ได้และไปค้างใน `COGI`
@@ -264,6 +266,7 @@ DATA: gt_line  TYPE STANDARD TABLE OF string,
       gt_tt    TYPE STANDARD TABLE OF bapi_pp_timeticket,
       gt_ret   TYPE STANDARD TABLE OF bapi_coru_return,
       gs_log   TYPE zpp_conf_log,
+      gs_end   TYPE bapiret2,
       gv_vgwts TYPE afvc-vgwts,
       gv_msg   TYPE c LENGTH 100.
 
@@ -284,15 +287,16 @@ START-OF-SELECTION.
                               DATA(gv_setup) DATA(gv_labor) DATA(gv_text).
     TRY.
         gs_log = VALUE #(
-          aufnr = |{ gv_aufnr ALPHA = IN WIDTH = 12 }|  vornr = gv_vornr  seqno = gv_seq
+          aufnr = |{ gv_aufnr ALPHA = IN WIDTH = 12 }|  seqno = gv_seq
+          vornr = |{ gv_vornr ALPHA = IN WIDTH = 4 }|
           budat = gv_date+6(4) && gv_date+3(2) && gv_date(2)
-          lmnga = gv_good  xmnga = gv_scrap  ernam = sy-uname  erdat = sy-datum ).
+          lmnga = gv_good  xmnga = gv_scrap  ernam = sy-uname  ersda = sy-datum ).
         " เลขยืนยันชี้ขั้นตอนได้ตรงตัว ไม่ต้องส่งเลขใบกับลำดับ
         SELECT SINGLE o~rueck, o~vgwts
           FROM afko AS h INNER JOIN afvc AS o ON o~aufpl = h~aufpl
           WHERE h~aufnr = @gs_log-aufnr AND o~vornr = @gs_log-vornr
-            AND o~plnfl = '000000'      AND o~sumnr = '00000000'
-          INTO ( @gs_log-rueck, @gv_vgwts ).
+            AND o~plnfl = '000000'      AND o~sumnr = '00000000' AND o~loekz = @space
+          INTO (@gs_log-rueck, @gv_vgwts).
         IF sy-subrc <> 0 OR gv_vgwts <> 'SAP1'.
           MESSAGE e011(zpp) WITH gv_aufnr gv_vornr INTO gv_msg.
           PERFORM show USING gv_row 'E'.
@@ -351,14 +355,21 @@ START-OF-SELECTION.
       PERFORM show USING gv_row 'S'.
       CONTINUE.
     ENDIF.
+    CLEAR gs_end.
     IF gv_bad = abap_true OR gs_log-rmzhl IS INITIAL.
       CALL FUNCTION 'BAPI_TRANSACTION_ROLLBACK'.    " แถวที่จองใน log หายไปด้วย
+      gv_bad = abap_true.
+    ELSE.
+      UPDATE zpp_conf_log FROM @gs_log.
+      CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'
+        EXPORTING wait   = abap_true
+        IMPORTING return = gs_end.
+    ENDIF.
+    IF gv_bad = abap_true OR gs_end-type CA 'EA'.
       MESSAGE e016(zpp) INTO gv_msg.
       PERFORM show USING gv_row 'E'.
       CONTINUE.
     ENDIF.
-    UPDATE zpp_conf_log FROM @gs_log.
-    CALL FUNCTION 'BAPI_TRANSACTION_COMMIT' EXPORTING wait = abap_true.
     SELECT COUNT(*) FROM affw
       WHERE rueck = @gs_log-rueck AND rmzhl = @gs_log-rmzhl INTO @DATA(gv_cogi).
     MESSAGE s015(zpp) WITH gs_log-rueck gs_log-rmzhl gv_cogi INTO gv_msg.
@@ -386,7 +397,7 @@ ENDFORM.
 จุดที่พลาดกันบ่อย
 
 - **ชั่วโมงช่องที่ 3 คือแรงงาน เพราะ SAP1 เรียงเป็น Setup, Machine, Labor** ชุดอื่นช่องที่ 3 อาจเป็นเรื่องอื่น ชั่วโมงจะคูณราคาผิดตัวโดยไม่มี error โค้ดจึงหยุดเมื่อ `AFVC-VGWTS` ไม่ใช่ SAP1 ลำดับของแต่ละชุดดูที่ `TC21`
-- **ไม่ส่งตาราง GOODSMOVEMENTS** เพื่อให้ระบบตัดกล่องและรับตู้เองแบบเดียวกับ `CO11N` เรื่องนี้ไม่มีในเอกสารที่เราเปิดได้ ให้อ่านเอกสารของ BAPI ใน `SE37` แล้วพิสูจน์ด้วยแถวแรกของไฟล์
+- **ไม่ส่งตาราง GOODSMOVEMENTS** เพื่อให้ระบบตัดกล่องและรับตู้เองแบบเดียวกับ `CO11N` ฟังก์ชันที่ BAPI เรียกต่อ [@ds-wil-create-tt] มีทั้งตัวตัดชิ้นส่วนและตัวรับเข้าอัตโนมัติ [@ds-wil-ri-tt] แต่ไม่มีเอกสารบอกเงื่อนไข ให้อ่านเอกสารของ BAPI ใน `SE37` แล้วพิสูจน์ด้วยแถวแรกของไฟล์
 - **ดู DETAIL_RETURN ไม่ใช่ RETURN** ตัวรวมบอกแค่ `RU 505` "&1 confirmations are incorrect. For details see parameter DETAIL_RETURN"
 - **POST_WRONG_ENTRIES ปล่อยเป็น 0** ค่าอื่นเก็บแถวที่ผิดไว้แก้ใน `CO16N` ได้ [@ds-create-tt; @help-4805b753] แต่แถวที่แก้ตรงนั้นไม่อยู่ใน log ของเรา ส่งไฟล์เดิมซ้ำก็ลงซ้ำ
 - **ตั้งเป็น job ไม่ได้** GUI_UPLOAD อ่านไฟล์จากเครื่องของคนกด ถ้าจะตั้งเวลาให้วางไฟล์บน application server แล้วใช้ OPEN DATASET
@@ -414,9 +425,9 @@ notes:
   - "ข้อความของ SAP คือ `RU 060` เหตุผลต้องมีใน `TRUG` ของ plant นั้น"
 ```
 
-แก้ไฟล์เป็น W010 แล้วเอาติ๊ก Test ออก ทั้งสามแถวต้องขึ้นข้อความ 015 และตัวเลขท้ายเป็น 0 แถวแรกได้เลขยืนยัน 21510 ครั้งที่ 2 เพราะวันพฤหัสยืนยันไปแล้ว 50 ตู้ อีกสองแถวคือครั้งที่ 1 ของ 21514 กับ 21526
+แก้ไฟล์เป็น W010 แล้วเอาติ๊กของ p_test ออก ทั้งสามแถวต้องขึ้นข้อความ 015 และตัวเลขท้ายเป็น 0 แถวแรกได้เลขยืนยัน 21510 ครั้งที่ 2 เพราะวันพฤหัสยืนยันไปแล้ว 50 ตู้ อีกสองแถวคือครั้งที่ 1 ของ 21514 กับ 21526
 
-คำว่า Posted ยังไม่พอ เปิด `MB51` ของใบ 1000906 ต้องมีกล่องออก 47 ใบด้วย 261 และตู้เข้า 47 ใบด้วย 101 กล่องใน RM01 เหลือ 3 จาก 50 แล้วรัน ZPP_ORDER_PROGRESS ผลต้องเท่ากับ [](#fig:ch18-progress) ทุกช่อง สองโปรแกรมนี้จึงใช้ตรวจกันเองได้
+คำว่า Posted ยังไม่พอ เปิด `MB51` ของใบ 1000906 วันที่ 18.06 ต้องมีกล่องออก 47 ใบด้วย 261 และตู้เข้า 47 ตู้ด้วย 101 กล่องใน RM01 เหลือ 3 จาก 50 แล้วรัน ZPP_ORDER_PROGRESS ผลต้องเท่ากับ [](#fig:ch18-progress) ทุกช่อง
 
 | ลอง | ต้องเห็น |
 |---|---|
@@ -424,8 +435,12 @@ notes:
 | เปิดใบ 1000908 ค้างไว้ใน `CO02` แล้วโหลด | แถวนั้นไม่ผ่าน แถวอื่นผ่าน ปิดจอแล้วส่งซ้ำ ลงเฉพาะแถวที่ค้าง |
 | ย้ายกล่องออกจาก RM01 ให้เหลือน้อยกว่า 47 แล้วโหลด | ยืนยันผ่าน แต่เลขท้ายเป็น 1 และมีแถวใน `COGI` เพราะบริษัทไม่ได้ติ๊กให้หยุด (`TCORU-GCANC` บทที่ 11) |
 | ของเสีย 1 แต่ไม่ใส่เหตุผล | จดไว้ว่า BAPI กันให้หรือไม่ ถ้าไม่ ให้โปรแกรมกันเอง |
+| ให้คนที่ยืนยันใน `CO11N` ของ plant นี้ไม่ได้เป็นคนรัน | ต้องไม่ผ่านทั้งสามแถว ถ้าผ่าน แปลว่า BAPI ไม่ตรวจสิทธิ์ให้ ต้องใส่ AUTHORITY-CHECK เอง |
 
-รอบทดลองมีจุดบอดหนึ่งเรื่อง แต่ละแถวถูกตรวจกับข้อมูลที่อยู่ในระบบแล้วเท่านั้น ถ้าไฟล์มีขั้นตอน 0010 กับ 0020 ของใบเดียวกัน แถวของ 0020 อาจไม่ผ่านรอบทดลองเพราะ 0010 ยังไม่ได้ลง ทั้งที่รอบจริงผ่าน ให้เรียงขั้นตอนจากน้อยไปมากในไฟล์
+รอบทดลองมองไม่เห็นสองเรื่อง
+
+- **ใบที่มีคนเปิดค้าง** รอบทดลองตรวจอย่างเดียว ไม่ล็อกใบ [@ds-ri-tt] จึงน่าจะไม่บอก
+- **ขั้นตอนก่อนหน้าที่อยู่ในไฟล์เดียวกัน** แต่ละแถวถูกตรวจกับข้อมูลที่ลงแล้วเท่านั้น แถวของ 0020 อาจไม่ผ่านเพราะ 0010 ยังไม่ได้ลง ทั้งที่รอบจริงผ่าน ให้เรียงขั้นตอนจากน้อยไปมากในไฟล์
 
 ข้อความที่อาจเจอใน DETAIL_RETURN เครื่องหมาย & คือที่ที่ระบบใส่ค่าจริง [@ds-ru] ข้อความเรื่องจำนวนและงวดอยู่ในบทที่ 12 เรื่องของขาดอยู่ในบทที่ 11
 
@@ -436,7 +451,7 @@ notes:
 
 ## ตารางของ BOM, routing และแผน
 
-BOM กับ routing มีโครงเดียวกัน คือหัว รายการ และตารางตรงกลางที่บอกว่ารายการไหนเป็นของชุดไหน ถ้าข้ามตารางกลางจะได้รายการของทุกชุดปนกัน
+BOM กับ routing มีโครงเดียวกัน คือหัว รายการ และตารางตรงกลางที่บอกว่ารายการไหนเป็นของชุดไหน
 
 ```flow
 id: ch18-master-tables
@@ -491,7 +506,7 @@ SELECT s~plnal, o~vornr, w~arbpl, o~ltxa1, o~vgw03, o~vge03
 
 SELECT แบบนี้ใช้ได้กับชุดที่ไม่เคยแก้ด้วย change number แก้แล้วรายการเดียวจะมีหลายแถวตามวันที่เริ่มใช้ (`STAS-DATUV`, `STPO-DATUV`) BOM ของตู้สองบานจะเป็นแบบนั้นตั้งแต่ 13.07.2027 (บทที่ 16) ให้ระบบคัดตามวันให้แทน BOM ใช้ `CS_BOM_EXPL_MAT_V2` ใส่ DATUV ส่วน routing ใช้ `CARO_ROUTING_READ` ใส่ PLNTY, PLNNR, PLNAL, DATE_FROM และ DATE_TO [@ds-caro]
 
-อ่านตรงจากตารางเหมาะกับงานตรวจทั้งโรงงาน เช่น หา BOM ที่ base quantity ไม่ใช่ 1 (เรื่องในบทที่ 2) ต่อ `MAST` กับ `STKO` ด้วย STLNR และ STLAL แล้วกรอง `STKO-BMENG` ไม่ใช่ทุกแถวที่ผิด กาวที่ใช้ชิ้นละ 5 กรัมตั้ง 100 แล้วใส่ 0.5 KG ก็ถูก ให้วิศวกรรมดูเดือนละครั้ง
+อ่านตรงจากตารางเหมาะกับงานตรวจทั้งโรงงาน เช่น หา BOM ที่ base quantity ไม่ใช่ 1 (เรื่องในบทที่ 2) ต่อ `MAST` กับ `STKO` ด้วย STLNR และ STLAL แล้วกรอง `STKO-BMENG` ให้วิศวกรรมดูเดือนละครั้ง เพราะบางแถวตั้งใจให้เป็น 100
 
 ### ตารางอื่นที่ใช้ตอบคำถามประจำวัน
 
@@ -499,7 +514,7 @@ SELECT แบบนี้ใช้ได้กับชุดที่ไม่�
 |---|---|---|
 | ใบนี้ยังขาดเบิกอะไร | `RESB` ด้วย `AFKO-RSNUM` เอา `RESB-BDMNG` ลบ `RESB-ENMNG` | ตัดแถวที่ลบแล้ว (`RESB-XLOEK`) ปิดแล้วว่าไม่เบิกอีก (`RESB-KZEAR`) และ phantom (`RESB-DUMPS`) |
 | ใช้ชั่วโมงจริงไปเท่าไร | `AFVV-ISM01` ถึง `AFVV-ISM06` | อ่านหน่วยคู่กันเสมอ (`AFVV-ILE03` ของช่องที่ 3) โครงใช้ H ตู้ใช้ MIN งาน 48 ชั่วโมงของตู้คือ 2,880 |
-| ของเข้าออกของใบ | `MSEG` ด้วย AUFNR | 102 กับ 262 คือการกลับรายการ ต้องหักออก |
+| ของเข้าออกของใบ | `MSEG` ด้วย `MSEG-AUFNR` | 102 กับ 262 คือการกลับรายการ ต้องหักออก |
 | แผนขาย | `PBIM` หัว `PBED` รายวัน `PBHI` ประวัติ ต่อกันด้วย `PBIM-BDZEI` | ไม่มียอดที่หักใบขายแล้ว (บทที่ 5) |
 | work center ใต้ cost center ไหน กำลังเท่าไร | `CRCO` และ `KAKO` ผ่าน `CRHD` | ชื่อ BEND01 มีที่ `CRHD-ARBPL` ที่เดียว ที่อื่นเก็บ OBJID กำลังรายวันให้ `CR_CAPACITY_AVAILABLE` คิด แล้วเทียบกับ `CM01` (บทที่ 3) |
 
@@ -507,7 +522,7 @@ SELECT แบบนี้ใช้ได้กับชุดที่ไม่�
 
 ## ค่าตั้งอยู่จอไหน
 
-หลายเรื่องที่คนขอให้เขียนโปรแกรมตั้งค่าได้อยู่แล้ว ให้ตั้งในระบบพัฒนาแล้ว transport ขึ้นมา ไม่แก้ตรงในระบบจริง
+หลายเรื่องที่คนขอให้เขียนโปรแกรมตั้งค่าได้อยู่แล้ว ตั้งในระบบพัฒนาแล้ว transport ขึ้นมา
 
 | คุมอะไร | จอ | ตาราง | บริษัทตัวอย่าง และเรื่องที่มักไม่รู้ |
 |---|---|---|---|
@@ -516,9 +531,9 @@ SELECT แบบนี้ใช้ได้กับชุดที่ไม่�
 | ตรวจของตอนสร้างและตอนปล่อย | `OPJK` `OPJJ` | `TCO11` `T441V` | ตั้งแยกคนละบรรทัดต่อจังหวะ [@ds-img-opjk] นับเฉพาะ unrestricted (บทที่ 10) |
 | ขั้นตอนต้องยืนยันไหม จ้างข้างนอกไหม เป็นงานแก้ไหม | `OPJ8` | `T430` | PP01, PP02, ZP09 ช่องยืนยัน 1 milestone 2 บังคับ 3 ยืนยันไม่ได้ ว่างคือได้แต่ไม่บังคับ [@ds-ruek] |
 | การยืนยันต่อ plant และประเภทใบ | `OPK4` | `TCORU` | ดูจอถัดไป |
-| หน้าตาและค่าเสนอของ `CO11N` | `OPK0` | `TCORUSSDEF` | คนละที่กับ `OPK4` เลือกต่อคนได้ด้วย user parameter CORUPROF [@ds-img-opk0] |
+| หน้าตาและค่าเสนอของ `CO11N` | `OPK0` | `TCORUSSDEF` | เลือกต่อคนได้ด้วย user parameter CORUPROF [@ds-img-opk0] |
 | เหตุผลของเสีย | `OPK5` | `TRUG` | W010, W020 ตั้งต่อ plant |
-| ตัดของและคิดเงินทันทีหรือรอ job | `OPKC` แล้วผูกใน `OPK4` | `TPRRU` | ไม่ได้ตั้งไว้ ทุกอย่างจึงทำทันทีตอน Save [@ds-img-opkc] |
+| ตัดของและคิดเงินทันทีหรือรอ job | `OPKC` แล้วผูกใน `OPK4` | `TPRRU` | ไม่ได้ตั้งไว้ ทุกอย่างจึงทำทันทีตอน Save [@ds-img-opkc] ถ้าเปลี่ยนให้ลงทีหลัง เลขค้างที่ ZPP_CONF_LOAD นับให้จะเชื่อไม่ได้ |
 | วันเผื่อก่อนเริ่มและหลังจบ | `OPJZ` | `T436A` | key 000 เป็นศูนย์ (บทที่ 9) |
 | ชุดของเวลา และสูตร | `OPJQ` `OP21` | `TC21` `TC25` | SAP1 (บทที่ 3) |
 | การกระจายภาระงานรายวัน | `OPB5` | `TC29` | Z_OPTIME (บทที่ 8) |
@@ -569,9 +584,9 @@ notes:
 | อยากทำ | ใช้ | ต้องรู้ก่อน |
 |---|---|---|
 | ตรวจหรือหยุดการยืนยัน และการยกเลิก | BAdI WORKORDER_CONFIRM | ขึ้นข้อความได้แค่ใน AT_SAVE กับ AT_CANCEL_CHECK ทุกเมธอดห้าม COMMIT WORK [@ds-img-wo-confirm] |
-| แก้รายการของที่ระบบตัดหรือรับให้ | BAdI WORKORDER_GOODSMVT | BACKFLUSH กับ GOODS_RECEIPT ไม่ทำงานกับของที่รอลงทีหลังด้วย `CO1P` หรือโปรแกรม CORUPROC [@ds-img-wo-goodsmvt] วันที่เปลี่ยนค่าใน `OPKC` กติกาก็หายไปเงียบ ๆ |
+| แก้รายการของที่ระบบตัดหรือรับให้ | BAdI WORKORDER_GOODSMVT | BACKFLUSH กับ GOODS_RECEIPT ไม่ทำงานกับของที่รอลงทีหลังด้วย `CO1P` หรือโปรแกรม CORUPROC [@ds-img-wo-goodsmvt] วันที่เปลี่ยน `OPKC` ให้ลงทีหลัง กติกาก็หายไปเงียบ ๆ |
 | ตรวจตอนปล่อยหรือ Save ใบ | BAdI WORKORDER_UPDATE | AT_RELEASE ทำงานหลัง SAP ตรวจเสร็จ ก่อนปล่อย AT_SAVE ตอน Save [@ds-if-wo-update] |
-| เพิ่มคอลัมน์ใน `COOIS` `COHV` `CO05N` | BAdI WORKORDER_INFOSYSTEM | TABLES_MODIFY_LAY คือจอแบบใหม่ ORDER_TABLES_MODIFY คือจอรุ่นเก่า [@ds-img-wo-info] |
+| เพิ่มคอลัมน์ใน `COOIS` `COHV` `CO05N` | BAdI WORKORDER_INFOSYSTEM | เพิ่มช่องใน customer include ก่อน แล้วเติมค่าใน TABLES_MODIFY_LAY ส่วน ORDER_TABLES_MODIFY ใช้กับจอรุ่นเก่า เช่น `CO26` [@ds-img-wo-info] |
 | แจ้งคนวางแผนเมื่อของเสียเกินเกณฑ์ | Customer exit CONFPP05 | `EXIT_SAPLCORF_105` ส่ง workflow ไปหา MRP controller ได้ [@help-cc6cb653] ห้ามมี dialog ข้างใน [@ds-corf-105] |
 | เพิ่มช่องของบริษัทใน `CO11N` | Customer exit CONFPP07 | ออกแบบเองได้สามส่วน แล้วใส่ใน profile ของ `OPK0` [@ds-img-opk0] |
 | เติมช่องใน PR ที่ใบสั่งผลิตออกเอง | `EXIT_SAPLCOZF_001` `EXIT_SAPLCOZF_002` | ตัวแรกเป็น PR ของขั้นตอนที่จ้าง ตัวที่สองเป็น PR ของชิ้นส่วน [@ds-cozf; @ds-cozf-2] |
@@ -594,7 +609,7 @@ METHOD if_ex_workorder_confirm~at_save.
 ENDMETHOD.
 ```
 
-ต้องมี RAISING เพราะ BAdI ตัวนี้ยอมให้ขึ้นข้อความเฉพาะเมื่อส่ง exception ไปพร้อมกัน และต้องใส่เงื่อนไข plant เสมอ เพราะ BAdI ตัวเดียวกันใช้กับการยืนยันของ PM, CS, PS และ PP-PI ด้วย [@ds-img-wo-confirm]
+ต้องมี RAISING เพราะ BAdI ตัวนี้ยอมให้ขึ้นข้อความเฉพาะเมื่อส่ง exception ไปพร้อมกัน และใส่เงื่อนไข plant เสมอ เพราะรหัสเหตุผลของแต่ละ plant คนละความหมาย BAdI ตัวเดียวกันใช้กับการยืนยันของ PM, CS, PS และ PP-PI ด้วย [@ds-img-wo-confirm] ถ้าใบซ่อมใน plant นี้ใช้ W020 เหมือนกัน ต้องอ่าน `AUFK-AUTYP` มาแยกอีกชั้น
 
 ```sapgui
 id: ch18-co11n-jig
@@ -627,16 +642,16 @@ notes:
 | W010 มีของเสีย ไม่มีข้อความ | ผ่าน |
 | W020 เว้นข้อความ ส่งผ่านไฟล์ด้วย ZPP_CONF_LOAD | ข้อความ 030 ในรายการผล |
 
-แถวสุดท้ายต้องลองจริง SAP บรรยาย AT_SAVE ว่า Confirm Order, Time: Dialog [@ds-if-wo-confirm] แต่ไม่ได้บอกว่า BAPI เรียกด้วยหรือไม่ ถ้าไม่เรียก ให้ใส่การตรวจเดียวกันใน ZPP_CONF_LOAD
+แถวสุดท้ายต้องลองจริง SAP บรรยาย AT_SAVE ว่า Confirm Order, Time: Dialog [@ds-if-wo-confirm] และเราไม่พบหลักฐานว่า BAPI เรียกด้วย ถ้าไม่เรียก ให้ใส่การตรวจเดียวกันใน ZPP_CONF_LOAD
 
 ## BAPI ที่ใช้กับงานผลิต
 
 นอกจากตัวที่เล่าไว้ในบทที่ 5, 9, 10, 12 และ 13 ยังมี `BAPI_PRODORD_CHANGE` แก้ใบ, `BAPI_PRODORD_GET_DETAIL` อ่านใบ, `BAPI_PRODORDCONF_CREATE_HDR` ยืนยันทั้งใบ และ `BAPI_PLANNEDORDER_CREATE` กับ `BAPI_PLANNEDORDER_CHANGE` สำหรับ planned order
 
-ตัวที่เขียนข้อมูลไม่ commit เอง ลืม `BAPI_TRANSACTION_COMMIT` แล้วได้เลขกลับมาแต่ไม่มีอะไรในตาราง เบิกและรับของใช้ `BAPI_GOODSMVT_CREATE` (คู่มือ SAP MM บทที่ 24)
+ตัวที่สร้างหรือแก้ใบสั่งผลิตและการยืนยันไม่ commit เอง ลืม `BAPI_TRANSACTION_COMMIT` แล้วได้เลขกลับมาแต่ไม่มีอะไรในตาราง คู่ของแผนขายในบทที่ 5 กลับกัน มีพารามิเตอร์ DO_COMMIT ซึ่งค่าเริ่มต้นเป็น X [@ds-bapi_requirements_change] ถ้าอยาก commit เองพร้อมงานอื่นให้ส่งค่าว่าง เบิกและรับของใช้ `BAPI_GOODSMVT_CREATE` (คู่มือ SAP MM บทที่ 24)
 
 ::: s4 S/4HANA รุ่นเต็ม
-ตารางของใบสั่งผลิตในบทนี้ยังเป็นชื่อเดิม ที่เปลี่ยนคือของเข้าออก `MKPF` กับ `MSEG` ถูกแทนด้วยตารางเดียวคือ `MATDOC` SELECT เดิมยังอ่านได้ผ่าน view [@help-75bcb653-s4] และรหัสวัสดุยาวได้ถึง 40 ตัว [@help-8aecfa1e-s4] ช่องในตารางของบริษัทที่ประกาศความยาว 18 ไว้เองจะเก็บไม่พอ ให้อ้าง data element ของ SAP แทนตั้งแต่วันนี้ การยืนยันจากระบบอื่นมี OData API ชื่อ API_PROD_ORDER_CONFIRMATION_2_SRV
+ตารางของใบสั่งผลิตในบทนี้ยังเป็นชื่อเดิม ที่เปลี่ยนคือของเข้าออก `MKPF` กับ `MSEG` ถูกแทนด้วยตารางเดียวคือ `MATDOC` SELECT เดิมยังอ่านได้ผ่าน view [@help-75bcb653-s4] และรหัสวัสดุยาวได้ถึง 40 ตัว [@help-8aecfa1e-s4] ช่องในตารางของบริษัทที่ประกาศความยาว 18 ไว้เองจะเก็บไม่พอ ให้อ้าง data element ของ SAP แทนตั้งแต่วันนี้ การยืนยันจากระบบอื่นมี OData API ชื่อ API_PROD_ORDER_CONFIRMATION_2_SRV [@help-b9cc8327-s4]
 :::
 
 ::: check ก่อนส่งโปรแกรมให้ฝ่ายผลิตใช้

@@ -32,6 +32,7 @@ ds-ru: {title: "ABAP Repository: message class RU", url: "https://www.sapdatashe
 ds-coruaffw: {title: "ABAP Repository: program CORUAFFW (COGI)", url: "https://www.sapdatasheet.org/abap/prog/coruaffw.html", via: sapdatasheet.org}
 ds-co: {title: "ABAP Repository: message class CO", url: "https://www.sapdatasheet.org/abap/msag/co.html", via: sapdatasheet.org}
 help-9564bd53: {title: "SAP Help, S/4HANA Finance 1605: Reversing a Planned Goods Issue", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/9564bd534f22b44ce10000000a174cb4.html", via: help.sap.com}
+help-4963bd53: {title: "SAP Help, S/4HANA Finance 1605: Cancelling a Material Document", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/4963bd534f22b44ce10000000a174cb4.html", via: help.sap.com}
 help-2801b753: {title: "SAP Help, S/4HANA Finance 1605: Technical Completion of a Production Order", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/2801b753128eb44ce10000000a174cb4.html", via: help.sap.com}
 help-17755d86: {title: "SAP Help, S/4HANA Finance 1605: Cancellation of a Confirmation", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/17755d86406e4cc9811e4d523ada3ba1.html", via: help.sap.com}
 help-d703b753: {title: "SAP Help, S/4HANA Finance 1605: Executing Unplanned Withdrawal of Components for an Order", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d703b753128eb44ce10000000a174cb4.html", via: help.sap.com}

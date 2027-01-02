@@ -46,3 +46,5 @@ help-8161bd53: {title: "SAP Help, S/4HANA Finance 1605: Missing Parts Check (Inv
 ds-resb: {title: "ABAP Dictionary: RESB", url: "https://www.sapdatasheet.org/abap/tabl/resb.html", via: sapdatasheet.org}
 help-73653bee-s4: {title: "SAP Help, S/4HANA: Release Production Orders", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/34de0103497c4b80a7c7fbf6952ff971/73653beedd5241ed9ec3b4cee5229faa.html", via: help.sap.com}
 help-0a4622d1-s4: {title: "SAP Help, S/4HANA: Manage Production Orders", url: "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/34de0103497c4b80a7c7fbf6952ff971/0a4622d10e7e49478943891624ea7ca8.html", via: help.sap.com}
+help-1301b753: {title: "SAP Help, S/4HANA Finance 1605: Changing a Production Order", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/1301b753128eb44ce10000000a174cb4.html", via: help.sap.com}
+help-d502b753: {title: "SAP Help, S/4HANA Finance 1605: How is the Availability Determined?", url: "https://help.sap.com/doc/e931a357ce5ca30be10000000a44147b/3.6/en-US/d502b753128eb44ce10000000a174cb4.html", via: help.sap.com}
