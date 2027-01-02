@@ -52,7 +52,7 @@ edges:
 
 ```sapgui
 id: ch13-co03-gr
-caption: CO03 แท็บ Goods Receipt ของใบโครง 1000905 เย็นวันศุกร์ 18.06.2027 ระบบติ๊ก Delivery completed ให้แล้ว
+caption: CO03 แท็บ Goods Receipt ของใบโครง 1000905 เย็นวันศุกร์ 18.06.2027 ระบบติ๊ก Delivery completed ให้แล้ว (สถานะแสดงไม่ครบทุกตัว)
 tcode: CO03
 title: "Production Order Display: Header"
 menu: [Order, Edit, Goto, Functions, Environment, System, Help]
@@ -150,7 +150,7 @@ notes:
 
 ### ตู้ เข้าคลังเองตอนยืนยัน
 
-ใบตู้ใช้ profile ที่เปิดการรับอัตโนมัติไว้ (`TCO43-AUTWE` ตั้งใน `OPKP`) ระบบจึงรับเข้าให้ทุกครั้งที่ยืนยันขั้นตอนสุดท้ายที่ต้องยืนยัน แม้จะเป็น Partial [@help-e003b753] คลังไม่ต้องเปิด `MIGO` และห้ามเปิดด้วย
+ใบตู้ใช้ profile ที่เปิดการรับอัตโนมัติไว้ (`TCO43-AUTWE` ตั้งใน `OPKP`) ระบบจึงรับเข้าให้ทุกครั้งที่ยืนยันขั้นตอนสุดท้ายที่ต้องยืนยัน แม้จะเป็น Partial [@help-e003b753] คลังไม่ต้องเปิด `MIGO` และห้ามเปิดด้วย เว้นแต่ตู้ที่ผ่านงานแก้ ซึ่งระบบไม่รับให้ ต้องรับเอง (บทที่ 14)
 
 | ยืนยันใน `CO11N` | รับเข้า FG01 | เอกสาร | รวม | สถานะ | มูลค่าที่ 1,000.00 |
 |---|---|---|---|---|---|
@@ -307,7 +307,7 @@ CNF อย่างเดียวก็ไม่พอ เย็นวันเ
 
 ```sapgui
 id: ch13-cohv-list
-caption: COHV ได้แปดใบ ติ๊กทั้งหมดหลังตรวจของดีกับที่รับเข้าแล้ว (แสดงเฉพาะคอลัมน์ที่ใช้)
+caption: COHV ได้แปดใบ ติ๊กทั้งหมดหลังตรวจของดีกับที่รับเข้าแล้ว (แสดงเฉพาะคอลัมน์กับสถานะที่ใช้)
 tcode: COHV
 title: Mass Processing Production Orders
 menu: [List, Edit, Goto, Mass processing, Settings, Environment, System, Help]
