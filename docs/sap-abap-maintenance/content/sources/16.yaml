@@ -1,6 +1,6 @@
 abap-750-select: {title: "ABAP Keyword Documentation 7.50: SELECT", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect.htm", via: help.sap.com}
 abap-750-orderby: {title: "ABAP Keyword Documentation 7.50: SELECT, ORDER BY", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abaporderby_clause.htm", via: help.sap.com}
-abap-750-select-single: {title: "ABAP Keyword Documentation 7.50: SELECT, SINGLE", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect_single.htm", via: help.sap.com}
+abap-750-single: {title: "ABAP Keyword Documentation 7.50: SELECT, SINGLE", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapselect_single.htm", via: help.sap.com}
 abap-750-sort: {title: "ABAP Keyword Documentation 7.50: SORT itab", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapsort_itab.htm", via: help.sap.com}
 abap-750-read-free: {title: "ABAP Keyword Documentation 7.50: READ TABLE, free_key (BINARY SEARCH)", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapread_table_free.htm", via: help.sap.com}
 abap-750-delete-dup: {title: "ABAP Keyword Documentation 7.50: DELETE itab, ADJACENT DUPLICATES", url: "https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapdelete_duplicates.htm", via: help.sap.com}
@@ -29,5 +29,5 @@ help-4ca0ac7a: {title: "SAP Help, NetWeaver 7.50, User and Role Administration: 
 help-7a98c6c2: {title: "SAP Help, ABAP Platform: Administration of Application Start Locks (SM01_CUS)", url: "https://help.sap.com/docs/ABAP_PLATFORM_NEW/e067931e0b0a4b2089f4db327879cd55/7a98c6c2a9194045899d5d19c9d4dc12.html", via: help.sap.com}
 help-5738e12f: {title: "SAP Help, NetWeaver 7.50, Change and Transport System: Displaying and Using Versions", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/4a368c163b08418890a406d413933ba7/5738e12f4eb711d182bf0000e829fbfe.html", via: help.sap.com}
 help-5738e115: {title: "SAP Help, NetWeaver 7.50, Change and Transport System: Creating Versions", url: "https://help.sap.com/docs/SAP_NETWEAVER_750/4a368c163b08418890a406d413933ba7/5738e1154eb711d182bf0000e829fbfe.html", via: help.sap.com}
-ds-prog-rpr-abap-source-scan: {title: "ABAP program RPR_ABAP_SOURCE_SCAN", url: "https://www.sapdatasheet.org/abap/prog/rpr_abap_source_scan.html", via: sapdatasheet.org}
+ds-rpr_abap_source_scan: {title: "ABAP program RPR_ABAP_SOURCE_SCAN", url: "https://www.sapdatasheet.org/abap/prog/rpr_abap_source_scan.html", via: sapdatasheet.org}
 ds-vbap: {title: "ABAP Dictionary: VBAP", url: "https://www.sapdatasheet.org/abap/tabl/vbap.html", via: sapdatasheet.org}

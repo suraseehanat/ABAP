@@ -178,6 +178,10 @@ ZFIR_AR_AGING เพิ่ม include _T99 กับ FORM find_due_date แล�
 
 Validation ZFI1000 (callup point 2, step 003, exit U901 ในโปรแกรม ZGGBR000 กับ _T99) ตรวจแค่งวด 03 ถึง 05 ไม่ดูปี เพราะเขียนไว้ให้แคมเปญมีนาคมถึงพฤษภาคม 2027 กฎใหม่ ค่าขนส่งของ cost center 1050 ต้องมีใบสั่งงานทั้งปี · ใบค่าขนส่ง RH-7103-002 ผู้ขาย 100022 ลงวันที่ 03.03.2028 7,800.00 บัญชี 5460100 cost center 1010 · BAdI INVOICE_UPDATE implementation ZFI_INVOICE_CHECK class ZCL_IM_FI_INVOICE_CHECK ใบเกิน 100,000.00 ต้องมีเลขบันทึกในหัวเอกสาร ยกเว้นผู้ขายสัญญารายปี 100001 กับ 100012 · ใบเหล็ก 2,250 KG x 47.50 รวม VAT 114,356.25 · message class ZFI 021 และ 034 · request S4DK900281 (U901) S4DK900283 (BAdI) · ZBCR_EXIT_LIST โปรแกรมรวมรายการจุดแทรก
 
+### บทที่ 15
+
+ZFIR_AR_AGING ได้ T-code ZFIAG authorization group ZFIAR package ZFI · FIUSER21 บัญชีของ company code 2000 · FIUSER01 ดู 1000 · ตรวจสิทธิ์ F_BKPF_BUK (BUKRS, 03) กับ F_BKPF_KOA (D, 03) · ZFIR_FIND_REF เขียน 07.10.2019 แก้ 21.03.2028 (dynamic WHERE) · request: S4DK900301 (โปรแกรมหลัก _TOP _F01 ZFIAG) ได้ return code 8 ใน S4Q วันพุธ 22.03 เพราะ _T99 ค้างใน $TMP · S4DK900303 ZFIR_FIND_REF · S4DK900305 _T99 · S4DK900307 หัวคอลัมน์ Late 1-30, Late 31-60, Late 61-90, Late 90+ · ขึ้น S4P ทั้งสี่ใบคืนวันพฤหัส 23.03.2028 · test 23 ข้อ · จำนวนข้อใน `SCI` 118 กับ 117 เป็นค่าสมมติ
+
 ### บทที่ 16
 
 ZMMR_LAST_PRICE (_F01, _T99) เขียน 15.08.2011 ล่าสุดคือวันที่ในใบสั่งซื้อล่าสุด วันเดียวกันเอาเลขใบที่สูงกว่า · ใบสั่งซื้อ 4500017103 ถึง 4500017138 ตาม `code/ch16/data.mjs` ราคาที่ถูก: RM-STEEL-001 49.00 · TG-LOCK-001 128.00 · PK-CARTON-001 31.50 · SP-BEARING-001 875.00 · ผู้ขายใหม่ 100061 Bangna Lock Trading, 100062 Chonburi Hardware Center, 100063 Rayong Carton Pack
