@@ -22,6 +22,7 @@ with cf.ThreadPoolExecutor(6) as ex:
     missed |= {c for c in cls if isinstance(M[c], Exception)}; M = {c: None if c in missed else v for c, v in M.items()}
     T = dict(zip(rest, ex.map(lambda c: title("tran", c), rest)))
     B = dict(zip(rest, ex.map(lambda c: None if T[c] and re.fullmatch(TC, c) and ALLOW.get(c, ("",))[0] != "table" else title("tabl", c), rest)))   # a sure T-code needs no second look-up
+missed -= {c for c in rest if T[c] or B[c]}   # one of the two pages answered with a title: the name is known
 for m in sorted(msgs):
     c, n = m.split()
     if M[c] and n in M[c]: out["msg"][m] = M[c][n]

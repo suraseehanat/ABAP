@@ -9,7 +9,13 @@ allow = sapds.allow()
 def known(t):
     """what the repository calls this name: the title of the T-code, table, function module, program, structure or data element"""
     kinds = ("func", "tran", "tabl", "prog") if t.startswith(("BAPI_", "RFC_")) else ("tran", "tabl", "func", "prog", "dtel") if len(t) > 6 or "_" in t else ("tran", "tabl", "dtel")
-    return next((x for x in (sapds.page(k, t)[0] for k in kinds) if x), None)
+    lost = None
+    for k in kinds:   # the site answers 500 for some names it does not have: ask the other kinds before giving up
+        x = sapds.tried(sapds.page, k, t)
+        if isinstance(x, Exception): lost = x
+        elif x[0]: return x[0]
+    if lost: raise lost
+    return None
 files = [f for f in sorted(glob.glob(D + "/[0-9]*.md")) if not sys.argv[1:] or os.path.basename(f)[:2] in sys.argv[1:]]
 fld, tc, ms = {}, {}, {}
 for f in files:
