@@ -1,0 +1,9 @@
+CLASS cl_salv_functions_list DEFINITION PUBLIC CREATE PUBLIC.
+  PUBLIC SECTION.
+    METHODS set_all.
+ENDCLASS.
+CLASS cl_salv_functions_list IMPLEMENTATION.
+  METHOD set_all.
+    RETURN.
+  ENDMETHOD.
+ENDCLASS.

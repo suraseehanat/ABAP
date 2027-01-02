@@ -1,0 +1,13 @@
+{
+"msg": {},
+"table": {
+"BSAD": "Accounting: Secondary Index for Customers (Cleared Items)",
+"BSID": "Accounting: Secondary Index for Customers"
+},
+"tcode": {
+"FB03": "Display Document",
+"FB75": "Enter Outgoing Credit Memos",
+"SE16N": "General Table Display",
+"SE38": "ABAP Editor"
+}
+}
