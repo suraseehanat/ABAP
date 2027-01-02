@@ -7,10 +7,12 @@ FORM set_file_names.
 ENDFORM.
 
 FORM get_name USING pv_logical CHANGING pv_name TYPE string.
-  DATA lv_emergency TYPE c LENGTH 1.
+  DATA: lv_logical   TYPE filename-fileintern, " ชนิดและความยาวต้องตรงกับช่องรับของ function
+        lv_emergency TYPE c LENGTH 1.
+  lv_logical = pv_logical.
   CALL FUNCTION 'FILE_GET_NAME'
     EXPORTING
-      logical_filename = pv_logical
+      logical_filename = lv_logical
       parameter_1      = p_date
     IMPORTING
       emergency_flag   = lv_emergency
@@ -69,7 +71,7 @@ FORM read_file.
 ENDFORM.
 
 * ไฟล์ไม่อยู่ใน in เพราะทำจบไปแล้ว หรือเพราะลูกค้าไม่ได้ส่ง
-FORM no_file USING pv_osmsg TYPE string.
+FORM no_file USING pv_osmsg TYPE string RAISING cx_sy_file_access_error.
   OPEN DATASET gv_done FOR INPUT IN BINARY MODE.
   IF sy-subrc <> 0.
     MESSAGE |{ gv_file }: { pv_osmsg }| TYPE 'E'.
@@ -173,7 +175,7 @@ FORM create_po CHANGING ps_po TYPE ty_po.
   PERFORM create_orders USING lt_line space CHANGING lt_result.
   READ TABLE lt_result INTO ls_result INDEX 1.
   ps_po-vbeln = ls_result-vbeln.
-  IF ps_po-vbeln IS NOT INITIAL.       " มีใบแล้ว ต้องจด แม้ผลจะไม่ใช่ S
+  IF ls_result-saved IS NOT INITIAL.   " มีใบใน VBAK จริง ต้องจด แม้ผลจะไม่ใช่ S
     PERFORM write_log USING ps_po.
   ENDIF.
   IF ls_result-type = 'E'.
@@ -246,6 +248,9 @@ FORM move_file.
       TRANSFER lv_data TO gv_done.
       CLOSE DATASET gv_done.
       DELETE DATASET gv_file.
+      IF sy-subrc <> 0.
+        MESSAGE |{ gv_file } cannot be deleted, the copy is in done| TYPE 'E'.
+      ENDIF.
     CATCH cx_sy_file_access_error INTO DATA(lx_file).
       MESSAGE lx_file->get_text( ) TYPE 'E'.
   ENDTRY.

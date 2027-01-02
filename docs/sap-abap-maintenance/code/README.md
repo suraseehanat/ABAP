@@ -31,6 +31,7 @@ node run.mjs 04 all
 - `AT NEW` กับ `AT END OF` เทียบแค่ช่องที่ระบุ ส่วน SAP เทียบช่องทางซ้ายด้วย และใส่ดอกจันในช่องทางขวา
 - `READ TABLE ... BINARY SEARCH` กับตารางที่ไม่ได้เรียงอาจเจอแถวที่ SAP หาไม่เจอ
 - `MOVE-CORRESPONDING` ระหว่างตารางที่มี header line คัดลอกทั้งตาราง ส่วน SAP คัดลอกแค่ header line
+- ไม่ตรวจชนิดกับความยาวของค่าที่ส่งเข้า function module ใน SAP ถ้าไม่ตรงกันโปรแกรมจะล้ม
 - `REFRESH` กับตารางที่มี header line ล้างแค่ header ให้ใช้ `CLEAR: itab, itab[].`
 - `WRITE ... TO` ไม่ดูรูปแบบวันที่และทศนิยมของ user
 - `SUM` ใน AT END OF, `CALL TRANSACTION` (ไม่เตือน ได้ sy-subrc 4), `SUBMIT` และ `LEAVE LIST-PROCESSING` รันไม่ได้

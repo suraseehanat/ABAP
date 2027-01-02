@@ -66,7 +66,7 @@ FORM check_po CHANGING ps_po TYPE ty_po.
   READ TABLE gt_log INTO ls_log WITH KEY bstkd = ps_po-bstkd.
   IF sy-subrc = 0.
     ps_po-vbeln = ls_log-vbeln.
-    IF ls_log-hash = ps_po-hash.
+    IF ls_log-hash = ps_po-hash AND ps_po-error IS INITIAL.
       ps_po-action = 'S'.
     ELSE.
       ps_po-action = 'A'.

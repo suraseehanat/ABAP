@@ -114,6 +114,9 @@ CLASS ltc_known_po IMPLEMENTATION.
   METHOD one_line_is_bad.
     cl_abap_unit_assert=>assert_equals(
       act = action_for( iv_bstkd = 'PO-2028-0061' iv_hash = 'CCC' iv_error = 'Line 5' ) exp = 'A' ).
+* เคยได้ใบแล้ว และบรรทัดที่ดียังเหมือนเดิม ก็ยังต้องให้คนดู
+    cl_abap_unit_assert=>assert_equals(
+      act = action_for( iv_bstkd = 'PO-2028-0046' iv_hash = 'AAA' iv_error = 'Line 5' ) exp = 'A' ).
   ENDMETHOD.
 
   METHOD action_for.
